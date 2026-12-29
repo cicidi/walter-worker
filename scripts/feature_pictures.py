@@ -255,9 +255,18 @@ def edit_gate(browser):
 
 def status_bar(browser):
     from ww import places
-    from ww.analytics import draw_status
+    from ww.analytics import branch_state, draw_status
 
     os.environ["COLUMNS"] = "150"
+    branch = subprocess.run(["git", "branch", "--show-current"], cwd=WORK, check=True, capture_output=True, text=True).stdout.strip()
+    subprocess.run(["git", "remote", "add", "origin", "git@github.com:you/shop.git"], cwd=WORK, check=True)
+    subprocess.run(["git", "update-ref", f"refs/remotes/origin/{branch}", "HEAD"], cwd=WORK, check=True)
+    subprocess.run(["git", "commit", "-qm", "feat: the search finds parts of a name", "--allow-empty"], cwd=WORK, check=True)
+    branch_state.start = lambda asked: None  # nothing is asked; the answer is made up
+    branch_state._gh = lambda asked: json.dumps([{"number": 12, "state": "OPEN", "isDraft": False, "isCrossRepository": False, "headRefOid": "0" * 40,
+                                                  "statusCheckRollup": [{"name": "test", "conclusion": "SUCCESS"}]}])
+    places.mkdir(places.folder() / "analytics" / "github")
+    branch_state.ask(("you/shop", "", branch))
     kept = places.folder() / "analytics" / "status" / "5f1c22ab-0000.turns"
     kept.parent.mkdir(parents=True, exist_ok=True)
     kept.write_text(json.dumps({"count": 12, "start": "09:12", "prompt": "p12"}))
@@ -321,6 +330,34 @@ def tasks(browser):
     terminal("tasks", browser, ("ww task list --repo you/shop", ww("task", "list", "--repo", "you/shop", folder=WORK)))
 
 
+def ask(browser):
+    """`ww ask` with programs that stand in for Codex and OpenCode, so no model is asked."""
+    from ww import model_list
+
+    says = {"codex": "1. The plan builds the index before it says what a product is.\n2. No step tests a name with an accent.\n",
+            "opencode": "The order is good. Step 3 can be left out: the page does it already.\n"}
+    knows = {"codex": {"gpt-6.3-astra": ["low", "high"]}, "opencode": {"zai-coding-plan/glm-5.4": ["low", "high"]}}
+    for tool, text in says.items():
+        program = HOME / "bin" / tool
+        program.write_text(f"#!{sys.executable} -S\n" + (ROOT / "tests/python/fixtures/ask_tool.py").read_text())
+        program.chmod(0o755)
+        program.with_suffix(".json").write_text(json.dumps({"version": "1.0", "login": True if tool == "codex" else ["zai-coding-plan"], "models": knows[tool],
+                                                             "reply": {"pieces": [text], "tokens": [900, 0, 60, 400]}}))
+    row = {"reasoning_options": [{"type": "effort", "values": ["low", "high"]}]}
+    listed = {"anthropic": {"models": {"claude-opus-5-6": row}}, "openai": {"models": {"gpt-6.3-astra": row}}, "zai-coding-plan": {"models": {"glm-5.4": row}}}
+    model_list.keep(model_list.read_raw(json.dumps(listed).encode()), time.time())
+    (WORK / "plan.md").write_text("1. Build the index\n2. Search in it\n3. Show the answer\n")
+    line = ["ask", "astra", "glm", "--input", "plan.md", "--out", "reviews"]
+    # This home folder is in /tmp, and `ww ask` starts no program from there.
+    os.environ["WW_ASK_TEST"] = json.dumps({"ww.ask_places.SYSTEM_TMP": "/nowhere"})
+    done = subprocess.run([sys.executable, str(ROOT / "tests/python/fixtures/ask_main.py"), *line], cwd=WORK, text=True, stdout=subprocess.PIPE,
+                          stderr=subprocess.STDOUT, env={**os.environ, "PYTHONPATH": str(ROOT / "src")})
+    if done.returncode:
+        sys.exit(done.stdout)
+    terminal("ask", browser, (f"ww {' '.join(line)}", done.stdout), ("cat reviews/astra.md", (WORK / "reviews/astra.md").read_text()),
+             ("cat reviews/glm.md", (WORK / "reviews/glm.md").read_text()))
+
+
 def review_loop(browser):
     said = ww("find-issues", "run", "--project", "search", "--phases", "prd,spec", "--output", "found.md", folder=WORK)
     terminal("review-loop", browser, ("ww find-issues run --project search --phases prd,spec --output found.md", said),
@@ -329,7 +366,7 @@ def review_loop(browser):
 
 ALL = {f.__name__.replace("_", "-"): f for f in (
     setup, tmux, settings, feature, edit_gate, standing_rules, status_bar, live_page, overview, session_history,
-    terminal_dashboard, memory, lead, tasks, review_loop)}
+    terminal_dashboard, memory, lead, tasks, ask, review_loop)}
 
 
 def main(names: list[str]) -> None:

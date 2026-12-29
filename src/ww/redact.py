@@ -61,3 +61,64 @@ def redact(text: str) -> str:
     text = _CURL.sub(rf"\g<1>{GONE}", text)
     text = _TAG.sub(_named, text)
     return _NAMED.sub(_named, text)
+
+
+# ── for a text that another model is to review ──────────────────────────────
+#
+# A summary bears that too much is taken out. A text to be reviewed must arrive as it was written, so these rules leave
+# ordinary sentences alone, and they say what they replaced (walter-worker-swarm PRD-AQ).
+
+_KEY_END = r"-----END [A-Z ]*PRIVATE KEY(?: BLOCK)?-----"
+_CLOSED = re.compile(rf"-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----.*?{_KEY_END}", re.S)
+# Without the line END: only the lines of key characters that follow directly.
+_OPEN = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----(?:(?:\\n|\s)*[A-Za-z0-9+/=]{20,}(?=\\n|\s|\Z))+")
+_FORMS = re.compile(_WHOLE.pattern[_WHOLE.pattern.index(r"\bsk-"):])  # every form but the private key
+_A_WORD = re.compile(r"[\"'`*\\]*[^\W\d_]+(?:['’-][^\W\d_]+)*[\"'`*\\.,;:!?)\]}|]*")
+_A_NUMBER = re.compile(r"[\"'`]*\d[\d.,]*\W*")
+_IN_A_SENTENCE = re.compile(r"(?i)(?:\bis|是|为|為)\s*(?:\*\*\s*)?$")
+_CHINESE = re.compile(r"[\u3400-\u9fff]")
+
+
+def _is_ordinary(head: str, value: str) -> bool:
+    """Whether what follows a name such as "token" is a sentence and no secret."""
+    sentence, name = _IN_A_SENTENCE.search(head), head.lower()
+    return bool(_VARIABLE.fullmatch(value) or value.strip("\"'\\") == GONE or sentence and _CHINESE.match(value)
+                or (sentence or "tokens" in name) and _A_WORD.fullmatch(value)
+                or "token" in name and _A_NUMBER.fullmatch(value))
+
+
+def redact_for_review(text: str) -> tuple[str, list[dict]]:
+    """The text without keys, and each place that was replaced: its line in the text as it was, and its kind."""
+    places: list[dict] = []
+    # A key of several lines leaves its line ends behind until all lines are counted, each marked by a character of ours.
+    mark = next(chr(c) for c in range(0xE000, 0xF8FF) if chr(c) not in text)
+
+    def replace(rule: re.Pattern, kind: str, keep) -> None:
+        nonlocal text
+
+        def one(found: re.Match) -> str:
+            head, tail = keep(found)
+            if head is None:
+                return found[0]
+            places.append({"line": text.count("\n", 0, found.start() + len(head)) + 1, "kind": kind})
+            return head + GONE + f"{mark}\n" * found[0].count("\n", len(head)) + tail
+
+        text = rule.sub(one, text)
+
+    def named(found: re.Match):
+        return (None, "") if _is_ordinary(found[1], found[0][len(found[1]):]) else (found[1], "")
+
+    def login(found: re.Match):
+        head = found[1] or found[2] or found[3]
+        value = found[0][len(head):]
+        return (None, "") if value == GONE or found[1] and re.fullmatch(r"[a-z]+[.]?", value) else (head, "")
+
+    replace(_CLOSED, "private key", lambda m: ("", ""))
+    replace(_OPEN, "private key", lambda m: ("", ""))
+    replace(_FORMS, "key", lambda m: ("", ""))
+    replace(_AUTH, "login", login)
+    replace(_URL, "password in an address", lambda m: (m[1], m[2]))
+    replace(_CURL, "password", lambda m: (m[1], ""))
+    replace(_TAG, "password or key", named)
+    replace(_NAMED, "password or key", named)
+    return text.replace(f"{mark}\n", ""), sorted(places, key=lambda p: p["line"])

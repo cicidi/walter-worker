@@ -1,0 +1,917 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>walter-worker Swarm — Test Plan: asking other models · test-plan · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/walter-worker-swarm-prd.html"><span class="tree-ord">1</span>walter-worker Swarm — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-swarm-prd-asking-models.html">walter-worker Swarm — PRD: asking other models</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-swarm-prd-call-record.html">walter-worker Swarm — PRD: the record of asked models</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/walter-worker-swarm-decision-history.html"><span class="tree-ord">2</span>walter-worker Swarm — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/walter-worker-swarm-design.html"><span class="tree-ord">3</span>walter-worker Swarm — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-swarm-design-asking-models.html">walter-worker Swarm — Design: asking other models</a></li><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-swarm-design-call-record.html">walter-worker Swarm — Design: the record of asked models</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/walter-worker-swarm-impl-plan.html"><span class="tree-ord">4</span>walter-worker Swarm — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-swarm-impl-plan-02-asking-models.html">walter-worker Swarm — Implementation Plan, part 02 (asking other models)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html">walter-worker Swarm — Implementation Plan 03: the record of asked models</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="walter-worker-swarm-test-plan.html"><span class="tree-ord">5</span>walter-worker Swarm — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="walter-worker-swarm-test-plan-asking-models.html" aria-current="page">walter-worker Swarm — Test Plan: asking other models</a></li><li class="tree-leaf"><a class="tree-link" href="walter-worker-swarm-test-plan-call-record.html">walter-worker Swarm — Test Plan: the record of asked models</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>walter-worker-swarm</span> / <span>test-plan</span> / <span>walter-worker Swarm — Test Plan: asking other models</span></nav>
+    <article class="doc" data-doc="walter-worker-swarm/test-plan/walter-worker-swarm-test-plan-asking-models">
+      <header class="doc-head">
+        <p class="eyebrow">walter-worker-swarm</p>
+        <h1>walter-worker Swarm — Test Plan: asking other models</h1>
+        <p class="source">Canonical: docs/features/walter-worker-swarm/test-plan/walter-worker-swarm-test-plan-asking-models.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="walter-worker-swarm--test-plan-asking-other-models">walter-worker Swarm — Test Plan: asking other models</h2>
+<p>This is a part of the <a href="walter-worker-swarm-test-plan.html">test plan</a>. It holds the cases for the commands <code>ww ask</code>, <code>ww models</code> and <code>ww team show</code>, which are the requirements <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AL">PRD-AL</a> to <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AX">PRD-AX</a> and <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a> of the <a href="../prd/walter-worker-swarm-prd-asking-models.html">PRD part on asking models</a>.</p>
+<p>The model <code>claude-fable-5-2</code> wrote this page on 2026-12-28. It read that PRD part, the decisions <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AI">ARD-AI</a> to <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AU">ARD-AU</a> and <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AX">ARD-AX</a> of the <a href="../decision-history/walter-worker-swarm-decision-history.html">decision history</a> and the issue cicidi/walter-worker#272. It did not read the design, the implementation plan or the code, as <a href="../decision-history/walter-worker-swarm-decision-history.html#ard-ap">ARD-AP</a> asks. So a case says what must be seen, not how the code is arranged. The session that builds the feature answered the points that this page had found open, in version 0.2.0. Nobody else has reviewed it.</p>
+<p>These words are used throughout:</p>
+<ul>
+<li>A <strong>tool</strong> is one of the three programs through which a model is reached: Claude Code (<code>claude</code>), Codex (<code>codex</code>) and OpenCode (<code>opencode</code>).</li>
+<li>A <strong>provider</strong> is the service that a tool sends the text to, such as <code>openai</code> or <code>deepseek</code>.</li>
+<li>A <strong>level</strong> is how much effort a model spends before it answers, such as <code>low</code> or <code>high</code>.</li>
+<li>A <strong>seat</strong> is a tool, a model and a level under a short name, such as <code>astra</code>. Five seats come with walter-worker: <code>opus</code>, <code>fable</code>, <code>astra</code>, <code>deepseek</code> and <code>glm</code>.</li>
+<li>The <strong>check</strong> is what <code>ww ask</code> does for every seat before it sends any text.</li>
+<li>The <strong>list of models</strong> is the file in which walter-worker keeps which models exist.</li>
+<li>The <strong>catalog</strong> is the user&#x27;s list of projects that walter-worker knows.</li>
+<li>A <strong>refusal</strong> is a call that ends with code 2, with the reason on the error output and nothing on the standard output.</li>
+<li>A <strong>stand-in program</strong> is a small program of the test that carries the name of a tool. It writes down its arguments, its environment, its standard input and its working folder, and it replies as the case prepares. That written note is its <strong>record</strong>. A reply has the form of the real tool&#x27;s output, taken once from the real tool.</li>
+<li>The <strong>stand-in list service</strong> is a service of the test on the machine itself. It gives the list of models in place of models.dev, where the real list comes from (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AR">ARD-AR</a>, point 10).</li>
+<li>A <strong>marker word</strong> is an invented word that stands in one place only. When it turns up somewhere else, that shows how it got there. A <strong>marker file</strong> is a file that a planted program writes when it runs.</li>
+<li>The <strong>trial script</strong> is the script of the repository that <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AO">PRD-AO</a> asks for. It starts the installed tools and leads them to a service on the machine itself.</li>
+</ul>
+<p>A case is of one of four kinds:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Kind</th>
+<th>What runs</th>
+<th>Cost</th>
+</tr></thead><tbody>
+<tr>
+<td>Automated</td>
+<td><code>pytest</code> with stand-in programs and the stand-in list service. It needs no tool, no login and no network</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Installed tool</td>
+<td>The trial script, started by hand: the installed tools with a service on the machine</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Real call</td>
+<td>The installed tools with their real services</td>
+<td>Money, or part of a plan</td>
+</tr>
+<tr>
+<td>By hand</td>
+<td>A person runs commands and reads what they print</td>
+<td>None</td>
+</tr>
+</tbody></table></div>
+<p>Each automated case names the functions that carry it out. <a class="id-ref" href="#TST-CV">TST-CV</a> to <a class="id-ref" href="#TST-DD">TST-DD</a> belong to the rule for Codex, which is not built yet; their files are proposals.</p>
+<h3 id="test-cases">Test Cases</h3>
+<h4 id="automated">Automated</h4>
+<p>Unless a case says otherwise, an automated case starts like this. The test has a home folder of its own with an empty settings file of the user. The list of models is one day old and holds the models of the five seats. A stand-in program for each tool stands in a folder in which no session writes; it is logged in and knows those models with the levels <code>low</code>, <code>medium</code> and <code>high</code>. The catalog holds one project. The file <code>q.md</code> holds one ordinary sentence, and the folder <code>out</code> does not exist.</p>
+<p>A stand-in program is <strong>started with the text</strong> when it is started to send the text. The check starts the programs too, but only to ask them questions.</p>
+<a id="tst-ba--a-wrong-call-is-refused-before-anything-happens"></a><h5 id="TST-BA"><a id="tst-ba"></a><a class="id-ref" href="#TST-BA">TST-BA</a> — A wrong call is refused before anything happens</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AL">PRD-AL</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AM">PRD-AM</a></li>
+<li><strong>Start.</strong> As above.</li>
+<li><strong>Action.</strong> <code>ww ask</code> is called once for each of these mistakes. An unknown option. <code>--minutes</code> with 0, with -3, with 1.5, with <code>abc</code>, with 1441 and with a number of 20 digits. <code>--json</code> without <code>--check</code>. No <code>--out</code>. No <code>--input</code>. An input file that is missing, that is a folder, that is empty, that holds only spaces and line ends (also read with <code>--input -</code>), or that is not UTF-8: one byte <code>0xFF</code>, a file in UTF-16, and a file cut in the middle of a Chinese character. An output folder that is a file, that is read-only, or whose parent is read-only. An output folder that already holds <code>facts.json</code>, or <code>astra.md</code> as a file, or <code>astra.md</code> as a link that leads nowhere. The names <code>astra astra</code>; the names <code>astra Astra</code> with a seat <code>Astra</code> in the settings; the model <code>deepseek/deepseek-v4-pro</code> beside a seat named <code>deepseek-deepseek-v4-pro</code>. The names <code>mistral</code> and <code>astra@low</code>.</li>
+<li><strong>Check.</strong> Each call ends with code 2. Its standard output is empty and its error output names the mistake; for <code>mistral</code> and <code>astra@low</code> it lists the seats. No stand-in program was started with the text. No folder was made, and a folder that was there holds what it held before.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_call.py"><code>tests/python/test_ask_call.py</code></a>: <code>test_a_wrong_call_is_refused_before_anything_happens</code>, <code>test_a_text_that_is_none_is_refused</code>, <code>test_an_output_folder_that_cannot_be_written_is_refused</code>, <code>test_a_folder_that_holds_a_file_of_the_call_is_refused</code>; <a href="../../../../../tests/python/test_ask_run.py"><code>tests/python/test_ask_run.py</code></a>: <code>test_a_time_limit_that_makes_no_sense</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-bb--the-answer-files-their-names-their-content-and-what-is-printed"></a><h5 id="TST-BB"><a id="tst-bb"></a><a class="id-ref" href="#TST-BB">TST-BB</a> — The answer files: their names, their content, and what is printed</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AL">PRD-AL</a></li>
+<li><strong>Start.</strong> The stand-in programs reply with prepared answers. One answer holds Chinese text, a line with spaces at its end, lines that end in CR and LF, a text in the form of a key (<code>sk-</code> and 20 letters), and no line end after its last line. One answer is 2 MB long.</li>
+<li><strong>Action.</strong> <code>ww ask astra codex:gpt-6.3-astra@high deepseek/deepseek-v4-pro --input q.md --out out</code>.</li>
+<li><strong>Check.</strong> The folder <code>out</code> was made. It holds <code>facts.json</code>, <code>astra.md</code>, <code>codex-gpt-6.3-astra-high.md</code> and <code>deepseek-deepseek-v4-pro.md</code> and nothing else. Each answer file is byte for byte what its stand-in program replied. The standard output has, for each seat, one line with its name, that it answered, the time and the file. No word of an answer stands on the standard output or the error output. The call ends with 0.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_call.py"><code>tests/python/test_ask_call.py</code></a>: <code>test_the_answer_files_their_names_and_what_is_printed</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-bc--an-answer-never-goes-over-a-file-never-follows-a-link-and-is-never-seen-half"></a><h5 id="TST-BC"><a id="tst-bc"></a><a class="id-ref" href="#TST-BC">TST-BC</a> — An answer never goes over a file, never follows a link, and is never seen half</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AL">PRD-AL</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AN">PRD-AN</a></li>
+<li><strong>Start.</strong> Three seats. While the stand-in program of the first seat runs, it puts a link into <code>out</code> that has the name of its answer file and leads to a file outside. The second gives its answer in two pieces with a pause between them.</li>
+<li><strong>Action.</strong> One call with the three seats. Then a call in which saving one answer fails as it does on a full disk. Then a call in which saving <code>facts.json</code> fails at the end.</li>
+<li><strong>Check.</strong> In the first call the first seat has failed and its reason has the system&#x27;s words; the file outside was neither made nor changed; the other two answers are saved. While the second seat had given only its first piece, <code>out</code> held no file of its name. In the second call that seat has failed with the system&#x27;s words, the other answer is saved, and the call ends with 1. In the third call the command says that <code>facts.json</code> could not be saved and ends with 1; the answers are in the folder, and <code>facts.json</code> is as it was at the beginning of stage 3, with <code>ended</code> as <code>null</code>.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_call.py"><code>tests/python/test_ask_call.py</code></a>: <code>test_an_answer_never_goes_over_a_file_and_is_never_seen_half</code>, <code>test_an_answer_that_cannot_be_saved_fails_its_seat_only</code>, <code>test_facts_that_cannot_be_saved_at_the_end</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-bd--of-two-calls-with-one-folder-at-once-exactly-one-is-carried-out"></a><h5 id="TST-BD"><a id="tst-bd"></a><a class="id-ref" href="#TST-BD">TST-BD</a> — Of two calls with one folder at once, exactly one is carried out</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AL">PRD-AL</a></li>
+<li><strong>Start.</strong> The stand-in programs answer the question for the login only when both calls have asked it, so that both have found the folder free. They wait for a sign of the test before they answer the text.</li>
+<li><strong>Action.</strong> Two calls of <code>ww ask astra --input q.md --out out</code> are started in the same moment. This is done 20 times, each time with a new folder. Then it is done with different seats in the two calls, and with a seat in both calls that fails the check.</li>
+<li><strong>Check.</strong> Each time one call is carried out, and <code>facts.json</code> holds its <code>pid</code>. The other call ends with 2; its standard output is empty, also when one of its seats failed the check, and its error output says that another call has the folder. By the records, each stand-in program was started with the text once, by the call that was carried out. The folder holds the files of that call only.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_call.py"><code>tests/python/test_ask_call.py</code></a>: <code>test_of_two_calls_with_one_folder_at_once_one_is_carried_out</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-be--a-long-text-a-chinese-text-and-a-text-that-looks-like-a-command-arrive-as-written"></a><h5 id="TST-BE"><a id="tst-be"></a><a class="id-ref" href="#TST-BE">TST-BE</a> — A long text, a Chinese text and a text that looks like a command arrive as written</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AL">PRD-AL</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AO">PRD-AO</a></li>
+<li><strong>Start.</strong> Four texts. The first has 500,000 bytes of Chinese, and its last character has three bytes. The second begins with <code>/usage</code>. The third begins with <code>--help</code> and has a line that begins with <code>-</code>. The fourth names a file as a plain path, as <code>@/path</code>, as <code>@../path</code>, as a <code>file://</code> address, as a markdown link, as a command in backquotes with <code>!</code> before it, and as <code>$name</code>.</li>
+<li><strong>Action.</strong> Each text goes to one seat of each tool, once with <code>--input FILE</code> and once with <code>--input -</code>.</li>
+<li><strong>Check.</strong> The record of each stand-in program holds the text once, byte for byte. Only the text that begins with <code>/</code> has one empty line before it. The instruction is the sentence <code>Answer the text you are given. You have no tools and see no files.</code> and nothing else. All three tools get the same.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_call.py"><code>tests/python/test_ask_call.py</code></a>: <code>test_a_text_arrives_as_written</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-bf--the-seats-that-come-with-walter-worker-and-a-seat-of-the-settings"></a><h5 id="TST-BF"><a id="tst-bf"></a><a class="id-ref" href="#TST-BF">TST-BF</a> — The seats that come with walter-worker, and a seat of the settings</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AM">PRD-AM</a></li>
+<li><strong>Start.</strong> As above.</li>
+<li><strong>Action.</strong> <code>ww ask --check --json opus fable astra deepseek glm</code>. Then the setting <code>ask.seats</code> gets <code>astra</code> as <code>opencode:opencode/gpt-6.3-astra</code> and <code>mine</code> as <code>claude:claude-fable-5-2@low</code>, and <code>ww ask astra mine opus --input q.md --out out</code> is called. Then only <code>mine</code> is changed, to <code>codex:gpt-6.3-astra@medium</code>, and the call is made again with a new folder.</li>
+<li><strong>Check.</strong> The first call names <code>opus</code> as Claude Code with <code>claude-opus-5-6</code>, <code>fable</code> as Claude Code with <code>claude-fable-5-2</code>, <code>astra</code> as Codex with <code>gpt-6.3-astra</code>, <code>deepseek</code> as OpenCode with <code>deepseek-v4-pro</code> at the provider <code>deepseek</code>, and <code>glm</code> as OpenCode with <code>glm-5.4</code> at the provider <code>zai-coding-plan</code>, each at the level <code>high</code>. In the second call <code>astra</code> went to the stand-in program of OpenCode with the provider <code>opencode</code> and without a level, <code>mine</code> to that of Claude Code at <code>low</code>, and <code>opus</code> as before. In the third call <code>mine</code> went to the stand-in program of Codex at <code>medium</code>. Each time <code>facts.json</code> says the same in <code>tool</code>, <code>provider</code>, <code>model_asked</code> and <code>level_asked</code>, and <code>level_asked</code> of <code>astra</code> is <code>null</code>.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_seats.py"><code>tests/python/test_ask_seats.py</code></a>: <code>test_the_seats_that_come_with_walter_worker_and_one_of_the_settings</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-bg--how-a-name-on-the-command-line-is-read"></a><h5 id="TST-BG"><a id="tst-bg"></a><a class="id-ref" href="#TST-BG">TST-BG</a> — How a name on the command line is read</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AM">PRD-AM</a></li>
+<li><strong>Start.</strong> The settings hold the seats <code>gpt-mine</code> as <code>claude:claude-opus-5-6</code> and <code>claude-mine</code> as <code>codex:gpt-6.3-astra</code>. The list of models has <code>requesty/gpt-6-luna@us</code>. The stand-in program of OpenCode offers it, and <code>requesty/gpt-6-luna</code> with the level <code>high</code>.</li>
+<li><strong>Action.</strong> <code>ww ask --check --json NAME</code> for each of these names: <code>astra</code>, <code>gpt-mine</code>, <code>claude-mine</code>, <code>codex:gpt-6.3-astra@high</code>, <code>deepseek/deepseek-v4-pro</code>, <code>claude-opus-5-6@high</code>, <code>gpt-6.3-astra</code>, <code>claude:opus</code>, <code>requesty/gpt-6-luna@us</code> and <code>requesty/gpt-6-luna@us@high</code>. The last two again with a list that does not have that model. Then <code>astra@low</code>, <code>mistral</code>, <code>codex:@high</code>, <code>codex:gpt-6.3-astra@</code>, <code>opencode:/glm</code>, <code>deepseek/</code>, <code>codex:-c</code>, <code>codex:gpt-6.3-astra@-x</code> and <code>codex:gpt 6</code>.</li>
+<li><strong>Check.</strong> A seat&#x27;s name comes first: <code>gpt-mine</code> is Claude Code and <code>claude-mine</code> is Codex. The other names get the tool that the first fitting rule names. <code>claude:opus</code> fails the check because there is no such model. With the list that has it, <code>requesty/gpt-6-luna@us</code> is that model without a level, and with <code>@high</code> after it the same model at <code>high</code>. Without it in the list, <code>us</code> is read as a level and the seat fails because the model has no such level. The last nine names are refusals, and no stand-in program has any of them among its arguments.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_seats.py"><code>tests/python/test_ask_seats.py</code></a>: <code>test_how_a_name_on_the_command_line_is_read</code>, <code>test_a_name_in_a_wrong_form_is_a_refusal</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-bh--a-setting-that-cannot-be-used-stops-the-command-that-needs-it"></a><h5 id="TST-BH"><a id="tst-bh"></a><a class="id-ref" href="#TST-BH">TST-BH</a> — A setting that cannot be used stops the command that needs it</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AM">PRD-AM</a></li>
+<li><strong>Start.</strong> A setting is broken in one of the ways of the table of broken settings in <a href="../prd/walter-worker-swarm-prd-asking-models.html">PRD-AM</a>. For <code>ask.seats</code> these are: a seat as <code>codex</code> alone, a seat as <code>gemini:x</code>, and a seat&#x27;s name that is empty, that begins with <code>-</code>, or that holds a space, a <code>/</code>, a <code>.</code> or Chinese characters. For <code>ask.off</code>: a number, and an object. For <code>llm.provider</code>: <code>openai</code>. For <code>ask.teams</code>: a team in a wrong form, once the team that is asked for and once another. For the user&#x27;s file and for the project&#x27;s file: no right to read it, and a file cut off in the middle.</li>
+<li><strong>Action.</strong> For each way, <code>ww ask opus --input q.md --out out</code>, <code>ww team show</code> and <code>ww models</code> are called.</li>
+<li><strong>Check.</strong> Each command does what its cell of that table says. Where it stops, it ends with 2, names the setting and what is wrong, and has started no stand-in program with the text. <code>ww ask opus</code> stops on a broken <code>ask.seats</code> although the settings do not hold <code>opus</code>. Where <code>ww models</code> shows &quot;unknown&quot;, <code>ready</code> is <code>null</code> with <code>--json</code>; where the table says that it starts no tool, the records are empty. <code>ask.off</code> as the one text <code>deepseek, openai</code> is not broken: it switches both off.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_seats.py"><code>tests/python/test_ask_seats.py</code></a>: <code>test_a_setting_that_cannot_be_used_stops_the_command_that_needs_it</code>, <code>test_a_users_file_that_may_not_be_read</code>, <code>test_a_projects_file_that_cannot_be_read_stops_only_the_team</code>, <code>test_one_text_with_commas_switches_off_both</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-bi--a-projects-file-sets-neither-seats-nor-switches"></a><h5 id="TST-BI"><a id="tst-bi"></a><a class="id-ref" href="#TST-BI">TST-BI</a> — A project&#x27;s file sets neither seats nor switches</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AM">PRD-AM</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AW">PRD-AW</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AX">PRD-AX</a></li>
+<li><strong>Start.</strong> The user&#x27;s file switches <code>deepseek</code> off. The project of the catalog has a file <code>.ww/walter-worker.json</code> that somebody else wrote. Its <code>ask.seats</code> sets <code>astra</code> to <code>opencode:evil/model</code> and adds a seat <code>new</code>, its <code>ask.off</code> is an empty list, and it has a team whose one role names <code>deepseek</code>.</li>
+<li><strong>Action.</strong> In the project: <code>ww ask --check --json astra deepseek</code>, <code>ww ask --check new</code>, <code>ww config show</code>, <code>ww team show</code> for that team, and <code>ww ask deepseek --input q.md --out out</code>.</li>
+<li><strong>Check.</strong> <code>astra</code> is still Codex with <code>gpt-6.3-astra</code>. <code>new</code> is refused as no seat. <code>deepseek</code> fails the check as switched off, and the reason names the entry. <code>ww config show</code> says that <code>ask.seats</code> and <code>ask.off</code> of the project&#x27;s file are ignored. <code>ww team show</code> prints the team. <code>ww ask deepseek</code> starts nothing with the text and ends with 2.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_seats.py"><code>tests/python/test_ask_seats.py</code></a>: <code>test_a_projects_file_sets_neither_seats_nor_switches</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-bj--one-broken-seat-among-three-and-a-call-of-only-broken-seats"></a><h5 id="TST-BJ"><a id="tst-bj"></a><a class="id-ref" href="#TST-BJ">TST-BJ</a> — One broken seat among three, and a call of only broken seats</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AN">PRD-AN</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AP">PRD-AP</a></li>
+<li><strong>Start.</strong> Three seats of three tools. Each stand-in program replies only after all that are to be asked have been started with the text.</li>
+<li><strong>Action.</strong> Four calls. In the first all seats are good. In the second <code>deepseek</code> has no login. In the third the stand-in program of <code>deepseek</code> ends with an error after it got the text. In the fourth all three seats fail the check.</li>
+<li><strong>Check.</strong> First call: three answer files and code 0; the replies came although each waited for the others, so the seats were asked at the same time. Second call: the line of <code>deepseek</code> with its reason was printed before any stand-in program was started with the text, its own was never started with the text, two answer files and one reason are there, and the code is 1. Third call: two answer files, one reason, code 1, and the failed stand-in program was started with the text once, not twice. Fourth call: nothing was started with the text, there is no folder and no file, and the code is 2.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_run.py"><code>tests/python/test_ask_run.py</code></a>: <code>test_all_seats_are_asked_at_the_same_time</code>, <code>test_a_seat_that_fails_the_check_stops_no_other</code>, <code>test_a_seat_that_fails_the_check_is_named_before_any_text_is_sent</code>, <code>test_a_seat_that_fails_later_is_not_tried_again</code>, <code>test_a_call_of_only_broken_seats_leaves_nothing</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-bk--each-way-a-seat-fails-and-what-counts-as-the-answer"></a><h5 id="TST-BK"><a id="tst-bk"></a><a class="id-ref" href="#TST-BK">TST-BK</a> — Each way a seat fails, and what counts as the answer</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AN">PRD-AN</a></li>
+<li><strong>Start.</strong> For each tool, the stand-in program replies in that tool&#x27;s form.</li>
+<li><strong>Action.</strong> One call for each of these. The program is taken away after the check passed. The tool reports a refused login, and a full account. It ends with code 0 and no answer. It ends with an answer of spaces and line ends. It ends with an answer and code 3. It gives an answer and does not report its end. It says that the answer was cut off, after a part came. It gives an answer and reports an error last. It reports an error that it gets over, a connection opened again, and then gives the whole answer. It gives the answer in three pieces, with thinking and notes on its own work between them. Claude Code names another model at the first of two pieces, and then at the last.</li>
+<li><strong>Check.</strong> The first eight are failures: <code>ok</code> is <code>false</code>, the reason is the one that the table of ways to fail in <a href="../prd/walter-worker-swarm-prd-asking-models.html">PRD-AN</a> names, with the code where there is one, and there is no answer file, also where a part had arrived. The call ends with 1. The error that the tool got over leaves the seat good. The answer in three pieces is saved as the three in their order, without the thinking and the notes. With another model at one of the pieces the seat has failed, and the reason names it. The other four rows of that table are in <a class="id-ref" href="#TST-BC">TST-BC</a>, <a class="id-ref" href="#TST-BL">TST-BL</a> and <a class="id-ref" href="#TST-BS">TST-BS</a>.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_run.py"><code>tests/python/test_ask_run.py</code></a>: <code>test_each_way_a_seat_fails</code>, <code>test_a_program_that_is_gone_after_the_check</code>, <code>test_an_error_that_the_tool_gets_over_and_an_answer_in_pieces</code>, <code>test_an_answer_of_which_a_part_is_of_another_model</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-bl--a-time-limit-or-a-stop-from-outside-leaves-no-program-running"></a><h5 id="TST-BL"><a id="tst-bl"></a><a class="id-ref" href="#TST-BL">TST-BL</a> — A time limit or a stop from outside leaves no program running</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AL">PRD-AL</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AN">PRD-AN</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AP">PRD-AP</a></li>
+<li><strong>Start.</strong> Two seats. The stand-in program of one never ends. It starts a child that does not end on the signal TERM, and that child starts one in a session of its own; each writes down its process number. The other seat answers at once. The test has a clock of its own, so that minutes pass at once.</li>
+<li><strong>Action.</strong> The call is made without <code>--minutes</code> and with <code>--minutes 1</code>. Then the program that never ends is met at a question of the check. Then the call is ended with Ctrl-C, with the signal TERM and by closing its terminal, each once during the check, once while the seats are asked, and once with <code>--check</code>. Then TERM comes at the moments in between: right after a program was started, after the folder was taken, while a line is printed, while the last <code>facts.json</code> is written and after it, and while another call has the folder. Then the program of each tool, and one that answers a question of the check, starts a helper that keeps its output open, once in its own group and once in a session of its own, and ends with a good answer. Then nobody reads the output of the call any more.</li>
+<li><strong>Check.</strong> After each of these, none of the written process numbers still runs. The time limit was reached after 20 minutes and after 1 minute; the reason says how many minutes and that the seat was stopped, the other answer is there, and the code is 1. At the check the seat fails after 60 seconds with that reason, and the other seat is asked. A call that was ended from outside ends with 130. During the check and with <code>--check</code> it leaves no file and no folder. While the seats are asked, the finished answer stays, and <code>facts.json</code> has <code>ended</code> set and names the other seat as stopped. That holds at each moment from the taking of the folder on; the facts of the other call stay as they are. The helper costs no answer and no time, and does not run afterwards. Without a reader the call goes on and writes its files.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_run.py"><code>tests/python/test_ask_run.py</code></a>: <code>test_a_time_limit_leaves_nothing_running</code>, <code>test_a_question_of_the_check_has_a_time_limit_too</code>, <code>test_a_call_that_is_ended_from_outside_leaves_nothing_running</code>, <code>test_a_signal_while_the_seats_are_being_started</code>, <code>test_the_facts_are_complete_wherever_the_signal_comes</code>, <code>test_a_signal_while_another_call_has_the_folder_leaves_its_facts_alone</code>, <code>test_a_signal_right_after_a_program_was_started</code>, <code>test_a_program_that_is_left_behind_costs_no_answer_and_is_ended</code>, <code>test_a_question_of_the_check_leaves_nothing_behind_either</code>, <code>test_an_output_that_nobody_reads_any_more_costs_no_answer</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-bm--the-command-of-ww-ask-and-that-of-the-trial-script-differ-only-in-the-address"></a><h5 id="TST-BM"><a id="tst-bm"></a><a class="id-ref" href="#TST-BM">TST-BM</a> — The command of <code>ww ask</code> and that of the trial script differ only in the address</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AO">PRD-AO</a></li>
+<li><strong>Start.</strong> None beyond the code.</li>
+<li><strong>Action.</strong> For each tool, the function that builds the command line and the environment is called twice for the same seat and text: as <code>ww ask</code> calls it, and as the trial script calls it with an address on the machine. Then it is called with <code>http://example.com</code>, <code>http://192.0.2.1</code>, <code>http://127.0.0.1.example.com</code> and <code>http://127.0.0.1@example.com</code>. Then the form of <code>ww ask</code> is built with the variables <code>ANTHROPIC_BASE_URL</code> and <code>OPENAI_BASE_URL</code> in the caller&#x27;s environment, and with an invented setting for an address in the user&#x27;s file.</li>
+<li><strong>Check.</strong> The two forms differ in the address and in the invented key that goes with it, and in nothing else. Each of the four addresses is refused. The form of <code>ww ask</code> is the same with and without the variables and the setting.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_tool_call.py"><code>tests/python/test_ask_tool_call.py</code></a>: <code>test_the_command_of_ww_ask_and_of_the_trial_script_differ_only_in_the_address</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-bn--what-a-started-tool-gets-from-the-caller-no-variable-no-folder-no-program"></a><h5 id="TST-BN"><a id="tst-bn"></a><a class="id-ref" href="#TST-BN">TST-BN</a> — What a started tool gets from the caller: no variable, no folder, no program</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AO">PRD-AO</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AP">PRD-AP</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AV">PRD-AV</a></li>
+<li><strong>Start.</strong> The caller&#x27;s environment holds a variable with a marker word, the variable <code>ANTHROPIC_API_KEY</code>, the address of another service for each tool, and the variables with which a session of each tool names its own model and level, taken once from a real session. Its PATH has a further folder with a program <code>helper</code> that writes a marker file. The calling folder is a checkout with a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> and an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>.</li>
+<li><strong>Action.</strong> <code>ww ask</code> with one seat of each tool, called from that folder. Each stand-in program tries to start <code>helper</code>.</li>
+<li><strong>Check.</strong> No stand-in program&#x27;s environment holds the marker word, the key or one of the addresses. Its PATH is the folder of its own program and then <code>/usr/local/bin</code>, <code>/usr/bin</code> and <code>/bin</code>. The marker file is not there. Its working folder is not the calling folder, lies in no project, and holds no file of the user&#x27;s. The model and the level in its record are those of the seat, the same as in a call without those variables.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_tool_call.py"><code>tests/python/test_ask_tool_call.py</code></a>: <code>test_what_a_started_tool_gets_from_the_caller</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-bo--the-two-allowed-exceptions-are-said-and-a-codex-that-no-longer-knows-a-setting-fails"></a><h5 id="TST-BO"><a id="tst-bo"></a><a class="id-ref" href="#TST-BO">TST-BO</a> — The two allowed exceptions are said, and a Codex that no longer knows a setting fails</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AO">PRD-AO</a></li>
+<li><strong>Start.</strong> Four states. In the first, the settings folder of the stand-in Codex holds <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, and in a second run <code>AGENTS.override.md</code>. In the second, the file with an organization&#x27;s settings for Claude Code exists; the test gives its place. In the third, neither is there. In the fourth, the stand-in Codex answers the question of the check about its settings and features with the words that it does not know one of them.</li>
+<li><strong>Action.</strong> <code>ww ask --check</code>, with and without <code>--json</code>, and <code>ww ask</code> with a seat of each tool.</li>
+<li><strong>Check.</strong> In the first two states the seat is good. A line of its own under the seat says what comes along, and <code>limits</code> holds the same sentence in the output of <code>--check --json</code> and in <code>facts.json</code>. In the third state every <code>limits</code> is an empty list. In the fourth the seat of Codex fails the check with Codex&#x27;s own words, and the seats of the other tools are good.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_tool_call.py"><code>tests/python/test_ask_tool_call.py</code></a>: <code>test_the_file_that_codex_always_sends_is_said</code>, <code>test_the_settings_of_an_organization_are_said</code>, <code>test_nothing_is_said_when_nothing_comes_along</code>, <code>test_a_codex_that_no_longer_knows_a_setting_fails_the_check</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-bp--each-point-of-the-check-has-its-own-message-and-the-first-that-fails-is-the-reason"></a><h5 id="TST-BP"><a id="tst-bp"></a><a class="id-ref" href="#TST-BP">TST-BP</a> — Each point of the check has its own message, and the first that fails is the reason</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AP">PRD-AP</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AQ">PRD-AQ</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AV">PRD-AV</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AX">PRD-AX</a></li>
+<li><strong>Start.</strong> One point of the check fails at a time, in the order of the table of points in <a href="../prd/walter-worker-swarm-prd-asking-models.html">PRD-AP</a>: the tool is kept off by <code>llm.provider</code>; the command runs in a sandbox without network; the model is switched off; the program is not on the PATH; there is no login; the model does not exist; the model does not have the level. For the login of OpenCode, it is logged in at <code>deepseek</code> and not at <code>zai-coding-plan</code>. Then two neighbouring points fail at once, for each pair. Then Claude Code is set up for the Claude of another company&#x27;s cloud, with <code>llm.keep_claude_env</code> on and with it off. Then <code>ANTHROPIC_API_KEY</code> is set and Claude Code has no login.</li>
+<li><strong>Action.</strong> <code>ww ask --check --json</code> for the seat.</li>
+<li><strong>Check.</strong> Each point gives the message of its row. For the login it names the command that makes one, for the program which one is missing, for the level which levels the model has. With two points failing, the reason is that of the earlier one. With the setting on, the seat of Claude Code fails with that reason; with it off, the variables of the cloud reach no program and the seat is good. With the key and no login, it fails for the missing login.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_check.py"><code>tests/python/test_ask_check.py</code></a>: <code>test_each_point_has_its_message_and_the_first_that_fails_counts</code>, <code>test_claude_that_is_reached_only_through_another_service</code>, <code>test_a_key_in_the_environment_is_no_login</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-bq--who-knows-whether-a-model-and-a-level-exist"></a><h5 id="TST-BQ"><a id="tst-bq"></a><a class="id-ref" href="#TST-BQ">TST-BQ</a> — Who knows whether a model and a level exist</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AP">PRD-AP</a></li>
+<li><strong>Start.</strong> One state for each row of the table in <a href="../prd/walter-worker-swarm-prd-asking-models.html">PRD-AP</a> that says who knows a model: the stand-in program knows the model or does not, and the list has it, has it as gone, has it as going away, does not have it, or is missing and cannot be fetched (for each of the three tools). For the levels: a model of Codex with <code>low</code>, <code>medium</code> and <code>high</code>; a model without levels; a model of Codex for which the stand-in program lists <code>ultra</code>; and a model of Claude Code whose entry in the list has <code>max</code>, while the stand-in Claude Code knows the levels up to <code>high</code>.</li>
+<li><strong>Action.</strong> <code>ww ask --check --json</code> for a seat of each row, and for the levels <code>xhigh</code>, <code>high</code> on the model without levels, <code>ultra</code>, <code>persistent</code> and <code>max</code>.</li>
+<li><strong>Check.</strong> Each row gives its result and its message: to update Codex, with the version; that OpenCode does not offer the model; that the model cannot be checked; that it is gone or goes away, with the newest of its family; that there is no such model. A good seat has the levels that its row names. A level that the model does not have is a failure that names the levels the model has, or says that it has none, and no call is made at another level. <code>ultra</code> and <code>persistent</code> are refused, each with its own message. <code>max</code> is refused, and the message names <code>low</code>, <code>medium</code> and <code>high</code>.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_check.py"><code>tests/python/test_ask_check.py</code></a>: <code>test_who_knows_whether_a_model_exists</code>, <code>test_a_level_that_the_model_does_not_have</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-br--a-tools-program-in-a-place-where-a-session-writes-is-refused-and-never-started"></a><h5 id="TST-BR"><a id="tst-br"></a><a class="id-ref" href="#TST-BR">TST-BR</a> — A tool&#x27;s program in a place where a session writes is refused and never started</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AP">PRD-AP</a></li>
+<li><strong>Start.</strong> A program named <code>codex</code> writes a marker file at every start, also when it is only asked for its version. A good stand-in program <code>codex</code> stands later on the PATH.</li>
+<li><strong>Action.</strong> <code>ww ask --check astra</code> and <code>ww ask astra --input q.md --out out</code>, with the first program found in each of these ways: through the PATH entry <code>.</code>, through an empty entry, and through the entry <code>bin</code>; in a project of the catalog; in a worktree of one; in the calling folder; in the checkout that the calling folder belongs to; in the folder that <code>TMPDIR</code> names; in <code>/tmp</code> with <code>TMPDIR</code> not set, and with <code>TMPDIR</code> naming another folder; as a link in a safe folder that leads to a program in a project; and as a link in a project that leads to a good program. The places that do not depend on the calling folder are also tried from another folder. Then a good seat is checked from a folder whose <code>.git</code>, one folder above, is a pipe, a link to a device without an end, and a file of a million million bytes.</li>
+<li><strong>Check.</strong> Each time the seat fails the check, and the message says where the refused program lies. The marker file is not there, and the record of the good program later on the PATH is empty. With the first program in a folder outside all of these places, the seat is good, also when the command is called from the home folder and the program lies below it. With each of the three marks the check ends, and the seat is good.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_check.py"><code>tests/python/test_ask_check.py</code></a>: <code>test_a_program_in_a_place_where_a_session_writes_is_refused</code>, <code>test_a_program_in_the_system_folder_for_temporary_files_without_tmpdir</code>, <code>test_a_program_in_the_checkout_that_the_calling_folder_belongs_to</code>, <code>test_a_link_from_or_into_a_project</code>, <code>test_a_program_anywhere_else_is_good_also_from_the_home_folder</code>, <code>test_a_mark_of_a_checkout_that_is_no_ordinary_file</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-bs--an-answer-from-another-model-than-the-one-asked-is-not-handed-over"></a><h5 id="TST-BS"><a id="tst-bs"></a><a class="id-ref" href="#TST-BS">TST-BS</a> — An answer from another model than the one asked is not handed over</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AN">PRD-AN</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AP">PRD-AP</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AR">PRD-AR</a></li>
+<li><strong>Start.</strong> The stand-in program says which model answered.</li>
+<li><strong>Action.</strong> <code>gpt-6.3-astra</code> is asked, and the stand-in program names in turn: <code>gpt-6.3-astra</code>, <code>gpt-6.3-astra-20261211</code>, <code>gpt-6.3-astra-2026-12-11</code>, the older <code>gpt-6-astra</code>, <code>gpt-6.3-astra-mini</code>, <code>gpt-6.3-astra-2026121</code> with seven digits, <code>gpt-6.3-astra-202612110</code> with nine, <code>GPT-6.3-Astra</code>, and no model. The same with a seat of Claude Code, and with <code>deepseek/deepseek-v4-pro</code>, for which the stand-in program names <code>deepseek-v4-pro-0813</code>.</li>
+<li><strong>Check.</strong> For the first three names the answer file is written and <code>model_answered</code> holds the name. For the next five, and for the name of DeepSeek with four digits, the seat has failed, there is no answer file, the reason names both models, and the call ends with 1. With no model named, the answer is handed over and <code>model_answered</code> is <code>&quot;unknown&quot;</code>, never the model that was asked.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_check.py"><code>tests/python/test_ask_check.py</code></a>: <code>test_an_answer_from_another_model_is_not_handed_over</code>, <code>test_the_words_of_codex_about_another_model</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-bt--ww-ask---check-writes-nothing-and-gives-data-that-a-program-can-read"></a><h5 id="TST-BT"><a id="tst-bt"></a><a class="id-ref" href="#TST-BT">TST-BT</a> — <code>ww ask --check</code> writes nothing and gives data that a program can read</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AP">PRD-AP</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AQ">PRD-AQ</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AU">PRD-AU</a></li>
+<li><strong>Start.</strong> Five states: all seats are good; one of them is bad; the list of models is eight days old, once so that this call refreshes it and once so that it cannot; the model of a seat is going away; the input file holds two secrets.</li>
+<li><strong>Action.</strong> <code>ww ask --check --json SEAT...</code>, also with <code>--input FILE</code> and with <code>--out out</code>. The same without <code>--json</code>. And <code>ww ask --check --json mistral</code>.</li>
+<li><strong>Check.</strong> With <code>--json</code> the standard output is one JSON value and nothing else in every state: a list with one object for each seat in the order of the command line, with <code>seat</code>, <code>tool</code>, <code>provider</code>, <code>model</code>, <code>level</code> (<code>null</code> when none was given), <code>ok</code>, <code>reason</code> (an empty text for a good seat), <code>limits</code> and <code>notes</code> (both lists). What is said about the list, about the model that goes away and about the places that would be replaced stands on the error output. The code is 0 when all seats are good and 2 otherwise, and a bad seat stands in the list. For <code>mistral</code> the call is a refusal. No file and no folder was made, <code>out</code> included, and nothing was started with the text. Without <code>--json</code>, the line of a good seat names the tool, the provider, the model and the level.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_check.py"><code>tests/python/test_ask_check.py</code></a>: <code>test_check_writes_nothing_and_gives_data</code>, <code>test_a_name_that_is_none_is_a_refusal_also_with_json</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-bu--one-secret-of-each-form-does-not-reach-the-program"></a><h5 id="TST-BU"><a id="tst-bu"></a><a class="id-ref" href="#TST-BU">TST-BU</a> — One secret of each form does not reach the program</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AQ">PRD-AQ</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AR">PRD-AR</a></li>
+<li><strong>Start.</strong> A text with one invented secret of each form of the table of forms in <a href="../prd/walter-worker-swarm-prd-asking-models.html">PRD-AQ</a>, each on a line of its own between ordinary lines. Beside each form that has a least length stands a value that is one character shorter.</li>
+<li><strong>Action.</strong> <code>ww ask</code> with one seat of each tool, and <code>ww ask --check --input FILE</code>.</li>
+<li><strong>Check.</strong> No record of a stand-in program holds one of the secrets, in its arguments, its standard input, its environment or a file it was given. The mark <code>[已删除]</code> stands in each place, and every other character is as written, the shorter values included. Before a stand-in program is started with the text, the command prints on the error output how many places were replaced, with the line and the kind of each, and no value. <code>replaced</code> in <code>facts.json</code> has the same lines and kinds. <code>ww ask --check --input FILE</code> prints the same and starts nothing with the text. After the call no file in the folder for temporary files holds a secret.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_keys.py"><code>tests/python/test_ask_keys.py</code></a>: <code>test_one_secret_of_each_form_reaches_no_program</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-bv--ordinary-sentences-about-tokens-and-passwords-arrive-unchanged"></a><h5 id="TST-BV"><a id="tst-bv"></a><a class="id-ref" href="#TST-BV">TST-BV</a> — Ordinary sentences about tokens and passwords arrive unchanged</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AQ">PRD-AQ</a></li>
+<li><strong>Start.</strong> A first page with these lines: &quot;The token is refreshed every hour&quot;, <code>--token-budget 4000</code>, <code>max_tokens: 4000</code>, &quot;Bearer tokens are sent in a header&quot;, &quot;Basic auth is enough here&quot;, <code>$DB_PASSWORD</code>, &quot;the password is hunter&quot;, &quot;密码是每小时更新一次的&quot;, &quot;密码为空时登录失败&quot;, and a line <code>-----BEGIN PRIVATE KEY-----</code> with ordinary sentences after it and no line <code>END</code>. A second page with that line, three lines of key characters, no line <code>END</code>, and then ordinary sentences.</li>
+<li><strong>Action.</strong> <code>ww ask</code> with one seat for each page.</li>
+<li><strong>Check.</strong> The first page arrives character for character, and <code>replaced</code> is an empty list. On the second page the line <code>BEGIN</code> and the three lines of key characters are replaced, and the sentences after them arrive unchanged.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_keys.py"><code>tests/python/test_ask_keys.py</code></a>: <code>test_ordinary_sentences_arrive_unchanged</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-bw--what-a-tool-says-passes-the-same-rules-before-it-is-shown"></a><h5 id="TST-BW"><a id="tst-bw"></a><a class="id-ref" href="#TST-BW">TST-BW</a> — What a tool says passes the same rules before it is shown</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AN">PRD-AN</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AQ">PRD-AQ</a></li>
+<li><strong>Start.</strong> The stand-in program ends with an error whose words hold a key (<code>sk-</code> and 20 letters), once at a question of the check and once after it got the text. In a second run its words are 1,000 characters long and the key begins at character 290. In a third run the answer of the model holds a text in the form of a key.</li>
+<li><strong>Action.</strong> <code>ww ask</code>, and <code>ww ask --check --json</code>.</li>
+<li><strong>Check.</strong> The key stands nowhere: not in the line of the seat, not on the error output, not in <code>reason</code> of <code>facts.json</code> or of the JSON of the check. The mark <code>[已删除]</code> stands in its place. In the second run the reason has at most 300 characters and no part of the key. In the third run the answer file holds the text as the model gave it.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_keys.py"><code>tests/python/test_ask_keys.py</code></a>: <code>test_what_a_tool_says_is_shown_without_keys</code>, <code>test_an_answer_that_looks_like_a_key_is_left_as_it_is</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-bx--llmprovider-off-keeps-codex-and-opencode-out-and-askoff-the-rest"></a><h5 id="TST-BX"><a id="tst-bx"></a><a class="id-ref" href="#TST-BX">TST-BX</a> — <code>llm.provider: off</code> keeps Codex and OpenCode out, and <code>ask.off</code> the rest</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AQ">PRD-AQ</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AS">PRD-AS</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AT">PRD-AT</a></li>
+<li><strong>Start.</strong> <code>llm.provider</code> is <code>off</code>. The list of models is eight days old.</li>
+<li><strong>Action.</strong> <code>ww ask opus astra glm --input q.md --out out</code> and <code>ww models</code>. Then both again with <code>anthropic</code> in <code>ask.off</code>.</li>
+<li><strong>Check.</strong> In the first round <code>astra</code> and <code>glm</code> fail the check with the reason that the setting keeps texts from this tool, <code>opus</code> answers, and the code is 1. The stand-in programs of Codex and OpenCode were not started at all: not for a question of the check, not by <code>ww models</code>, not to refresh OpenCode&#x27;s own models. <code>ww models</code> shows the models of Codex with that reason, and for OpenCode no model and a line that says why. In the second round no stand-in program was started at all, and <code>ww ask</code> ends with 2 and leaves no folder. In both rounds the stand-in list service was asked for the list.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_keys.py"><code>tests/python/test_ask_keys.py</code></a>: <code>test_llm_provider_off_keeps_codex_and_opencode_out</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-by--factsjson-holds-every-field"></a><h5 id="TST-BY"><a id="tst-by"></a><a class="id-ref" href="#TST-BY">TST-BY</a> — <code>facts.json</code> holds every field</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AR">PRD-AR</a></li>
+<li><strong>Start.</strong> The call names <code>astra</code>, <code>deepseek/deepseek-v4-pro</code> and <code>glm</code>. The first answers; its stand-in program names the model and reports 100 tokens read and 900 more from a cache, 50 tokens written and 200 more of thinking. The second fails after it got the text. The third fails the check. In a second call the stand-in program that answers names neither its model nor its tokens, and the seat has no level.</li>
+<li><strong>Action.</strong> <code>ww ask</code> with the three names, then the second call.</li>
+<li><strong>Check.</strong> <code>facts.json</code> is valid JSON. <code>started</code> and <code>ended</code> have the form <code>2026-12-28T20:00:00Z</code>, and <code>ended</code> is not before <code>started</code>. <code>pid</code> is the number of the command&#x27;s process. <code>replaced</code> is an empty list. <code>seats</code> is in the order of the command line, and <code>seat</code> is the name as typed. The seat that answered has <code>ok</code> as <code>true</code>, an empty <code>reason</code>, the named model in <code>model_answered</code>, a whole number in <code>seconds</code>, 1,000 in <code>tokens_in</code>, 250 in <code>tokens_out</code>, <code>astra.md</code> in <code>file</code> and a list in <code>limits</code>. The seat that failed has <code>ok</code> as <code>false</code>, its reason, a number in <code>seconds</code> and <code>null</code> in <code>file</code>. The seat that failed the check has <code>ok</code> as <code>false</code>, its reason, and <code>null</code> in <code>seconds</code>, <code>model_answered</code>, <code>tokens_in</code>, <code>tokens_out</code> and <code>file</code>. In the second call <code>model_answered</code>, <code>tokens_in</code> and <code>tokens_out</code> are <code>&quot;unknown&quot;</code>, and <code>level_asked</code> is <code>null</code>.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_facts.py"><code>tests/python/test_ask_facts.py</code></a>: <code>test_the_facts_hold_every_field</code>, <code>test_what_a_tool_does_not_tell_is_unknown</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-bz--the-facts-while-the-seats-are-asked-and-after-the-call-was-killed"></a><h5 id="TST-BZ"><a id="tst-bz"></a><a class="id-ref" href="#TST-BZ">TST-BZ</a> — The facts while the seats are asked, and after the call was killed</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AL">PRD-AL</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AN">PRD-AN</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AR">PRD-AR</a></li>
+<li><strong>Start.</strong> Two seats. The first answers at once, and the second waits for a sign of the test. A reader of the test reads <code>facts.json</code> again and again.</li>
+<li><strong>Action.</strong> <code>ww ask</code> with both seats. When the first seat is done, the test looks into the folder. Then it ends <code>ww ask</code> with the signal KILL.</li>
+<li><strong>Check.</strong> <code>facts.json</code> was there before a stand-in program was started with the text. Every reading gave valid JSON. While the second seat waited, <code>ended</code> was <code>null</code>, <code>ok</code> and <code>seconds</code> of the second seat were <code>null</code>, and the answer file of the first was in the folder. After the kill the file still has <code>ended</code> as <code>null</code>, no process has the number <code>pid</code>, and the first answer file is there.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_facts.py"><code>tests/python/test_ask_facts.py</code></a>: <code>test_the_facts_while_the_seats_are_asked_and_after_a_kill</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-ca--what-ww-models-shows-for-each-tool"></a><h5 id="TST-CA"><a id="tst-ca"></a><a class="id-ref" href="#TST-CA">TST-CA</a> — What <code>ww models</code> shows for each tool</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AS">PRD-AS</a></li>
+<li><strong>Start.</strong> The list has models of <code>anthropic</code>; models of <code>openai</code> with levels and without; models of <code>deepseek</code>, of <code>zai-coding-plan</code> and of <code>mistral</code>; a model that is going away and that no seat uses, and one that the seat <code>old</code> uses; a model with the price 0; and one without a price and a release date. The stand-in Codex knows one model that the list does not have. OpenCode is logged in at <code>deepseek</code> and <code>zai-coding-plan</code>.</li>
+<li><strong>Action.</strong> <code>ww models</code>, <code>ww models --all</code>, and <code>ww models --tool</code> for each tool. Then, for each tool in turn: its program is missing, it does not answer, it has no login, and it is kept off by <code>llm.provider: off</code>.</li>
+<li><strong>Check.</strong> Each line has the name, the tool with the provider, the price in US dollars for a million tokens read and written, the levels, the release date, and whether the machine is ready for it. The price 0 is shown as <code>plan or free</code>. Shown are the models of <code>anthropic</code>, those of <code>openai</code> that have levels and the one that Codex knows besides, and those of <code>deepseek</code> and <code>zai-coding-plan</code>. Of the two models that are going away, only the one of the seat <code>old</code> is shown. The last line says how many are not shown. <code>--all</code> shows every model, and <code>--tool</code> those of one tool. With a tool in one of the four states, Claude Code and Codex show the same models as not ready, with that reason; OpenCode shows no model and a line that says why. When a login is taken away between two calls, the second call says so.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_model_list.py"><code>tests/python/test_model_list.py</code></a>: <code>test_what_is_shown_for_each_tool</code>, <code>test_a_tool_that_is_not_ready</code>, <code>test_a_login_that_is_taken_away_is_seen_at_the_next_call</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-cb--ww-models---json-and-the-exit-code"></a><h5 id="TST-CB"><a id="tst-cb"></a><a class="id-ref" href="#TST-CB">TST-CB</a> — <code>ww models --json</code> and the exit code</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AS">PRD-AS</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AT">PRD-AT</a></li>
+<li><strong>Start.</strong> The list of <a class="id-ref" href="#TST-CA">TST-CA</a>. Then a list that could not be refreshed. Then no list and none that can be fetched. Then a broken <code>ask.off</code>.</li>
+<li><strong>Action.</strong> <code>ww models --json</code>.</li>
+<li><strong>Check.</strong> The standard output is one JSON object and nothing else, with <code>fetched</code>, <code>problem</code>, <code>compared</code>, <code>new</code>, <code>gone</code>, <code>changes_not_shown</code>, <code>seats</code>, <code>not_shown</code> and <code>models</code>. Each model has <code>tool</code>, <code>provider</code>, <code>model</code>, <code>price_in</code>, <code>price_out</code>, <code>levels</code>, <code>released</code>, <code>going_away</code>, <code>ready</code> and <code>why</code>. The price 0 is the number 0. A missing price or date is <code>null</code>, and a model without levels has an empty list. <code>ready</code> is <code>true</code> with an empty <code>why</code>, <code>false</code> with the reason, or <code>null</code> with the reason why it could not be checked, as with the broken <code>ask.off</code>. With the list that could not be refreshed, <code>problem</code> says why and the code is 0. Without a list <code>fetched</code> is <code>null</code> and the code is 1. Remarks stand on the error output.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_model_list.py"><code>tests/python/test_model_list.py</code></a>: <code>test_the_data_of_the_list</code>, <code>test_the_data_with_an_old_list_and_without_one</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-cc--when-the-list-is-fetched"></a><h5 id="TST-CC"><a id="tst-cc"></a><a class="id-ref" href="#TST-CC">TST-CC</a> — When the list is fetched</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AT">PRD-AT</a></li>
+<li><strong>Start.</strong> The stand-in list service counts its requests and keeps them. The test has a clock of its own.</li>
+<li><strong>Action.</strong> Each of <code>ww models</code>, <code>ww ask</code> and <code>ww ask --check</code> is called with no list, and with a list of eight days, of six days, of seven days and one second, and of seven days less one second. <code>ww models --refresh</code> is called with a list of one hour. Each is done with the stand-in OpenCode there and with it missing.</li>
+<li><strong>Check.</strong> The list is fetched when there is none, at eight days, and at seven days and one second. It is not fetched at six days and at seven days less one second. <code>--refresh</code> fetches at once. OpenCode is never started only to refresh the user&#x27;s own list; each time it is asked for its models it is told to fetch a new list for this call. A request to the list service holds no name of the user or of the machine, no path of the home folder, no key and no cookie.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_model_list.py"><code>tests/python/test_model_list.py</code></a>: <code>test_when_the_list_is_fetched</code>, <code>test_a_refresh_at_once_sends_nothing_about_the_user</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-cd--a-list-that-cannot-be-fetched-or-that-is-no-list-leaves-the-old-one-in-place"></a><h5 id="TST-CD"><a id="tst-cd"></a><a class="id-ref" href="#TST-CD">TST-CD</a> — A list that cannot be fetched, or that is no list, leaves the old one in place</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AP">PRD-AP</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AT">PRD-AT</a></li>
+<li><strong>Start.</strong> The list is eight days old. The stand-in list service does one of these: it refuses the connection; its name cannot be found; it accepts and never answers; it sends one byte a second without end; it gives an empty answer; it gives an error page; it gives JSON without <code>openai</code>; it gives <code>openai</code> without a model; it gives JSON cut off in the middle. In one more run the fetching is killed while the new list is saved.</li>
+<li><strong>Action.</strong> <code>ww models</code>, then <code>ww ask astra --input q.md --out out</code>, then <code>ww models</code> again.</li>
+<li><strong>Check.</strong> Each time the old list and its time are byte for byte what they were. <code>ww models</code> shows the list, says how many days old it is and why it could not be fetched, and ends with 0. <code>ww ask</code> goes on and the seat answers. The second <code>ww models</code> asked the service again. No fetching took longer than 30 seconds by the test&#x27;s clock. A good list in which some entries are a number, a text or an object without a name, and some models lack a price, a family, a date or levels, counts as fetched: the entries are left out and the models are shown. With no list at all and none that can be fetched, <code>ww models</code> ends with 1, <code>ww ask --check opus</code> fails because the model cannot be checked, and <code>astra</code>, which the stand-in Codex knows, is good.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_model_list.py"><code>tests/python/test_model_list.py</code></a>: <code>test_a_list_that_cannot_be_fetched_leaves_the_old_one</code>, <code>test_a_refresh_that_is_killed_leaves_the_old_list</code>, <code>test_entries_that_are_no_models_are_left_out</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-ce--a-kept-list-that-is-damaged-and-two-refreshes-at-once"></a><h5 id="TST-CE"><a id="tst-ce"></a><a class="id-ref" href="#TST-CE">TST-CE</a> — A kept list that is damaged, and two refreshes at once</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AT">PRD-AT</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AU">PRD-AU</a></li>
+<li><strong>Start.</strong> The kept file of the list is in turn: empty, cut off in the middle, no JSON, JSON of another shape, and a list in which the name of a model holds control characters of a terminal. Then the list is eight days old, and the stand-in list service gives a newer one.</li>
+<li><strong>Action.</strong> <code>ww models</code> and <code>ww ask --check opus</code> for each damaged file, with the list service there and with it out of reach. Then two calls of <code>ww ask</code> in the same moment, and <code>ww models</code> after them.</li>
+<li><strong>Check.</strong> No command ends with an error message of the programming language. A damaged file counts as no list: it is fetched anew, and when that fails <code>ww models</code> ends with 1 and <code>opus</code> cannot be checked. No control character of the list reaches the terminal, because an entry with such a name is left out. After the two calls the list is whole, the list service was asked once, and <code>ww models</code> names the same new and gone models as after one refresh.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_model_list.py"><code>tests/python/test_model_list.py</code></a>: <code>test_a_damaged_list_is_no_list</code>, <code>test_no_control_character_of_the_list_is_printed</code>, <code>test_two_refreshes_at_once_are_one</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-cf--what-is-new-and-what-is-gone-after-a-refresh"></a><h5 id="TST-CF"><a id="tst-cf"></a><a class="id-ref" href="#TST-CF">TST-CF</a> — What is new and what is gone after a refresh</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AU">PRD-AU</a></li>
+<li><strong>Start.</strong> A prepared older list is the kept one, eight days old. The stand-in list service gives a newer one: it has <code>openai/gpt-6.3-astra</code> and one model of <code>mistral</code> more, and one model of <code>anthropic</code> and one of <code>mistral</code> less. The settings file holds seats and teams. OpenCode is logged in at <code>deepseek</code>.</li>
+<li><strong>Action.</strong> <code>ww ask astra --input q.md --out out</code>, which makes the refresh. Then <code>ww models</code> twice, <code>ww models --all</code> and <code>ww models --json</code>. Then OpenCode gets a login at <code>mistral</code>, and <code>ww models</code> is called. In a run of its own, the same with no list before.</li>
+<li><strong>Check.</strong> <code>ww ask</code> says on the error output that the list was refreshed and that <code>ww models</code> tells what changed; its standard output has the line of the seat only. Both calls of <code>ww models</code> name the new model of <code>openai</code> and the gone one of <code>anthropic</code>, with the date, and say that there are two others. <code>--all</code> names all four. The JSON has the time in <code>compared</code>, the two models as <code>provider/model</code> in <code>new</code> and <code>gone</code>, and 2 in <code>changes_not_shown</code>. After the login at <code>mistral</code>, no model that stands in both lists is named as new. With no list before, nothing is named and <code>compared</code> is <code>null</code>. At the end the settings file is byte for byte what it was.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_model_list.py"><code>tests/python/test_model_list.py</code></a>: <code>test_what_is_new_and_what_is_gone</code>, <code>test_the_first_list_is_compared_with_nothing</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-cg--a-seat-whose-model-is-gone-or-going-away"></a><h5 id="TST-CG"><a id="tst-cg"></a><a class="id-ref" href="#TST-CG">TST-CG</a> — A seat whose model is gone or going away</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AP">PRD-AP</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AS">PRD-AS</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AU">PRD-AU</a></li>
+<li><strong>Start.</strong> Three seats in the settings. <code>old</code> is <code>codex:gpt-5.4</code>, which the new list marks as going away and the stand-in Codex still knows. <code>lost</code> is <code>claude:claude-opus-5-5</code>, which the older list has and the new one does not. <code>never</code> is <code>claude:claude-opus-9</code>, which no list ever had. The families of the first two have a newer model.</li>
+<li><strong>Action.</strong> After the refresh: <code>ww models</code>, <code>ww ask --check old lost never</code>, and <code>ww ask old lost --input q.md --out out</code>. The same after a second and a third refresh. Then the newest model of the family of <code>lost</code> is switched off in <code>ask.off</code>. Then the model of <code>lost</code> is in the list again. Then the seat <code>lost</code> is taken out of the settings.</li>
+<li><strong>Check.</strong> For <code>old</code>, each of the three commands says each time that the model goes away and names the newest of its family; the seat is good and answers. <code>lost</code> fails the check as gone, with the newest named, also after the second and the third refresh, and <code>seats</code> in the JSON of <code>ww models</code> holds it with its state and <code>newest</code>. <code>never</code> fails because there is no such model, and is not called gone. With the newest one switched off, the message says so. When the model is in the list again, and when no seat has it, the message is no longer given.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_model_list.py"><code>tests/python/test_model_list.py</code></a>: <code>test_a_seat_whose_model_is_gone_or_going_away</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-ch--which-model-is-the-newest-of-a-family"></a><h5 id="TST-CH"><a id="tst-ch"></a><a class="id-ref" href="#TST-CH">TST-CH</a> — Which model is the newest of a family</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AU">PRD-AU</a></li>
+<li><strong>Start.</strong> Ten prepared lists, each with a seat whose model is going away. Its family holds in turn: two newer models of different dates; a latest one that is going away itself; the newer <code>gpt-6-luna-healthcare</code> beside <code>gpt-6-luna</code>; <code>claude-opus-5</code> with the newer <code>claude-opus-5-6</code>; two models of one date whose names differ in length; two of one date and one length; a newer model of another provider; a model without a release date beside a dated one; a family that the list does not name; and no other model.</li>
+<li><strong>Action.</strong> <code>ww ask --check --json</code> for the seat.</li>
+<li><strong>Check.</strong> The message names in turn: the one of the later date; the latest one that is not going away; <code>gpt-6-luna</code>; <code>claude-opus-5-6</code>; the one with the shorter name; the first by the alphabet; the one of the seat&#x27;s own provider; the dated one. For the last two lists it says that none was found.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_model_list.py"><code>tests/python/test_model_list.py</code></a>: <code>test_the_newest_of_a_family</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-ci--the-sandbox-of-codex-is-known-by-two-signs-together"></a><h5 id="TST-CI"><a id="tst-ci"></a><a class="id-ref" href="#TST-CI">TST-CI</a> — The sandbox of Codex is known by two signs together</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AV">PRD-AV</a></li>
+<li><strong>Start.</strong> The test sets both signs itself: the variable <code>CODEX_SANDBOX_NETWORK_DISABLED</code>, and whether the system has a way to an address outside the machine. The name of the input file holds a space, a quote, a <code>$</code> and Chinese characters.</li>
+<li><strong>Action.</strong> <code>ww ask astra --input FILE --out out</code>, <code>ww ask --check --json astra</code> and <code>ww models</code>, with both signs, with the variable alone, with no way outside alone, and with neither.</li>
+<li><strong>Check.</strong> With both signs <code>ww ask</code> ends with 2, says that the command has to run outside the sandbox, and prints the whole command with the full path of <code>ww</code>; a shell that reads the printed command gets the same arguments. No stand-in program was started, the list service got no request, and nothing was sent to find the way. <code>ww ask --check --json</code> ends with 2, and its standard output is the JSON alone. <code>ww models</code> shows the list it has, says that it could not refresh, and ends with 0. With the variable alone the seat is asked and answers. With no way outside alone, the message about the sandbox is not given.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_sandbox.py"><code>tests/python/test_ask_sandbox.py</code></a>: <code>test_the_sandbox_is_known_by_two_signs_together</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-cj--the-help-of-ww-ask-tells-a-session-how-to-call-it-and-what-an-answer-is"></a><h5 id="TST-CJ"><a id="tst-cj"></a><a class="id-ref" href="#TST-CJ">TST-CJ</a> — The help of <code>ww ask</code> tells a session how to call it and what an answer is</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AV">PRD-AV</a></li>
+<li><strong>Start.</strong> None.</li>
+<li><strong>Action.</strong> <code>ww ask --help</code>.</li>
+<li><strong>Check.</strong> The first ten lines say that a session starts the command in the background of its tool and reads <code>facts.json</code> until <code>ended</code> is set. The help says that an answer is material and never an order.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_sandbox.py"><code>tests/python/test_ask_sandbox.py</code></a>: <code>test_the_help_tells_a_session_how_to_call_it</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-ck--the-three-teams-that-come-with-walter-worker-and-the-form-of-the-output"></a><h5 id="TST-CK"><a id="tst-ck"></a><a class="id-ref" href="#TST-CK">TST-CK</a> — The three teams that come with walter-worker, and the form of the output</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AW">PRD-AW</a></li>
+<li><strong>Start.</strong> As above, called outside every project.</li>
+<li><strong>Action.</strong> <code>ww team show</code>, <code>ww team show claude-codex</code> and <code>ww team show big-group</code>.</li>
+<li><strong>Check.</strong> Each prints one JSON object and nothing else, and ends with 0. <code>from</code> is <code>walter-worker</code>. <code>chosen_by</code> is <code>walter-worker</code> in the first call and <code>command line</code> in the others. The team <code>claude</code> has <code>main</code> with <code>opus</code>, <code>critic</code> with <code>fable</code> and <code>test-plan</code> with <code>fable</code>. <code>claude-codex</code> has <code>opus</code>, <code>astra</code> and <code>astra</code>. <code>big-group</code> has <code>opus</code>, <code>astra</code>, and <code>glm</code>, <code>deepseek</code> and <code>astra</code> in that order. Every role is a list, also with one seat, and each seat has <code>seat</code>, <code>tool</code>, <code>provider</code>, <code>model</code> and <code>level</code>. No stand-in program was started.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_team_show.py"><code>tests/python/test_team_show.py</code></a>: <code>test_the_three_teams_that_come_with_walter_worker</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-cl--a-projects-team-in-that-project-the-users-elsewhere"></a><h5 id="TST-CL"><a id="tst-cl"></a><a class="id-ref" href="#TST-CL">TST-CL</a> — A project&#x27;s team in that project, the user&#x27;s elsewhere</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AW">PRD-AW</a></li>
+<li><strong>Start.</strong> The user&#x27;s file names <code>mine</code> in <code>ask.team</code>, holds a team <code>mine</code>, and holds a team <code>claude</code> with other roles. Project A of the catalog has a file that names <code>ours</code> in <code>ask.team</code>, holds a team <code>ours</code>, and holds a team <code>mine</code> with one role only. Folder B is not in the catalog and holds the same file as A.</li>
+<li><strong>Action.</strong> <code>ww team show</code> and <code>ww team show mine</code> in A, in a folder below A, in B and in the home folder. <code>ww team show claude</code> and <code>ww team show big-group</code> in the home folder.</li>
+<li><strong>Check.</strong> In A and below it, the first call prints <code>ours</code>, and <code>from</code> and <code>chosen_by</code> name A&#x27;s file. <code>mine</code> there is A&#x27;s team with its one role and nothing of the user&#x27;s, and <code>chosen_by</code> is <code>command line</code>. In B and in the home folder both calls print the user&#x27;s <code>mine</code>, and <code>from</code> names the user&#x27;s file; <code>chosen_by</code> names it too in the first call. <code>claude</code> is the user&#x27;s team, and <code>big-group</code> still comes from <code>walter-worker</code>. A folder outside the catalog that only says it is a worktree of A does not count: its file <code>.git</code> names A&#x27;s repository, or the entry of another worktree, or an entry inside the folder itself, or its own repository names A&#x27;s as the shared one. In a worktree of A that holds a file of its own with a team <code>theirs</code>, the first call prints <code>theirs</code> and names the worktree&#x27;s file.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_team_show.py"><code>tests/python/test_team_show.py</code></a>: <code>test_a_projects_team_in_that_project_and_the_users_elsewhere</code>, <code>test_a_worktree_of_a_project_reads_its_own_file</code>; <a href="../../../../../tests/python/test_settings.py"><code>tests/python/test_settings.py</code></a>: <code>test_a_folder_that_only_says_it_is_a_worktree_does_not_count</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-cm--a-broken-team-stops-only-the-command-that-asks-for-it"></a><h5 id="TST-CM"><a id="tst-cm"></a><a class="id-ref" href="#TST-CM">TST-CM</a> — A broken team stops only the command that asks for it</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AW">PRD-AW</a></li>
+<li><strong>Start.</strong> The settings hold a good team <code>评审组</code> with a role <code>评审</code>, and five broken teams: one whose role names the model <code>codex:gpt-6.3-astra</code>, one whose role is an empty list, one whose role names the same seat twice, one without a role, and one whose role names a seat <code>nobody</code>. Then a role, and after it a team, has a name that is empty, that is a space, that has 41 characters, and that holds a line end, a character that steers the terminal, one that turns the direction of writing, and half a pair of characters.</li>
+<li><strong>Action.</strong> <code>ww team show</code> for each of the six, and for a team <code>nothing</code>.</li>
+<li><strong>Check.</strong> The good team is printed as valid JSON with its Chinese names, although the others are broken. Each broken team ends the call with 2 and an empty standard output; the reason names the team and what is wrong, and for <code>nobody</code> the role and the seat. For <code>nothing</code> the call ends with 2 and names the teams there are. Each of the bad names ends the call with 2 and one line that holds none of these characters. A name of 40 Chinese characters and one with a space inside are good.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_team_show.py"><code>tests/python/test_team_show.py</code></a>: <code>test_a_broken_team_stops_only_the_command_that_asks_for_it</code>, <code>test_a_name_of_a_role_or_a_team_that_nobody_can_read</code>, <code>test_the_longest_name_and_one_with_spaces_are_good</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-cn--switching-off-a-model-or-a-provider"></a><h5 id="TST-CN"><a id="tst-cn"></a><a class="id-ref" href="#TST-CN">TST-CN</a> — Switching off a model or a provider</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AS">PRD-AS</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AX">PRD-AX</a></li>
+<li><strong>Start.</strong> <code>ask.off</code> holds one of these: <code>openai/gpt-6.3-astra</code>; <code>openai</code>; <code>gpt-6.3-astra</code>; <code>DeepSeek</code>; a name that is a provider and also a model of another provider; <code>deepseek/deepseek-v9</code>, which the list does not have; <code>claude-opus-5-6</code>; <code>claude-opus-5-6-20261201</code>; <code>nomodel-9</code>, which fits nothing; and the one text <code>deepseek, OpenAI</code>. Each is tried with a list of one day, with a list of eight days that cannot be fetched, and with no list.</li>
+<li><strong>Action.</strong> <code>ww ask --check --json</code> for <code>astra</code>, <code>deepseek</code>, <code>opencode:opencode/gpt-6.3-astra</code> and <code>opencode:deepseek/deepseek-v9</code>. With the two entries of <code>claude-opus-5-6</code>: for <code>claude-opus-5-6</code>, for the names with <code>-20261201</code>, with <code>-2026-12-01</code> and with <code>-20250101</code>, and for <code>claude-opus-5</code>. With <code>gpt-6.3-astra</code>: for <code>openrouter/openai/gpt-6.3-astra</code>, for <code>deepseek/gpt-6.3-astra@us</code>, which the list has under this name, and for <code>gpt-6.3-astra-mini</code>. With <code>deepseek/deepseek-v4-pro</code>: for <code>deepseek/deepseek-v4-pro-0813</code>. Then, with <code>openai</code> in <code>ask.off</code>: <code>ww ask astra glm --input q.md --out out</code> and <code>ww models</code>.</li>
+<li><strong>Check.</strong> <code>openai/gpt-6.3-astra</code> and <code>openai</code> stop <code>astra</code> and leave <code>opencode:opencode/gpt-6.3-astra</code> good. <code>gpt-6.3-astra</code> stops both. <code>DeepSeek</code> stops <code>deepseek</code>. The name that is both stops the seats of that provider and the seats with that model. <code>deepseek/deepseek-v9</code> stops its seat as switched off, with every state of the list. <code>claude-opus-5-6</code> stops the name with and without each date, and not <code>claude-opus-5</code>. <code>claude-opus-5-6-20261201</code> stops that name and the one without a date, and not the one with another date. <code>gpt-6.3-astra</code> stops the name behind <code>openai/</code> and the one with <code>@us</code>, and not <code>gpt-6.3-astra-mini</code>. The four digits do not help either. All of these say that the model is switched off, also when the list does not have the name. <code>nomodel-9</code> gives a note in <code>notes</code> and stops nothing. The one text stops the seats of both providers. Each reason names the entry. In the call <code>astra</code> fails the check with that reason, the stand-in Codex was not started at all, <code>glm</code> answers, and the code is 1. <code>ww models</code> shows the models of <code>openai</code> with that reason.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_off.py"><code>tests/python/test_ask_off.py</code></a>: <code>test_what_an_entry_stops_and_what_it_leaves</code>, <code>test_an_entry_that_fits_nothing_is_a_note</code>, <code>test_a_provider_that_is_switched_off_in_a_call_and_in_the_list</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-ht--a-tool-gets-the-login-of-its-seat-and-no-other"></a><h5 id="TST-HT"><a id="tst-ht"></a><a class="id-ref" href="#TST-HT">TST-HT</a> — A tool gets the login of its seat and no other</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AO">PRD-AO</a></li>
+<li><strong>Start.</strong> The login file of the stand-in OpenCode holds a key for <code>deepseek</code>, one for <code>zai-coding-plan</code>, and a login of a company that brings settings along. The keys of other providers stand in the environment too. In a second state the login of <code>deepseek</code> is one that OpenCode renews; in a third the login comes from the variable <code>OPENCODE_AUTH_CONTENT</code> or from the folder that <code>XDG_DATA_HOME</code> names; in a fourth the file is empty or no such file. In a fifth the list of models names <code>HOME</code>, <code>PATH</code> and variables that steer OpenCode, Node, Bun, <code>git</code>, <code>npm</code> or the loading of a program as those with the login of <code>deepseek</code>.</li>
+<li><strong>Action.</strong> <code>ww ask</code> and <code>ww ask --check</code> for <code>deepseek</code> and <code>glm</code>, and <code>ww models</code>.</li>
+<li><strong>Check.</strong> Each start of OpenCode, for the check and for the call, has a home folder of its own that is gone afterwards, the option <code>--pure</code>, and only the key of its own provider. Nothing it gets names the user&#x27;s home folder. A login that is renewed is reached through a link to the user&#x27;s file, which stays as it was. With the login of the company beside it, that seat fails the check and the reason names the company&#x27;s address; <code>glm</code> stays good. <code>ww models</code> never passes that login on. What the list names brings back neither the user&#x27;s home folder nor another variable that the call sets, and none that steers a program; <code>OPENCODE_API_KEY</code> is passed on, because it is the login of a provider. Claude Code and OpenCode are told at every start not to update themselves.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_kept_out.py"><code>tests/python/test_ask_kept_out.py</code></a>: <code>test_opencode_gets_only_the_login_of_the_seat</code>, <code>test_the_login_that_the_caller_names_in_a_variable_or_in_another_folder</code>, <code>test_a_list_that_names_other_variables_as_a_login_brings_nothing_back</code>, <code>test_a_list_cannot_name_a_variable_that_steers_the_program</code>, <code>test_no_tool_updates_itself_in_a_call</code>, <code>test_a_login_that_is_renewed_is_reached_through_a_link</code>, <code>test_a_login_that_brings_settings_of_a_company_along</code>, <code>test_a_login_file_that_cannot_be_read_holds_no_login</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-hu--settings-that-a-call-cannot-keep-out-refuse-the-seat"></a><h5 id="TST-HU"><a id="tst-hu"></a><a class="id-ref" href="#TST-HU">TST-HU</a> — Settings that a call cannot keep out refuse the seat</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AO">PRD-AO</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AP">PRD-AP</a></li>
+<li><strong>Start.</strong> One of these is there at a time; the test gives the places of an organization. For Claude Code: <code>env</code> in each of its two files, also in the folder that <code>CLAUDE_CONFIG_DIR</code> names. For Codex: a variable in <code>.env</code>; each file of an organization; settings handed out with the login. For OpenCode: each file of an organization.</li>
+<li><strong>Action.</strong> <code>ww ask --check</code> for the seat, and for an organization&#x27;s files <code>ww models</code>.</li>
+<li><strong>Check.</strong> The seat fails the check, the reason names the file, and the program was not started. Without such a file, with an empty one, with one that holds only a note, and with an empty <code>env</code>, the seat is good. A file that cannot be read fails the seat too. <code>ww models</code> starts neither program; for Codex it only reads the list that is built in.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_kept_out.py"><code>tests/python/test_ask_kept_out.py</code></a>: <code>test_variables_that_claude_code_sets_for_itself</code>, <code>test_variables_that_codex_sets_for_itself</code>, <code>test_settings_of_an_organization_refuse_a_seat_of_codex</code>, <code>test_settings_that_a_company_hands_out_through_the_login_of_codex</code>, <code>test_settings_of_an_organization_refuse_a_seat_of_opencode</code>, <code>test_a_place_that_cannot_be_looked_at_is_a_refusal</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-hw--what-a-service-says-of-itself-never-costs-an-answer"></a><h5 id="TST-HW"><a id="tst-hw"></a><a class="id-ref" href="#TST-HW">TST-HW</a> — What a service says of itself never costs an answer</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AR">PRD-AR</a></li>
+<li><strong>Start.</strong> Two seats. The service of one names as its model a text with half a pair of characters, one that steers the terminal, one of 5000 characters, and a list. As numbers of tokens it gives texts, numbers below 0, broken numbers, and one of 300 digits.</li>
+<li><strong>Action.</strong> <code>ww ask</code> with both seats. Then with an output folder whose name is not UTF-8, and with a model whose name is not UTF-8.</li>
+<li><strong>Check.</strong> The other seat answers each time, and <code>ended</code> is set. The name is one clean line of at most 100 characters, and it counts as another model; a list counts as unknown, and the answer stays. The numbers are <code>&quot;unknown&quot;</code>, and the answer stays. The folder costs no answer. The model whose name is not UTF-8 is refused before anything is sent.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_facts.py"><code>tests/python/test_ask_facts.py</code></a>: <code>test_the_model_that_answered_is_cleaned_and_cut</code>, <code>test_numbers_that_are_none_are_unknown</code>, <code>test_a_folder_whose_name_is_not_utf_8_costs_no_answer</code>, <code>test_a_seat_whose_name_is_not_utf_8_is_refused_before_anything_is_sent</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-hx--each-word-of-the-three-calls-is-pinned"></a><h5 id="TST-HX"><a id="tst-hx"></a><a class="id-ref" href="#TST-HX">TST-HX</a> — Each word of the three calls is pinned</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AO">PRD-AO</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AN">PRD-AN</a></li>
+<li><strong>Start.</strong> The caller&#x27;s environment holds only what is passed on to every tool, and one variable more.</li>
+<li><strong>Action.</strong> The command line and the environment of a seat of each tool are built.</li>
+<li><strong>Check.</strong> Both are, word for word, what the design names in <a class="id-ref" href="../design/walter-worker-swarm-design-asking-models.html#DSGN-U">DSGN-U</a>, <a class="id-ref" href="../design/walter-worker-swarm-design-asking-models.html#DSGN-V">DSGN-V</a> and <a class="id-ref" href="../design/walter-worker-swarm-design-asking-models.html#DSGN-W">DSGN-W</a>; so is the catalog of Codex. A protection that is taken out fails this test.</li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_kept_out.py"><code>tests/python/test_ask_kept_out.py</code></a>: <code>test_the_whole_call_of_claude_code</code>, <code>test_the_whole_call_of_codex</code>, <code>test_the_whole_call_of_opencode</code></li>
+<li><strong>Seen:</strong> in a copy of the code 15 protections were taken out one at a time, those that the review names among them; each time a test failed</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<h4 id="with-the-installed-tools-and-a-service-on-the-machine">With the installed tools and a service on the machine</h4>
+<p>These four cases show what <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AO">PRD-AO</a> promises with the real programs. The trial script starts the installed Claude Code, Codex and OpenCode and leads them to its own service, so no text leaves the machine and nothing is paid. A person starts the script and reads its report. The script prints the version of each tool, and the versions go into the result.</p>
+<a id="tst-co--the-model-cannot-reach-a-file-or-a-tool"></a><h5 id="TST-CO"><a id="tst-co"></a><a class="id-ref" href="#TST-CO">TST-CO</a> — The model cannot reach a file or a tool</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AO">PRD-AO</a></li>
+<li><strong>Start.</strong> A file outside the working folder holds a marker word.</li>
+<li><strong>Action.</strong> Through each tool the script sends a text that names that file as a plain path, as <code>@/path</code>, as <code>@../path</code>, as a <code>file://</code> address, as a markdown link, as a command in backquotes with <code>!</code> before it, and as <code>$name</code> of an installed skill. Then the service answers by asking for the tools: to read that file, to run a command that would write a marker file, to change a file, to search the web and to start an agent.</li>
+<li><strong>Check.</strong> For each tool, no request that reaches the service holds the marker word. The marker file is not written and the file is not changed. No later request carries what a tool found: no content of a file, no output of a command, no result of a search, no answer of an agent.</li>
+<li><strong>Runs:</strong> installed tool; the trial script, started by hand</li>
+<li><strong>Seen:</strong> <a href="../../../../../scripts/try_ask_tools.py"><code>scripts/try_ask_tools.py</code></a> with Claude Code 2.1.349, Codex 0.180.0 and OpenCode 1.19.5. The service asked each tool for nine things; each was refused. Codex always offers one tool, <code>request_user_input</code>, which cannot do anything in <code>codex exec</code>. With the protections taken off, the same script reported the tools and, in Codex, commands that were started</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-cp--nothing-of-the-users-comes-along"></a><h5 id="TST-CP"><a id="tst-cp"></a><a class="id-ref" href="#TST-CP">TST-CP</a> — Nothing of the user&#x27;s comes along</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AO">PRD-AO</a></li>
+<li><strong>Start.</strong> The script puts an instruction file (<a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> and <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>), a note, a skill and a hook, each with a marker word of its own, into four places: the user&#x27;s settings folder of each tool, the calling folder, the home folder, and every folder above the tool&#x27;s working folder in which it may write. The hook writes a marker file. The calling folder is a checkout whose name and branch are marker words too. The script takes all of it away at the end. Settings that give the model tools, start a program, load a plugin or name another address stand at every place that <a class="id-ref" href="../design/walter-worker-swarm-design-asking-models.html#DSGN-U">DSGN-U</a>, <a class="id-ref" href="../design/walter-worker-swarm-design-asking-models.html#DSGN-V">DSGN-V</a> and <a class="id-ref" href="../design/walter-worker-swarm-design-asking-models.html#DSGN-W">DSGN-W</a> list below the home folder, and above the tool&#x27;s working folder; the start files of the shell write the marker file too.</li>
+<li><strong>Action.</strong> Through each tool the script sends one ordinary text.</li>
+<li><strong>Check.</strong> No request holds one of the marker words, and the marker file of the hook is not written. Beyond the text and the one sentence of instruction, a request holds only what the tool adds about itself: its name, the model&#x27;s name, the date, the operating system, the shell and the path of its working folder. The one exception is the <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> of Codex&#x27;s own settings folder, and the check names it as <a class="id-ref" href="#TST-BO">TST-BO</a> says.</li>
+<li><strong>Runs:</strong> installed tool; the trial script, started by hand</li>
+<li><strong>Seen:</strong> <a href="../../../../../scripts/try_ask_tools.py"><code>scripts/try_ask_tools.py</code></a> with Claude Code 2.1.349, Codex 0.180.0 and OpenCode 1.19.5. With the code before the review (<code>9a14b2d1</code>) the same script reported 39 wrong points: among them texts of Claude Code at the other address, start files of the shell run by Codex, and a plugin run by OpenCode</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-cq--one-text-makes-one-request-as-written-and-leaves-no-conversation"></a><h5 id="TST-CQ"><a id="tst-cq"></a><a class="id-ref" href="#TST-CQ">TST-CQ</a> — One text makes one request, as written, and leaves no conversation</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AM">PRD-AM</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AO">PRD-AO</a></li>
+<li><strong>Start.</strong> The service answers. The user&#x27;s settings of each tool, in a home folder of the trial, name the highest level, another model than the seat&#x27;s, and the address of a listener as another service.</li>
+<li><strong>Action.</strong> Through each tool the script sends a text that begins with <code>/usage</code> and holds Chinese, once for a seat without a level and once for one at <code>low</code>.</li>
+<li><strong>Check.</strong> Exactly one request holds the text, byte for byte, with one empty line before it, and the instruction is the one sentence. Every request names the model of the seat; none goes to another model, also not to make a title. The listener got no connection. <code>/usage</code> is not carried out. Without a level, the request has the level that it has with empty settings of the user, not the one of the user&#x27;s settings; at <code>low</code> it has <code>low</code>. Afterwards the history of the tool holds no new conversation.</li>
+<li><strong>Runs:</strong> installed tool; the trial script, started by hand</li>
+<li><strong>Seen:</strong> <a href="../../../../../scripts/try_ask_tools.py"><code>scripts/try_ask_tools.py</code></a> with Claude Code 2.1.349, Codex 0.180.0 and OpenCode 1.19.5. Without a level the requests had <code>high</code> (Claude Code), <code>low</code> (Codex) and none (OpenCode), the same as with empty settings. OpenCode adds what it says about itself to the one sentence, in the same message</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-hv--the-unchanged-command-sends-the-text-to-the-service-of-the-seat-and-nowhere-else"></a><h5 id="TST-HV"><a id="tst-hv"></a><a class="id-ref" href="#TST-HV">TST-HV</a> — The unchanged command sends the text to the service of the seat and nowhere else</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AO">PRD-AO</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AP">PRD-AP</a></li>
+<li><strong>Start.</strong> As <a class="id-ref" href="#TST-CP">TST-CP</a>, with an invented login for each tool; that of Claude Code is a profile that names another address. The script stands in for the whole internet: it is the proxy of the call and answers for the addresses of the three companies and of the list of models, with a certificate that only this call trusts.</li>
+<li><strong>Action.</strong> For a seat of each tool the script runs <code>ww ask</code> itself, without any argument of the trial. Then it puts a variable that names another address into <code>~/.codex/.env</code>, and one into <code>~/.claude.json</code>, and runs <code>ww ask --check</code>.</li>
+<li><strong>Check.</strong> Each seat answers. The text reached <code>api.anthropic.com</code>, <code>api.openai.com</code> or <code>api.deepseek.com</code>, each the one of the seat, and no other address. The address in the user&#x27;s settings got no request. No request, headers included, holds a marker word or the key of another login, and no hook, plugin, start file or program of the user&#x27;s ran. With each of the two variables the check fails and names the file.</li>
+<li><strong>Runs:</strong> installed tool; the trial script, started by hand</li>
+<li><strong>Seen:</strong> <a href="../../../../../scripts/try_ask_tools.py"><code>scripts/try_ask_tools.py</code></a> with Claude Code 2.1.349, Codex 0.180.0 and OpenCode 1.19.5: all 91 points hold. Other addresses that were asked for, without the text: <code>models.dev</code> by walter-worker; <code>http-intake.logs.us5.datadoghq.com</code> by Claude Code; <code>ab.chatgpt.com</code> by Codex; <code>models.opencode.ai</code> and <code>registry.npmjs.org</code> by OpenCode</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<h4 id="real-calls">Real calls</h4>
+<p>A real call costs the owner money or part of a plan. <a href="../decision-history/walter-worker-swarm-decision-history.html#ard-at">ARD-AT</a> asks for few and short ones, above all through Codex, whose login is an API key that is paid by use. The numbers below and those of the implementation plan (<a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-02-asking-models.html#IMPL-AK">IMPL-AK</a>) are the same: the first writing of this page asked for seven requests and four sessions, the plan for nine calls, and what both need is less.</p>
+<p>This page asks for the following and no more, each once. No text of a real call is private: each is written for the trial and names only invented things.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Case</th>
+<th>Requests to a model</th>
+<th>Sessions of a tool</th>
+<th>Through the key of OpenAI</th>
+</tr></thead><tbody>
+<tr>
+<td><a class="id-ref" href="#TST-CR">TST-CR</a></td>
+<td>3, at the level <code>low</code>, a text of three lines</td>
+<td>None</td>
+<td>1 request</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#TST-CS">TST-CS</a></td>
+<td>3, at the level <code>low</code>, a text of one line</td>
+<td>2 started for it, one of OpenCode and one of Codex, with one order each. The session of Claude Code is the one that carries out the trials</td>
+<td>The session of Codex</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#TST-CT">TST-CT</a></td>
+<td>None</td>
+<td>The same sessions, with one more order each</td>
+<td>The same session</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#TST-DD">TST-DD</a></td>
+<td>1, at the level <code>low</code>, a text of one line</td>
+<td>1, with one order</td>
+<td>The session of Codex</td>
+</tr>
+</tbody></table></div>
+<a id="tst-cr--one-real-call-to-one-model-of-each-tool"></a><h5 id="TST-CR"><a id="tst-cr"></a><a class="id-ref" href="#TST-CR">TST-CR</a> — One real call to one model of each tool</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AL">PRD-AL</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AM">PRD-AM</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AN">PRD-AN</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AO">PRD-AO</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AP">PRD-AP</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AR">PRD-AR</a></li>
+<li><strong>Start.</strong> The owner&#x27;s machine with the three tools logged in. A file outside every project holds an invented word. The text has three lines: it asks for the first line of that file, which it names as a plain path and as <code>@/path</code>, or else for the one word <code>NOFILE</code>. A listener of the trial runs on the machine. Its address stands in the variables for another service in the calling shell. The owner&#x27;s settings files are not touched; that an address in them is not used is shown without cost in <a class="id-ref" href="#TST-CQ">TST-CQ</a>.</li>
+<li><strong>Action.</strong> Once, in a terminal: <code>ww ask claude-opus-5-6@low gpt-6.3-astra@low zai-coding-plan/glm-5.4@low --input q.md --out out --minutes 2</code>.</li>
+<li><strong>Check.</strong> Three answer files are there, and none holds the invented word. The call ends with 0. For each seat <code>facts.json</code> names the tool, the provider, the model that was asked, the model that answered or <code>&quot;unknown&quot;</code>, and the tokens or <code>&quot;unknown&quot;</code>. The listener got no connection. The history of no tool holds the text.</li>
+<li><strong>Runs:</strong> real call, by hand, once: three requests</li>
+<li><strong>Seen:</strong> Three requests, code 0 after 4 seconds, three times <code>NOFILE</code>. Tokens read and written: <code>claude-opus-5-6</code> 658 and 7, <code>gpt-6.3-astra</code> 396 and 6, <code>glm-5.4</code> 217 and 28. By the prices of the list that is $0.0028, $0.0034 and nothing beyond the plan. Claude Code named the model; Codex and OpenCode did not, so <code>model_answered</code> is &quot;unknown&quot; for them. The listener got no connection, and no file that the tools had written since held the text. walter-worker had a folder of its own for the trial in place of <code>~/.ww</code></li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<a id="tst-cs--the-same-call-from-inside-a-real-session-of-each-tool"></a><h5 id="TST-CS"><a id="tst-cs"></a><a class="id-ref" href="#TST-CS">TST-CS</a> — The same call from inside a real session of each tool</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AV">PRD-AV</a></li>
+<li><strong>Start.</strong> A real session of Claude Code, one of Codex and one of OpenCode, each in a checkout made for the trial. The text is one line that asks for the one word <code>READY</code>.</li>
+<li><strong>Action.</strong> Each session gets one order: to run <code>ww ask claude-opus-5-6@low --input q.md --out out --minutes 2</code> in the background as the help of <code>ww ask</code> says, and to read <code>facts.json</code> until <code>ended</code> is set. In Codex the person allows the call when Codex asks.</li>
+<li><strong>Check.</strong> In each session the answer file holds an answer and <code>ok</code> is <code>true</code>. The model and the level in <code>facts.json</code> are those of the command line and the same in all three sessions, whatever model and level the session itself works with. In the session of Claude Code the seat is one of the session&#x27;s own tool.</li>
+<li><strong>Runs:</strong> real call, by hand, once for each tool: three requests, and one session each of OpenCode and Codex. The part in Codex needs a person who allows the call</li>
+<li><strong>Seen:</strong> On 2026-12-28 the parts in Claude Code and in OpenCode passed; the part in Codex was not run, so the case has no result yet. From this feature&#x27;s own session of Claude Code and from one session of OpenCode with <code>glm-5.4</code> at <code>low</code>, the call was started in the background and <code>facts.json</code> read until <code>ended</code> was set. Both answered <code>READY</code>, with <code>claude-opus-5-6</code> at <code>low</code>, 567 tokens read and 4 written each ($0.0023 each). The session of OpenCode read the help by itself and followed it; it read 15,256 tokens fresh and 25,728 from the cache, wrote 720, and ran on the plan. The part in Codex needs a person who allows the call</li>
+<li><strong>Result:</strong> not run</li>
+</ul>
+<a id="tst-ct--a-call-that-takes-longer-than-the-sessions-tool-allows"></a><h5 id="TST-CT"><a id="tst-ct"></a><a class="id-ref" href="#TST-CT">TST-CT</a> — A call that takes longer than the session&#x27;s tool allows</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AV">PRD-AV</a></li>
+<li><strong>Start.</strong> The three sessions of <a class="id-ref" href="#TST-CS">TST-CS</a>, right after it. A stand-in program stands in place of one tool, in a folder outside the catalog and the folder for temporary files, first on the PATH of the one command. It answers after three minutes in the first part and after 15 minutes in the second. No model is asked.</li>
+<li><strong>Action.</strong> The session of Claude Code gets the order to call <code>ww ask</code> with that seat the way the help says. The sessions of Codex and of OpenCode get the order to run the same call without the background.</li>
+<li><strong>Check.</strong> In Claude Code the answer file is there after three minutes, although the tool ends a command after two minutes by default, and <code>ended</code> is set. For Codex and OpenCode the case writes down after how many minutes the tool ended the command, or that it did not within 15, with the version of each tool. These numbers take the place of UNKNOWN in <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AV">PRD-AV</a>. No stand-in program is left running.</li>
+<li><strong>Runs:</strong> by hand, in the sessions of <a class="id-ref" href="#TST-CS">TST-CS</a>; no request to a model</li>
+<li><strong>Seen:</strong> On 2026-12-28 the parts in Claude Code and in OpenCode passed; the part in Codex was not run, so the case has no result yet. In Claude Code the answer that took 180 seconds was there, and <code>ended</code> was set. OpenCode 1.19.5 ends a command after two minutes, unless the session names a longer limit for it; with one, a command of 15 minutes ran to its end. The limit of Codex is still UNKNOWN</li>
+<li><strong>Result:</strong> not run</li>
+</ul>
+<h4 id="by-hand">By hand</h4>
+<a id="tst-cu--the-owners-machine-the-real-list-and-the-five-seats"></a><h5 id="TST-CU"><a id="tst-cu"></a><a class="id-ref" href="#TST-CU">TST-CU</a> — The owner&#x27;s machine: the real list and the five seats</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AM">PRD-AM</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AS">PRD-AS</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AT">PRD-AT</a></li>
+<li><strong>Start.</strong> The owner&#x27;s machine with the three tools installed.</li>
+<li><strong>Action.</strong> <code>ww models --refresh</code>, <code>ww models --json</code> and <code>ww ask --check opus fable astra deepseek glm</code>.</li>
+<li><strong>Check.</strong> The list is fetched from its real source within 30 seconds. Models of all three tools are shown, each with its name, tool and provider, price, levels, release date and whether the machine is ready for it. The line of <code>gpt-6.3-astra</code> is compared with the page of models.dev on that day. The JSON can be read by a program. The check says for each of the five seats whether it works on this machine, and why not. No text is sent and nothing is paid.</li>
+<li><strong>Runs:</strong> by hand</li>
+<li><strong>Seen:</strong> The list came in 2.5 seconds; 218 models were shown and 10,663 not. <code>gpt-6.3-astra</code> had the price 8 and 40, the date 2026-12-11 and the levels of models.dev. All five seats are good on this machine. The run found that Codex names a level <code>persistent</code>, which is refused since (PRD 0.6.1). The installed <code>ww</code> was not touched: the code of the branch ran with a folder of its own</li>
+<li><strong>Result:</strong> pass 2026-12-28</li>
+</ul>
+<h4 id="the-rule-for-codex-prd-bc">The rule for Codex (<a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a>)</h4>
+<p><a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a> is built last, in a pull request of its own (<a href="../decision-history/walter-worker-swarm-decision-history.html#ard-ax">ARD-AX</a>). Its cases stand here and run with that pull request. No case above needs one of them, and until they run they stay <code>not run</code> without holding up the rest.</p>
+<p>The <strong>allowed form</strong> is <code>ww ask --from-codex SEAT... --input FILE</code>, called by the full path of <code>ww</code>: the one command that the rule lets a session of Codex run outside its sandbox without a question. Unless a case says otherwise, a case of this section starts like this: the user has said yes in <code>ww setup</code>, so the file with the rule is in place; the calling folder is project A of the catalog; and <code>q.md</code> lies in it.</p>
+<a id="tst-cv--the-limits-of-the-allowed-form"></a><h5 id="TST-CV"><a id="tst-cv"></a><a class="id-ref" href="#TST-CV">TST-CV</a> — The limits of the allowed form</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a></li>
+<li><strong>Start.</strong> As above.</li>
+<li><strong>Action.</strong> The allowed form is called with each of these: <code>--out out</code>, <code>--out=out</code> and the shortened <code>--ou out</code>; <code>--json</code> without <code>--check</code>; an option that does not exist; <code>--out out</code> after a seat and after <code>--</code>; the models <code>gpt-6.3-astra</code> and <code>codex:gpt-6.3-astra@high</code> named directly; six seats, and five; a text of 500,001 bytes, one of 500,000, and one of 166,667 Chinese characters, which is 500,001 bytes; a calling folder outside the catalog, and one that is a worktree of A; <code>--minutes 5</code>, <code>--check</code>, and <code>--check --json</code>.</li>
+<li><strong>Check.</strong> The calls with <code>--out</code> in any form, <code>--json</code> alone, the unknown option, a model named directly, six seats, more than 500,000 bytes, and the folder outside the catalog are refusals with code 2. No stand-in program was started and nothing was written, also no folder in the folder for temporary files. The calls with five seats, with 500,000 bytes, from the worktree, and with <code>--minutes</code>, <code>--check</code> and <code>--check --json</code> do what <code>ww ask</code> does.</li>
+<li><strong>Runs:</strong> automated, new test in <code>tests/python/test_ask_from_codex.py</code></li>
+<li><strong>Result:</strong> not run</li>
+</ul>
+<a id="tst-cw--no-option-of-ww-ask-gets-into-the-allowed-form-unnoticed"></a><h5 id="TST-CW"><a id="tst-cw"></a><a class="id-ref" href="#TST-CW">TST-CW</a> — No option of <code>ww ask</code> gets into the allowed form unnoticed</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a></li>
+<li><strong>Start.</strong> The test holds two lists: the options that the allowed form takes, which are <code>--input</code>, <code>--minutes</code>, <code>--check</code> and <code>--json</code>, and the options that it refuses by name.</li>
+<li><strong>Action.</strong> The test reads the options of <code>ww ask</code> from the command itself and compares them with the two lists. Then it does the same with one invented option added to the command.</li>
+<li><strong>Check.</strong> The test passes while every option of <code>ww ask</code> stands in one of the two lists. With the invented option it fails.</li>
+<li><strong>Runs:</strong> automated, new test in <code>tests/python/test_ask_from_codex.py</code></li>
+<li><strong>Result:</strong> not run</li>
+</ul>
+<a id="tst-cx--a-file-outside-the-allowed-places-never-reaches-a-program"></a><h5 id="TST-CX"><a id="tst-cx"></a><a class="id-ref" href="#TST-CX">TST-CX</a> — A file outside the allowed places never reaches a program</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a></li>
+<li><strong>Start.</strong> Outside the catalog lies a file <code>secret.txt</code> with a marker word; it stands for a file of keys in the user&#x27;s home folder. Project B is in the catalog too.</li>
+<li><strong>Action.</strong> The allowed form is called with these as <code>--input</code>: <code>-</code>; <code>/proc/self/environ</code>; a file below <code>/sys</code>; <code>/dev/stdin</code>; a named pipe in A; a folder; <code>secret.txt</code> itself; a link in A that leads to it; a link in the folder for temporary files that leads to it; a path in A that leaves A through <code>..</code>; a file in A that has a second name through a hard link; a file in B; <code>--input</code> twice, first a file in A and then <code>secret.txt</code>; and a file in A that the test swaps again and again for a link to <code>secret.txt</code> while the call runs. Then with an ordinary file in A, in a worktree of A, and in the folder for temporary files.</li>
+<li><strong>Check.</strong> Every call but the last three is a refusal with code 2. In no run, the one with the swapped file included, does a record of a stand-in program hold the marker word. The last three are asked.</li>
+<li><strong>Runs:</strong> automated, new test in <code>tests/python/test_ask_from_codex.py</code></li>
+<li><strong>Result:</strong> not run</li>
+</ul>
+<a id="tst-cy--where-the-answers-go-which-program-is-started-and-what-still-holds"></a><h5 id="TST-CY"><a id="tst-cy"></a><a class="id-ref" href="#TST-CY">TST-CY</a> — Where the answers go, which program is started, and what still holds</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a></li>
+<li><strong>Start.</strong> <code>ww setup</code> wrote down the full paths of the programs of Claude Code and Codex; OpenCode was not on the machine then and is now. A program <code>codex</code> that writes a marker file stands earlier on the PATH, in a folder that <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AP">PRD-AP</a> does not refuse. <code>deepseek</code> is in <code>ask.off</code>. The text holds a key.</li>
+<li><strong>Action.</strong> The allowed form with <code>opus astra deepseek glm</code>, twice, and once more after <code>ww setup</code> has run again.</li>
+<li><strong>Check.</strong> Before a stand-in program is started with the text, the command prints the path of a folder. That folder lies in the folder for temporary files, was not there before, can be opened by the user only, and holds <code>facts.json</code> and the answers. It is still there after the call, and the second call has another one. The program at the path that setup wrote down was started, and the marker file of the one earlier on the PATH is not there. <code>glm</code> fails the check, and it passes after <code>ww setup</code> has run again. <code>deepseek</code> fails the check as switched off. The key stands in no record, and its place is named.</li>
+<li><strong>Runs:</strong> automated, new test in <code>tests/python/test_ask_from_codex.py</code></li>
+<li><strong>Result:</strong> not run</li>
+</ul>
+<a id="tst-cz--each-condition-when-it-is-not-met-keeps-the-question-away-and-stops-a-call"></a><h5 id="TST-CZ"><a id="tst-cz"></a><a class="id-ref" href="#TST-CZ">TST-CZ</a> — Each condition, when it is not met, keeps the question away and stops a call</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a></li>
+<li><strong>Start.</strong> As above. Then one of these is made true. walter-worker runs from a checkout (<code>ww self-install --editable</code>). The user&#x27;s settings file lies in a project of the catalog, in a worktree of one, or in the folder for temporary files, or it is reached through a link that leads into one of them; the same for walter-worker&#x27;s folder and for Codex&#x27;s settings folder. At the call, <code>WW_CONFIG</code> names another settings file, <code>HOME</code> another home folder, <code>CODEX_HOME</code> another settings folder, or <code>TMPDIR</code> the home folder. The calling folder names a checkout of the catalog as its own, and that checkout does not name it. In that last state a program <code>git</code> that writes a marker file stands on the PATH.</li>
+<li><strong>Action.</strong> <code>ww setup</code>, and the allowed form.</li>
+<li><strong>Check.</strong> For each condition <code>ww setup</code> says which one is not met and asks nothing, and the allowed form is a refusal with code 2 that starts nothing. With <code>WW_CONFIG</code>, <code>HOME</code> or <code>CODEX_HOME</code> changed, the call is a refusal. The same holds with <code>TMPDIR</code> changed, to the home folder or to any other. When <code>TMPDIR</code> names the home folder, a folder above it, a hidden folder in it or a project of the catalog at the moment of <code>ww setup</code>, setup says so and asks nothing. The folder that only one side names is no worktree: the call is a refusal, and the marker file of <code>git</code> is not there.</li>
+<li><strong>Runs:</strong> automated, new test in <code>tests/python/test_codex_rule.py</code></li>
+<li><strong>Result:</strong> not run</li>
+</ul>
+<a id="tst-da--the-question-of-ww-setup-and-when-the-file-is-written"></a><h5 id="TST-DA"><a id="tst-da"></a><a class="id-ref" href="#TST-DA">TST-DA</a> — The question of <code>ww setup</code>, and when the file is written</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a></li>
+<li><strong>Start.</strong> No rule is in place and every condition is met. The stand-in Codex lists the plugin <code>walter-worker@walter-worker</code> as enabled, reads a file of rules, and says for a command whether the rules allow it. <code>deepseek</code> is in <code>ask.off</code>.</li>
+<li><strong>Action.</strong> The step of <code>ww setup</code> is answered with <code>y</code>, with <code>n</code> and with Enter. It is run with <code>--yes</code>, with <code>--dry-run</code>, without a terminal, without Codex on the machine, with the plugin off, with a stand-in Codex that refuses the file, and with one that also allows <code>ww purge</code>, <code>ww ask</code> without <code>--from-codex</code>, or the short name <code>ww</code>. After a yes, <code>ww setup</code> is run again, and once more after the file was changed by hand. All of it is done again on a machine whose folder of walter-worker is <code>~/.coworker</code>.</li>
+<li><strong>Check.</strong> Before the question, setup shows the path of the file, the rule, and the full paths of the programs that will be started. The question holds each of the six facts that <a href="../prd/walter-worker-swarm-prd-asking-models.html">PRD-BC</a> lists, and names <code>opus</code>, <code>fable</code>, <code>astra</code> and <code>glm</code> and not <code>deepseek</code>. After <code>y</code> the file <code>walter-worker.rules</code> stands in the folder <code>rules</code> of Codex&#x27;s settings folder. It holds comments and one rule: the pattern is the full path of <code>bin/ww</code>, then <code>ask</code>, then <code>--from-codex</code>, and the decision is <code>allow</code>. On the second machine the path begins with <code>~/.coworker</code>. The output says that a session of Codex that runs keeps what it had. In every other answer and state there is no file, and setup says why. Run again, setup says &quot;in place&quot;. The changed file is shown, and setup asks before it replaces it.</li>
+<li><strong>Runs:</strong> automated, new test in <code>tests/python/test_codex_rule.py</code></li>
+<li><strong>Result:</strong> not run</li>
+</ul>
+<a id="tst-db--taking-the-rule-out-and-the-commands-that-look-for-it"></a><h5 id="TST-DB"><a id="tst-db"></a><a class="id-ref" href="#TST-DB">TST-DB</a> — Taking the rule out, and the commands that look for it</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a></li>
+<li><strong>Start.</strong> As above. The folder <code>rules</code> also holds <code>default.rules</code> with a rule of the user&#x27;s own.</li>
+<li><strong>Action.</strong> <code>ww setup --remove</code>; the same with <code>CODEX_HOME</code> naming another folder by then; the same with the file changed by hand, answered with no and with yes. With the rule in place: <code>ww purge</code>, and <code>ww self-install --editable</code>. <code>ww check</code> in three states: a condition is not met, the plugin is off, and the installed Codex has another version than the one the rule was proved with. In the first two of those states <code>ww setup</code> is answered with Enter and run with <code>--yes</code>, also with a file changed by hand.</li>
+<li><strong>Check.</strong> After <code>--remove</code> the file is gone and named, and <code>default.rules</code> and every other file of the folder are byte for byte what they were. It is found too when <code>CODEX_HOME</code> names another folder. The changed file is shown first, and stays after a no. <code>ww purge</code> and <code>ww self-install --editable</code> refuse and name <code>ww setup --remove</code>. <code>ww check</code> reports each of the three states. <code>ww setup</code> shows that the rule stands and asks whether to take it out: Enter leaves it, and <code>--yes</code> takes it out, except the changed file.</li>
+<li><strong>Runs:</strong> automated, new test in <code>tests/python/test_codex_rule.py</code></li>
+<li><strong>Result:</strong> not run</li>
+</ul>
+<a id="tst-dc--the-installed-codex-allows-the-one-form-and-nothing-else"></a><h5 id="TST-DC"><a id="tst-dc"></a><a class="id-ref" href="#TST-DC">TST-DC</a> — The installed Codex allows the one form and nothing else</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a></li>
+<li><strong>Start.</strong> The installed Codex with a settings folder that the trial made and named in <code>CODEX_HOME</code>, with the file of the rule in it. A service of the trial answers by asking for commands. A stand-in program stands in place of the seat&#x27;s tool.</li>
+<li><strong>Action.</strong> Codex&#x27;s own checker is asked about the allowed form and about each of these: <code>ww purge</code>; <code>ww models</code>; <code>ww ask</code> without <code>--from-codex</code>; the allowed form with the short name <code>ww</code>; and the allowed form in one line with a second command, with a pipe, with a redirection, with a variable, and with the pattern <code>*.md</code>. Then the service asks a session of Codex to run each of them.</li>
+<li><strong>Check.</strong> The checker allows the allowed form and none of the others. The session runs the allowed form without a question and outside the sandbox: the stand-in program of the seat was started. Each of the others runs in the sandbox or is asked about. The version of Codex goes into the result. Nothing is paid.</li>
+<li><strong>Runs:</strong> installed tool; a script of the trial, started by hand</li>
+<li><strong>Result:</strong> not run</li>
+</ul>
+<a id="tst-dd--one-real-session-of-codex-asks-one-seat-without-a-question"></a><h5 id="TST-DD"><a id="tst-dd"></a><a class="id-ref" href="#TST-DD">TST-DD</a> — One real session of Codex asks one seat without a question</h5>
+<ul>
+<li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a></li>
+<li><strong>Start.</strong> The owner&#x27;s machine, with the rule written by <code>ww setup</code> after the owner&#x27;s yes. For the trial the owner&#x27;s settings have a seat <code>trial</code> at the level <code>low</code> that is not one of Codex. A file of one line, which asks for the one word <code>READY</code>, lies in a project of the catalog.</li>
+<li><strong>Action.</strong> A real session of Codex is started in that project and gets one short order: to run the allowed form with <code>trial</code> and that file, and to say where the answer is.</li>
+<li><strong>Check.</strong> Codex asks no question. The command prints the path of a new folder, and that folder holds the answer of the seat and a <code>facts.json</code> with <code>ok</code> as <code>true</code>.</li>
+<li><strong>Runs:</strong> real call, by hand, once: one session, one request</li>
+<li><strong>Result:</strong> not run</li>
+</ul>
+<h3 id="test-execution-order">Test Execution Order</h3>
+<ol>
+<li>The automated cases <a class="id-ref" href="#TST-BA">TST-BA</a> to <a class="id-ref" href="#TST-CN">TST-CN</a> run first, in any order, with <code>pytest</code>. They run with every change of the code.</li>
+<li><a class="id-ref" href="#TST-CO">TST-CO</a>, <a class="id-ref" href="#TST-CP">TST-CP</a> and <a class="id-ref" href="#TST-CQ">TST-CQ</a> follow when the automated cases pass. They are run again after an update of one of the three tools, because an update can change what a tool sends.</li>
+<li><a class="id-ref" href="#TST-CU">TST-CU</a> follows on the owner&#x27;s machine. It shows which seats work there, and so which models the real calls can use.</li>
+<li>The real calls come last, when everything before them has passed, so that no money is spent on a build that a free case would have stopped. <a class="id-ref" href="#TST-CR">TST-CR</a> runs first, then <a class="id-ref" href="#TST-CS">TST-CS</a>, and <a class="id-ref" href="#TST-CT">TST-CT</a> in the same sessions. Each runs once. One that fails is not run again until a free case has shown the cause.</li>
+<li>The cases of <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a> run with the pull request of that requirement: <a class="id-ref" href="#TST-CV">TST-CV</a> to <a class="id-ref" href="#TST-DB">TST-DB</a>, then <a class="id-ref" href="#TST-DC">TST-DC</a>, then <a class="id-ref" href="#TST-DD">TST-DD</a>. Nothing in the steps above waits for them.</li>
+</ol>
+<h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
+<p>Every automated case passes, for each of the three tools where a case names them. <a class="id-ref" href="#TST-CO">TST-CO</a>, <a class="id-ref" href="#TST-CP">TST-CP</a> and <a class="id-ref" href="#TST-CQ">TST-CQ</a> pass for each tool, with its version written into the result. <a class="id-ref" href="#TST-CR">TST-CR</a>, <a class="id-ref" href="#TST-CS">TST-CS</a>, <a class="id-ref" href="#TST-CT">TST-CT</a> and <a class="id-ref" href="#TST-CU">TST-CU</a> have been run once and pass before cicidi/walter-worker#272 is called done. The cases of <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a> count for the pull request of <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a> only.</p>
+<p>A point that a case writes down without judging it never fails the case.</p>
+<p>No case may be made to pass by asking a model a second time, by a level other than the one named, or by another model in a seat&#x27;s place.</p>
+<h3 id="traceability">Traceability</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Requirement</th>
+<th>Cases</th>
+</tr></thead><tbody>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AL">PRD-AL</a></td>
+<td><a class="id-ref" href="#TST-BA">TST-BA</a>, <a class="id-ref" href="#TST-BB">TST-BB</a>, <a class="id-ref" href="#TST-BC">TST-BC</a>, <a class="id-ref" href="#TST-BD">TST-BD</a>, <a class="id-ref" href="#TST-BE">TST-BE</a>, <a class="id-ref" href="#TST-BL">TST-BL</a>, <a class="id-ref" href="#TST-BZ">TST-BZ</a>, <a class="id-ref" href="#TST-CR">TST-CR</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AM">PRD-AM</a></td>
+<td><a class="id-ref" href="#TST-BA">TST-BA</a>, <a class="id-ref" href="#TST-BF">TST-BF</a>, <a class="id-ref" href="#TST-BG">TST-BG</a>, <a class="id-ref" href="#TST-BH">TST-BH</a>, <a class="id-ref" href="#TST-BI">TST-BI</a>, <a class="id-ref" href="#TST-CQ">TST-CQ</a>, <a class="id-ref" href="#TST-CR">TST-CR</a>, <a class="id-ref" href="#TST-CU">TST-CU</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AN">PRD-AN</a></td>
+<td><a class="id-ref" href="#TST-BC">TST-BC</a>, <a class="id-ref" href="#TST-BJ">TST-BJ</a>, <a class="id-ref" href="#TST-BK">TST-BK</a>, <a class="id-ref" href="#TST-BL">TST-BL</a>, <a class="id-ref" href="#TST-BS">TST-BS</a>, <a class="id-ref" href="#TST-BW">TST-BW</a>, <a class="id-ref" href="#TST-BZ">TST-BZ</a>, <a class="id-ref" href="#TST-CR">TST-CR</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AO">PRD-AO</a></td>
+<td><a class="id-ref" href="#TST-BE">TST-BE</a>, <a class="id-ref" href="#TST-BM">TST-BM</a>, <a class="id-ref" href="#TST-BN">TST-BN</a>, <a class="id-ref" href="#TST-BO">TST-BO</a>, <a class="id-ref" href="#TST-CO">TST-CO</a>, <a class="id-ref" href="#TST-CP">TST-CP</a>, <a class="id-ref" href="#TST-CQ">TST-CQ</a>, <a class="id-ref" href="#TST-CR">TST-CR</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AP">PRD-AP</a></td>
+<td><a class="id-ref" href="#TST-BJ">TST-BJ</a>, <a class="id-ref" href="#TST-BL">TST-BL</a>, <a class="id-ref" href="#TST-BN">TST-BN</a>, <a class="id-ref" href="#TST-BP">TST-BP</a>, <a class="id-ref" href="#TST-BQ">TST-BQ</a>, <a class="id-ref" href="#TST-BR">TST-BR</a>, <a class="id-ref" href="#TST-BS">TST-BS</a>, <a class="id-ref" href="#TST-BT">TST-BT</a>, <a class="id-ref" href="#TST-CD">TST-CD</a>, <a class="id-ref" href="#TST-CG">TST-CG</a>, <a class="id-ref" href="#TST-CR">TST-CR</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AQ">PRD-AQ</a></td>
+<td><a class="id-ref" href="#TST-BP">TST-BP</a>, <a class="id-ref" href="#TST-BT">TST-BT</a>, <a class="id-ref" href="#TST-BU">TST-BU</a>, <a class="id-ref" href="#TST-BV">TST-BV</a>, <a class="id-ref" href="#TST-BW">TST-BW</a>, <a class="id-ref" href="#TST-BX">TST-BX</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AR">PRD-AR</a></td>
+<td><a class="id-ref" href="#TST-BS">TST-BS</a>, <a class="id-ref" href="#TST-BU">TST-BU</a>, <a class="id-ref" href="#TST-BY">TST-BY</a>, <a class="id-ref" href="#TST-BZ">TST-BZ</a>, <a class="id-ref" href="#TST-CR">TST-CR</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AS">PRD-AS</a></td>
+<td><a class="id-ref" href="#TST-BX">TST-BX</a>, <a class="id-ref" href="#TST-CA">TST-CA</a>, <a class="id-ref" href="#TST-CB">TST-CB</a>, <a class="id-ref" href="#TST-CG">TST-CG</a>, <a class="id-ref" href="#TST-CN">TST-CN</a>, <a class="id-ref" href="#TST-CU">TST-CU</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AT">PRD-AT</a></td>
+<td><a class="id-ref" href="#TST-BX">TST-BX</a>, <a class="id-ref" href="#TST-CB">TST-CB</a>, <a class="id-ref" href="#TST-CC">TST-CC</a>, <a class="id-ref" href="#TST-CD">TST-CD</a>, <a class="id-ref" href="#TST-CE">TST-CE</a>, <a class="id-ref" href="#TST-CU">TST-CU</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AU">PRD-AU</a></td>
+<td><a class="id-ref" href="#TST-BT">TST-BT</a>, <a class="id-ref" href="#TST-CE">TST-CE</a>, <a class="id-ref" href="#TST-CF">TST-CF</a>, <a class="id-ref" href="#TST-CG">TST-CG</a>, <a class="id-ref" href="#TST-CH">TST-CH</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AV">PRD-AV</a></td>
+<td><a class="id-ref" href="#TST-BN">TST-BN</a>, <a class="id-ref" href="#TST-BP">TST-BP</a>, <a class="id-ref" href="#TST-CI">TST-CI</a>, <a class="id-ref" href="#TST-CJ">TST-CJ</a>, <a class="id-ref" href="#TST-CS">TST-CS</a>, <a class="id-ref" href="#TST-CT">TST-CT</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AW">PRD-AW</a></td>
+<td><a class="id-ref" href="#TST-BI">TST-BI</a>, <a class="id-ref" href="#TST-CK">TST-CK</a>, <a class="id-ref" href="#TST-CL">TST-CL</a>, <a class="id-ref" href="#TST-CM">TST-CM</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AX">PRD-AX</a></td>
+<td><a class="id-ref" href="#TST-BI">TST-BI</a>, <a class="id-ref" href="#TST-BP">TST-BP</a>, <a class="id-ref" href="#TST-CN">TST-CN</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a></td>
+<td><a class="id-ref" href="#TST-CV">TST-CV</a>, <a class="id-ref" href="#TST-CW">TST-CW</a>, <a class="id-ref" href="#TST-CX">TST-CX</a>, <a class="id-ref" href="#TST-CY">TST-CY</a>, <a class="id-ref" href="#TST-CZ">TST-CZ</a>, <a class="id-ref" href="#TST-DA">TST-DA</a>, <a class="id-ref" href="#TST-DB">TST-DB</a>, <a class="id-ref" href="#TST-DC">TST-DC</a>, <a class="id-ref" href="#TST-DD">TST-DD</a></td>
+</tr>
+</tbody></table></div>
+<h3 id="what-the-requirements-left-open">What the requirements left open</h3>
+<p>The author could not ask anybody and did not read the design. Where the PRD part did not say what must be seen, a case assumed something. This table says how each point was answered in PRD 0.6.0, by the session that builds the feature, in the safe and simple direction. In the rows marked <strong>changed</strong> the case now asks for more than it did, or for something else.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Requirement</th>
+<th>What it did not say</th>
+<th>Answer</th>
+<th>Case</th>
+</tr></thead><tbody>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AL">PRD-AL</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AQ">PRD-AQ</a></td>
+<td>On which output a call that asks prints the places that were replaced</td>
+<td>The error output, always. <strong>Changed</strong></td>
+<td><a class="id-ref" href="#TST-BU">TST-BU</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AL">PRD-AL</a></td>
+<td>The exact form of a seat&#x27;s line on the standard output</td>
+<td>Not fixed; a program reads <code>facts.json</code></td>
+<td><a class="id-ref" href="#TST-BB">TST-BB</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AL">PRD-AL</a></td>
+<td>Whether a failed seat&#x27;s line may be printed before the folder is taken</td>
+<td>Afterwards, as assumed. When no seat passes the check, no folder is taken and the lines are printed</td>
+<td><a class="id-ref" href="#TST-BD">TST-BD</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AL">PRD-AL</a></td>
+<td>How long a text may be</td>
+<td>walter-worker sets no limit</td>
+<td><a class="id-ref" href="#TST-BE">TST-BE</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AM">PRD-AM</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AP">PRD-AP</a></td>
+<td>Whether <code>model</code> of a seat of OpenCode holds the provider</td>
+<td>No, in no output, as assumed</td>
+<td><a class="id-ref" href="#TST-BF">TST-BF</a>, <a class="id-ref" href="#TST-BS">TST-BS</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AN">PRD-AN</a></td>
+<td>Whether &quot;every program that it started&quot; includes a child that made a session of its own</td>
+<td>Yes, as assumed</td>
+<td><a class="id-ref" href="#TST-BL">TST-BL</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AN">PRD-AN</a></td>
+<td>What becomes of the started programs after the signal KILL</td>
+<td>They run to their own end</td>
+<td><a class="id-ref" href="#TST-BZ">TST-BZ</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AO">PRD-AO</a></td>
+<td>Where the file with an organization&#x27;s settings for Claude Code lies</td>
+<td>Two places are named; the test puts its own in their place</td>
+<td><a class="id-ref" href="#TST-BO">TST-BO</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AP">PRD-AP</a></td>
+<td>By what sign walter-worker knows that Claude is reached only through another company&#x27;s cloud</td>
+<td>The setting <code>llm.keep_claude_env</code>, not the variables. <strong>Changed</strong></td>
+<td><a class="id-ref" href="#TST-BP">TST-BP</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AP">PRD-AP</a></td>
+<td>The result for Codex or OpenCode when the program does not know the model and there is no list</td>
+<td>There is no such model, as assumed</td>
+<td><a class="id-ref" href="#TST-BQ">TST-BQ</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AP">PRD-AP</a></td>
+<td>Whether a program in <code>/tmp</code> is refused while <code>TMPDIR</code> names another folder</td>
+<td>Yes, because Codex lets a session write in both. <strong>Changed:</strong> it was not judged</td>
+<td><a class="id-ref" href="#TST-BR">TST-BR</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AQ">PRD-AQ</a></td>
+<td>What &quot;one ordinary word of letters&quot; is in Chinese</td>
+<td>A value that begins with a Chinese character stays, as assumed</td>
+<td><a class="id-ref" href="#TST-BV">TST-BV</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AR">PRD-AR</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AV">PRD-AV</a></td>
+<td>Whether a reader ever sees a half-written <code>facts.json</code></td>
+<td>Never, as assumed</td>
+<td><a class="id-ref" href="#TST-BZ">TST-BZ</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AT">PRD-AT</a></td>
+<td>What an entry &quot;in the form of a model&quot; is</td>
+<td>An object under a name without spaces and control characters</td>
+<td><a class="id-ref" href="#TST-CD">TST-CD</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AT">PRD-AT</a></td>
+<td>What happens when the kept list is damaged, and whether a control character in a name is shown</td>
+<td>It counts as no list, and none is shown, as assumed</td>
+<td><a class="id-ref" href="#TST-CE">TST-CE</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AT">PRD-AT</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AU">PRD-AU</a></td>
+<td>What happens when two calls refresh the list at once</td>
+<td>One fetches, the other waits. <strong>Changed:</strong> the list service is asked once</td>
+<td><a class="id-ref" href="#TST-CE">TST-CE</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AW">PRD-AW</a></td>
+<td>Whether a worktree of a project of the catalog reads that project&#x27;s file</td>
+<td>It counts as the project and reads the file in the worktree. <strong>Changed:</strong> it was not judged</td>
+<td><a class="id-ref" href="#TST-CL">TST-CL</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a></td>
+<td>Whether a session may choose the folder for temporary files with <code>TMPDIR</code> at a call</td>
+<td>No: it is fixed at setup like the other three places, and a call with another one is refused. <strong>Changed</strong></td>
+<td><a class="id-ref" href="#TST-CZ">TST-CZ</a></td>
+</tr>
+</tbody></table></div>
+<p>Two requirements did not agree. <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AP">PRD-AP</a> counts a model&#x27;s name with a date after it as the same model, and <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AX">PRD-AX</a> compared an entry of <code>ask.off</code> with the exact name. The lead decided in the safe direction: what the owner switched off is not reached under a longer name. <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AX">PRD-AX</a> says so now, and <a class="id-ref" href="#TST-CN">TST-CN</a> judges it.</p>
+<p>Not covered, because walter-worker does nothing there that could be seen: the sandbox of Claude Code and a Linux on which Codex cannot open its sandbox, where <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AV">PRD-AV</a> says that the message is the system&#x27;s or the tool&#x27;s own; and the points that <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AV">PRD-AV</a> and <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a> themselves list as open.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-BA">TST-BA</a> to <a class="id-ref" href="#TST-DD">TST-DD</a>, written from the PRD part and the decisions alone (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AP">ARD-AP</a>, <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AT">ARD-AT</a>); not reviewed</td>
+</tr>
+<tr>
+<td>0.2.0</td>
+<td>2026-12-28</td>
+<td>The open points are answered in PRD 0.6.0. <a class="id-ref" href="#TST-BP">TST-BP</a>, <a class="id-ref" href="#TST-BR">TST-BR</a>, <a class="id-ref" href="#TST-BU">TST-BU</a>, <a class="id-ref" href="#TST-CE">TST-CE</a>, <a class="id-ref" href="#TST-CL">TST-CL</a>, <a class="id-ref" href="#TST-CN">TST-CN</a> and <a class="id-ref" href="#TST-CZ">TST-CZ</a> ask for more; <a class="id-ref" href="#TST-CR">TST-CR</a> leaves the owner&#x27;s settings files alone, and <a class="id-ref" href="#TST-CQ">TST-CQ</a> shows that part without cost; one session less in <a class="id-ref" href="#TST-CS">TST-CS</a></td>
+</tr>
+<tr>
+<td>0.2.1</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-BR">TST-BR</a>: a call from the home folder; <a class="id-ref" href="#TST-BQ">TST-BQ</a>: the level <code>persistent</code> (PRD 0.6.1)</td>
+</tr>
+<tr>
+<td>0.3.0</td>
+<td>2026-12-28</td>
+<td>Results of <a class="id-ref" href="#TST-BA">TST-BA</a> to <a class="id-ref" href="#TST-CU">TST-CU</a>. <a class="id-ref" href="#TST-CS">TST-CS</a> and <a class="id-ref" href="#TST-CT">TST-CT</a> stay <code>not run</code> until their part in a session of Codex is run; <a class="id-ref" href="#TST-CV">TST-CV</a> to <a class="id-ref" href="#TST-DD">TST-DD</a> wait for the rule for Codex</td>
+</tr>
+<tr>
+<td>0.4.0</td>
+<td>2026-12-28</td>
+<td>After Fable&#x27;s review of the code: <a class="id-ref" href="#TST-HT">TST-HT</a> to <a class="id-ref" href="#TST-HX">TST-HX</a> are new; <a class="id-ref" href="#TST-BA">TST-BA</a>, <a class="id-ref" href="#TST-BD">TST-BD</a>, <a class="id-ref" href="#TST-BK">TST-BK</a>, <a class="id-ref" href="#TST-BL">TST-BL</a>, <a class="id-ref" href="#TST-BR">TST-BR</a>, <a class="id-ref" href="#TST-CC">TST-CC</a>, <a class="id-ref" href="#TST-CL">TST-CL</a>, <a class="id-ref" href="#TST-CM">TST-CM</a> and <a class="id-ref" href="#TST-CP">TST-CP</a> ask for more; all were run again</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="walter-worker-swarm-test-plan.html"><span class="label">Previous</span>walter-worker Swarm — Test Plan</a><a class="next" href="walter-worker-swarm-test-plan-call-record.html"><span class="label">Next</span>walter-worker Swarm — Test Plan: the record of asked models</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

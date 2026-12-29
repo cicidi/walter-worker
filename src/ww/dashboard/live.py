@@ -45,6 +45,7 @@ from datetime import datetime
 from pathlib import Path
 from urllib.parse import quote
 
+from .. import asks as asked_models
 from .. import codex_title, config, places
 from ..analytics import codex, roster, status_line
 from ..analytics.normalize import project_from_cwd
@@ -724,6 +725,7 @@ def live_sessions(now: float | None = None, quick: bool = False) -> dict:
     codex_panes = _codex_panes(of_codex) if of_codex else {}
     of_opencode = {} if quick else {sid: r for sid, r in records.items() if r.get("agent") == "opencode" and r["state"] in OPEN}
     opencode_panes = _opencode_panes(of_opencode) if of_opencode else {}
+    asked = {} if quick else asked_models.on_cards(now)
     sessions = []
     for sid, record in records.items():
         state, last = record["state"], _int(record.get("last"))
@@ -822,6 +824,7 @@ def live_sessions(now: float | None = None, quick: bool = False) -> dict:
             "prompts": (db.get("prompts") or 0) + _int(record.get("prompts")) if counted else None,
             "tool_count": (db.get("tool_count") or 0) + _int(record.get("tools")) if counted else None,
             "active_min": active,
+            **({} if quick else {"asks": asked_models.card(asked.get(sid, []), state, now)}),  # the models it asked with `ww ask` (swarm DSGN-AG)
             **({} if quick else _work(record.get("spec") or edited.get(sid), cwd, _worked(sid))),
         })
     if quick:

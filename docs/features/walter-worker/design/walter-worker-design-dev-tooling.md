@@ -19,7 +19,7 @@ walter-worker is developed mostly by AI agents on the author's machine, where ev
 
 ### DSGN-E — The checks GitHub runs
 
-This implements PRD-J. `.github/workflows/ci.yml` starts on every pull request and on every push to `master`. Its six jobs run independently, each with Python 3.11 where it needs Python.
+This implements PRD-J. `.github/workflows/ci.yml` starts on every pull request and on every push to `master`. Its seven jobs run independently, each with Python 3.11 where it needs Python. The job `macos` runs only on a push.
 
 | Job | What it runs | What it catches |
 |---|---|---|
@@ -29,8 +29,11 @@ This implements PRD-J. `.github/workflows/ci.yml` starts on every pull request a
 | `wheel-smoke` | Builds the package file, installs it into an empty environment, runs `coworker --help`, `ww --help`, `ww analytics create-db` and `ww status`, and imports the dashboard | Code that works in the source folder and breaks once packaged |
 | `shellcheck` | The shell lint tool at severity `warning` over the repository's shell scripts | Shell mistakes in the hooks, the installer, and the commit hook |
 | `bats` | `bats tests/setup/ tests/hooks/` on Linux, with `bun` installed | A failing test of the old uninstall script, a session hook, or the OpenCode plugin |
+| `macos` | `test_tmux_sessions.py`, `test_setup.py`, `test_new_name.py` and `bats tests/hooks/opencode-rules.bats`, on a Mac, after a push to `master` | A test in these files that does not reckon with the login profile, the shell or the tools of macOS |
 
-No job runs on a Mac (ARD-N). Anyone who works on a Mac runs `python -m pytest tests/ -q` and `bats tests/setup/ tests/hooks/` there before opening the pull request, and says so in it. A command that works only on Linux is therefore found when somebody works on a Mac, and no longer by GitHub.
+Only the job `macos` runs on a Mac, and no pull request waits for it (ARD-N, ARD-AG). It has the shell of macOS, bash 3.2, `bats` from npm, and tmux 3.8a as the tmux project builds it, fixed by its checksum. Homebrew has no ready packages for Intel any more and would build tmux and what it needs from source. It fetches the two tmux plugins, so a tmux test that would skip fails, as in the job `test`. It puts a stand-in for an installed Claude Code into `/usr/local/bin`: the login profile of macOS puts that folder first, and no test may run what stands there. It asks for a Mac with Intel (`macos-15-intel`), because GitHub cancels a job that got no machine for 15 minutes (ARD-AG). A step that hangs ends at a limit of its own and leaves its output. A run costs about 5 minutes of a Mac and at most 25. That is an estimate: the job took under 3 minutes on Apple Silicon (run 52446214546), and older jobs took about twice as long on Intel as there. [GitHub's standard machines are free for a public repository](https://docs.github.com/en/billing/concepts/product-billing/github-actions).
+
+Anyone who works on a Mac runs `python -m pytest tests/ -q` and `bats tests/setup/ tests/hooks/` there before opening the pull request, and says so in it. Outside the files of that job, a command that works only on Linux is therefore found when somebody works on a Mac, and not by GitHub.
 
 Ruff's version is fixed exactly. The shellcheck action is fixed to the commit of its version 2.0.0, and the program it downloads to v0.12.0 (QUES-H). `test_skill_versions.py` checks that the workflow names these versions and runs the skill check; nothing else in the file has a test. Whether GitHub refuses a merge when a job fails is UNKNOWN, because that is a setting outside the repository.
 
@@ -111,6 +114,7 @@ This implements PRD-O and PRD-P, and PRD-Y and PRD-Z of the [feature list](../pr
 | `migrate_frontmatter.py` | Brought the headers of the shipped skills to one shape in commit `3c04eda` | Rewrites `skills/*/SKILL.md` unless `--dry-run` is given. It would now drop `user-invocable` from three skills | None |
 | `seed_dashboard.py` | Fills the analytics database it is given with invented sessions | See below | None |
 | `feature_pictures.py` | Draws the pictures of the feature list: it runs the real program in a temporary home folder with invented data and photographs it | Writes `pic/features/`; the temporary folder is deleted at the end | None; by hand, for a new or changed feature |
+| `try_ask_tools.py` | Starts the installed Claude Code, Codex and OpenCode the way `ww ask` does and leads them to a service on this machine, to see what comes along with a text and what a model can reach ([walter-worker-swarm PRD-AO](../../walter-worker-swarm/prd/walter-worker-swarm-prd-asking-models.md)). Ends with 1 when a point does not hold | A temporary home folder, deleted at the end | None; by hand, before a release and after an update of one of the three tools |
 | `bridge_to_obsidian.py` | Writes the analytics database as notes for the program Obsidian | Under `~/obsidian/coworker-brain/wiki/` it first deletes the sessions folder and every note in the folders for skills, tools, projects and features, without a copy | None |
 
 Five more files were removed on 2026-12-26, because they no longer fitted the repository (QUES-E): the decision extractor and the gap filler, which wrote to `docs/<name>/` instead of `docs/features/<name>/`, and the three files of the polish loop, which needed a file that was never in the repository. They are in the history up to commit `08b78233`. No script sends anything to a model now.
@@ -176,3 +180,7 @@ The workflow, the tests and the hook are files under version control. What some 
 | 0.7.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.8.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.9.0 | 2026-12-27 | DSGN-J: `feature_pictures.py` (IMPL-T) |
+| 0.10.0 | 2026-12-28 | DSGN-J: `try_ask_tools.py` (cicidi/walter-worker#272) |
+| 0.11.0 | 2026-12-28 | DSGN-E: the job `macos` (ARD-AG) |
+| 0.11.1 | 2026-12-28 | DSGN-E: the job `macos` asks for a Mac with Intel, and its steps have limits |
+| 0.11.2 | 2026-12-28 | DSGN-E: where the job `macos` gets tmux and `bats` from |

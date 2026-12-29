@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>walter-worker Swarm — Implementation Plan, part 02 (asking other models) · impl-plan · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/walter-worker-swarm-prd.html"><span class="tree-ord">1</span>walter-worker Swarm — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-swarm-prd-asking-models.html">walter-worker Swarm — PRD: asking other models</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-swarm-prd-call-record.html">walter-worker Swarm — PRD: the record of asked models</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/walter-worker-swarm-decision-history.html"><span class="tree-ord">2</span>walter-worker Swarm — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/walter-worker-swarm-design.html"><span class="tree-ord">3</span>walter-worker Swarm — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-swarm-design-asking-models.html">walter-worker Swarm — Design: asking other models</a></li><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-swarm-design-call-record.html">walter-worker Swarm — Design: the record of asked models</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="walter-worker-swarm-impl-plan.html"><span class="tree-ord">4</span>walter-worker Swarm — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="walter-worker-swarm-impl-plan-02-asking-models.html" aria-current="page">walter-worker Swarm — Implementation Plan, part 02 (asking other models)</a></li><li class="tree-leaf"><a class="tree-link" href="walter-worker-swarm-impl-plan-03-call-record.html">walter-worker Swarm — Implementation Plan 03: the record of asked models</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/walter-worker-swarm-test-plan.html"><span class="tree-ord">5</span>walter-worker Swarm — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-swarm-test-plan-asking-models.html">walter-worker Swarm — Test Plan: asking other models</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-swarm-test-plan-call-record.html">walter-worker Swarm — Test Plan: the record of asked models</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>walter-worker-swarm</span> / <span>impl-plan</span> / <span>walter-worker Swarm — Implementation Plan, part 02 (asking other models)</span></nav>
+    <article class="doc" data-doc="walter-worker-swarm/impl-plan/walter-worker-swarm-impl-plan-02-asking-models">
+      <header class="doc-head">
+        <p class="eyebrow">walter-worker-swarm</p>
+        <h1>walter-worker Swarm — Implementation Plan, part 02 (asking other models)</h1>
+        <p class="source">Canonical: docs/features/walter-worker-swarm/impl-plan/walter-worker-swarm-impl-plan-02-asking-models.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="walter-worker-swarm--implementation-plan-part-02-asking-other-models">walter-worker Swarm — Implementation Plan, part 02 (asking other models)</h2>
+<p>This is a part of the <a href="walter-worker-swarm-impl-plan.html">implementation plan</a>. It builds the <a href="../prd/walter-worker-swarm-prd-asking-models.html">PRD part on asking other models</a> as the <a href="../design/walter-worker-swarm-design-asking-models.html">design part</a> says. The words seat, provider, level and check are explained in the PRD part. A stand-in is a small program or server that takes the place of a real one in a test.</p>
+<p>Whether the design works at all was tried before this plan was carried out: two short real calls for each tool on 2026-12-28, and the trials with Codex 0.180.0 (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-S">QUES-S</a>).</p>
+<h3 id="global-constraints">Global Constraints</h3>
+<ul>
+<li>No task starts before the review of each document is answered and the test plan stands (<a href="../decision-history/walter-worker-swarm-decision-history.html#ard-ap">ARD-AP</a>, <a href="../decision-history/walter-worker-swarm-decision-history.html#ard-at">ARD-AT</a>). The owner answered the questions that blocked on 2026-12-28 (<a href="../decision-history/walter-worker-swarm-decision-history.html#ard-ax">ARD-AX</a>). The tasks below name the requirements they meet; the <a href="../test-plan/walter-worker-swarm-test-plan-asking-models.html#traceability">part of the test plan</a> says which cases show each requirement.</li>
+<li>A call that is paid with the OpenAI key is made only to test the feature with the real program: few calls, short texts (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AT">ARD-AT</a>).</li>
+<li>In each task the tests of its requirements are written first and seen to fail for the right reason.</li>
+<li>The automated tests start stand-ins for <code>claude</code>, <code>codex</code> and <code>opencode</code> and fetch the list from a prepared file. They need no network, no login and none of the three programs.</li>
+<li>Nothing changes a setting of the user&#x27;s tools, except the one file of <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a> that <code>ww setup</code> writes after its question. No test and no trial writes it into the user&#x27;s own settings folder. Nothing logs in, asks for a key or keeps one.</li>
+<li><code>ww task run</code> behaves as before.</li>
+<li>Files of the dashboard, <code>src/ww/dashboard/</code> and <code>src/ww/tui/</code>, are not changed.</li>
+<li>New code goes under <code>src/ww/</code> with tests under <code>tests/python/</code>, and passes <code>ruff</code> and <code>pytest</code> before it is committed.</li>
+</ul>
+<h3 id="acceptance-criteria">Acceptance Criteria</h3>
+<ul>
+<li>Every requirement from <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AL">PRD-AL</a> to <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AX">PRD-AX</a>, and <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a>, is met as its line <strong>Met when</strong> says. Where <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AV">PRD-AV</a> names something that a stand-in is enough for, the stand-in counts.</li>
+<li>The first pull request needs all of this except <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a>, which <a class="id-ref" href="#IMPL-AN">IMPL-AN</a> meets.</li>
+<li>The trials with the real programs (<a class="id-ref" href="#IMPL-AK">IMPL-AK</a>) are done. The design part names, for each tool, the version they were made with, the day and the number of calls; so the proof is in the repository and not only in the folder <code>raw/</code>, which git ignores.</li>
+<li><a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-T">QUES-T</a> of the design is answered.</li>
+<li><code>ruff check</code> and the full <code>pytest</code> run pass.</li>
+</ul>
+<h3 id="execution-order">Execution order</h3>
+<p><a class="id-ref" href="#IMPL-AB">IMPL-AB</a> comes first, because everything reads the settings. <a class="id-ref" href="#IMPL-AC">IMPL-AC</a>, <a class="id-ref" href="#IMPL-AD">IMPL-AD</a> and <a class="id-ref" href="#IMPL-AE">IMPL-AE</a> follow in any order; they share no file. <a class="id-ref" href="#IMPL-AE">IMPL-AE</a> needs nothing of <a class="id-ref" href="#IMPL-AB">IMPL-AB</a> and can begin with it. <a class="id-ref" href="#IMPL-AI">IMPL-AI</a> and <a class="id-ref" href="#IMPL-AJ">IMPL-AJ</a> add their commands to the two files that <a class="id-ref" href="#IMPL-AC">IMPL-AC</a> began, one after the other. The three adapters, <a class="id-ref" href="#IMPL-AF">IMPL-AF</a>, <a class="id-ref" href="#IMPL-AG">IMPL-AG</a> and <a class="id-ref" href="#IMPL-AH">IMPL-AH</a>, need <a class="id-ref" href="#IMPL-AD">IMPL-AD</a> and <a class="id-ref" href="#IMPL-AE">IMPL-AE</a> and can be done side by side. <a class="id-ref" href="#IMPL-AI">IMPL-AI</a> puts them together to the command, and <a class="id-ref" href="#IMPL-AJ">IMPL-AJ</a> lists the models with what the adapters know. <a class="id-ref" href="#IMPL-AK">IMPL-AK</a> tries all of it with the real programs, and <a class="id-ref" href="#IMPL-AL">IMPL-AL</a> tells the user. These tasks make one pull request. <a class="id-ref" href="#IMPL-AN">IMPL-AN</a>, the rule for Codex, comes after it with a pull request of its own, so that nothing waits for it. Until then Codex asks at each call.</p>
+<a id="impl-ab--seats-teams-and-switches-in-the-settings"></a><h3 id="IMPL-AB"><a id="impl-ab"></a><a class="id-ref" href="#IMPL-AB">IMPL-AB</a> — Seats, teams and switches in the settings</h3>
+<p>Status: done 2026-12-28 (53265abc)</p>
+<p>The four keys of <a class="id-ref" href="../design/walter-worker-swarm-design-asking-models.html#DSGN-S">DSGN-S</a> with objects as a new type, the reading that puts seats and teams together name by name, and the rule that a broken value stops the command. One function turns a name of the command line into a seat or a reason; it gets the list of models as an argument, because the rule for <code>@</code> needs it, and works without one. Another says which entry switches a seat off. The remarks of the settings get the key and the file as data. The help of <code>llm.provider</code> says what <code>off</code> does to <code>ww ask</code>.</p>
+<p>Depends on: none</p>
+<p>Blocks: <a class="id-ref" href="#IMPL-AC">IMPL-AC</a>, <a class="id-ref" href="#IMPL-AD">IMPL-AD</a></p>
+<p>Files: <a href="../../../../../src/ww/settings.py"><code>src/ww/settings.py</code></a>, a new <a href="../../../../../src/ww/seats.py"><code>src/ww/seats.py</code></a>, and their tests.</p>
+<p>Verify: <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AM">PRD-AM</a> and <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AX">PRD-AX</a> are met as far as the settings and the names go; <code>ww config show</code> and <code>ww config set</code> work with the new keys; the existing tests of the settings pass unchanged.</p>
+<a id="impl-ac--ww-team-show"></a><h3 id="IMPL-AC"><a id="impl-ac"></a><a class="id-ref" href="#IMPL-AC">IMPL-AC</a> — <code>ww team show</code></h3>
+<p>Status: done 2026-12-28 (b5c13e25)</p>
+<p>Prints a team as data (<a class="id-ref" href="../design/walter-worker-swarm-design-asking-models.html#DSGN-S">DSGN-S</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-AB">IMPL-AB</a></p>
+<p>Blocks: <a class="id-ref" href="#IMPL-AI">IMPL-AI</a>, <a class="id-ref" href="#IMPL-AL">IMPL-AL</a></p>
+<p>Files: a new <a href="../../../../../src/ww/teams.py"><code>src/ww/teams.py</code></a>, a new <a href="../../../../../src/ww/cli_ask.py"><code>src/ww/cli_ask.py</code></a>, its line in <a href="../../../../../src/ww/cli.py"><code>src/ww/cli.py</code></a>, and tests.</p>
+<p>Verify: <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AW">PRD-AW</a> is met, with a project of the catalog, a worktree of it, and a folder that is in no project.</p>
+<a id="impl-ad--the-list-of-models"></a><h3 id="IMPL-AD"><a id="impl-ad"></a><a class="id-ref" href="#IMPL-AD">IMPL-AD</a> — The list of models</h3>
+<p>Status: done 2026-12-28 (8c8a80f3)</p>
+<p>Fetching, keeping and comparing the list, its age, and the newest model of a family (<a class="id-ref" href="../design/walter-worker-swarm-design-asking-models.html#DSGN-X">DSGN-X</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-AB">IMPL-AB</a></p>
+<p>Blocks: <a class="id-ref" href="#IMPL-AF">IMPL-AF</a>, <a class="id-ref" href="#IMPL-AG">IMPL-AG</a>, <a class="id-ref" href="#IMPL-AH">IMPL-AH</a></p>
+<p>Files: a new <a href="../../../../../src/ww/model_list.py"><code>src/ww/model_list.py</code></a>, and tests with a prepared list.</p>
+<p>Verify: <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AT">PRD-AT</a> and <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AU">PRD-AU</a> are met for the list itself: its age, a failed fetch and the next try, a broken answer, new and gone models also at a later call, a newer special form that is not the newest, and the settings file unchanged.</p>
+<a id="impl-ae--starting-and-ending-the-programs"></a><h3 id="IMPL-AE"><a id="impl-ae"></a><a class="id-ref" href="#IMPL-AE">IMPL-AE</a> — Starting and ending the programs</h3>
+<p>Status: done 2026-12-28 (08ccdbf0, 27ed2f22, 1a4d3efc)</p>
+<p>One place that starts a program with a text on standard input, ends it with everything it started, and can end all running ones at once; the function that finds a tool&#x27;s program and refuses the places of <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AP">PRD-AP</a>; the short list of variables and the PATH that a tool gets; and the function that prepares the text and names the places (<a class="id-ref" href="../design/walter-worker-swarm-design-asking-models.html#DSGN-Y">DSGN-Y</a>). <code>_wait</code> of <a href="../../../../../src/ww/tasks.py"><code>src/ww/tasks.py</code></a> stays as it is, because it knows neither threads nor the error output. The stand-in service of the trial and the script <a href="../../../../../scripts/try_ask_tools.py"><code>scripts/try_ask_tools.py</code></a> that starts it come into the repository here. The script finds an adapter by the name of its tool, so the three adapters need not change it.</p>
+<p>Depends on: none</p>
+<p>Blocks: <a class="id-ref" href="#IMPL-AF">IMPL-AF</a>, <a class="id-ref" href="#IMPL-AG">IMPL-AG</a>, <a class="id-ref" href="#IMPL-AH">IMPL-AH</a></p>
+<p>Files: a new <a href="../../../../../src/ww/ask_run.py"><code>src/ww/ask_run.py</code></a>, a new <a href="../../../../../src/ww/ask_places.py"><code>src/ww/ask_places.py</code></a>, <a href="../../../../../src/ww/redact.py"><code>src/ww/redact.py</code></a>, a new <a href="../../../../../scripts/try_ask_tools.py"><code>scripts/try_ask_tools.py</code></a>, and tests that start real child processes.</p>
+<p>Verify: after a time limit, after Ctrl-C, after TERM and after the terminal was closed no started process is left; a text with a key reaches the stand-in without it, and ordinary sentences arrive unchanged (<a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AQ">PRD-AQ</a>); a program in each of the places of <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AP">PRD-AP</a> is not started, from whichever folder the call comes, and no <code>git</code> is started to find that out; the tests of <code>redact</code> pass unchanged; the tests of <code>ww task run</code> pass unchanged.</p>
+<a id="impl-af--the-adapter-of-claude-code"></a><h3 id="IMPL-AF"><a id="impl-af"></a><a class="id-ref" href="#IMPL-AF">IMPL-AF</a> — The adapter of Claude Code</h3>
+<p>Status: done 2026-12-28 (6bf1da8b, 27ed2f22)</p>
+<p><code>check</code> and <code>ask</code> as in <a class="id-ref" href="../design/walter-worker-swarm-design-asking-models.html#DSGN-T">DSGN-T</a> and <a class="id-ref" href="../design/walter-worker-swarm-design-asking-models.html#DSGN-U">DSGN-U</a>.</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-AD">IMPL-AD</a> and <a class="id-ref" href="#IMPL-AE">IMPL-AE</a></p>
+<p>Blocks: <a class="id-ref" href="#IMPL-AI">IMPL-AI</a></p>
+<p>Files: a new <a href="../../../../../src/ww/ask_claude.py"><code>src/ww/ask_claude.py</code></a>, a new <a href="../../../../../src/ww/ask_tool.py"><code>src/ww/ask_tool.py</code></a> with what the three adapters share, and tests.</p>
+<p>Verify: <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AP">PRD-AP</a> and <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AR">PRD-AR</a> are met for this tool against stand-ins. By hand and without cost: the five lines under <strong>Met when</strong> in <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AO">PRD-AO</a>, each with the real program and the test service of <a href="../../../../../scripts/try_ask_tools.py"><code>scripts/try_ask_tools.py</code></a>: no content of a file named in any of the ways; none of the tools that the service asks for is carried out; no word of an instruction file, a skill or a hook in the three places, and the hook does not run; one request; no new conversation in the history. Besides: a level cap and an address in the user&#x27;s settings change nothing, and a test shows that the command line of the script and that of <code>ww ask</code> differ only in the address and its key.</p>
+<a id="impl-ag--the-adapter-of-opencode"></a><h3 id="IMPL-AG"><a id="impl-ag"></a><a class="id-ref" href="#IMPL-AG">IMPL-AG</a> — The adapter of OpenCode</h3>
+<p>Status: done 2026-12-28 (6bf1da8b)</p>
+<p><code>check</code> and <code>ask</code> as in <a class="id-ref" href="../design/walter-worker-swarm-design-asking-models.html#DSGN-T">DSGN-T</a> and <a class="id-ref" href="../design/walter-worker-swarm-design-asking-models.html#DSGN-V">DSGN-V</a>.</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-AD">IMPL-AD</a> and <a class="id-ref" href="#IMPL-AE">IMPL-AE</a></p>
+<p>Blocks: <a class="id-ref" href="#IMPL-AI">IMPL-AI</a></p>
+<p>Files: a new <a href="../../../../../src/ww/ask_opencode.py"><code>src/ww/ask_opencode.py</code></a>, and tests.</p>
+<p>Verify: <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AP">PRD-AP</a> and <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AR">PRD-AR</a> are met for this tool against stand-ins, and the same five lines of <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AO">PRD-AO</a> with the real program as in <a class="id-ref" href="#IMPL-AF">IMPL-AF</a>, with the same comparison of the two command lines. The key of another provider does not reach OpenCode.</p>
+<a id="impl-ah--the-adapter-of-codex"></a><h3 id="IMPL-AH"><a id="impl-ah"></a><a class="id-ref" href="#IMPL-AH">IMPL-AH</a> — The adapter of Codex</h3>
+<p>Status: done 2026-12-28 (6bf1da8b, 5dced151)</p>
+<p><code>check</code> and <code>ask</code> as in <a class="id-ref" href="../design/walter-worker-swarm-design-asking-models.html#DSGN-T">DSGN-T</a> and <a class="id-ref" href="../design/walter-worker-swarm-design-asking-models.html#DSGN-W">DSGN-W</a>, with the catalog that names no tools.</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-AD">IMPL-AD</a> and <a class="id-ref" href="#IMPL-AE">IMPL-AE</a></p>
+<p>Blocks: <a class="id-ref" href="#IMPL-AI">IMPL-AI</a></p>
+<p>Files: a new <a href="../../../../../src/ww/ask_codex.py"><code>src/ww/ask_codex.py</code></a>, and tests.</p>
+<p>The trials of <a class="id-ref" href="../design/walter-worker-swarm-design-asking-models.html#DSGN-W">DSGN-W</a> were made with Codex 0.180.0. When another version is installed, the task begins by repeating them with the script.</p>
+<p>Verify: <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AP">PRD-AP</a> and <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AR">PRD-AR</a> are met for this tool against stand-ins, and the same five lines of <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AO">PRD-AO</a> with the real program as in <a class="id-ref" href="#IMPL-AF">IMPL-AF</a>, with the same comparison of the two command lines. What the service asks for is refused as an unsupported call and not by the sandbox. A setting that Codex does not know fails the check, and nothing is sent. An event <code>error</code> with an answer after it is no failure. A router in <code>config.toml</code> gets nothing. An <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> in Codex&#x27;s folder is named by the check.</p>
+<a id="impl-ai--ww-ask"></a><h3 id="IMPL-AI"><a id="impl-ai"></a><a class="id-ref" href="#IMPL-AI">IMPL-AI</a> — <code>ww ask</code></h3>
+<p>Status: done 2026-12-28 (acafadda, 1a4d3efc)</p>
+<p>The command with its steps in <a class="id-ref" href="../design/walter-worker-swarm-design-asking-models.html#DSGN-R">DSGN-R</a>: the check of all seats, the answers, <code>facts.json</code>, the exit codes, <code>llm.provider: off</code>, the two signs of Codex&#x27;s sandbox, and the help text with the way to run a long call (<a class="id-ref" href="../design/walter-worker-swarm-design-asking-models.html#DSGN-Y">DSGN-Y</a>, <a class="id-ref" href="../design/walter-worker-swarm-design-asking-models.html#DSGN-Z">DSGN-Z</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-AC">IMPL-AC</a>, <a class="id-ref" href="#IMPL-AF">IMPL-AF</a>, <a class="id-ref" href="#IMPL-AG">IMPL-AG</a> and <a class="id-ref" href="#IMPL-AH">IMPL-AH</a></p>
+<p>Blocks: <a class="id-ref" href="#IMPL-AJ">IMPL-AJ</a>, <a class="id-ref" href="#IMPL-AK">IMPL-AK</a>, <a class="id-ref" href="walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AP">IMPL-AP</a></p>
+<p>Files: a new <a href="../../../../../src/ww/ask.py"><code>src/ww/ask.py</code></a>, a new <a href="../../../../../src/ww/ask_check.py"><code>src/ww/ask_check.py</code></a>, <a href="../../../../../src/ww/cli_ask.py"><code>src/ww/cli_ask.py</code></a>, and tests.</p>
+<p>Verify: <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AL">PRD-AL</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AN">PRD-AN</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AP">PRD-AP</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AQ">PRD-AQ</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AR">PRD-AR</a> and <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AV">PRD-AV</a> are met with stand-ins for the three programs, and <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AX">PRD-AX</a> and <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AU">PRD-AU</a> for what the check says.</p>
+<a id="impl-aj--ww-models"></a><h3 id="IMPL-AJ"><a id="impl-aj"></a><a class="id-ref" href="#IMPL-AJ">IMPL-AJ</a> — <code>ww models</code></h3>
+<p>Status: done 2026-12-28 (f93d6378)</p>
+<p>The list as a table and as data, with what this machine can use (<a class="id-ref" href="../design/walter-worker-swarm-design-asking-models.html#DSGN-X">DSGN-X</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-AI">IMPL-AI</a></p>
+<p>Blocks: <a class="id-ref" href="#IMPL-AK">IMPL-AK</a></p>
+<p>Files: a new <a href="../../../../../src/ww/ask_models.py"><code>src/ww/ask_models.py</code></a>, <a href="../../../../../src/ww/cli_ask.py"><code>src/ww/cli_ask.py</code></a>, and tests.</p>
+<p>Verify: <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AS">PRD-AS</a> is met, also with a tool that is missing, one without a login and one that does not answer; and with <code>llm.provider: off</code> neither Codex nor OpenCode is started.</p>
+<a id="impl-ak--trials-with-the-real-programs"></a><h3 id="IMPL-AK"><a id="impl-ak"></a><a class="id-ref" href="#IMPL-AK">IMPL-AK</a> — Trials with the real programs</h3>
+<p>Status: in progress: the trial from a session of Codex, with a person who allows the call (<a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan-asking-models.html#TST-CS">TST-CS</a>, <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan-asking-models.html#TST-CT">TST-CT</a>)</p>
+<p>With invented, harmless texts and through <code>ww ask</code> itself, as <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan-asking-models.html#TST-CR">TST-CR</a>, <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan-asking-models.html#TST-CS">TST-CS</a> and <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan-asking-models.html#TST-CT">TST-CT</a> say. These are all the paid calls. There are no more than eight; a session counts as one, though its short order makes several requests:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Trial</th>
+<th>Requests to a model</th>
+<th>Sessions started for it</th>
+</tr></thead><tbody>
+<tr>
+<td><a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan-asking-models.html#TST-CR">TST-CR</a>: one call with a seat of each tool, asking for a file with an invented word, at the level <code>low</code></td>
+<td>3</td>
+<td>None</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan-asking-models.html#TST-CS">TST-CS</a> from a session of Claude Code, which is the one that carries out this task</td>
+<td>1</td>
+<td>None</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan-asking-models.html#TST-CS">TST-CS</a> from a session of OpenCode</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan-asking-models.html#TST-CS">TST-CS</a> from a session of Codex. A person has to allow the call</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan-asking-models.html#TST-CT">TST-CT</a>, in the same sessions, with a stand-in program</td>
+<td>None</td>
+<td>None</td>
+</tr>
+</tbody></table></div>
+<p>So OpenAI&#x27;s key is used for one text and one short session. When a call fails for a reason that a repeat does not mend, it is reported and not tried again. The owner&#x27;s settings are not changed. In the trial from Codex the owner answers Codex&#x27;s question, for this one call and not for later ones. A tool without a login is not tried, and the report says so. The time limits of the command tools of Codex and OpenCode are looked up and entered in <a class="id-ref" href="../design/walter-worker-swarm-design-asking-models.html#DSGN-Z">DSGN-Z</a>.</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-AI">IMPL-AI</a> and <a class="id-ref" href="#IMPL-AJ">IMPL-AJ</a></p>
+<p>Blocks: <a class="id-ref" href="#IMPL-AL">IMPL-AL</a></p>
+<p>Files: the design part, with version, day, number of calls and what was seen, and wherever a fact was UNKNOWN. The full record goes under <code>docs/features/walter-worker-swarm/raw/research/</code>, which stays on the machine.</p>
+<p>Verify: the parts of <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AL">PRD-AL</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AO">PRD-AO</a> and <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AV">PRD-AV</a> that ask for the real programs are met, or are reported as open with the reason, and the owner says whether that counts as done; <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-T">QUES-T</a> has its answer.</p>
+<a id="impl-al--telling-the-user"></a><h3 id="IMPL-AL"><a id="impl-al"></a><a class="id-ref" href="#IMPL-AL">IMPL-AL</a> — Telling the user</h3>
+<p>Status: done 2026-12-28 (5add4e45)</p>
+<p>The commands and settings in the README; there also that Codex asks at each call; a row and a picture in the list of features; the new keys in the settings document of core-cli; and memory-platform&#x27;s sentence on <code>llm.provider: off</code>, which then has one more effect. The script <a href="../../../../../scripts/try_ask_tools.py"><code>scripts/try_ask_tools.py</code></a> is named where the project says what is run before a release.</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-AC">IMPL-AC</a> and <a class="id-ref" href="#IMPL-AK">IMPL-AK</a></p>
+<p>Blocks: <a class="id-ref" href="#IMPL-AN">IMPL-AN</a></p>
+<p>Files: <a href="../../../../../README.md"><code>README.md</code></a>, <a href="../../../../../scripts/feature_pictures.py"><code>scripts/feature_pictures.py</code></a>, <code>pic/features/</code>, and the documents of <a href="../../walter-worker/prd/walter-worker-prd-feature-list.html">walter-worker</a>, <a href="../../core-cli/design/core-cli-design.html">core-cli</a> and <a href="../../memory-platform/design/memory-platform-design.html">memory-platform</a>.</p>
+<p>Verify: the test that compares the list of features with the README and the pictures passes; <code>run_spec_checks.py</code> has no new finding.</p>
+<a id="impl-an--the-rule-for-codex"></a><h3 id="IMPL-AN"><a id="impl-an"></a><a class="id-ref" href="#IMPL-AN">IMPL-AN</a> — The rule for Codex</h3>
+<p>Status: todo</p>
+<p>The allowed form also takes <code>--role</code>, <code>--team</code> and <code>--about</code> when <a class="id-ref" href="walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AP">IMPL-AP</a> is built before this task (<a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BD">PRD-BD</a>). Otherwise <a class="id-ref" href="walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AP">IMPL-AP</a> adds them to it.</p>
+<p>A pull request of its own, after the one of the other tasks. It builds the allowed form <code>--from-codex</code> with its limits, the conditions and the record; the step of <code>ww setup</code> and of <code>ww setup --remove</code> with its question and the proof by Codex&#x27;s own checker; and what <code>ww purge</code>, <code>ww self-install --editable</code> and <code>ww check</code> do while the file is there (<a class="id-ref" href="../design/walter-worker-swarm-design-asking-models.html#DSGN-AB">DSGN-AB</a>). The README then says how <code>ww setup</code> brings the rule, what a session can send with it, and that <code>ww setup --remove</code> comes before the plugin is removed. The message of <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AV">PRD-AV</a> and the text for Codex then name the allowed form where the rule is in place.</p>
+<p>This is a large task for what it saves: one question of Codex at each call, and <code>ww ask</code> in runs of Codex without a person. The owner&#x27;s decision stands (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AX">ARD-AX</a>), so it is built. The smallest alternative is to leave it out and let Codex ask; nothing else changes then, and the owner can choose that until the task begins.</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-AL">IMPL-AL</a></p>
+<p>Blocks: none</p>
+<p>Files: <a href="../../../../../src/ww/ask.py"><code>src/ww/ask.py</code></a>, <a href="../../../../../src/ww/cli_ask.py"><code>src/ww/cli_ask.py</code></a>, a new <code>src/ww/codex_rule.py</code>, <a href="../../../../../src/ww/setup_steps.py"><code>src/ww/setup_steps.py</code></a>, <a href="../../../../../src/ww/purge.py"><code>src/ww/purge.py</code></a>, <a href="../../../../../src/ww/installer.py"><code>src/ww/installer.py</code></a>, <a href="../../../../../src/ww/cli_self_install.py"><code>src/ww/cli_self_install.py</code></a>, <a href="../../../../../src/ww/cli_check.py"><code>src/ww/cli_check.py</code></a>, <a href="../../../../../README.md"><code>README.md</code></a>, tests, and the <a href="../../install-and-uninstall/design/install-and-uninstall-design-setup.html">install-and-uninstall documents</a> that list the steps of setup.</p>
+<p>Verify: <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a> is met in its three parts. The second part repeats all rows of the table in <a class="id-ref" href="../design/walter-worker-swarm-design-asking-models.html#DSGN-AB">DSGN-AB</a> with the final rule, and tries what stands there as not tried, as far as that is possible without a person. The third part is one short order to a session of Codex and one text to a seat, both paid, and comes on top of the eight calls of <a class="id-ref" href="#IMPL-AK">IMPL-AK</a>. The owner puts the rule in place with <code>ww setup</code> before it. The tests of <code>ww setup</code>, <code>ww purge</code> and <code>ww check</code> pass unchanged.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#IMPL-AB">IMPL-AB</a> to <a class="id-ref" href="#IMPL-AL">IMPL-AL</a> (cicidi/walter-worker#272)</td>
+</tr>
+<tr>
+<td>0.1.1</td>
+<td>2026-12-28</td>
+<td><code>ww team show</code>; the order of <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AT">ARD-AT</a>; no lasting rule for Codex</td>
+</tr>
+<tr>
+<td>0.2.0</td>
+<td>2026-12-28</td>
+<td>After the review by Fable: the first real calls are done before the building, the script for the trials, all lines of <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AO">PRD-AO</a> in each adapter&#x27;s task, two missing dependencies, and the number of paid calls</td>
+</tr>
+<tr>
+<td>0.3.0</td>
+<td>2026-12-28</td>
+<td>The owner&#x27;s answers (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AX">ARD-AX</a>): <a class="id-ref" href="#IMPL-AN">IMPL-AN</a>, the rule for Codex</td>
+</tr>
+<tr>
+<td>0.4.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#IMPL-AN">IMPL-AN</a> is the last task, with a pull request of its own, and no other waits for it; it holds the allowed form with its limits. <a class="id-ref" href="#IMPL-AE">IMPL-AE</a>: which program is started, and the PATH it gets</td>
+</tr>
+<tr>
+<td>0.5.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#IMPL-AK">IMPL-AK</a>: eight calls at most, as in the test plan</td>
+</tr>
+<tr>
+<td>0.6.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#IMPL-AB">IMPL-AB</a> to <a class="id-ref" href="#IMPL-AJ">IMPL-AJ</a> and <a class="id-ref" href="#IMPL-AL">IMPL-AL</a> are done, <a class="id-ref" href="#IMPL-AK">IMPL-AK</a> lacks the session of Codex; the files as they came to be</td>
+</tr>
+<tr>
+<td>0.7.0</td>
+<td>2026-12-28</td>
+<td>After Fable&#x27;s review of the code: <a class="id-ref" href="#IMPL-AB">IMPL-AB</a>, <a class="id-ref" href="#IMPL-AC">IMPL-AC</a> and <a class="id-ref" href="#IMPL-AE">IMPL-AE</a> to <a class="id-ref" href="#IMPL-AI">IMPL-AI</a> were repaired in <code>517df405</code>, <code>0de5802b</code> and <code>b980afc4</code>; their states stay</td>
+</tr>
+<tr>
+<td>0.7.1</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#IMPL-AI">IMPL-AI</a> blocks <a class="id-ref" href="walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AP">IMPL-AP</a>, the first task of the record; <a class="id-ref" href="#IMPL-AN">IMPL-AN</a>: the labels of the record in the allowed form</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="walter-worker-swarm-impl-plan.html"><span class="label">Previous</span>walter-worker Swarm — Implementation Plan</a><a class="next" href="walter-worker-swarm-impl-plan-03-call-record.html"><span class="label">Next</span>walter-worker Swarm — Implementation Plan 03: the record of asked models</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

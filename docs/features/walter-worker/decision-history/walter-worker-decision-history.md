@@ -15,6 +15,7 @@ Decisions that span walter-worker's areas. Newest first. Each decision has an en
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-AG | 2026-12-28 | One job runs on a Mac: the test files that failed there because of the tests. It runs after a push to `master` and not for a pull request. ARD-N holds for the rest: no pull request waits for a Mac. |
 | ARD-U | 2026-12-28 | A feature is finished only when it works in Claude Code and in Codex, or when its specification names what Codex does not allow. The owner. |
 | ARD-T | 2026-12-28 | A session of OpenCode gets the edit gate, the PR mode and the private context, as one of Codex has them. The owner. The scripts of the hooks decide, and the plugin inside OpenCode only passes on. |
 | ARD-S | 2026-12-28 | `AGENTS.md` holds the rules of a project for every agent, and `CLAUDE.md` only takes them in. The private context stays in `CLAUDE.local.md`. The owner. |
@@ -38,6 +39,18 @@ Decisions that span walter-worker's areas. Newest first. Each decision has an en
 | ARD-D | 2026-07-07 | GitHub checks every pull request and every push to `master`: the Python tests, a build and install of the package, and a lint of the shell scripts. |
 
 ## Evidence Appendix
+
+<a id="ard-ag"></a>
+
+### ARD-AG
+
+**Depends on:** ARD-N
+
+cicidi/walter-worker#299 asks for the job on 2026-12-28. Three Python tests and one shell test file had failed on a Mac. They did not reckon with its login profile, with the time it takes to start a new program, with bash 3.2 or with a system without `timeout`, and a run on Linux does not show that (#292, #299). That the job runs only after a push was chosen by the AI, so that the reason of ARD-N stays met. The owner has not confirmed that point.
+
+The job asks for `macos-15-intel`. Its first run asked for `macos-latest`, got no machine and was cancelled by GitHub after 15 minutes, before a step ran (run 52443248499). Between 2026-12-16 and 2026-12-26 this happened to 53 of 262 jobs of this repository on `macos-latest` and to 2 of 262 on `macos-15-intel`; half of the others waited more than 207 and more than 10 seconds. What is given up: nothing runs on Apple Silicon. GitHub ends the Intel machines in 2027, as Homebrew's notice in run 52446644628 says; then the job has to change again.
+
+Rejected: the job on every pull request, because on 2026-12-26 pull requests waited for a free Mac (ARD-N); the whole suite on a Mac, because it took 14 minutes there on 2026-12-28 (run 52367611818).
 
 <a id="ard-u"></a>
 
@@ -195,3 +208,5 @@ The first workflow had these three jobs. The comment on the build job gives its 
 | 0.13.0 | 2026-12-28 | ARD-S added |
 | 0.14.0 | 2026-12-28 | ARD-T added |
 | 0.15.0 | 2026-12-28 | ARD-U added |
+| 0.16.0 | 2026-12-28 | ARD-AG added |
+| 0.16.1 | 2026-12-28 | ARD-AG: the kind of Mac |

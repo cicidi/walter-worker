@@ -129,8 +129,8 @@
 <td><strong id="TST-Z"><a id="tst-z"></a><a class="id-ref" href="#TST-Z">TST-Z</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-L">PRD-L</a>, install-and-uninstall <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-C">PRD-C</a></td>
 <td>Given messages that hold a key, sent through the model client; then a whole session-end memory capture: the text that reaches the model holds no key; the caller&#x27;s own messages are not changed; the capture sends no secret</td>
-<td><a href="../../../../../tests/python/test_llm_redaction.py"><code>tests/python/test_llm_redaction.py</code></a>: <code>test_the_client_takes_secrets_out_of_what_it_sends</code>, <code>test_the_callers_messages_are_not_changed</code>, <code>test_session_end_capture_sends_no_secret</code></td>
-<td>通过 2026-12-25</td>
+<td><a href="../../../../../tests/python/test_llm_redaction.py"><code>tests/python/test_llm_redaction.py</code></a>: <code>test_the_client_takes_secrets_out_of_what_it_sends</code>, <code>test_the_callers_messages_are_not_changed</code>, <code>test_session_end_capture_sends_no_secret</code>; an <code>@path</code> and a leading <code>/</code>: <code>test_llm.py</code> <code>test_no_file_named_in_a_text_is_read_and_no_command_in_it_is_run</code></td>
+<td>通过 2026-12-28</td>
 </tr>
 <tr>
 <td><strong id="TST-AM"><a id="tst-am"></a><a class="id-ref" href="#TST-AM">TST-AM</a></strong></td>
@@ -547,6 +547,11 @@
 <td>0.29.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#TST-BA">TST-BA</a>: training stops when the model is away; the time of a queue run and of a dashboard request</td>
+</tr>
+<tr>
+<td>0.30.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#TST-Z">TST-Z</a>: a file or a command that a text names</td>
 </tr>
 </tbody></table></div>
       </div>

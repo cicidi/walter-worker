@@ -18,7 +18,8 @@ import click
 from . import config, flags, migrate, places, settings
 
 #: Settings that are on or off, in the order of the page. What each does is its help in settings.py.
-ON_OFF = ("hooks.feature_gate", "memory.feature_notes", "memory.capture", "hooks.auto_handoff", "hooks.peers", "hooks.notify")
+ON_OFF = ("hooks.feature_gate", "memory.feature_notes", "memory.capture", "hooks.auto_handoff", "hooks.peers", "hooks.notify",
+          "statusline.github")
 CLOUD, KEPT = "llm.fallback", "skills.auto_apply"
 KEEP = "keep:"
 CLAUDE_FILES = (".claude/settings.local.json", ".claude/settings.json")  # the first that names a value wins
@@ -197,7 +198,10 @@ def put(name: str, value: str) -> str:
     elif name == "opencode":
         from .options import set_opencode_enabled
 
-        set_opencode_enabled(on)
+        try:
+            set_opencode_enabled(on)
+        except OSError as exc:
+            raise settings.Refused(f"coworker.yaml is not changed: {exc}") from exc
     else:
         from .cli_migrate import switch_status_line
 

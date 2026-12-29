@@ -527,6 +527,7 @@ const liveItem = (id) => h("li", { class: "live-item", "data-sid": id },
   h("div", { class: "live-ask", "data-live": "ask", "data-sid": id }),
   folding(id, 1, h("div", { class: "live-spec", "data-live": "spec", "data-sid": id })),
   h("div", { class: "live-sub" }, liveSlot("doing", id)),
+  h("div", { class: "live-asks", "data-live": "asks", "data-sid": id }),
   h("div", { class: "live-status" }, statusLine(id, STATUS_LINES[0]), folding(id, 2, ...STATUS_LINES.slice(1).map((line) => statusLine(id, line)))));
 
 const REST_PAUSE_MS = 150; // how long the typing rests before the rest of the text is asked for
@@ -661,6 +662,7 @@ function unfold(li, open) {
   li.classList.toggle("is-open", open);
   li.querySelector(".live-toggle").setAttribute("aria-expanded", String(open));
   for (const part of li.querySelectorAll(".live-more")) part.inert = !open;
+  li.dispatchEvent(new Event("fold", { bubbles: true }));
 }
 
 // A resting pointer opens a card and leaving folds it, each after a moment, so a pointer that passes opens nothing.
@@ -800,6 +802,10 @@ function inOrder(sessions, called) {
   }
   return [...teams].flatMap(([lead, cards]) => cards.sort((a, b) => (b.id === lead) - (a.id === lead)));
 }
+
+// How a model that the session asked with `ww ask` stands. Which have a line and what the last line counts is said by `card` in asks.py.
+const askedState = (a, now) => a.state === "running" ? age(now - a.started) : a.state === "failed" ? "failed" + (a.reason ? ": " + a.reason : "")
+  : "done" + (a.seconds == null ? "" : " in " + age(a.seconds));
 
 // `ask` gives the sessions; the sample page has its own (ui DSGN-D).
 export function watchLive(root, ask = () => api("v2/sessions/live")) {
@@ -964,6 +970,16 @@ export function watchLive(root, ask = () => api("v2/sessions/live")) {
       el.replaceChildren(...(s.background ? ["a program still runs in the background"] : !open || s.question ? [] : s.tool ? [h("code", null, s.tool), " ", s.detail || ""]
         : [s.state === "waiting" ? s.waiting_for || "your answer" : s.last ? "thinking" : ""]));
       if (open) replay(el, "is-fresh");
+    } else if (field === "asks") {
+      // Rebuilt only when a line changes; the time of a running one counts on in its place.
+      const { own, last } = s.asks[el.closest(".is-open") ? "open" : "folded"];
+      const sign = JSON.stringify([own.map((a) => [a.tool, a.model, a.role, a.state, a.state === "running" || askedState(a, now)]), last]);
+      if (el.dataset.sign !== sign) {
+        el.dataset.sign = sign;
+        el.replaceChildren(...own.map((a) => h("div", { class: "live-asked" }, h("span", { class: "asked-tool" }, a.tool), h("span", { class: "asked-model" }, " " + a.model),
+          a.role ? h("span", { class: "asked-role" }, " · " + a.role) : null, h("span", { class: "asked-state", "data-state": a.state }))), last ? h("div", null, last) : "");
+      }
+      own.forEach((a, i) => { el.children[i].lastChild.textContent = " · " + askedState(a, now); });
     } else if (field === "active_min") {
       el.textContent = fmt.mins(s.active_min == null ? null : s.active_min + (s.state === "working" ? (now - data.now) / 60 : 0));
     } else {
@@ -1051,8 +1067,15 @@ export function watchLive(root, ask = () => api("v2/sessions/live")) {
     if (old.firstChild.textContent !== head + rest) old.firstChild.replaceChildren(strong(head), rest);
   };
 
+  const clock = () => why ? data.now : Date.now() / 1000 - ahead; // old states do not grow older
+  // An open card has other lines of asked models than a folded one.
+  board?.addEventListener("fold", (e) => {
+    const s = data.sessions.find((s) => s.id === e.target.dataset.sid);
+    if (s) fill(e.target.querySelector('[data-live="asks"]'), s, clock());
+  });
+
   const draw = () => {
-    const now = why ? data.now : Date.now() / 1000 - ahead; // old states do not grow older
+    const now = clock();
     if (board) { drawBoard(now); drawOld(); } // the Session history page has the table only
     const byId = new Map(data.sessions.map((s) => [s.id, s]));
     for (const el of root.querySelectorAll("[data-live]")) {

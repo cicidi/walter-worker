@@ -7,6 +7,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
+from rich.cells import cell_len
 from rich.text import Text
 from textual import events, on, work
 from textual.actions import SkipAction
@@ -184,13 +185,64 @@ def spec_lines(s: dict, width: int) -> list[Text]:
                        (c["total"] - c["passed"] - c["failed"] - c["unmarked"], "", "not run"), (c["unmarked"], "", "without a result")], c["unmarked"]).lines(width)]
 
 
+ASKED = {"running": look.STATE["working"], "failed": look.PROGRESS["failed"], "done": look.STATE["ready"]}
+
+
+def asked(s: dict, open_: bool, now: float) -> tuple:
+    """The models the session asked with `ww ask`: a line for each that has one, and the last line, which counts the others
+    (walter-worker-swarm PRD-BG). `card` in asks.py says which they are."""
+    def state(a):
+        if a["state"] == "running":
+            return fmt.age(now - a["started"])
+        return "failed" + (f": {a['reason']}" if a["reason"] else "") if a["state"] == "failed" else "done" + ("" if a["seconds"] is None else f" in {fmt.age(a['seconds'])}")
+
+    lines = s["asks"]["open" if open_ else "folded"]
+    return tuple((a["tool"], a["model"], a["role"], a["state"], state(a)) for a in lines["own"]), lines["last"]
+
+
+def asked_line(tool: str, model: str, role: str, state: str, says: str, width: int) -> Text:
+    """The state is never cut: first the model gives way, then the role, then the tool."""
+    says, names = b.cut(says, width), [tool, model, role]
+
+    def before() -> str:
+        return "".join(part + " · " for part in (" ".join(filter(None, names[:2])), names[2]) if part)
+    for n in (1, 2, 0):
+        if (over := cell_len(before() + says) - width) > 0:
+            room = cell_len(names[n]) - over
+            names[n] = b.cut(names[n], room) if room > 0 else ""
+    return Text.assemble((before(), b.INK2), (says, b.TONE[ASKED[state]]))
+
+
+class Asked(b.Drawn):
+    """The lines of the asked models. They stand in a part of their own, because the time of a running one changes each second."""
+
+    def __init__(self, own: tuple, last: str):
+        self.own, self.last = own, last
+
+    def lines(self, width):
+        out = [asked_line(*one, width) for one in self.own]
+        if self.last:
+            out.append(Text(b.cut(self.last, width), style=b.INK3))
+        return [b.safe(line) for line in out]
+
+
+class Part(b.Drawn):
+    """One part of a face."""
+
+    def __init__(self, lines):
+        self.lines = lines
+
+
 class Face(b.Drawn):
     """The text of a card, drawn to the width it has."""
 
-    def __init__(self, s: dict, sessions: list[dict], open_: bool):
-        self.s, self.sessions, self.open = s, sessions, open_
+    def __init__(self, s: dict, sessions: list[dict], open_: bool, now: float | None = None):
+        self.s, self.sessions, self.open, self.now = s, sessions, open_, time.time() if now is None else now
 
     def lines(self, width):
+        return [*self.upper(width), *Asked(*asked(self.s, self.open, self.now)).lines(width), *self.lower(width)]
+
+    def upper(self, width):
         s = self.s
         # The same order on every card (ui PRD-I): the tab, which stands in the border, the project, the
         # session, what was said last, and then what its status line shows. The first line begins after the figure.
@@ -243,8 +295,11 @@ class Face(b.Drawn):
                      else Text(s["waiting_for"] or "your answer" if s["state"] == "waiting" else "thinking" if s["last"] else "", style=b.INK3))
             doing.truncate(width, overflow="ellipsis")
             out.append(doing)
-        if self.open:
-            out += [Text(), *spec_lines(s, width), Text()]
+        return [b.safe(line) for line in out]
+
+    def lower(self, width):
+        s = self.s
+        out = [Text(), *spec_lines(s, width), Text()] if self.open else []
         lines = status_items(s)
         for line in lines if self.open else lines[:1]:
             out += b.flowed(line, width)
@@ -297,11 +352,13 @@ class Card(Vertical, can_focus=True):
     def __init__(self, s: dict, sessions: list[dict], now: float, kept: dict):
         super().__init__(classes="card")
         self.s, self.sessions, self.now, self.kept = s, sessions, now, kept
-        self.drawn = self.asked = self.above = self.below = None
+        self.drawn = self.asked = self.above = self.below = self.models = None
         self.beat = 0
 
     def compose(self) -> ComposeResult:
         yield Static(classes="face")
+        yield Static(classes="face asked")
+        yield Static(classes="face lower")
         yield motion.Figure()
         yield Vertical(classes="ask")
 
@@ -320,10 +377,18 @@ class Card(Vertical, can_focus=True):
             self.edge()
         self.set_class(s["state"] == "ended", "closed")
         self.set_class(bool(s["team"]) and not s["lead"], "teammate")
-        sign = (repr({k: v for k, v in s.items() if k not in ("since", "ask", "active_min")}), self.kept.get("open"), sum(m["state"] != "ended" for m in sessions if m["lead_session"] == s["id"]))
+        sign = (repr({k: v for k, v in s.items() if k not in ("since", "ask", "active_min", "asks")}), self.kept.get("open"), sum(m["state"] != "ended" for m in sessions if m["lead_session"] == s["id"]))
         if sign != self.drawn:
             self.drawn = sign
-            self.query_one(".face", Static).update(Face(s, sessions, bool(self.kept.get("open"))))
+            face = Face(s, sessions, bool(self.kept.get("open")))
+            self.query_one(".face", Static).update(Part(face.upper))
+            self.query_one(".lower", Static).update(Part(face.lower))
+        models = asked(s, bool(self.kept.get("open")), now)
+        if models != self.models:
+            part = self.query_one(".asked", Static)
+            part.display = any(models)
+            part.update(Asked(*models), layout=not self.models or [len(self.models[0]), bool(self.models[1])] != [len(models[0]), bool(models[1])])
+            self.models = models
         ask = s["ask"]
         mark = ask["mark"] if ask else ""
         if mark != self.asked:
@@ -377,7 +442,7 @@ class Card(Vertical, can_focus=True):
         """What a flight shows of the card."""
         figure = motion.Figure()
         figure.show(self.s["state"], self.beat)
-        return [Static(Face(self.s, self.sessions, False), classes="face"), figure]
+        return [Static(Face(self.s, self.sessions, False, self.now), classes="face"), figure]
 
     def new(self) -> bool:
         return time.monotonic() < self.kept.get("until", 0)

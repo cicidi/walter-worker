@@ -31,7 +31,9 @@ The default bind is `127.0.0.1` because the data includes full prompts (ARD-F). 
 
 ### DSGN-A — Starting the server
 
-`ww analytics dashboard [--port 8099] [--host 127.0.0.1] [--db PATH]` starts uvicorn. `--db` sets the environment variable `WW_ANALYTICS_DB`, which names the database file, for the run and restores the old value afterwards. Without `--db` the server uses that variable if it is set, else `~/.ww/analytics/analytics.db`. Any host other than the literal `127.0.0.1` or `::1` prints a warning. A host other than `127.0.0.1`, `::1`, and `localhost` is refused unless the environment variable `WW_DASHBOARD_PASSWORD` is set. With a password set, every request needs HTTP Basic Auth, on the loopback address too, and an address that sends ten wrong passwords within five minutes gets 429 until the oldest of them is five minutes old, even for the right password (ARD-N). A request without a login does not count as a wrong password. Without a password, a request addressed to a name other than `localhost`, `127.0.0.1`, or `[::1]` gets 403. This implements PRD-A.
+`ww analytics dashboard [--port 8099] [--host 127.0.0.1] [--db PATH]` starts uvicorn. `--db` sets the environment variable `WW_ANALYTICS_DB`, which names the database file, for the run and restores the old value afterwards. Without `--db` the server uses that variable if it is set, else `~/.ww/analytics/analytics.db`. Any host other than the literal `127.0.0.1` or `::1` prints a warning. A host other than `127.0.0.1`, `::1`, and `localhost` is refused unless the setting `dashboard.password` is set (core-cli DSGN-K), in the environment variable `WW_DASHBOARD_PASSWORD` or in the settings file. With a password set, every request needs HTTP Basic Auth, on the loopback address too, and an address that sends ten wrong passwords within five minutes gets 429 until the oldest of them is five minutes old, even for the right password (ARD-N). A request without a login does not count as a wrong password. Without a password, a request addressed to a name other than `localhost`, `127.0.0.1`, or `[::1]` gets 403, and so does a request that did not come in on the loopback address, whatever name it gives: a program in the network can write `localhost` into its request. This implements PRD-A.
+
+A password that is set and leads to no value closes the dashboard: every request gets 503. This is the case when its variable is not set, when its command fails, prints nothing or takes longer than ten seconds, when it stands in the settings file as text, and when that file is damaged and names a password. The value is read again for each request, so the dashboard opens by itself when the password can be read again. Requests that come during a read wait for that one, so many requests without a login cannot use up the server's threads with a slow command. The server starts in this state too, and says why. The answer to a request from the machine itself holds the reason, and `ww check` repeats it; a request from the network is told only to run `ww check` there. The reason names the variable or the file and never the command or what it printed.
 
 This clause covers PRD-FT, PRD-GD.
 
@@ -285,7 +287,7 @@ The page Flags shows the flags of `flags.py`, and besides them every switch that
 
 | Switch | Kept in | Its command |
 |---|---|---|
-| The edit gate (`hooks.feature_gate`), old notes at the start (`memory.feature_notes`), notes taken from a session (`memory.capture`), the handoff written at the end (`hooks.auto_handoff`), being told of the other sessions in the checkout (`hooks.peers`), desktop notices (`hooks.notify`) | `~/.ww/walter-worker.json` | `ww config set` |
+| The edit gate (`hooks.feature_gate`), old notes at the start (`memory.feature_notes`), notes taken from a session (`memory.capture`), the handoff written at the end (`hooks.auto_handoff`), being told of the other sessions in the checkout (`hooks.peers`), desktop notices (`hooks.notify`), the pull request in the status bar (`statusline.github`) | `~/.ww/walter-worker.json` | `ww config set` |
 | The cloud model (`llm.fallback`), a choice of `off` and the models there are | the same file | `ww config set` |
 | The skills kept on (`skills.auto_apply`), one switch for each installed skill and each name in the list | the same file | `ww config set` |
 | OpenCode | `opencode.enabled` in `~/.ww/coworker.yaml` | `setup/opencode-cursor.sh` |
@@ -432,5 +434,8 @@ Stopping the server ends all access. The write actions change skill status and p
 | 0.53.0 | 2026-12-28 | DSGN-DW places PRD-GF, DSGN-EG, ARD-DY and ARD-DZ; QUES-CW, the window of a session in Codex 0.180.0 |
 | 0.53.1 | 2026-12-28 | DSGN-DW places ARD-DZ in the table too |
 | 0.54.0 | 2026-12-28 | DSGN-C: the endpoint of Claude Code's own memory; DSGN-DW places PRD-GM and DSGN-EM |
-| 0.55.0 | 2026-12-28 | DSGN-DW places the part on sessions of OpenCode; QUES-CX, QUES-CY and QUES-CZ (cicidi/walter-worker#273) |
-| 0.55.1 | 2026-12-28 | QUES-CX, QUES-CY and QUES-CZ answered; DSGN-DW places ARD-EB and ARD-EC |
+| 0.55.0 | 2026-12-28 | DSGN-A: 503 while the password cannot be read; the start asks the setting; without a password only the loopback address answers (from IMPL-U of cicidi/walter-worker#302) |
+| 0.55.1 | 2026-12-28 | DSGN-A after a review: one read of the password at a time |
+| 0.56.0 | 2026-12-28 | DSGN-EE: the switch `statusline.github` |
+| 0.57.0 | 2026-12-28 | DSGN-DW places the part on sessions of OpenCode; QUES-CX, QUES-CY and QUES-CZ (cicidi/walter-worker#273) |
+| 0.57.1 | 2026-12-28 | QUES-CX, QUES-CY and QUES-CZ answered; DSGN-DW places ARD-EB and ARD-EC |

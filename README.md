@@ -16,7 +16,7 @@
 | **Features** | A piece of work has a name, a worktree, a branch and documents. A new session is told what they are, the latest decisions and the last handoff. | <a href="pic/features/feature.png"><img src="pic/features/feature.png" alt="Features" width="320"></a> |
 | **Edit gate** | Claude cannot change a file in a checkout that has no feature, and is told how to give it one. | <a href="pic/features/edit-gate.png"><img src="pic/features/edit-gate.png" alt="Edit gate" width="320"></a> |
 | **Standing rules** | Sentences every session has to follow, each with a switch. A changed switch reaches every checkout at once. | <a href="pic/features/standing-rules.png"><img src="pic/features/standing-rules.png" alt="Standing rules" width="320"></a> |
-| **Claude status bar** | Project, feature, model, context, cost, branch and PR mode under the prompt of Claude Code, and whether the session is an agent lead. | <a href="pic/features/status-bar.png"><img src="pic/features/status-bar.png" alt="Claude status bar" width="320"></a> |
+| **Claude status bar** | Project, feature, model, context, cost, branch, its pull request with its checks, and PR mode under the prompt of Claude Code, and whether the session is an agent lead. | <a href="pic/features/status-bar.png"><img src="pic/features/status-bar.png" alt="Claude status bar" width="320"></a> |
 | **Live page** | Every running session on one page in the browser: what it does, which ones wait for you, and buttons to answer them. | <a href="pic/features/live-page.png"><img src="pic/features/live-page.png" alt="Live page" width="320"></a> |
 | **Recorded sessions and their use** | Prompts, tool calls, tokens and cost of every session, recorded on this machine: when you work, what fails, what it costs. | <a href="pic/features/overview.png"><img src="pic/features/overview.png" alt="Recorded sessions and their use" width="320"></a> |
 | **Session history and search** | Find an earlier session by the words said in it, and get the command that resumes it. | <a href="pic/features/session-history.png"><img src="pic/features/session-history.png" alt="Session history and search" width="320"></a> |
@@ -24,6 +24,7 @@
 | **Memory across sessions** | Lessons are taken from each session, kept on this machine and found again by their meaning. The page shows whether they are used. | <a href="pic/features/memory.png"><img src="pic/features/memory.png" alt="Memory across sessions" width="320"></a> |
 | **A lead and its team** | One session leads a feature: it knows where the feature stands and which sessions worked on it, gives tasks of the plan to teammates, and can watch the issues of a repository. | <a href="pic/features/lead.png"><img src="pic/features/lead.png" alt="A lead and its team" width="320"></a> |
 | **Claude Code and Codex side by side** | Codex gets the same rules, edit gate, records, Live page and memory. The tasks on the tracker say which agent has each, and a lead can give one of them to the other agent. | <a href="pic/features/tasks.png"><img src="pic/features/tasks.png" alt="Claude Code and Codex side by side" width="320"></a> |
+| **Ask another model** | One text goes to one or more models of Claude Code, Codex and OpenCode, on the logins you have. They see the text and nothing else of yours, and each answer becomes a file. What was asked and what came of it stays on record (`ww session asked`, `ww session asked-note`). | <a href="pic/features/ask.png"><img src="pic/features/ask.png" alt="Ask another model" width="320"></a> |
 | **Unattended review** | A look through a project's requirements, design and tests that writes down what it found, once or in a loop. | <a href="pic/features/review-loop.png"><img src="pic/features/review-loop.png" alt="Unattended review" width="320"></a> |
 
 The data on the pictures is made up. What each feature does in detail is in the [specification](docs/features/walter-worker/prd/walter-worker-prd-feature-list.md).
@@ -136,6 +137,9 @@ curl -fsSL https://raw.githubusercontent.com/cicidi/walter-worker/master/setup/o
 curl -fsSL https://raw.githubusercontent.com/cicidi/walter-worker/master/setup/opencode-cursor.sh | sh -s -- uninstall
 ```
 
+Without a network, uninstall with the script on your machine (this path works with `~/.ww` too):
+`sh ~/.coworker/src/walter-worker/setup/opencode-cursor.sh uninstall`. A clone with changes of your own is kept.
+
 `install` takes `--tracker-repo OWNER/REPO`, `--cloud-llm VALUE` and `--personal`.
 A skill name you already have is skipped, never replaced.
 
@@ -159,7 +163,7 @@ it in every git checkout, run `ww config set hooks.sdd_scope all`.
 Every setting can live in one file, `~/.ww/walter-worker.json`. A project of the
 catalog may have its own `.ww/walter-worker.json` for the settings that do not
 decide where data goes. Nothing leaves the machine unless this file, or the `cloud_llm`
-option, says so.
+option, says so, or you send a text with `ww ask`.
 
 ```json
 {
@@ -179,6 +183,9 @@ ww config get llm.fallback
 ```
 
 A secret is never written in the file: it is `{"env": "NAME"}` or `{"command": "..."}`.
+A dashboard password that is set and gives no value closes the dashboard: it answers 503 and says why. The service of
+`ww service install` does not get the variables of your shell, so there the password needs a `command`, or a variable
+in a file of yours in `~/.config/systemd/user/walter-worker-dashboard.service.d/`.
 An environment variable wins over the file; the older places (the plugin options, marker
 files) still work when the file says nothing.
 
@@ -232,7 +239,7 @@ its key in the environment Claude Code starts in (`DEEPSEEK_API_KEY` or
 `ww config set llm.timeout 300` allows more.
 
 `ww config set llm.provider off` forbids every cloud model through an API, whatever
-`llm.fallback` says. Claude itself is still asked.
+`llm.fallback` says. Claude itself is still asked. `ww ask` then sends nothing to Codex and OpenCode.
 
 Memory needs no server. To run the Qdrant server instead: `ww memory qdrant-steps`.
 
@@ -266,6 +273,37 @@ ww search <words>   # Find an earlier session by words said in it; prints the co
 ww dashboard        # The dashboard in the terminal: the pages and actions of the web one, no server needed.
                     # ← leads to the list of pages; ? lists the keys
 ```
+
+**Asking another model:**
+```
+ww ask astra glm --input plan.md --out reviews   # each answer is a file in reviews/, and facts.json says how it went
+ww ask --check opus astra                        # whether these can be asked on this machine; sends nothing
+ww models                                        # the models, their price and levels, and which are ready here
+ww team show                                     # which model has which role, for a skill that works with several
+ww session asked                                 # what was asked: who, which model, how long, how it ended, what came of it
+ww session asked-note CALL SEAT --points 7 --accepted 3   # note what came of an answer; CALL stands in facts.json
+```
+
+`ww ask` uses the Claude Code, Codex and OpenCode that are installed, with their logins, so a
+question costs what it costs there. A model gets your text and no file, tool or setting of yours.
+There are two exceptions, and `--check` names each when it holds: Codex sends its own
+`~/.codex/AGENTS.md` along, and the settings and hooks of your organization stay in force in
+Claude Code. A seat is refused when its tool has settings that a call cannot keep out.
+Keys and passwords of a known form are taken out first, and it says in which lines. That is no
+guarantee, so do not send what must stay on the machine. Of each call a record stays in `~/.ww/analytics`,
+without the text and the answers; `--role`, `--team` and `--about` say in it what the call was for.
+
+`opus`, `fable`, `astra`, `deepseek` and `glm` are short names, and a model can also be named itself,
+as `deepseek/deepseek-v4-pro@high`. Your own names go into the setting `ask.seats`, teams into
+`ask.teams`, and what must never be asked, a model or a whole provider, into `ask.off`:
+
+```bash
+ww config set ask.off "openai, deepseek"
+```
+
+A session can call `ww ask` too; `ww ask --help` tells it how. Codex runs commands in a sandbox
+without a network, so it asks you at each call whether it may run outside of it. `ww models` fetches
+the list of models from models.dev when it is older than seven days, and sends nothing with it.
 
 `ww search --help` lists the options. The program was called `coworker` before; that name still works and will be taken out.
 

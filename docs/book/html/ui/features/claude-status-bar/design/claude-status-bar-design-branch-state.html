@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Status Bar — Design: the state of the branch · design · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../../prd/ui-prd.html"><span class="tree-ord">1</span>UI — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/ui-decision-history.html"><span class="tree-ord">2</span>UI — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../../design/ui-design.html"><span class="tree-ord">3</span>UI — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../../impl-plan/ui-impl-plan.html"><span class="tree-ord">4</span>UI — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../../test-plan/ui-test-plan.html"><span class="tree-ord">5</span>UI — Test Plan</a></li><li class="tree-branch"><details><summary><span class="tree-link"><span class="tree-ord">10</span>sub-feature</span></summary><ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="claude-status-bar-design.html">claude-status-bar</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/claude-status-bar-prd.html"><span class="tree-ord">1</span>Claude Status Bar — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/claude-status-bar-decision-history.html"><span class="tree-ord">2</span>Claude Status Bar — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="claude-status-bar-design-branch-state.html" aria-current="page"><span class="tree-ord">3</span>Claude Status Bar — Design: the state of the branch</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="claude-status-bar-design.html">Claude Status Bar — Design</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/claude-status-bar-impl-plan.html"><span class="tree-ord">4</span>Claude Status Bar — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/claude-status-bar-test-plan.html"><span class="tree-ord">5</span>Claude Status Bar — Test Plan</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../../terminal-dashboard/design/terminal-dashboard-design.html">terminal-dashboard</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/prd/terminal-dashboard-prd.html"><span class="tree-ord">1</span>Terminal Dashboard — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/decision-history/terminal-dashboard-decision-history.html"><span class="tree-ord">2</span>Terminal Dashboard — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/design/terminal-dashboard-design.html"><span class="tree-ord">3</span>Terminal Dashboard — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/impl-plan/terminal-dashboard-impl-plan.html"><span class="tree-ord">4</span>Terminal Dashboard — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/test-plan/terminal-dashboard-test-plan.html"><span class="tree-ord">5</span>Terminal Dashboard — Test Plan</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../../web-dashboard/design/web-dashboard-design.html">web-dashboard</a></summary><ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../../web-dashboard/prd/web-dashboard-prd-live-answers.html"><span class="tree-ord">1</span>Web Dashboard — PRD: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../web-dashboard/prd/web-dashboard-prd-live-opencode.html">Web Dashboard — PRD: sessions of OpenCode on the Live page</a></li><li class="tree-leaf"><a class="tree-link" href="../../web-dashboard/prd/web-dashboard-prd-live-sessions.html">Web Dashboard — PRD: live sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../../web-dashboard/prd/web-dashboard-prd-session-history.html">Web Dashboard — PRD: session history</a></li><li class="tree-leaf"><a class="tree-link" href="../../web-dashboard/prd/web-dashboard-prd-session-search.html">Web Dashboard — PRD: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../../web-dashboard/prd/web-dashboard-prd-usage-graphs.html">Web Dashboard — PRD: usage and graphs</a></li><li class="tree-leaf"><a class="tree-link" href="../../web-dashboard/prd/web-dashboard-prd.html">Web Dashboard — PRD</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../../web-dashboard/decision-history/web-dashboard-decision-history-02-live-sessions.html"><span class="tree-ord">2</span>Web Dashboard — Decision History, part 02 (live sessions)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../web-dashboard/decision-history/web-dashboard-decision-history-03-live-cards.html">Web Dashboard — Decision History, part 03 (live cards)</a></li><li class="tree-leaf"><a class="tree-link" href="../../web-dashboard/decision-history/web-dashboard-decision-history-04-live-answers.html">Web Dashboard — Decision History, part 04 (answer a waiting session from the page)</a></li><li class="tree-leaf"><a class="tree-link" href="../../web-dashboard/decision-history/web-dashboard-decision-history-05-session-history.html">Web Dashboard — Decision History, part 05 (session history)</a></li><li class="tree-leaf"><a class="tree-link" href="../../web-dashboard/decision-history/web-dashboard-decision-history-06-session-search.html">Web Dashboard — Decision History, part 06 (search the text of recorded sessions)</a></li><li class="tree-leaf"><a class="tree-link" href="../../web-dashboard/decision-history/web-dashboard-decision-history-07-usage-graphs.html">Web Dashboard — Decision History, part 07 (usage and graphs)</a></li><li class="tree-leaf"><a class="tree-link" href="../../web-dashboard/decision-history/web-dashboard-decision-history.html">Web Dashboard — Decision History</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../../web-dashboard/design/web-dashboard-design-live-answers.html"><span class="tree-ord">3</span>Web Dashboard — Design: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../web-dashboard/design/web-dashboard-design-live-board.html">Web Dashboard — Design: the live board and spec progress</a></li><li class="tree-leaf"><a class="tree-link" href="../../web-dashboard/design/web-dashboard-design-live-cards.html">Web Dashboard — Design: live cards</a></li><li class="tree-leaf"><a class="tree-link" href="../../web-dashboard/design/web-dashboard-design-live-opencode.html">Web Dashboard — Design: sessions of OpenCode on the Live page</a></li><li class="tree-leaf"><a class="tree-link" href="../../web-dashboard/design/web-dashboard-design-live-sessions.html">Web Dashboard — Design: live sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../../web-dashboard/design/web-dashboard-design-session-history.html">Web Dashboard — Design: session history</a></li><li class="tree-leaf"><a class="tree-link" href="../../web-dashboard/design/web-dashboard-design-session-page.html">Web Dashboard — Design: an opened session</a></li><li class="tree-leaf"><a class="tree-link" href="../../web-dashboard/design/web-dashboard-design-session-search.html">Web Dashboard — Design: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../../web-dashboard/design/web-dashboard-design-usage-graphs.html">Web Dashboard — Design: usage and graphs</a></li><li class="tree-leaf"><a class="tree-link" href="../../web-dashboard/design/web-dashboard-design-usage-pages.html">Web Dashboard — Design: tools, memory, evolution and knowledge</a></li><li class="tree-leaf"><a class="tree-link" href="../../web-dashboard/design/web-dashboard-design-usage-periods.html">Web Dashboard — Design: usage by period, and two graphs</a></li><li class="tree-leaf"><a class="tree-link" href="../../web-dashboard/design/web-dashboard-design.html">Web Dashboard — Design</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../../web-dashboard/impl-plan/web-dashboard-impl-plan-02-live-sessions.html"><span class="tree-ord">4</span>Web Dashboard — Implementation Plan, part 02 (live sessions)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../web-dashboard/impl-plan/web-dashboard-impl-plan-03-live-cards.html">Web Dashboard — Implementation Plan, part 03 (live cards)</a></li><li class="tree-leaf"><a class="tree-link" href="../../web-dashboard/impl-plan/web-dashboard-impl-plan-04-live-answers.html">Web Dashboard — Implementation Plan, part 04 (answer a waiting session from the page)</a></li><li class="tree-leaf"><a class="tree-link" href="../../web-dashboard/impl-plan/web-dashboard-impl-plan-05-session-history.html">Web Dashboard — Implementation Plan, part 05 (session history)</a></li><li class="tree-leaf"><a class="tree-link" href="../../web-dashboard/impl-plan/web-dashboard-impl-plan-06-session-search.html">Web Dashboard — Implementation Plan, part 06 (search the text of recorded sessions)</a></li><li class="tree-leaf"><a class="tree-link" href="../../web-dashboard/impl-plan/web-dashboard-impl-plan-07-usage-graphs.html">Web Dashboard — Implementation Plan, part 07 (usage and graphs)</a></li><li class="tree-leaf"><a class="tree-link" href="../../web-dashboard/impl-plan/web-dashboard-impl-plan-08-live-opencode.html">Web Dashboard — Implementation Plan, part 08 (sessions of OpenCode on the Live page)</a></li><li class="tree-leaf"><a class="tree-link" href="../../web-dashboard/impl-plan/web-dashboard-impl-plan.html">Web Dashboard — Implementation Plan</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../../web-dashboard/test-plan/web-dashboard-test-plan-live-answers.html"><span class="tree-ord">5</span>Web Dashboard — Test Plan: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../web-dashboard/test-plan/web-dashboard-test-plan-live-cards.html">Web Dashboard — Test Plan: live cards</a></li><li class="tree-leaf"><a class="tree-link" href="../../web-dashboard/test-plan/web-dashboard-test-plan-live-opencode.html">Web Dashboard — Test Plan: sessions of OpenCode on the Live page</a></li><li class="tree-leaf"><a class="tree-link" href="../../web-dashboard/test-plan/web-dashboard-test-plan-live-sessions.html">Web Dashboard — Test Plan: live sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../../web-dashboard/test-plan/web-dashboard-test-plan-session-history.html">Web Dashboard — Test Plan: session history</a></li><li class="tree-leaf"><a class="tree-link" href="../../web-dashboard/test-plan/web-dashboard-test-plan-session-search.html">Web Dashboard — Test Plan: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../../web-dashboard/test-plan/web-dashboard-test-plan-usage-graphs.html">Web Dashboard — Test Plan: usage and graphs</a></li><li class="tree-leaf"><a class="tree-link" href="../../web-dashboard/test-plan/web-dashboard-test-plan.html">Web Dashboard — Test Plan</a></li></ul></details></li></ul></details></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../../../index.html">Docs</a> / <span>ui</span> / <span>features</span> / <span>claude-status-bar</span> / <span>design</span> / <span>Claude Status Bar — Design: the state of the branch</span></nav>
+    <article class="doc" data-doc="ui/features/claude-status-bar/design/claude-status-bar-design-branch-state">
+      <header class="doc-head">
+        <p class="eyebrow">ui</p>
+        <h1>Claude Status Bar — Design: the state of the branch</h1>
+        <p class="source">Canonical: docs/features/ui/features/claude-status-bar/design/claude-status-bar-design-branch-state.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="claude-status-bar--design-the-state-of-the-branch">Claude Status Bar — Design: the state of the branch</h2>
+<p>This is a part of the <a href="claude-status-bar-design.html">design</a>. It says how row 3 of the bar shows where the work of a branch stands: not committed, committed and not pushed, pushed with or without a pull request, and whether the checks are green (<a href="../prd/claude-status-bar-prd.html#functional-requirements">PRD-I to PRD-P</a>). It was asked for in cicidi/walter-worker#305.</p>
+<h3 id="design">Design</h3>
+<a id="dsgn-d"></a>
+<a id="dsgn-d--what-git-knows"></a><h4 id="DSGN-D"><a class="id-ref" href="#DSGN-D">DSGN-D</a> — What git knows</h4>
+<p><strong>The calls.</strong> One drawing asks git for the project&#x27;s path, the last commit, the addresses of the remotes, the state of the branch and its files (<code>git status --porcelain=v2 --branch</code>), and the changed lines. It also asks which commit the branch&#x27;s copies on the remotes are at. No call fetches, and no call takes the lock on the index: all run with <code>--no-optional-locks</code>. This meets <a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-O">PRD-O</a>.</p>
+<p><strong>The time limit.</strong> The calls share the two seconds of <a class="id-ref" href="claude-status-bar-design.html#DSGN-A">DSGN-A</a>. An item that git did not answer in time shows <code>-</code>. The state of the files is the slowest answer in a big repository, so it leaves half a second for the others: there the name of the branch still stands in the bar.</p>
+<p><strong>📡 remote</strong> compares the commit that is checked out with one branch on the remote (<a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-I">PRD-I</a>). Which branch that is, is decided in this order (<a href="../decision-history/claude-status-bar-decision-history.html#ard-f">ARD-F</a>):</p>
+<ol>
+<li>the branch it follows, when that has the same name;</li>
+<li>a branch of the same name that git knows on a remote: the one the branch is pushed to, then <code>origin</code>, then any other. A branch pushed without <code>-u</code> follows nothing or still follows <code>origin/master</code>, and is on the remote all the same;</li>
+<li>the branch it follows under another name. That name then stands behind the value in brackets, because <code>↑2</code> against <code>origin/master</code> does not say that something was pushed.</li>
+</ol>
+<div class="table-wrap"><table><thead><tr>
+<th>Value</th>
+<th>When</th>
+<th>Color</th>
+</tr></thead><tbody>
+<tr>
+<td><code>in sync</code></td>
+<td>both are at the same commit</td>
+<td>green 71</td>
+</tr>
+<tr>
+<td><code>↑2</code></td>
+<td>commits that are only here, to push</td>
+<td>yellow 220</td>
+</tr>
+<tr>
+<td><code>↓3</code></td>
+<td>commits that are only there, to pull, as of the last fetch</td>
+<td>sky 117</td>
+</tr>
+<tr>
+<td><code>not pushed</code></td>
+<td>there is no such branch; also when it follows a branch on this machine</td>
+<td>yellow 220</td>
+</tr>
+<tr>
+<td><code>gone</code></td>
+<td>the branch it follows was deleted on the remote, as after a merge</td>
+<td>silver 250</td>
+</tr>
+<tr>
+<td><code>-</code></td>
+<td>git did not answer in time, or keeps no copy of the branch it follows, as for the pull request of a stranger that <code>gh pr checkout</code> brought. Such a branch is never compared with one of ours that has the same name</td>
+<td>gray 243</td>
+</tr>
+</tbody></table></div>
+<p>The item is left out where the folder is in no repository, where the repository has no remote, and where no branch is checked out (a detached HEAD).</p>
+<p><strong>📝 local_change</strong> shows the number of changed files, then the lines (<a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-M">PRD-M</a>). Files and lines both count against the last commit, so a staged change is in both. One difference stays: git counts no lines for a file it does not track yet. With only such files the number stands alone, <code>2 files</code>, and never beside <code>clean</code>. A renamed file is one file. In a new folder each file counts. <code>clean</code> means that no file is changed, and <code>-</code> that git did not say, as outside a repository.</p>
+<p><strong>💬 last_commit</strong> ends with the time since the commit: minutes below an hour, hours below a day, then days (<a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-N">PRD-N</a>). It is the time the commit was made here, which a rebase sets anew.</p>
+<a id="dsgn-e"></a>
+<a id="dsgn-e--what-github-knows"></a><h4 id="DSGN-E"><a class="id-ref" href="#DSGN-E">DSGN-E</a> — What GitHub knows</h4>
+<p><strong>🐙 github</strong> shows the pull request of the branch and its checks (<a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-J">PRD-J</a>). It does not have the name <code>PR</code>, because <code>🔀 PR</code> is the PR mode.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Value</th>
+<th>When</th>
+<th>Color</th>
+</tr></thead><tbody>
+<tr>
+<td><code>#12 open</code>, <code>#12 draft</code></td>
+<td>the pull request is open</td>
+<td>green 71, silver 250</td>
+</tr>
+<tr>
+<td><code>#12 merged</code>, <code>#12 closed</code></td>
+<td>there is no open one; the newest counts</td>
+<td>lavender 183, red 131</td>
+</tr>
+<tr>
+<td><code>, checks passed</code>, <code>, checks running</code>, <code>, checks failed</code></td>
+<td>behind an open one or a draft that has checks. One failed check is enough for <code>failed</code>; a skipped or neutral one counts as passed</td>
+<td>green 71, yellow 220, red 131</td>
+</tr>
+<tr>
+<td><code>, checks outdated</code></td>
+<td>behind an open one or a draft: the branch on the remote has commits that the last answer did not know, as after a push. The next answer replaces it</td>
+<td>gray 243</td>
+</tr>
+<tr>
+<td><code>, newer commits</code></td>
+<td>behind a merged one: the branch has commits that were not merged with it. After the branch was deleted there, the commits here count</td>
+<td>yellow 220</td>
+</tr>
+<tr>
+<td><code>, at another commit</code></td>
+<td>behind a merged one whose last commit git does not have here, so what is missing cannot be said</td>
+<td>silver 250</td>
+</tr>
+<tr>
+<td><code>no PR</code></td>
+<td>the branch is on GitHub and has none</td>
+<td>silver 250</td>
+</tr>
+<tr>
+<td><code>-</code></td>
+<td>the answer was full, with 30 pull requests, and all were of strangers with a branch of this name</td>
+<td>gray 243</td>
+</tr>
+<tr>
+<td><code>asking</code></td>
+<td>nobody has asked for this branch yet</td>
+<td>gray 243</td>
+</tr>
+<tr>
+<td><code>no answer (40s ago)</code></td>
+<td>the first question failed, that long ago</td>
+<td>gray 243</td>
+</tr>
+</tbody></table></div>
+<p>Of several runs of one check the newest counts, as for <code>gh pr checks</code>, and a cancelled one gives way to another. <code>gh</code> also keeps the runs of a push and of its pull request apart, by an event that it does not hand on. So a run gives way only to one that began after its end.</p>
+<p><strong>An old value</strong> is gray as a whole and ends with its age, <code>#12 open, checks passed (11m ago)</code>: when the answer is older than ten minutes, or when the last question failed. Of a fresh answer only <code>checks outdated</code> and <code>-</code> are gray (<a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-L">PRD-L</a>).</p>
+<p><strong>Whose pull request.</strong> Asked is only for a branch that is on the remote under its own name (rules 1 and 2 of <a class="id-ref" href="#DSGN-D">DSGN-D</a>), on a remote at <code>github.com</code>. The repository asked is the one <code>gh</code> itself takes: the one chosen with <code>gh repo set-default</code>, otherwise the remote <code>upstream</code>, <code>github</code>, <code>origin</code>, then any other. A branch of the same name in the repository of somebody else does not count: the pull request must come from the owner the branch is pushed to.</p>
+<p><strong>The file.</strong> The bar reads <code>~/.ww/analytics/github/&lt;key&gt;.json</code>. After seven days without a drawing the files of a branch are removed, by the next question for any branch. The key is a hash of the repository, the owner of the branch and the branch, so no name of a branch becomes a part of a path, and every session and worktree on this branch reads the same file. The folder and its files can be read by the user alone, because the repository can be private. The file holds:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr></thead><tbody>
+<tr>
+<td><code>tried</code></td>
+<td>when GitHub was asked last, in seconds since 1970</td>
+</tr>
+<tr>
+<td><code>failed</code></td>
+<td>whether that question failed</td>
+</tr>
+<tr>
+<td><code>answered</code></td>
+<td>when it last answered; missing until then</td>
+</tr>
+<tr>
+<td><code>number</code>, <code>state</code>, <code>checks</code></td>
+<td>the pull request: its number (<code>null</code> for none), <code>open</code>, <code>draft</code>, <code>merged</code> or <code>closed</code>, and <code>passed</code>, <code>running</code>, <code>failed</code> or an empty text</td>
+</tr>
+<tr>
+<td><code>commit</code></td>
+<td>the commit the pull request was at, to compare with the branch</td>
+</tr>
+<tr>
+<td><code>full</code></td>
+<td>with no pull request: whether the answer was full, so that there can be one</td>
+</tr>
+</tbody></table></div>
+<p>Nothing else of the answer is kept, no title and no address, and a value outside this list is not shown.</p>
+<p><strong>The question.</strong> When the last one began a minute ago or more, the drawing starts a process of its own and does not wait for it (<a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-K">PRD-K</a>). When it began stands in <code>&lt;key&gt;.lock</code>, which one drawing at a time may read and change, so many sessions together start one process. The process runs <code>gh pr list</code> for this branch, with nothing to type into and with the questions of <code>gh</code> switched off, writes the file and ends. After 20 seconds it stops <code>gh</code> and everything <code>gh</code> started, and writes that the question failed. When the process itself is killed, <code>gh</code> is stopped too. The same is written when <code>gh</code> is missing, is not logged in, or answers something that cannot be read. An address with a password in it is never handed on: only the owner and the name of the repository are.</p>
+<p><strong>The switch</strong> is the setting <code>statusline.github</code>, on by default (<a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-P">PRD-P</a>). <code>ww config set statusline.github false</code>, or the page <a href="../../web-dashboard/design/web-dashboard-design.html#dsgn-ee">Flags</a>, takes the item away and no question is sent. What GitHub learns otherwise is the name of the branch and that the user looks at it. Only the user&#x27;s own file can set it, so a cloned repository cannot switch it on. When that file or this setting cannot be read, nothing is sent: it may have been off.</p>
+<h3 id="limits">Limits</h3>
+<ul>
+<li>An address with a name of the user&#x27;s own for GitHub (<code>git@work:owner/repo</code>, from <code>~/.ssh/config</code>), or on a GitHub server of a company, does not count as GitHub.</li>
+<li>For a fork that was cloned without a remote for the original, the bar asks the fork and says <code>no PR</code>. <code>gh repo set-default owner/repo</code> names the original, for <code>gh</code> and for the bar.</li>
+<li>A branch that got the name of an older one shows the older one&#x27;s merged pull request, with <code>newer commits</code> or <code>at another commit</code>, until it has its own.</li>
+</ul>
+<h3 id="open-questions">Open Questions</h3>
+<p>They are in the <a href="claude-status-bar-design.html#open-questions">entry file</a>.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1.0</td>
+<td>2026-12-28</td>
+<td>First version: <a class="id-ref" href="#DSGN-D">DSGN-D</a> and <a class="id-ref" href="#DSGN-E">DSGN-E</a> (cicidi/walter-worker#305)</td>
+</tr>
+<tr>
+<td>0.2.0</td>
+<td>2026-12-28</td>
+<td>After a review: the answer is tied to a commit, the newest run of a check counts, a full answer, branches of strangers, a damaged setting, and what is cleared away</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="../prd/claude-status-bar-prd.html"><span class="label">Previous</span>Claude Status Bar — PRD</a><a class="next" href="claude-status-bar-design.html"><span class="label">Next</span>Claude Status Bar — Design</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../../../assets/app.js"></script>
+</body>
+</html>

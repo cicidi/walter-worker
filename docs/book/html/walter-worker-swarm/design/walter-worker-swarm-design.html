@@ -18,7 +18,7 @@
   <aside class="sidebar">
   <nav aria-label="Directory">
     <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
-    <ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-swarm-prd.html"><span class="tree-ord">1</span>walter-worker Swarm — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/walter-worker-swarm-decision-history.html"><span class="tree-ord">2</span>walter-worker Swarm — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="walter-worker-swarm-design.html" aria-current="page"><span class="tree-ord">3</span>walter-worker Swarm — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-swarm-impl-plan.html"><span class="tree-ord">4</span>walter-worker Swarm — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-swarm-test-plan.html"><span class="tree-ord">5</span>walter-worker Swarm — Test Plan</a></li></ul>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/walter-worker-swarm-prd.html"><span class="tree-ord">1</span>walter-worker Swarm — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-swarm-prd-asking-models.html">walter-worker Swarm — PRD: asking other models</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-swarm-prd-call-record.html">walter-worker Swarm — PRD: the record of asked models</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/walter-worker-swarm-decision-history.html"><span class="tree-ord">2</span>walter-worker Swarm — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="walter-worker-swarm-design.html" aria-current="page"><span class="tree-ord">3</span>walter-worker Swarm — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="walter-worker-swarm-design-asking-models.html">walter-worker Swarm — Design: asking other models</a></li><li class="tree-leaf"><a class="tree-link" href="walter-worker-swarm-design-call-record.html">walter-worker Swarm — Design: the record of asked models</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/walter-worker-swarm-impl-plan.html"><span class="tree-ord">4</span>walter-worker Swarm — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-swarm-impl-plan-02-asking-models.html">walter-worker Swarm — Implementation Plan, part 02 (asking other models)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html">walter-worker Swarm — Implementation Plan 03: the record of asked models</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/walter-worker-swarm-test-plan.html"><span class="tree-ord">5</span>walter-worker Swarm — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-swarm-test-plan-asking-models.html">walter-worker Swarm — Test Plan: asking other models</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-swarm-test-plan-call-record.html">walter-worker Swarm — Test Plan: the record of asked models</a></li></ul></details></li></ul>
   </nav>
 </aside>
   <main class="content">
@@ -332,6 +332,10 @@
 <p><strong>Starting the other agent.</strong> <code>run</code> gives <code>codex exec</code> or <code>claude -p</code> the text of the issue and the owner&#x27;s own comments on it, never those of anybody else, and refuses an issue that another account wrote. The agent works in the checkout, commits, and pushes nothing. After <code>--minutes</code> it is stopped, with every program it started. The report goes into the issue in a code block, without keys and without the path of the home folder, together with the commits that were made. The task stays claimed.</p>
 <p><strong>Limits.</strong> Only trackers on GitHub are supported; a local or a Jira one is still used as the skill spec-ticket says. Inside the sandbox of Codex a command has no network by default, so a Codex session asks its user before <code>ww task</code> reaches GitHub. A Linux that forbids programs to open a sandbox of their own makes every command of <code>codex exec</code> fail; the report then says so (seen on Ubuntu, 2026-12-28).</p>
 <p>A new session of a feature whose tracker is on GitHub is told of <code>list</code>, <code>claim</code> and <code>done</code>.</p>
+<h4 id="asking-other-models">Asking other models</h4>
+<p><a class="id-ref" href="walter-worker-swarm-design-asking-models.html#DSGN-R">DSGN-R</a> to <a class="id-ref" href="walter-worker-swarm-design-asking-models.html#DSGN-AB">DSGN-AB</a> are in the part <a href="walter-worker-swarm-design-asking-models.html">asking other models</a>: <code>ww ask</code>, <code>ww team show</code>, <code>ww models</code> and the rule for Codex, for <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AL">PRD-AL</a> to <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AX">PRD-AX</a> and <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a>.</p>
+<h4 id="the-record-of-asked-models">The record of asked models</h4>
+<p><a class="id-ref" href="walter-worker-swarm-design-call-record.html#DSGN-AC">DSGN-AC</a> to <a class="id-ref" href="walter-worker-swarm-design-call-record.html#DSGN-AH">DSGN-AH</a> are in the part <a href="walter-worker-swarm-design-call-record.html">the record of asked models</a>, for <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BD">PRD-BD</a> to <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BL">PRD-BL</a>.</p>
 <h3 id="testing-decisions">Testing Decisions</h3>
 <p>Three kinds of test are used, and the <a href="../test-plan/walter-worker-swarm-test-plan.html">test plan</a> says which case uses which.</p>
 <ul>
@@ -441,6 +445,26 @@
 <tr>
 <td>A command, or a file that is changed, draws a second, harmless-looking prompt inside the box</td>
 <td>The reader flags a prompt with a border-like line in its box, or with one at column 0 and as wide as the pane above its top, and such a prompt is answered in the pane (<a class="id-ref" href="#DSGN-N">DSGN-N</a>)</td>
+</tr>
+<tr>
+<td>An update of Claude Code, Codex or OpenCode brings the model a new tool or sends the user&#x27;s text along again, and a seat sees more than its text</td>
+<td><a href="../../../../../scripts/try_ask_tools.py"><code>scripts/try_ask_tools.py</code></a> runs the trial of <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AO">PRD-AO</a> with the installed programs, by hand and without cost, before each release of this feature. The design part names the versions it passed with. For Codex the check finds a setting that no longer exists (<a class="id-ref" href="walter-worker-swarm-design-asking-models.html#DSGN-T">DSGN-T</a>). A new tool under a new name is found by the script only. A note at each seat whose tool is newer than the last trial was refused: the tools update themselves every few days, and a note that always stands there is not read</td>
+</tr>
+<tr>
+<td>A key that the rules do not know, or a password that is one plain word in a sentence, is sent to a provider</td>
+<td>The rules find only the usual forms, and the PRD says so (<a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AQ">PRD-AQ</a>). The owner can switch providers off (<a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AX">PRD-AX</a>)</td>
+</tr>
+<tr>
+<td>A project&#x27;s file chooses a team whose seats send the text to a service the owner did not expect</td>
+<td>It can only name the user&#x27;s seats, it is read only in a project of the catalog, and <code>ww team show</code> prints which file the team came from (<a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AW">PRD-AW</a>)</td>
+</tr>
+<tr>
+<td>A session of Codex that was led astray, for example by a text it read, sends a private file to a model without a question</td>
+<td>The owner accepted this for what a session has read (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AX">ARD-AX</a>). The allowed form takes only files of the catalog&#x27;s projects and of the temporary folder, and only seats (<a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a>). <code>ask.off</code>, <code>llm.provider</code> and the rules for keys still hold, and <code>ww setup --remove</code> takes the rule out</td>
+</tr>
+<tr>
+<td>A session of Codex uses the rule to run a program of its own outside the sandbox</td>
+<td>No rule with an editable build or with settings inside a project, and the tools start only from the paths the user saw (<a class="id-ref" href="walter-worker-swarm-design-asking-models.html#DSGN-AB">DSGN-AB</a>). A session that was started in the home folder can still change walter-worker itself; the question of setup warns of it</td>
 </tr>
 </tbody></table></div>
 <h3 id="open-questions">Open Questions</h3>
@@ -560,6 +584,90 @@
 <td id="QUES-P"><a id="ques-p"></a><a class="id-ref" href="#QUES-P">QUES-P</a></td>
 <td>Does the Slack half of the skill <code>lead-watch</code> work in practice?</td>
 <td>Open: no Slack MCP server is connected on this machine (seen 2026-12-27), so that half of the skill was not tried</td>
+<td>Owner</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-Q"><a id="ques-q"></a><a class="id-ref" href="#QUES-Q">QUES-Q</a></td>
+<td>With <code>llm.provider: off</code>, may a seat of Claude Code be asked?</td>
+<td>Answered by the owner, 2026-12-28: yes, only Codex and OpenCode are refused (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AX">ARD-AX</a>). A machine that sends nothing at all has <code>anthropic</code> in <code>ask.off</code> besides</td>
+<td>Owner</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-R"><a id="ques-r"></a><a class="id-ref" href="#QUES-R">QUES-R</a></td>
+<td>Does the owner overturn one of the other details that were answered for the owner, in <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AR">ARD-AR</a>, <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AU">ARD-AU</a> and the details of the rule in <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AX">ARD-AX</a>?</td>
+<td>They stand until then. The ones that needed the owner were <a class="id-ref" href="#QUES-Q">QUES-Q</a>, <a class="id-ref" href="#QUES-V">QUES-V</a>, <a class="id-ref" href="#QUES-W">QUES-W</a> and <a class="id-ref" href="#QUES-X">QUES-X</a>, and are answered</td>
+<td>Owner</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-S"><a id="ques-s"></a><a class="id-ref" href="#QUES-S">QUES-S</a></td>
+<td>Do the calls of <a class="id-ref" href="walter-worker-swarm-design-asking-models.html#DSGN-U">DSGN-U</a> to <a class="id-ref" href="walter-worker-swarm-design-asking-models.html#DSGN-W">DSGN-W</a> work with the real services, and does <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AO">PRD-AO</a> hold there?</td>
+<td>Yes, answered on 2026-12-28 with two short calls for each tool. OpenAI accepts a request of Codex with the changed catalog, and Anthropic accepts <code>claude-opus-5-6</code> from Claude Code 2.1.349. A text that asked for a file in six ways was answered &quot;NO FILE&quot; by one model of each tool. A long text at the level <code>high</code> was not tried with Claude Code and Codex</td>
+<td>AI</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-T"><a id="ques-t"></a><a class="id-ref" href="#QUES-T">QUES-T</a></td>
+<td>Does <code>ww ask</code> work from inside a real session of Codex and of OpenCode, and does Codex&#x27;s sandbox set <code>CODEX_SANDBOX_NETWORK_DISABLED</code>?</td>
+<td>Partly. From the command tool of a real session of Claude Code all three calls worked (2026-12-28). Codex 0.180.0 sets the variable to 1 for every command in its usual mode, also for one that a rule lets run outside the sandbox, so <code>ww ask</code> needs a second sign (<a class="id-ref" href="walter-worker-swarm-design-asking-models.html#DSGN-Z">DSGN-Z</a>). How that sign looks inside the sandbox was not seen, because the sandbox does not start on the owner&#x27;s machine. A real session of OpenCode read the help, started the call in the background and got its answer (2026-12-28). A session of Codex with a real model is still to be tried, with a person who allows the call</td>
+<td>AI</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-U"><a id="ques-u"></a><a class="id-ref" href="#QUES-U">QUES-U</a></td>
+<td>How does the seat <code>astra</code> get to work on the owner&#x27;s machine?</td>
+<td>Answered on 2026-12-28: the owner logged Codex in with an API key and updated it to 0.180.0, whose built-in list has <code>gpt-6.3-astra</code>. It answered two real calls that day (<a class="id-ref" href="#QUES-S">QUES-S</a>)</td>
+<td>Owner</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-V"><a id="ques-v"></a><a class="id-ref" href="#QUES-V">QUES-V</a></td>
+<td>May <code>ww ask</code> run outside Codex&#x27;s sandbox for good, by a rule in Codex&#x27;s settings?</td>
+<td>Answered by the owner, 2026-12-28: yes, without a question each time, against the recommendation (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AX">ARD-AX</a>). <code>ww setup</code> writes the rule (<a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a>, <a class="id-ref" href="walter-worker-swarm-design-asking-models.html#DSGN-AB">DSGN-AB</a>). It is built last, and until then Codex asks (<a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-02-asking-models.html#IMPL-AN">IMPL-AN</a>)</td>
+<td>Owner</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-W"><a id="ques-w"></a><a class="id-ref" href="#QUES-W">QUES-W</a></td>
+<td>May a project&#x27;s own file choose which seats its texts go to?</td>
+<td>Answered by the owner, 2026-12-28: yes, for a project in the catalog and among the seats that are not switched off (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AX">ARD-AX</a>)</td>
+<td>Owner</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-X"><a id="ques-x"></a><a class="id-ref" href="#QUES-X">QUES-X</a></td>
+<td>May a seat of Codex be used although Codex sends its own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> along?</td>
+<td>Answered by the owner, 2026-12-28: yes, and the check and the facts say so (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AX">ARD-AX</a>). On that day the owner&#x27;s machine had no such file</td>
+<td>Owner</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-AD"><a id="ques-ad"></a><a class="id-ref" href="#QUES-AD">QUES-AD</a></td>
+<td>How long does a finished asked model stay on a folded card?</td>
+<td>Decided by the lead session, 2026-12-28: one hour as a number, and 48 hours as a line on the open card (<a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BG">PRD-BG</a>). The owner sees it on the sample pages (<a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AT">IMPL-AT</a>)</td>
+<td>Owner</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-AE"><a id="ques-ae"></a><a class="id-ref" href="#QUES-AE">QUES-AE</a></td>
+<td>May the free label <code>--about</code> be kept, which can hold a private word?</td>
+<td>Decided by the lead session, 2026-12-28: yes, at most 200 characters, without keys, never on the dashboard (<a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BE">PRD-BE</a>)</td>
+<td>Owner</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-AF"><a id="ques-af"></a><a class="id-ref" href="#QUES-AF">QUES-AF</a></td>
+<td>Are calls from a plain terminal, without a session, recorded too?</td>
+<td>Decided by the lead session, 2026-12-28: yes, on no card, only in the command&#x27;s output (<a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BF">PRD-BF</a>)</td>
+<td>Owner</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-AG"><a id="ques-ag"></a><a class="id-ref" href="#QUES-AG">QUES-AG</a></td>
+<td>Does the owner overturn a detail of <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BA">ARD-BA</a>, <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BB">ARD-BB</a> or <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BC">ARD-BC</a>, or an answer to <a class="id-ref" href="#QUES-AD">QUES-AD</a> to <a class="id-ref" href="#QUES-AF">QUES-AF</a>?</td>
+<td>They stand until then</td>
 <td>Owner</td>
 <td>no</td>
 </tr>
@@ -684,6 +792,41 @@
 <td><a class="id-ref" href="#QUES-J">QUES-J</a></td>
 </tr>
 <tr>
+<td>Can each of the three tools be called so that a model sees only the text?</td>
+<td>AI 查</td>
+<td>Yes, against a stand-in and in two short calls to the real services for each tool: <code>../raw/research/2026-12-28-ask-tools-trial.md</code> (<a class="id-ref" href="#QUES-S">QUES-S</a>). One file of Codex is the exception (<a class="id-ref" href="#QUES-X">QUES-X</a>)</td>
+</tr>
+<tr>
+<td>Does a call work from inside a real session of Codex and of OpenCode?</td>
+<td>AI 查</td>
+<td>UNKNOWN; from one of Claude Code it does (<a class="id-ref" href="#QUES-T">QUES-T</a>)</td>
+</tr>
+<tr>
+<td><code>llm.provider: off</code> and Claude&#x27;s seats, a lasting rule for Codex, a project&#x27;s choice of seats, Codex&#x27;s own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, and the other details of <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AR">ARD-AR</a> and <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AU">ARD-AU</a></td>
+<td>人决定</td>
+<td><a class="id-ref" href="#QUES-Q">QUES-Q</a>, <a class="id-ref" href="#QUES-V">QUES-V</a>, <a class="id-ref" href="#QUES-W">QUES-W</a>, <a class="id-ref" href="#QUES-X">QUES-X</a>, <a class="id-ref" href="#QUES-R">QUES-R</a></td>
+</tr>
+<tr>
+<td>Which session does a command of Codex, of OpenCode or of an agent started by them belong to?</td>
+<td>AI 查</td>
+<td>Tried: <code>../raw/research/2026-12-28-session-ids-trial.md</code></td>
+</tr>
+<tr>
+<td>Does a Codex older than 0.180.0 set <code>CODEX_SESSION_ID</code>?</td>
+<td>AI 查</td>
+<td>UNKNOWN: not tried. Without it, a call of a started agent stands on no card</td>
+</tr>
+<tr>
+<td>Does a lock on a file tell on macOS that a killed call is gone?</td>
+<td>AI 查</td>
+<td>UNKNOWN: not tried there; on Linux yes (<a class="id-ref" href="walter-worker-swarm-design-call-record.html#DSGN-AE">DSGN-AE</a>)</td>
+</tr>
+<tr>
+<td>How long finished lines stay, the label <code>--about</code>, calls without a session, and the details of <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BA">ARD-BA</a> to <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BC">ARD-BC</a></td>
+<td>人决定</td>
+<td><a class="id-ref" href="#QUES-AD">QUES-AD</a> to <a class="id-ref" href="#QUES-AG">QUES-AG</a></td>
+</tr>
+<tr>
 <td>What a lead does when the plan itself is wrong</td>
 <td>人决定</td>
 <td>It asks the owner and the plan is changed first (<a class="id-ref" href="#DSGN-I">DSGN-I</a>, <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-Q">ARD-Q</a>)</td>
@@ -779,8 +922,16 @@
 <td>walter-worker&#x27;s list of the owner&#x27;s projects and their folders</td>
 </tr>
 <tr>
+<td>Provider</td>
+<td>The service that receives a text for a model, such as <code>anthropic</code> or <code>deepseek</code> (<a href="../prd/walter-worker-swarm-prd-asking-models.html">asking other models</a>)</td>
+</tr>
+<tr>
 <td>Roster</td>
 <td>The record of which session started in which folder and belonged to which team. The checkout and the feature of that folder are worked out when the roster is read</td>
+</tr>
+<tr>
+<td>Seat</td>
+<td>A tool, a model and an effort level under a short name, such as <code>astra</code>. <code>ww ask</code> sends a text to it</td>
 </tr>
 <tr>
 <td>Skill</td>
@@ -1011,6 +1162,21 @@
 <td><a class="id-ref" href="#DSGN-Q">DSGN-Q</a>: comments of other accounts claim and give back nothing</td>
 </tr>
 <tr>
+<td>1.23.0</td>
+<td>2026-12-28</td>
+<td>The part on asking other models, <a class="id-ref" href="walter-worker-swarm-design-asking-models.html#DSGN-R">DSGN-R</a> to <a class="id-ref" href="walter-worker-swarm-design-asking-models.html#DSGN-AA">DSGN-AA</a>; <a class="id-ref" href="#QUES-Q">QUES-Q</a> to <a class="id-ref" href="#QUES-U">QUES-U</a>; three risks and two terms (cicidi/walter-worker#272)</td>
+</tr>
+<tr>
+<td>1.23.1</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#QUES-S">QUES-S</a> and <a class="id-ref" href="#QUES-U">QUES-U</a>: the first calls to a real service</td>
+</tr>
+<tr>
+<td>1.23.2</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#QUES-V">QUES-V</a>: a lasting rule for Codex; <a class="id-ref" href="#QUES-U">QUES-U</a> answered</td>
+</tr>
+<tr>
 <td>1.24.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-P">DSGN-P</a>: the lead hands out every piece, where the teammate works, and the command that merges (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AW">ARD-AW</a>); a sentence in <a class="id-ref" href="#DSGN-I">DSGN-I</a></td>
@@ -1019,6 +1185,21 @@
 <td>1.24.1</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-P">DSGN-P</a>: a bot&#x27;s comment is no answer, as the text already said &quot;a person&quot;</td>
+</tr>
+<tr>
+<td>1.25.0</td>
+<td>2026-12-28</td>
+<td>After the review by Fable and the first real calls: <a class="id-ref" href="#QUES-S">QUES-S</a> answered, <a class="id-ref" href="#QUES-Q">QUES-Q</a> turned round, <a class="id-ref" href="#QUES-W">QUES-W</a> and <a class="id-ref" href="#QUES-X">QUES-X</a> new; three questions block the tasks of the part on asking models; the risk of an updated tool</td>
+</tr>
+<tr>
+<td>1.26.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#QUES-Q">QUES-Q</a>, <a class="id-ref" href="#QUES-V">QUES-V</a>, <a class="id-ref" href="#QUES-W">QUES-W</a> and <a class="id-ref" href="#QUES-X">QUES-X</a> answered by the owner (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AX">ARD-AX</a>), so no question blocks; the risk of the rule for Codex</td>
+</tr>
+<tr>
+<td>1.27.0</td>
+<td>2026-12-28</td>
+<td>The risks of the rule for Codex after Fable&#x27;s look; <a class="id-ref" href="#QUES-V">QUES-V</a>: it is built last</td>
 </tr>
 <tr>
 <td>2.0.0</td>
@@ -1035,10 +1216,25 @@
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-P">DSGN-P</a>, <a class="id-ref" href="#DSGN-Q">DSGN-Q</a>: an issue left to an old claim is offered again; all comments of a claimed issue are read</td>
 </tr>
+<tr>
+<td>3.1.1</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#QUES-T">QUES-T</a>: a real session of OpenCode was tried</td>
+</tr>
+<tr>
+<td>3.2.0</td>
+<td>2026-12-28</td>
+<td>The part on the record of asked models, <a class="id-ref" href="walter-worker-swarm-design-call-record.html#DSGN-AC">DSGN-AC</a> to <a class="id-ref" href="walter-worker-swarm-design-call-record.html#DSGN-AH">DSGN-AH</a>; <a class="id-ref" href="#QUES-AD">QUES-AD</a> to <a class="id-ref" href="#QUES-AG">QUES-AG</a> (cicidi/walter-worker#277, <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BB">ARD-BB</a>)</td>
+</tr>
+<tr>
+<td>3.2.1</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#QUES-AG">QUES-AG</a>: <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BC">ARD-BC</a></td>
+</tr>
 </tbody></table></div>
       </div>
     </article>
-    <nav class="pager" aria-label="Previous and next"><a class="prev" href="../decision-history/walter-worker-swarm-decision-history.html"><span class="label">Previous</span>walter-worker Swarm — Decision History</a><a class="next" href="../impl-plan/walter-worker-swarm-impl-plan.html"><span class="label">Next</span>walter-worker Swarm — Implementation Plan</a></nav>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="../decision-history/walter-worker-swarm-decision-history.html"><span class="label">Previous</span>walter-worker Swarm — Decision History</a><a class="next" href="walter-worker-swarm-design-asking-models.html"><span class="label">Next</span>walter-worker Swarm — Design: asking other models</a></nav>
   </main>
 </div>
 <footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>

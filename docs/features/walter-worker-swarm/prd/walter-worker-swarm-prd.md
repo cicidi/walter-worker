@@ -46,7 +46,7 @@ As a session working in a checkout, I want to know which other sessions work in 
 
 ## Functional Requirements
 
-The requirements are in eight groups. They stay in this one document; a document that grows too long is split into parts (ARD-AE).
+The requirements are in groups. They stay in this one document, except those about asking other models; a document that grows too long is split into parts (ARD-AE).
 
 <a id="tech-lead"></a>
 
@@ -130,6 +130,14 @@ How the page itself behaves, including how it answers a waiting session, is stat
 | **PRD-AJ** | Claude Code, Codex and a person take tasks from the same place, the issues of the feature's tracker. Each can see which task is free, which waits for another one, and which agent has the rest, and no two have the same task. When a task is claimed, finished or given back, the tracker and the checkout's `docs/state/todo.md` say so, and a step of the implementation plan is closed only when the plan calls it done (ARD-AI). |
 | **PRD-AK** | A lead can have Codex, or a Claude Code outside its team, do one task: it is started for that task, ends with it, and its report stands in the issue. The task stays open until the lead has checked the work. The started agent may do no more than the owner's own settings allow (ARD-AI). |
 
+### Asking other models
+
+PRD-AL to PRD-AX and PRD-BC are in the part [asking other models](walter-worker-swarm-prd-asking-models.md): a session of Claude Code, Codex or OpenCode gives a text to other models by a short name and gets their answers back (ARD-AJ, ARD-AK).
+
+### The record of asked models
+
+PRD-BD to PRD-BL are in the part [the record of asked models](walter-worker-swarm-prd-call-record.md): each call is recorded, and a session's card shows the models it asked (ARD-AZ).
+
 ### Trace
 
 | ID | Requirement |
@@ -151,7 +159,7 @@ How the page itself behaves, including how it answers a waiting session, is stat
 
 ## Resources Needed
 
-- **Limits.** Agent teams are experimental and are switched on per session, never in the global settings. Teammates work only in the lead's folder. Nothing the owner's sessions say leaves the machine except to Claude itself and to the private tracker.
+- **Limits.** Agent teams are experimental and are switched on per session, never in the global settings. Teammates work only in the lead's folder. Nothing the owner's sessions say leaves the machine except to Claude itself, to the private tracker, and to the models a session asks (PRD-AQ).
 - **Preferences.** Use what Claude Code offers before building anything (ARD-A). Keep the layer thin: skills, commands, hooks and settings before new programs. What can be done by hand stays manual for now.
 - **Time.** Not apply: no deadline was set.
 - **Resources.** Running several sessions costs several times the tokens of one. Three to five teammates is the size the official page advises.
@@ -176,5 +184,9 @@ How the page itself behaves, including how it answers a waiting session, is stat
 | 0.12.0 | 2026-12-27 | PRD-AG to PRD-AI: a lead watches a source and handles its work (ARD-AH) |
 | 0.13.0 | 2026-12-27 | PRD-AH: an answer at the source is enough, also on a pull request or a closed issue |
 | 0.14.0 | 2026-12-28 | PRD-AJ and PRD-AK: tasks for Claude Code and Codex (ARD-AI) |
+| 0.15.0 | 2026-12-28 | The part on asking other models, PRD-AL to PRD-AX (cicidi/walter-worker#272) |
 | 0.16.0 | 2026-12-28 | PRD-BA and PRD-BB: the lead hands out every piece, and merges only when every check has passed (ARD-AW). PRD-AG no longer says that the lead does the work itself |
-| 0.17.0 | 2026-12-28 | PRD-R, PRD-Y, PRD-AE: a missing spec is a hint, and a lead may work without a plan (ARD-AY) |
+| 0.17.0 | 2026-12-28 | PRD-BC, the rule for Codex, in the part on asking other models |
+| 0.18.0 | 2026-12-28 | PRD-BC limits what the rule for Codex allows, and is built last |
+| 0.19.0 | 2026-12-28 | PRD-R, PRD-Y, PRD-AE: a missing spec is a hint, and a lead may work without a plan (ARD-AY) |
+| 0.20.0 | 2026-12-28 | The part on the record of asked models, PRD-BD to PRD-BL (cicidi/walter-worker#277) |

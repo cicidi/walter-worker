@@ -111,17 +111,42 @@ class Key:
     old: Callable[[], tuple[Any, str] | None] | None = None
     #: The default is a path in our folder, written from there.
     in_folder: bool = False
+    #: An object put together from every place, name by name, the nearer place first.
+    merged: bool = False
+    #: Looks into a value that is about to be written; raises Refused.
+    inside: Callable[[Any], None] | None = None
 
     def default_now(self) -> Any:
         """The default; a path in our folder names the folder in use."""
         return f"~/{places.folder().name}/{self.default}" if self.in_folder else self.default
 
 
+def _seats_inside(raw: dict) -> None:
+    from . import seats
+
+    seats.check_seats(raw)
+
+
+def _teams_inside(raw: dict) -> None:
+    from . import teams
+
+    teams.check_teams(raw)
+
+
+#: The seats and teams that come with walter-worker (walter-worker-swarm PRD-AM, PRD-AW).
+SEATS = {"opus": "claude:claude-opus-5-6@high", "fable": "claude:claude-fable-5-2@high",
+         "astra": "codex:gpt-6.3-astra@high", "deepseek": "opencode:deepseek/deepseek-v4-pro@high",
+         "glm": "opencode:zai-coding-plan/glm-5.4@high"}
+TEAMS = {"claude": {"main": "opus", "critic": "fable", "test-plan": "fable"},
+         "claude-codex": {"main": "opus", "critic": "astra", "test-plan": "astra"},
+         "big-group": {"main": "opus", "critic": "astra", "test-plan": ["glm", "deepseek", "astra"]}}
+
 KEYS: tuple[Key, ...] = (
     Key("profile", "work", "work or personal. Personal skills are deployed only on a personal machine.",
         choices=("work", "personal"), user_only=True),
     Key("llm.provider", "claude", "claude: Haiku through the `claude` command, then llm.fallback if one is set. "
-        "off: never a cloud model through an API, whatever llm.fallback says; Haiku is still asked.",
+        "off: never a cloud model through an API, whatever llm.fallback says; Haiku is still asked. "
+        "`ww ask` then starts neither Codex nor OpenCode; a seat of Claude Code is still asked.",
         choices=("claude", "off"), user_only=True),
     Key("llm.model", "", "The model asked instead of the default (haiku).", env="WW_LLM_MODELS", user_only=True),
     Key("llm.keep_claude_env", False, "Whether the `claude` that walter-worker starts gets ANTHROPIC_BASE_URL, ANTHROPIC_MODEL, "
@@ -135,6 +160,13 @@ KEYS: tuple[Key, ...] = (
     Key("llm.base_url", "", "Another address for the fallback model, such as a company gateway.", user_only=True),
     Key("llm.auth", None, "The fallback model's key. Default: DEEPSEEK_API_KEY or GEMINI_API_KEY.",
         secret=True, user_only=True),
+    Key("ask.seats", SEATS, "The models `ww ask` can ask, by a short name: {\"astra\": \"codex:gpt-6.3-astra@high\"}. "
+        "Those that come with walter-worker stay beside yours.", user_only=True, merged=True, inside=_seats_inside),
+    Key("ask.teams", TEAMS, "Which seats have which role, by the team's name: {\"mine\": {\"main\": \"opus\"}}.",
+        merged=True, inside=_teams_inside),
+    Key("ask.team", "claude", "The team that `ww team show` prints when none is named."),
+    Key("ask.off", [], "Models and providers that `ww ask` never sends a text to, such as deepseek or "
+        "openai/gpt-6.3-astra.", user_only=True),
     Key("tracker.type", "local", "local (a folder on this machine), github or jira.",
         choices=("local", "github", "jira"), old=_old_tracker_type),
     Key("tracker.project", "", "owner/repo of a private GitHub repository.", old=_old_tracker_project),
@@ -177,6 +209,8 @@ KEYS: tuple[Key, ...] = (
         "at a message when they changed.", user_only=True),
     Key("hooks.rules_file", "rules.yaml", "The standing rules written into CLAUDE.local.md.",
         env="WW_RULES_FILE", user_only=True, in_folder=True),
+    Key("statusline.github", True, "Whether the status bar shows the branch's pull request. `gh` then asks GitHub about the "
+        "branch, at most once a minute.", user_only=True),
     Key("dashboard.user", "coworker", "The name the dashboard asks for.", env="WW_DASHBOARD_USER",
         user_only=True),
     Key("dashboard.password", None, "Needed to open the dashboard from another machine.",
@@ -201,7 +235,26 @@ class Value:
 
 
 class Refused(ValueError):
-    """A value that cannot be used; the message says which and why."""
+    """A value that cannot be used; the message says which and why.
+
+    `phrase` says why in a few fixed words, where `ww ask` keeps them of a seat (walter-worker-swarm PRD-BH).
+    """
+
+    def __init__(self, why: str = "", phrase: str = "") -> None:
+        super().__init__(why)
+        self.phrase = phrase
+
+
+class Remark(str):
+    """What was wrong in a file, as a sentence, with the setting and the file it is about ("" when it is about all of it)."""
+
+    key: str
+    file: str
+
+    def __new__(cls, text: str, key: str = "", file: str | Path = ""):
+        self = super().__new__(cls, text)
+        self.key, self.file = key, str(file)
+        return self
 
 
 def _checked(key: Key, raw: Any, env: bool = False) -> Any:
@@ -229,6 +282,10 @@ def _checked(key: Key, raw: Any, env: bool = False) -> Any:
                     return number
             except ValueError:
                 pass
+    elif kind is dict:
+        if isinstance(raw, dict):
+            return raw
+        raise Refused(f"{raw!r} is not an object of names")
     elif kind is list:
         if isinstance(raw, str):
             return [item.strip() for item in raw.split(",") if item.strip()]
@@ -265,14 +322,14 @@ def _read(path: Path, problems: list[str]) -> dict[str, Any]:
     except FileNotFoundError:
         return {}
     except (OSError, ValueError) as exc:
-        problems.append(f"{path} is not read: {exc}")
+        problems.append(Remark(f"{path} is not read: {exc}", file=path))
         return {}
     if not isinstance(data, dict):
-        problems.append(f"{path} is not read: it does not hold a JSON object")
+        problems.append(Remark(f"{path} is not read: it does not hold a JSON object", file=path))
         return {}
     flat = _flat(data)
     for name in [n for n in flat if n not in BY_NAME]:
-        problems.append(f"{path}: {name} is not a setting")
+        problems.append(Remark(f"{path}: {name} is not a setting", name, path))
         del flat[name]
     return flat
 
@@ -292,19 +349,49 @@ def _in_catalog(folder: Path) -> bool:
     from . import config
 
     spots = [folder.resolve()]
-    try:  # a worktree's shared .git folder is in its original checkout
-        shared = subprocess.run(["git", "-C", str(folder), "rev-parse", "--path-format=absolute", "--git-common-dir"],
-                                capture_output=True, text=True, timeout=5).stdout.strip()
-    except (OSError, subprocess.TimeoutExpired):
-        shared = ""
-    if shared.endswith("/.git"):
-        spots.append(Path(shared).parent.resolve())
+    if original := places.worktree_of(spots[0]):
+        spots.append(original)
     try:
         tops = [Path(os.path.expanduser(p.local_path)).resolve() for p in config.load_project_catalog().projects]
     except Exception:  # noqa: BLE001 - a catalog that cannot be read lists nothing
         return False
     home = Path.home().resolve()
     return any(top != home and (spot == top or top in spot.parents) for spot in spots for top in tops)
+
+
+def _layers(keys: list[Key], cwd: str | os.PathLike | None,
+            problems: list[str]) -> list[tuple[Key, list[tuple[Any, str, str]]]]:
+    """For each key what each place holds for it, the nearest place first: the raw value, where it stands, and the layer."""
+    ours = _read(user_file(), problems)
+    theirs: dict[str, Any] = {}
+    found = None if all(key.user_only for key in keys) else project_file(cwd)
+    if found:
+        if _in_catalog(found.parent.parent):
+            theirs = _read(found, problems)
+        else:
+            problems.append(Remark(f"{found} is not read: its folder is not a project of the catalog", file=found))
+    out = []
+    for key in keys:
+        layers: list[tuple[Any, str, str]] = []
+        if held := key.env and places.env_name(key.env):  # an empty variable is no value
+            layers.append((os.environ[held], f"environment variable {held}", "environment"))
+        if key.name in theirs:
+            if key.user_only:
+                problems.append(Remark(f"{found}: {key.name} is not read from a project's file; set it in {user_file()}",
+                                       key.name, found))
+            else:
+                layers.append((theirs[key.name], str(found), "project"))
+        if key.name in ours:
+            layers.append((ours[key.name], str(user_file()), "user"))
+        out.append((key, layers))
+    return out
+
+
+def layers(names: tuple[str, ...], cwd: str | os.PathLike | None = None) -> tuple[dict[str, list[tuple[Any, str]]], list[str]]:
+    """What each place holds for each of `names`, unchecked and with the place, the nearest first; and what was wrong."""
+    problems: list[str] = []
+    found = _layers([BY_NAME[name] for name in names], cwd, problems)
+    return {key.name: [(raw, source) for raw, source, _ in held] for key, held in found}, problems
 
 
 def explain(cwd: str | os.PathLike | None = None, only: str | None = None) -> tuple[list[Value], list[str]]:
@@ -314,33 +401,30 @@ def explain(cwd: str | os.PathLike | None = None, only: str | None = None) -> tu
     """
     problems: list[str] = []
     keys = [BY_NAME[only]] if only else list(KEYS)
-    ours = _read(user_file(), problems)
-    theirs: dict[str, Any] = {}
-    found = None if all(key.user_only for key in keys) else project_file(cwd)
-    if found:
-        if _in_catalog(found.parent.parent):
-            theirs = _read(found, problems)
-        else:
-            problems.append(f"{found} is not read: its folder is not a project of the catalog")
     values = []
-    for key in keys:
-        layers: list[tuple[Any, str, str]] = []
-        if held := key.env and places.env_name(key.env):  # an empty variable is no value
-            layers.append((os.environ[held], f"environment variable {held}", "environment"))
-        if key.name in theirs:
-            if key.user_only:
-                problems.append(f"{found}: {key.name} is not read from a project's file; set it in {user_file()}")
-            else:
-                layers.append((theirs[key.name], str(found), "project"))
-        if key.name in ours:
-            layers.append((ours[key.name], str(user_file()), "user"))
+    for key, layers in _layers(keys, cwd, problems):
         chosen = None
+        usable = []
         for raw, source, layer in layers:
             try:
-                chosen = Value(key.name, _checked(key, raw, layer == "environment"), source, layer)
-                break
+                value = _checked(key, raw, layer == "environment")
+                if key.inside and key.user_only:  # one team that is wrong does not harm the others; one seat does
+                    key.inside(value)
+                usable.append(Value(key.name, value, source, layer))
             except Refused as exc:
-                problems.append(f"{source}: {key.name}: {exc}")
+                problems.append(Remark(f"{source}: {key.name}: {exc}", key.name, source))
+            else:
+                if not key.merged:
+                    break
+        if key.merged:
+            usable = [part for part in usable if part.value]
+        if usable and key.merged:
+            whole = dict(key.default)
+            for part in reversed(usable):
+                whole.update(part.value)
+            chosen = Value(key.name, whole, usable[0].source, usable[0].layer)
+        elif usable:
+            chosen = usable[0]
         if chosen is None and key.old:
             before = key.old()
             chosen = Value(key.name, *before, "old") if before else None
@@ -367,18 +451,52 @@ def chosen_path(name: str) -> Path | None:
     return Path(os.path.expanduser(found.value)) if found.source != "default" and found.value else None
 
 
+#: How long the command of a secret may take.
+SECRET_SECONDS = 10
+
+
 def secret(name: str) -> str:
     """The secret the setting points at, or "" when there is none. It is read now and kept nowhere."""
-    ref = get(name)
+    return secret_or_why(name)[0]
+
+
+def secret_or_why(name: str) -> tuple[str, str]:
+    """The secret, and when one is set that cannot be read, the reason. Both are "" when none is set.
+
+    The reason never holds the command or what it printed: either can be secret.
+    """
+    values, problems = explain(only=name)
+    ref = values[0].value
     if not ref:
-        return ""
+        return "", _why_unusable(name, problems)
     if "env" in ref:
-        return os.environ.get(ref["env"], "")
+        found = os.environ.get(ref["env"], "")
+        return found, "" if found else f"the environment variable {ref['env']} is not set"
     try:
-        done = subprocess.run(shlex.split(ref["command"]), capture_output=True, text=True, timeout=10)
-    except (OSError, ValueError, subprocess.TimeoutExpired):
-        return ""
-    return done.stdout.strip() if done.returncode == 0 else ""
+        done = subprocess.run(shlex.split(ref["command"]), capture_output=True, text=True, timeout=SECRET_SECONDS)
+    except subprocess.TimeoutExpired:
+        return "", f"its command took longer than {SECRET_SECONDS} seconds"
+    except (OSError, ValueError, IndexError):  # IndexError: the command is empty
+        return "", "its command could not be started, or printed something that is no text"
+    if done.returncode:
+        return "", f"its command ended with exit code {done.returncode}"
+    found = done.stdout.strip()
+    return found, "" if found else "its command printed nothing"
+
+
+def _why_unusable(name: str, problems: list[str]) -> str:
+    """What is wrong with the setting in the user's file. Of a damaged file, only when it can hold this setting."""
+    file = user_file()
+    for problem in problems:
+        if problem.startswith(f"{file}: {name}: "):
+            return problem
+        if problem.startswith(f"{file} is not read: "):
+            try:
+                text = file.read_text(encoding="utf-8")
+            except (OSError, ValueError):
+                return problem
+            return problem if name.rsplit(".", 1)[-1] in text else ""
+    return ""
 
 
 def _drop(data: dict, name: str) -> None:
@@ -397,6 +515,8 @@ def set_user(name: str, raw: Any) -> Any:
     a file the user can still repair is never replaced.
     """
     value = _checked(BY_NAME[name], raw)
+    if BY_NAME[name].inside:
+        BY_NAME[name].inside(value)
     file = user_file()
     try:
         data = json.loads(file.read_text(encoding="utf-8"))
@@ -414,11 +534,13 @@ def set_user(name: str, raw: Any) -> Any:
         if not isinstance(at, dict):
             raise Refused(f"{file} is not changed: {section} is not a section in it")
     at[last] = value
-    places.mkdir(file.parent)
-    from .options import _write_atomic
+    from .config import write_whole
 
-    # The file may be a link into the user's own dotfiles: write what it points at.
-    _write_atomic(file.resolve(), json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+    try:
+        places.mkdir(file.parent)
+        write_whole(file, json.dumps(data, indent=2, ensure_ascii=False) + "\n", new_mode=0o600)
+    except OSError as exc:
+        raise Refused(f"{file} is not changed: {exc}") from exc
     return value
 
 

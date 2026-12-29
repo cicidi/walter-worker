@@ -48,6 +48,7 @@ This plan holds the cases of the site as a whole. The others are in its parts: [
 | **TST-HJ** | PRD-FW | The server stops: the Live page and the search say why and show the button; when the server comes back, one press loads them | `tests/browser/test_pages.py` `test_the_live_page_says_why_and_since_when_it_is_old_and_loads_again`, `test_the_live_page_never_takes_a_failure_for_no_session`, `test_a_search_that_fails_says_why_and_is_tried_again` | pass 2026-12-26 |
 | **TST-HK** | PRD-GB | Each switch on the page changes the place its command reads; the PR mode has none; what a project, a variable or an unreadable file decides is shown; the three new settings stop what they name | `tests/python/test_switches.py`; `tests/browser/test_pages.py` `test_every_switch_stands_on_the_flags_page_and_changes_its_own_file`, `test_a_switch_that_is_not_saved_says_why_and_stays`; `tests/tui/test_tui.py` `test_the_flags_page_has_every_switch`; `tests/python/test_cloud_switch.py` `test_memory_capture_switched_off_asks_nobody_and_drops_what_waits`; `tests/python/test_handoff.py` `test_switched_off_no_handoff_is_written_and_none_is_promised`; `tests/python/test_session_start_peers.py` `test_switched_off_it_says_nothing_at_the_start_and_nothing_at_a_message`; `tests/hooks/on-session-start.bats` | pass 2026-12-26 |
 | **TST-HL** | PRD-GD | No password, a wrong one, ten wrong ones, the right one meanwhile and later | `tests/python/test_dashboard_auth.py` | pass 2026-12-26 |
+| **TST-HT** | PRD-GD, PRD-FT | A password whose command fails, is slow or fails only sometimes, whose variable is not set, that stands as text, or whose file is damaged; a request from the network that names `localhost`; the start in each case. Every request gets 503 with the reason, or 403 without a password; nothing else changes without one | `tests/python/test_dashboard_auth.py` `test_a_password_that_cannot_be_read_*`, `test_the_start_*`, `test_without_a_password_the_network_*`; by hand with a server on a free port | pass 2026-12-28 |
 | **TST-HM** | PRD-I, PRD-E | The stored notes of a session are on its page and have a row of their own in Data health; active time leaves long gaps out on every way into the database, and old rows are corrected once | `tests/python/test_dashboard_v2.py` `TestSessionNotes`; `tests/python/test_active_minutes.py` | pass 2026-12-27 |
 | **TST-HN** | PRD-CB | walter-worker's own calls of `claude -p` are not on the board | `tests/python/test_live_quick.py` | pass 2026-12-27 |
 
@@ -79,7 +80,7 @@ Every case with a test must pass; the threshold is 100%. TST-CQ is done by hand,
 | PRD-FQ | TST-DU, TST-HH |
 | PRD-FR | TST-CA, TST-CV |
 | PRD-FS | TST-ET |
-| PRD-FT | TST-N |
+| PRD-FT | TST-N, TST-HT |
 | PRD-FU | TST-DC, TST-DV |
 | PRD-FV | TST-DZ, TST-DQ, TST-Q |
 | PRD-FW | TST-CU, TST-HJ |
@@ -87,7 +88,7 @@ Every case with a test must pass; the threshold is 100%. TST-CQ is done by hand,
 | PRD-FY | TST-DH; `test_dashboard_v2.py` `test_health_tells_an_open_gap_from_an_old_one` |
 | PRD-GA | TST-HH |
 | PRD-GB | TST-HK |
-| PRD-GD | TST-HL |
+| PRD-GD | TST-HL, TST-HT |
 
 ## Change Log
 
@@ -131,4 +132,5 @@ Every case with a test must pass; the threshold is 100%. TST-CQ is done by hand,
 | 0.34.0 | 2026-12-27 | TST-HG: a review of a file |
 | 0.35.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.36.0 | 2026-12-27 | TST-HM and TST-HN added |
-| 0.37.0 | 2026-12-28 | The part on sessions of OpenCode, TST-IA to TST-IZ, is named among the parts |
+| 0.37.0 | 2026-12-28 | TST-HT added (from IMPL-U of cicidi/walter-worker#302) |
+| 0.38.0 | 2026-12-28 | The part on sessions of OpenCode, TST-IA to TST-IZ, is named among the parts |

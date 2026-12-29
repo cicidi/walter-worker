@@ -13,7 +13,7 @@ Builds the [design](../design/claude-status-bar-design.md).
 
 ## Global Constraints
 
-- The standard library only; nothing is sent.
+- The standard library only. Nothing is sent but the question about the branch to GitHub (DSGN-E).
 - `settings.json` is backed up before each change.
 
 ## Acceptance Criteria
@@ -70,6 +70,30 @@ Blocks: none
 
 Verify: TST-E passes.
 
+## IMPL-E — What git knows of the branch
+
+Status: done 2026-12-28 (72971e34)
+
+The items remote, local_change and last_commit in `draw_status.py`, with one call of git for the branch and its files (DSGN-D).
+
+Depends on: none
+
+Blocks: IMPL-F
+
+Verify: TST-F to TST-H and TST-L pass.
+
+## IMPL-F — What GitHub knows of it
+
+Status: done 2026-12-28 (72971e34)
+
+`src/ww/analytics/branch_state.py`: the file, the process and the question; the setting `statusline.github` in `settings.py` and `switches.py` (DSGN-E).
+
+Depends on: IMPL-E
+
+Blocks: none
+
+Verify: TST-I to TST-K pass.
+
 ## Change Log
 
 | Version | Date | Change |
@@ -77,3 +101,5 @@ Verify: TST-E passes.
 | 0.1 | 2026-12-26 | First version |
 | 0.2 | 2026-12-26 | IMPL-C done |
 | 0.3.0 | 2026-12-28 | IMPL-D added and done |
+| 0.4.0 | 2026-12-28 | IMPL-E and IMPL-F added |
+| 0.4.1 | 2026-12-28 | IMPL-E and IMPL-F done |
