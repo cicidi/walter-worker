@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import shlex
+import shutil
 import subprocess
 import sys
 
@@ -132,18 +133,48 @@ def test_a_folder_that_is_no_checkout_is_refused(monkeypatch, tmp_path):
 def test_a_checkout_is_refused_with_each_thing_it_lacks(monkeypatch, tmp_path):
     at = _checkout(monkeypatch, tmp_path)
     (tmp_path / "features" / "search.yaml").unlink()
-    (at / "docs" / "features" / "search" / "test-plan" / "search-test-plan.md").unlink()
-    (at / "docs" / "features" / "search" / "prd" / "search-prd.md").unlink()
     out, ran = _run(monkeypatch, at, "--print")
     assert out.exit_code != 0 and not ran
     assert "no feature: search has no record" in out.output
-    assert "no spec:" in out.output and "prd, test-plan" in out.output
-    assert "design" not in out.output.split("no spec:")[1]
 
     (at / "CLAUDE.local.md").unlink()
     out, ran = _run(monkeypatch, at, "--print")
     assert out.exit_code != 0 and not ran
     assert "no feature context" in out.output and "CLAUDE.local.md" in out.output
+
+
+def test_a_spec_that_is_not_complete_is_a_hint_and_the_lead_starts(monkeypatch, tmp_path):
+    at = _checkout(monkeypatch, tmp_path)
+    monkeypatch.setattr("os.chdir", lambda to: None)
+    docs = at / "docs" / "features" / "search"
+    assert "not complete" not in _run(monkeypatch, at, "--print")[0].output
+
+    (docs / "test-plan" / "search-test-plan.md").unlink()
+    (docs / "prd" / "search-prd.md").unlink()
+    out, _ = _run(monkeypatch, at, "--print")
+    assert out.exit_code == 0 and "lacks prd, test-plan." in out.stderr and "talk the spec through" in out.stderr
+    assert "not complete" not in out.stdout
+
+    shutil.rmtree(at / "docs")  # no spec at all
+    out, ran = _run(monkeypatch, at)
+    assert out.exit_code == 0 and ran, out.output
+    assert "lacks prd, design, impl-plan, test-plan." in out.stderr
+
+
+def test_in_a_terminal_it_asks_before_it_starts_without_a_full_spec(monkeypatch, tmp_path):
+    from ww import cli_lead
+
+    at = _checkout(monkeypatch, tmp_path)
+    monkeypatch.setattr("os.chdir", lambda to: None)
+    monkeypatch.setattr(cli_lead, "_in_terminal", lambda: True)
+    assert "Start the lead now" not in _run(monkeypatch, at)[0].output  # the spec is complete
+
+    shutil.rmtree(at / "docs")
+    for typed, starts in (("\n", True), ("y\n", True), ("n\n", False)):
+        out, ran = _run(monkeypatch, at, typed=typed)
+        assert "Start the lead now" in out.output and bool(ran) == starts == (out.exit_code == 0)
+    out, _ = _run(monkeypatch, at, "--print")
+    assert out.exit_code == 0 and "Start the lead now" not in out.output
 
 
 def test_in_a_folder_of_checkouts_it_asks_which_one_and_starts_there(monkeypatch, tmp_path):
@@ -161,6 +192,11 @@ def test_in_a_folder_of_checkouts_it_asks_which_one_and_starts_there(monkeypatch
     assert "1. other" in out.output and "2. search" in out.output and "notes" not in out.output
     assert "not ready" in out.output.split("1. other")[1].splitlines()[0]
     assert moved == [ready] and ran[0][1][ran[0][1].index("-n") + 1] == "search-lead"
+    assert out.output.split("2. search")[1].splitlines()[0].endswith("]  ready")
+
+    (ready / "docs" / "features" / "search" / "prd" / "search-prd.md").unlink()
+    out, ran = _run(monkeypatch, box, typed="2\n")
+    assert out.exit_code == 0 and ran and "ready, spec not complete" in out.output
 
     out, ran = _run(monkeypatch, box, typed="1\n")
     assert out.exit_code != 0 and not ran
@@ -278,7 +314,7 @@ def test_the_table_is_read_in_the_main_design_file_only(monkeypatch, tmp_path):
     main.write_bytes(b"\xff\xfe")
     assert "cannot be read" in _run(monkeypatch, at, "--print")[0].output
 
-    main.rename(main.with_name("old.md"))
+    main.rename(main.with_name("old.md"))  # a design is there, and its table is not
     out, ran = _run(monkeypatch, at, "--print")
     assert out.exit_code != 0 and not ran
     assert "cannot be read" in out.output and "search-design.md" in out.output
