@@ -588,6 +588,25 @@ def test_the_live_page_follows_the_sessions_without_a_reload(page, board):
     expect(item(page, "second").locator("[data-live=state]")).to_contain_text("closed")
 
 
+def test_the_live_page_follows_the_sessions_when_the_first_answer_is_slow(page, board, monkeypatch):
+    """The page is shown only after the first answer. An answer slower than a tick of the clock must not stop the asking."""
+    from ww.dashboard import live
+
+    running, slow = live.running, [True]
+
+    def late(now):
+        if slow.pop() if slow else False:
+            time.sleep(2.5)
+        return running(now)
+
+    monkeypatch.setattr(live, "running", late)
+    board.live.put("alpha-1", name="first")
+    go(page, board, "live")
+    expect(item(page, "first").locator("[data-live=state]")).to_contain_text("working")
+    board.live.put("new-1", name="second")
+    expect(item(page, "second").locator("[data-live=state]")).to_contain_text("working")
+
+
 def test_the_spec_counts_follow_the_documents(page, board):
     board.live.put("alpha-1", name="first", spec=f"{board.repo}/docs/features/search")
     go(page, board, "live")
