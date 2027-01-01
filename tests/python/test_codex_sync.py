@@ -131,15 +131,18 @@ enabled = false
 
 def test_codex_bootstrap_runs_once_per_recent_startup(profile, tmp_path, monkeypatch):
     profile.write_text('[plugins."walter-worker@walter-worker"]\nenabled = true\n')
+    (tmp_path / ".git").mkdir()
+    subdirectory = tmp_path / "src"
+    subdirectory.mkdir()
     offline = tmp_path / "CLAUDE.local.md"
     attempts = []
     monkeypatch.setattr(codex, "sync_dependencies", lambda home: attempts.append(home) or ["installed fixture"])
     offline.write_text("offline: true\n")
-    assert codex.bootstrap_dependencies(Path.home(), tmp_path) == []
+    assert codex.bootstrap_dependencies(Path.home(), subdirectory) == []
     assert attempts == []
     offline.write_text("offline: false\n")
-    assert codex.bootstrap_dependencies(Path.home(), tmp_path) == ["installed fixture"]
-    assert codex.bootstrap_dependencies(Path.home(), tmp_path) == []
+    assert codex.bootstrap_dependencies(Path.home(), subdirectory) == ["installed fixture"]
+    assert codex.bootstrap_dependencies(Path.home(), subdirectory) == []
     assert attempts == [Path.home()]
 
 

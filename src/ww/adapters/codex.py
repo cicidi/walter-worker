@@ -123,7 +123,13 @@ def bootstrap_dependencies(home: Path, checkout: Path) -> list[str]:
     if all(f"{name}@walter-worker" in plugins for name in _dependencies()):
         return []
 
-    for context in (checkout / "CLAUDE.local.md", migrate.claude_dir(home) / "CLAUDE.md"):
+    from ..analytics.hooks.feature_gate import checkout_of
+
+    try:
+        root = Path(checkout_of(str(checkout)) or checkout)
+    except OSError:
+        return []
+    for context in (root / "CLAUDE.local.md", migrate.claude_dir(home) / "CLAUDE.md"):
         try:
             offline = re.search(r"^offline:[ \t]*([^\r\n]*)", context.read_text(encoding="utf-8"), re.M | re.I)
         except FileNotFoundError:
