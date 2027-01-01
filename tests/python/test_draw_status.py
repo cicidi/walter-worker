@@ -268,3 +268,47 @@ def test_it_says_whether_the_session_is_a_lead(home, tmp_path):
     mark.parent.mkdir(parents=True)
     mark.touch()
     assert "Agent Lead: true" in draw(told(tmp_path, session_id="s9")), "it used a skill of a lead"
+
+
+def test_codex_terminal_status_uses_shared_checkout_and_native_context(home, tmp_path, monkeypatch):
+    repo = tmp_path / "shared"
+    subprocess.run(["git", "init", "-q", "-b", "parity", str(repo)], check=True)
+    git = ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@example.com"]
+    tracked = repo / "tracked.txt"
+    tracked.write_text("original\n")
+    subprocess.run([*git, "add", "tracked.txt"], check=True)
+    subprocess.run([*git, "commit", "-q", "-m", "baseline"], check=True)
+    tracked.write_text("staged\n")
+    subprocess.run([*git, "add", "tracked.txt"], check=True)
+    tracked.write_text("unstaged\n")
+    (repo / "CLAUDE.local.md").write_text("<!-- FEATURE:parity START -->\n<!-- FEATURE:parity END -->\n")
+    sid = "parity-codex"
+    profile = home / ".codex"
+    monkeypatch.setenv("CODEX_HOME", str(profile))
+    monkeypatch.setenv("CODEX_THREAD_ID", sid)
+    profile.mkdir()
+    config = profile / "config.toml"
+    config.write_text('[tui]\nstatus_line = ["model-with-reasoning"]\n')
+    session = profile / "sessions/2026/12/31" / f"rollout-test-{sid}.jsonl"
+    session.parent.mkdir(parents=True)
+    events = [
+        {"type": "session_meta", "payload": {"id": sid, "cwd": str(repo)}},
+        {"type": "turn_context", "payload": {"model": "gpt-test", "effort": "high"}},
+        {"type": "event_msg", "payload": {"type": "token_count", "info": {
+            "model_context_window": 100, "last_token_usage": {"input_tokens": 27},
+        }}},
+    ]
+    session.write_text("".join(json.dumps(event) + "\n" for event in events))
+    mode = home / ".ww/analytics/sessions" / sid / "pr-mode"
+    mode.parent.mkdir(parents=True)
+    mode.write_text("ask")
+    before = config.read_bytes()
+    got = CliRunner().invoke(main, ["statusline", "codex"])
+    assert got.exit_code == 0, got.output
+    for fragment in ("feature: parity", "branch: parity", "PR: ask (session)", "baseline",
+                     "1 staged, 1 unstaged, 1 untracked", "model: gpt-test", "27%",
+                     "cost: unknown", "Agent Lead: unsupported in Codex"):
+        assert fragment in got.output, fragment
+    claude = draw(told(repo, session_id=sid))
+    assert "feature: parity" in claude and "branch: parity" in claude and "PR: ask (session)" in claude
+    assert config.read_bytes() == before
