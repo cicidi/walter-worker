@@ -89,8 +89,11 @@ A session of Codex gets your `AGENTS.md`, your private `CLAUDE.local.md`, the fe
 the edit gate and the PR mode. It shows on the Live page and is recorded, summarized and searched like one
 of Claude Code. The tasks of the tracker can go to either agent: `ww task list`.
 
-What is not the same in Codex: only Claude Code leads a team; no cost is recorded, because Codex tells none; and its
-status bar has only the items Codex brings, which you choose with `/statusline`.
+Use Codex’s built-in `/statusline` for native fields such as model, context and branch. For
+Walter Worker’s feature, PR mode, commit, worktree, upstream and GitHub check status, run
+`ww statusline codex` in the checkout or `ww statusline codex <session-id>` from a nearby terminal.
+The command leaves both clients’ status configuration intact. It reports unavailable session metrics
+as unknown, including cost, and labels the Claude-only agent lead capability.
 
 To answer a session of Codex in tmux from the Live page or `ww dashboard`, its window must show its id as the title.
 `ww setup` offers to add the line for that. By hand, put it under `[tui]` in `~/.codex/config.toml` and open Codex again:

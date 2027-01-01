@@ -27,6 +27,27 @@ In the [PRD](../prd/claude-status-bar-prd.md#user-stories).
 
 ARD-A and ARD-B in the [decision history](../decision-history/claude-status-bar-decision-history.md).
 
+## Codex terminal status (#338)
+
+Codex CLI 0.180.0 offers its own status fields through `/statusline`.
+`ww statusline codex [SESSION_ID]` shows the additional Walter Worker fields
+without changing either client's preferences. The user can invoke it from
+a terminal in the checkout or supply a session ID from Codex. The command
+uses `CODEX_THREAD_ID` when the caller supplies it in the environment.
+
+The renderer shares the Claude view's checkout, feature, PR mode, git and
+cached GitHub status paths. Worktree counts show staged, unstaged and
+untracked files separately. Branch divergence uses the last fetched Git
+refs. GitHub checks are read from the existing cache while its background
+refresh runs. The two-second Git budget applies to both clients.
+
+Model, effort and the context percentage are read from a bounded tail of
+the native rollout when their inputs are present. Codex does not report
+cost through that source. Session cost, session changes, prompt count,
+elapsed time and average API time are shown as unknown by this command
+until a reliable source is available. Agent lead is labeled unsupported
+for Codex. Project path and feature remain available with no session ID.
+
 ## Design
 
 <a id="dsgn-a"></a>
