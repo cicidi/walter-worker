@@ -47,6 +47,8 @@ TST-J to TST-U, about the repository's own checks, tests and scripts, are in the
 
 Run `bats tests/setup/` first, because the installer sets up the files the other areas use. Then `python3 -m pytest tests/`, which covers every Python area. The order inside pytest does not matter.
 
+Use the [CLI compatibility standard](../../../compatibility.md) and [four-client checklist](walter-worker-cli-compatibility-checklist.md) for Claude Code, Codex, OpenCode, and Cursor acceptance runs.
+
 ## Expected Pass Threshold
 
 Every bats and pytest case must pass; the threshold is 100%. An area requirement without a test is listed in that area's test plan as not verified.
