@@ -77,8 +77,10 @@ another confirmed import refreshes them from Claude Code.
 User-level sync mirrors Claude skills and commands into `~/.agents/skills`, with stable names up to
 64 characters and a name/description-only header. The mirror keeps locally edited copies and includes
 safe auxiliary files of skill folders. `ww skill import` also refreshes it for an installed Codex.
-The explicit `--install-dependencies` switch opts in to Codex marketplace installation for the
-companion plugins; ordinary sync remains local.
+A trusted fresh Codex session installs missing Walter Worker marketplace companions in the
+background. The bootstrap serializes attempts per profile, respects the offline setting and
+keeps deliberately disabled companions. The explicit `--install-dependencies` switch retries
+marketplace installation; ordinary sync remains local.
 
 ### DSGN-D — `status`
 

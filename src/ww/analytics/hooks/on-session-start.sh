@@ -91,6 +91,17 @@ record_process() {
 
 if [[ -n "$CW" ]]; then
   mkdir -p "$OURS/logs"
+  startup='"source"[[:space:]]*:[[:space:]]*"startup"'
+  if [[ "$AGENT" == codex && "$raw" =~ $startup ]]; then
+    nohup "$PY" -c '
+from pathlib import Path
+
+from ww.adapters.codex import bootstrap_dependencies
+
+for action in bootstrap_dependencies(Path.home(), Path.cwd()):
+    print(action)
+' </dev/null >> "$OURS/logs/codex-companions.log" 2>&1 &
+  fi
   nohup "$CW" handoff sweep </dev/null >> "$OURS/logs/handoff.log" 2>&1 &
   # Model jobs that wait because Haiku failed and cloud_llm is off (DSGN-D).
   if ls "$OURS"/llm-queue/*.json >/dev/null 2>&1; then
