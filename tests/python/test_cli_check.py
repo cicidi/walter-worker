@@ -666,7 +666,7 @@ def test_a_skipped_check_is_named_and_nothing_checked_is_no_pass(tmp_path, monke
     saved = json.loads((places.folder() / "status" / "harness-check.json").read_text())
     assert (result.exit_code, saved["ok"], saved["checks"]) == (0, None, [])
     assert saved["skipped"] == list(cc.QUICK)
-    assert "skipped: dashboard, hooks, codex hooks, session data, claude state, tmux, opencode plugin, old names" in result.output
+    assert "skipped: " + ", ".join(cc.QUICK) in result.output
 
     _write(tmp_path / ".claude.json", json.dumps({"projects": {}}))
     CliRunner().invoke(main, ["check"])

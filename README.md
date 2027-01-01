@@ -81,7 +81,8 @@ Two options, set with `/plugin configure walter-worker@walter-worker` in a sessi
 |---|---|
 | 1. Install | `codex plugin marketplace add cicidi/walter-worker` then `codex plugin add walter-worker@walter-worker` |
 | 2. Trust its hooks | Start `codex`, type `/hooks` and allow those of walter-worker. Until then none of them runs |
-| 3. Options | Codex has no plugin options. For a tracker on GitHub: `ww config set tracker.type github` and `ww config set tracker.project owner/repo`. For a cloud model: `ww config set llm.fallback deepseek` or `gemini` |
+| 3. Companion skills | After starting the plugin and trusting its hooks, run `ww sync --tool codex --install-dependencies` to install Walter Worker’s companion plugins from its Codex marketplace |
+| 4. Options | Codex has no plugin options. For a tracker on GitHub: `ww config set tracker.type github` and `ww config set tracker.project owner/repo`. For a cloud model: `ww config set llm.fallback deepseek` or `gemini` |
 | Update | `codex plugin marketplace upgrade walter-worker`, then a new session |
 | Uninstall | `codex plugin remove walter-worker@walter-worker` |
 
@@ -89,6 +90,13 @@ Run `ww check` to see Codex hook health separately from Claude Code. Revisit `/h
 an update if Codex reports new or modified hooks. After approving, start a fresh Codex session,
 submit a short test prompt and have Codex run a read-only command such as `pwd`. Look for the
 session in Live while it is open and for the prompt and tool call in History after import.
+
+Use `ww sync --tool codex` or `ww sync --tool all` to sync Walter Worker MCP servers.
+`ww sync --tool codex --from claude` previews additions, updates and removals by name before
+importing local stdio and HTTP servers. It preserves manually managed Codex entries. Account-bound
+connectors and legacy SSE transports stay in Claude Code. The user-level sync and `ww skill import`
+also mirror local Claude skills and commands into `~/.agents/skills` for new Codex sessions.
+Run `ww check` to find local MCP, skill and plugin gaps.
 
 A session of Codex gets your `AGENTS.md`, your private `CLAUDE.local.md`, the feature with its last handoff,
 the edit gate and the PR mode. It shows on the Live page and is recorded, summarized and searched like one

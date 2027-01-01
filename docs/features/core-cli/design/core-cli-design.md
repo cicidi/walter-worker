@@ -47,7 +47,7 @@ The merge takes the global file as the base. A project MCP server is added, repl
 
 ### DSGN-C — `sync`
 
-`sync [--tool claude|gemini|opencode|all] [--project]` runs the selected adapters, `all` by default, against the global targets or, with `--project`, the current folder's targets. The configuration used is always the merged one. A map in `extra` is merged into the user's map key by key. A settings file that holds no JSON object is left alone and named. Each adapter reports its actions; a failing adapter prints an error and the others still run. The command ends with "Done." or "Finished with errors" and exits 0 in both cases. `--global` is accepted and has no effect (QUES-F).
+`sync [--tool claude|codex|gemini|opencode|all] [--project]` runs the selected adapters, `all` by default, against the global targets or, with `--project`, the current folder's targets. The configuration used is always the merged one. A map in `extra` is merged into the user's map key by key. A settings file that holds no JSON object is left alone and named. Each adapter reports its actions; a failing adapter prints an error and the others still run. The command ends with "Done." or "Finished with errors" and exits 0 in both cases. `--global` is accepted and has no effect (QUES-F).
 
 | Adapter | Files (global / `--project`) | What it writes |
 |---|---|---|
@@ -57,7 +57,7 @@ The merge takes the global file as the base. A project MCP server is added, repl
 
 No adapter writes the `claude` section: `effortLevel`, `skipDangerousModePermissionPrompt`, and `claude.extra` have no effect, although the global template ships the first two (QUES-P).
 
-For every adapter, MCP servers the user wrote are kept, and a configured server replaces a same-named one. A server is removed only when walter-worker's record at `~/.ww/mcp-managed.json` shows it wrote that server, the server is no longer configured, and the file still holds exactly what was written. This holds with an empty `mcp` list too. Every adapter writes through one function, `_write_json_atomic`: a backup under the label `json-sync`, a temporary file, then a rename. Permissions are only ever added: `sync` never removes a permission, even one it added earlier that the configuration no longer lists. It adds no hook, and it removes the `ww state-update` Stop hook while keeping other hooks in the same group (ARD-G).
+For the JSON adapters, MCP servers the user wrote are kept, and a configured server replaces a same-named one. A server is removed only when walter-worker's record at `~/.ww/mcp-managed.json` shows it wrote that server, the server is no longer configured, and the file still holds exactly what was written. This holds with an empty `mcp` list too. The JSON adapters write through one function, `_write_json_atomic`: a backup under the label `json-sync`, a temporary file, then a rename. Permissions are only ever added: `sync` never removes a permission, even one it added earlier that the configuration no longer lists. It adds no hook, and it removes the `ww state-update` Stop hook while keeping other hooks in the same group (ARD-G).
 
 `~/.claude.json` belongs to Claude Code, which rewrites it often. `sync` writes only its key `mcpServers` and keeps every other key. When the file holds no JSON object, `sync` leaves it and says so (PRD-AH). Servers the user has in Claude Code's `settings.json`, where Claude Code does not read them, move to `~/.claude.json`, or to `.mcp.json` with `--project` (QUES-O). A name that is there already keeps its entry, and the action list says so. While that file cannot be read, the servers stay in `settings.json`.
 
@@ -66,6 +66,19 @@ A skill folder that is a link is left alone: a copy would go through the link an
 This clause covers PRD-AI, PRD-AJ.
 
 A skill that `sync` installed is bound to where it came from (ARD-P). `sync` removes it when it is no longer configured, is switched off there, or no longer exists in its source folder. The record `~/.ww/skills-managed.json` lists the files `sync` installed; only these are removed, after a backup with the label `skill-sync`, so a file the user added stays. Not removed: a skill `sync` did not install or installed before this record existed, one from a `personal-skills/` folder, one that is now a link, one whose whole source folder is away, and, in a global `sync`, one that a project named. A skill folder is copied with its subfolders, without `.git` and `__pycache__`. A skill that is already in its place is left there, and one that cannot be copied is named in a warning; the other skills are still installed. With `--project`, the files are written in the current folder even when the project file was found in a parent folder. A relative skill path starts at the folder of the file that names it: `~/.ww/` for the global file, the project's folder for the project's, whichever way `sync` runs. So a skill that the project names is also found by a `sync` without `--project`, which installs it for every project, as it does the project's MCP servers. These rules implement PRD-D; no adapter makes a network call, which implements PRD-E.
+
+**Codex (#333).** The adapter edits `mcp_servers` in `CODEX_HOME/config.toml` (default
+`~/.codex/config.toml`) or `.codex/config.toml` for project sync. It keeps the surrounding TOML,
+backs up changes, and retires only entries that still match the managed record. On a name collision
+a manual entry takes precedence. The optional `--from claude` import previews names only, asks for
+confirmation, and translates user-level stdio and HTTP servers. Normal sync retains those imports;
+another confirmed import refreshes them from Claude Code.
+
+User-level sync mirrors Claude skills and commands into `~/.agents/skills`, with stable names up to
+64 characters and a name/description-only header. The mirror keeps locally edited copies and includes
+safe auxiliary files of skill folders. `ww skill import` also refreshes it for an installed Codex.
+The explicit `--install-dependencies` switch opts in to Codex marketplace installation for the
+companion plugins; ordinary sync remains local.
 
 ### DSGN-D — `status`
 

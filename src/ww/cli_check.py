@@ -586,12 +586,25 @@ def check_old_data(home: Path) -> Result:
                    "To convert them: ww migrate; to see first what it does: ww migrate --dry-run")
 
 
+def check_codex_parity(home: Path) -> Result:
+    from .adapters.codex import parity_gaps
+
+    try:
+        gaps = parity_gaps(home)
+    except (OSError, ValueError, AttributeError):
+        return False, "could not read local Codex or Claude configuration"
+    if gaps is None:
+        return None
+    return (False, "\n    ".join(gaps)) if gaps else (True, "local MCP and Claude skill sync are in step")
+
+
 QUICK = {
     "dashboard": check_dashboard,
     "hooks": check_hooks,
     "codex hooks": check_codex_hooks,
     "session data": check_session_data,
     "claude state": check_claude_state,
+    "codex parity": check_codex_parity,
     "tmux": check_tmux,
     "opencode plugin": check_opencode_plugin,
     "old names": check_old_names,

@@ -1,0 +1,224 @@
+"""Sync Walter Worker MCP servers to a Codex profile."""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import tomllib
+from collections.abc import Callable
+from pathlib import Path
+from urllib.parse import urlsplit
+
+import tomlkit
+from tomlkit.exceptions import ParseError
+
+from .. import backup, migrate
+from ..models import CoworkerConfig
+from ..tmux_block import write_atomic
+from .claude import _load_managed_mcp, _save_managed_mcp
+
+
+def config_path(home: Path) -> Path:
+    return Path(os.environ.get("CODEX_HOME") or home / ".codex").absolute() / "config.toml"
+
+
+def available(home: Path) -> bool:
+    return config_path(home).is_file() or shutil.which("codex") is not None
+
+
+def claude_servers(home: Path) -> dict:
+    path = migrate.claude_dir(home) / ".claude.json" if os.environ.get("CLAUDE_CONFIG_DIR") else home / ".claude.json"
+    if not path.exists():
+        return {}
+    try:
+        servers = json.loads(path.read_text(encoding="utf-8")).get("mcpServers", {})
+        if isinstance(servers, dict):
+            return servers
+    except (OSError, ValueError, AttributeError):
+        pass
+    raise ValueError(f"Could not read MCP servers from {path}")
+
+
+def _string_map(value: object) -> bool:
+    return isinstance(value, dict) and all(isinstance(item, str) for item in value.values())
+
+
+def _from_claude(server: object) -> dict | None:
+    if not isinstance(server, dict):
+        return None
+    kind = server.get("type", "stdio")
+    if kind == "stdio" and isinstance(command := server.get("command"), str) and command:
+        args, env = server.get("args", []), server.get("env", {})
+        if isinstance(args, list) and all(isinstance(arg, str) for arg in args) and _string_map(env):
+            return {"command": command, "args": args, **({"env": env} if env else {})}
+    if kind == "http" and isinstance(url := server.get("url"), str):
+        try:
+            parsed = urlsplit(url)
+            headers = server.get("headers", {})
+            if parsed.scheme in {"http", "https"} and parsed.hostname and _string_map(headers):
+                return {"url": url, **({"http_headers": headers} if headers else {})}
+        except ValueError:
+            pass
+    return None
+
+
+def _read(path: Path) -> tuple[str, dict]:
+    try:
+        text = path.read_text(encoding="utf-8") if path.exists() else ""
+        return text, tomllib.loads(text)
+    except (OSError, ValueError):
+        raise ValueError(f"Could not read Codex configuration at {path}") from None
+
+
+def _dependencies() -> list[str]:
+    from ..migrate import IMPORTED
+
+    return ["the-super-lab", *IMPORTED]
+
+
+def sync_dependencies(home: Path) -> list[str]:
+    """Use Codex's installer for Walter Worker's Claude marketplace dependencies."""
+    path = config_path(home)
+    _, settings = _read(path)
+    plugins = settings.get("plugins", {})
+    if plugins.get("walter-worker@walter-worker", {}).get("enabled") is not True:
+        return []
+    executable = shutil.which("codex")
+    if executable is None:
+        return ["Codex plugin dependencies could not be checked: codex is not on PATH"]
+    actions = []
+    for name in _dependencies():
+        plugin = f"{name}@walter-worker"
+        if plugin in plugins:
+            if not plugins[plugin].get("enabled"):
+                actions.append(f"Codex plugin kept disabled: {plugin}")
+            continue
+        try:
+            result = subprocess.run(
+                [executable, "plugin", "add", plugin, "--json"], cwd=home,
+                env={**os.environ, "HOME": str(home), "CODEX_HOME": str(path.parent)},
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=20, check=False,
+            )
+            if result.returncode == 0:
+                actions.append(f"Codex plugin installed: {plugin}")
+                continue
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+        actions.append(f"Codex could not install {plugin}; run codex plugin add {plugin}")
+    return actions
+
+
+def parity_gaps(home: Path) -> list[str] | None:
+    if not config_path(home).is_file():
+        return None
+    _, settings = _read(config_path(home))
+    from ..codex_skills import missing_skills
+
+    claude = {name for name, server in claude_servers(home).items() if _from_claude(server) is not None}
+    codex = {name for name, server in settings.get("mcp_servers", {}).items()
+             if isinstance(server, dict) and server.get("enabled", True)}
+    messages = []
+    if missing := claude - codex:
+        messages.append(f"MCP missing in Codex: {', '.join(sorted(missing))} (ww sync --tool codex --from claude)")
+    if missing := codex - claude:
+        messages.append(f"MCP missing in Claude Code: {', '.join(sorted(missing))} (configure with claude mcp add)")
+    if missing := missing_skills(home):
+        messages.append(f"Claude skills missing in Codex: {', '.join(sorted(missing))} (ww sync --tool codex)")
+    plugins = settings.get("plugins", {})
+    if plugins.get("walter-worker@walter-worker", {}).get("enabled") is True:
+        missing = [name for name in _dependencies() if not plugins.get(f"{name}@walter-worker", {}).get("enabled")]
+        if missing:
+            messages.append(f"Codex plugin dependencies missing or disabled: {', '.join(missing)} (ww sync --tool codex --install-dependencies)")
+    return messages
+
+
+def sync(
+    config: CoworkerConfig, project_dir: Path | None = None, *,
+    import_claude: bool = False, install_dependencies: bool = False, confirm: Callable[[list[str]], bool] | None = None,
+) -> list[str]:
+    home = Path.home()
+    path = project_dir / ".codex" / "config.toml" if project_dir else config_path(home)
+    if not project_dir and not import_claude and not available(home):
+        return []
+    path = path.resolve()
+    text, current = _read(path)
+    existing = current.get("mcp_servers", {})
+    if not isinstance(existing, dict):
+        raise ValueError(f"mcp_servers in {path} must be a table")
+    managed = _load_managed_mcp(path)
+    imported = {
+        name: entry["value"] for name, entry in managed.items()
+        if isinstance(entry, dict) and entry.get("source") == "claude" and isinstance(entry.get("value"), dict)
+    }
+    skipped = []
+    if import_claude:
+        imported = {}
+        for name, server in claude_servers(home).items():
+            entry = _from_claude(server)
+            if entry is None:
+                skipped.append(name)
+            else:
+                imported[name] = entry
+    configured = {
+        server.name: {"command": server.command, "args": server.args,
+                      **({"env": server.env} if server.env else {})}
+        for server in config.mcp if server.enabled
+    }
+    desired = {**imported, **configured}
+    after = dict(existing)
+    record = {}
+    kept = []
+    for name, old in managed.items():
+        if name not in desired and isinstance(old, dict) and after.get(name) == old.get("value"):
+            after.pop(name, None)
+    for name, entry in desired.items():
+        previous = managed.get(name, {})
+        if name in existing and (not isinstance(previous, dict) or existing[name] != previous.get("value")):
+            if existing[name] != entry:
+                kept.append(name)
+            continue
+        after[name] = entry
+        record[name] = {"value": entry, "source": "config" if name in configured else "claude"}
+    actions = []
+    for label, names in (
+        ("add", after.keys() - existing.keys()),
+        ("update", {name for name in after.keys() & existing.keys() if after[name] != existing[name]}),
+        ("remove", existing.keys() - after.keys()),
+        ("keep user settings for", kept),
+        ("skip unsupported Claude transport for", skipped),
+    ):
+        if names:
+            actions.append(f"MCP {label}: {', '.join(sorted(names))}")
+    if import_claude and (confirm is None or not confirm(actions)):
+        return []
+    if after != existing:
+        try:
+            doc = tomlkit.parse(text)
+            if "mcp_servers" not in doc:
+                doc["mcp_servers"] = tomlkit.table()
+            table = doc["mcp_servers"]
+            for name in existing.keys() - after.keys():
+                del table[name]
+            for name, entry in after.items():
+                if entry != existing.get(name):
+                    table[name] = entry
+            output = doc.as_string()
+            if tomllib.loads(output) != {**current, "mcp_servers": after}:
+                raise ValueError
+        except (TypeError, ValueError, ParseError):
+            raise ValueError(f"Could not safely update MCP servers in {path}") from None
+        if _read(path)[0] != text:
+            raise ValueError(f"{path} changed during sync; run the command again")
+        if path.exists():
+            backup.snapshot([path], "codex-sync")
+        write_atomic(path, output.encode(), 0o600)
+    if managed != record:
+        _save_managed_mcp(path, record)
+    if project_dir is None:
+        from ..codex_skills import sync_skills
+
+        actions.extend(sync_skills(home))
+        if install_dependencies:
+            actions.extend(sync_dependencies(home))
+    return actions
