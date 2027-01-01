@@ -83,23 +83,27 @@ async function answer(line: Buffer, desk: Desk): Promise<object> {
   return { refused: "the door takes only allow once and reject" }
 }
 
-// One line in and one line out. A guest that says nothing is sent away after two seconds.
+// One line in and one line out. A guest that says nothing is sent away after two seconds; once the whole line has
+// come, the time it takes to answer it does not count.
 function receive(guest: Socket, desk: Desk, full: boolean) {
   let said = Buffer.alloc(0)
   let heard = false
   const reply = (text: object) => guest.end(JSON.stringify({ form: FORM, ...text }) + "\n")
   const timer = setTimeout(() => guest.destroy(), 2000)
-  guest.on("close", () => clearTimeout(timer))
+  const idle = () => clearTimeout(timer)
+  guest.on("close", idle)
   guest.on("data", (part: Buffer) => {
     if (heard) return
     if (full) {
       heard = true
+      idle()
       return reply({ refused: "too many ask at once" })
     }
     said = Buffer.concat([said, part])
     const end = said.indexOf("\n")
     if (end < 0 && said.length <= LONGEST) return
     heard = true
+    idle()
     if (end < 0 || end > LONGEST) return reply({ refused: "the line has more than 4 kB" })
     answer(said.subarray(0, end), desk)
       .catch(() => ({ refused: "the plugin in OpenCode could not answer" }))

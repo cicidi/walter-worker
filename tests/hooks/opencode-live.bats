@@ -249,6 +249,11 @@ SETTLE='["wait",300]'
   [[ "$output" != *'"done"'* ]]
 }
 
+@test "a request that takes time is answered, and the idle time does not end it" {
+  _drive "$SETTLE,$(_prompt ses_1 hello),$(_ask bash ses_1 per_slow c1),$SETTLE,$(_knock "ses_1 once per_slow")"
+  [ "$(grep -c '^{"form": 1, "done": true}$' <<< "$output")" = 1 ]
+}
+
 @test "the door takes allow once and reject and nothing else" {
   cat > "$TEST_TMP/refused.py" <<'PY'
 import json, sys, threading, time

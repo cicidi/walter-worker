@@ -46,6 +46,11 @@ const client = {
     console.log(`reply: ${path.id} ${path.permissionID} ${JSON.stringify(body)}`)
     if (path.permissionID === "per_bad") throw new Error("the call failed")
     if (path.permissionID === "per_page") return { data: "<!doctype html>" }
+    // per_slow takes longer than the idle time of the door, and the answer still reaches the guest.
+    if (path.permissionID === "per_slow") {
+      await new Promise((done) => wait(done, 2600))
+      return { data: true }
+    }
     return path.permissionID === "per_gone" ? { error: { name: "NotFoundError" } } : { data: true }
   },
   tui: { showToast: async ({ body }: any) => console.log("toast: " + body.message) },
