@@ -236,8 +236,13 @@ else:
 agent = ""
 try:
     sys.path.insert(0, os.environ["HOOKS"])
-    from feature_gate import catalogued, other_agent, own_settings
+    from feature_gate import capture_session_feature, catalogued, other_agent, own_settings
     agent = other_agent(payload)
+    if agent == "Codex" and payload.get("source") == "startup" and re.fullmatch(r"[\w-]{1,100}", sid) and sid != "_unattributed":
+        try:
+            capture_session_feature(os.path.join(ours, "analytics", "sessions", sid), None if of_checkouts else project)
+        except OSError:
+            pass
     opted = catalogued(project) or any(catalogued(h) for h in held)
     own_file = own_settings(project) if in_repo else ""
 except Exception:  # an error tells the model nothing, as outside the catalog

@@ -153,6 +153,12 @@ The Stop hook and `once` import a Codex session as they do a transcript: again w
 
 Three limits are known. Codex once wrote prompts and replies in another form, which is read too, but the importer was tried on no real file of that kind. A session that goes on from another one under a new id may bring its old calls along, and they are not told apart. The name a user gave a session is not stored.
 
+The first Codex SessionStart records the active feature from the checkout by
+the same marker rules as the edit gate. Import and Live use that snapshot when
+available. Resuming and replaying a session preserve its captured feature. An
+old rollout without a snapshot has an unknown feature, even if its checkout
+has an active feature today (#340).
+
 ### DSGN-H — A session of Codex while it runs and when it ends
 
 This implements PRD-U. Codex runs the hooks of `hooks/hooks.json`. Two moments it tells in its own way, so `.codex-plugin/plugin.json`, the manifest that only Codex reads, names a second file, `hooks/codex.json`. Claude Code never sees that file.
