@@ -478,6 +478,7 @@ State files and local context are personal — never committed.
 ```
 ww init              # Quick non-interactive: scan → generate CLAUDE.md + local.md + docs/
 ww sync              # Sync config to all IDEs (skills, hooks, permissions)
+ww check             # Report health, including separate Claude Code and Codex hook checks
 ww status            # Show config status
 ww state-update      # Write task state (called by hook or manually)
 

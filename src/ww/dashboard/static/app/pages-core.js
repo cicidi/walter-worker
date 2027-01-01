@@ -1115,8 +1115,13 @@ export function watchLive(root, ask = () => api("v2/sessions/live")) {
     e.target.disabled = false;
   });
 
+  // The page is put in only after the first answer, so the root is not yet in the document while that answer is slow.
+  // Only a root that was in it and is gone again means the user left; one never put in is given up after a minute.
+  let mounted = false, waited = 0;
   const timer = setInterval(() => {
-    if (!root.isConnected) return clearInterval(timer); // the user left the page
+    if (root.isConnected) mounted = true;
+    else if (mounted || ++waited > 60) return clearInterval(timer); // the user left the page
+    else return;
     if (++ticks % POLL_S === 0) load(); else draw();
   }, 1000);
   show(view);
