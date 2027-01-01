@@ -43,7 +43,10 @@ BOX = re.compile(r"^\s*╌{8,}\s*$")  # the lines around a permission prompt's c
 LINES = "[─━┄┅┈┉╌╍═╴╶╸╺╼╾—―⎯]"
 BORDER_LIKE = re.compile(rf"^[\s│\d+-]*(?:{LINES}\s*)+$|(?:{LINES}\s?){{8}}")
 # Signs a terminal does not show as they are, or that turn the reading direction round.
-UNSEEN = re.compile(r"[\x00-\x1f\x7f-\x9f\u200b\u200e\u200f\u2028-\u202e\u2060-\u2069\ufeff]")
+UNSEEN = re.compile(r"[\x00-\x1f\x7f-\x9f\u00ad\u0378\u061c\u180e\u200b\u200d\u200e\u200f\u2028-\u202e\u2060-\u2069\u2800\u3164\ufe00\ufeff\ufffa\ue000\U000e0000-\U000e007f]")
+# What Codex refuses: the signs that can act on the terminal or turn the reading round. Codex names the other signs
+# that are not seen, such as a joiner in an emoji, in its text as <U+200D> and takes the answer.
+CODEX_UNSEEN = re.compile(r"[\x00-\x1f\x7f-\x9f\u200b\u200e\u200f\u2028-\u202e\u2060-\u2069\ufeff]")
 SHORTENED = re.compile(r"(?:…|\.\.\.)\s*\+?\d+\s+(?:more\s+)?lines?\b")  # "… +12 lines"
 ABOVE = re.compile(r"^\s*↑ (\d+) more lines?\s*$")  # how many rows of a dialog are above the screen
 SCROLLED = re.compile(r"[↑↓]\s*\d+ more")
@@ -72,6 +75,15 @@ DIM = re.compile(r"\x1b\[2m[^\x1b]*(?:\x1b\[(?:0|22)?m|$)")  # dim text, up to w
 def plain(screen: str) -> str:
     """A screen without its colors and links."""
     return ANSI.sub("", screen)
+
+
+# Direction classes with which a terminal may draw words in the other order.
+_ROUND = {"R", "AL", "RLE", "RLO", "RLI", "LRE", "LRO", "LRI", "FSI", "PDI", "PDF"}
+
+
+def turned_round(text: str | None) -> bool:
+    """Whether a terminal may draw this text in another order than it is written (right to left)."""
+    return any(unicodedata.bidirectional(ch) in _ROUND for ch in (text or ""))
 
 
 def mark(kind: str, question: str, answers: list[dict], command: str | None = None) -> str:
@@ -448,7 +460,7 @@ def _codex_approval(rows: list[str], styles: list[list[frozenset]], foot: int, s
     elif (title not in CODEX_SAYS or _drawn(rows[titles[0]], styles[titles[0]]) != {frozenset({"bold"})}
           or [a["key"] for a in answers] != [str(n + 1) for n in range(len(answers))]
           or sum(row.startswith("›") for row in rows[first:end + 1]) != 1
-          or any(UNSEEN.search(row) for row in rows[start:end + 1])):
+          or any(CODEX_UNSEEN.search(row) for row in rows[start:end + 1])):
         flag = UNKNOWN
     if not flag:
         top = titles[0] + 1
@@ -517,7 +529,7 @@ def _codex_edit(sid: str, files: list[str]) -> str | None:
     text = calls[0]["text"] if len(calls) == 1 and isinstance(calls[0]["text"], str) else ""
     named = CODEX_FILE.findall(text)
     same = [[file == name or file.endswith("/" + name) for name in named] for file in files]
-    if len(named) != len(files) or not all(map(any, same)) or not all(map(any, zip(*same))) or UNSEEN.search(re.sub(r"[\n\t]", "", text)):
+    if len(named) != len(files) or not all(map(any, same)) or not all(map(any, zip(*same))) or CODEX_UNSEEN.search(re.sub(r"[\n\t]", "", text)):
         return None
     return _codex_shown(text)
 

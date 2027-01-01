@@ -89,7 +89,11 @@ def live_dir() -> Path:
 
 def _read(path: Path) -> dict[str, str]:
     record = {}
-    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+    # Only "\n" ends a line: splitlines also cuts at signs a value can hold ("\r", "\u2028", "\x85"), and the
+    # text mode of Python would turn "\r" into "\n" on the way in.
+    with path.open("r", encoding="utf-8", errors="replace", newline="") as file:
+        lines = file.read().split("\n")
+    for line in lines:
         key, sep, value = line.partition("=")
         if sep:
             record[key] = value
@@ -810,8 +814,8 @@ def live_sessions(now: float | None = None, quick: bool = False) -> dict:
             "reply": (question if state == "waiting" else None) or record.get("reply") or None,
             # The record has the prompt of the turn that runs; the database, the one before the last Stop.
             "prompt": record.get("prompt") or " ".join((db.get("last_prompt") or "").split())[:PROMPT_CHARS] or None,
-            "tool": record.get("tool") or None,
-            "detail": record.get("detail") or None,
+            "tool": (ask or {}).get("tool") or record.get("tool") or None,
+            "detail": (ask or {}).get("detail") or record.get("detail") or None,
             "background": background,  # the turn has ended, and a program it started still runs
             "project": project,
             # The folder it runs in, and the branch there: what the status line shows.

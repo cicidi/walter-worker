@@ -15,7 +15,8 @@ export type Call = { tool: string; args: any }
 // Something the user is asked: a permission, or a question of the agent.
 export type Asked = { id: string; session: string; top: string; tool: string; detail: string; call?: Call; request?: any }
 
-const oneLine = (text: any, most: number) => [...String(text ?? "").replace(/\s+/g, " ").trim()].slice(0, most).join("")
+// Every sign that can end a line or is not seen is a space: a value cannot name another field or folder.
+const oneLine = (text: any, most: number) => [...String(text ?? "").replace(/[\s\u0085\u001c-\u001f]+/g, " ").trim()].slice(0, most).join("")
 
 // "window": OpenCode with its screen. There a plugin runs in a second thread, which has a command of its own.
 // "server": one that can have many windows or none. null: no card, as for `opencode run`, which is made for scripts.
@@ -84,9 +85,10 @@ export function start(input: any, topOf: (id: string) => Promise<string | null>)
       await line
       return open
         .filter((one) => one.top === main && one.request)
-        .map(({ session, call, request }) => ({
+        .map(({ session, call, detail, request }) => ({
           request,
           tool: call?.tool,
+          detail,
           args: call?.tool === "bash" ? call.args : undefined,
           subagent: session === main ? undefined : (agents.get(session) ?? ""),
         }))
@@ -187,7 +189,8 @@ export function start(input: any, topOf: (id: string) => Promise<string | null>)
       const tool = question === undefined ? (call?.tool ?? request.permission) : "question"
       const detail = question ?? (call ? purpose(call) : "")
       open.push({ id, session, top, tool, detail: oneLine(detail, 600), call, request })
-      asks(open.at(-1)!)
+      // The state names the request that is shown, which is the first one until it is answered.
+      asks(open.find((one) => one.top === top)!)
     })
   }
 

@@ -15,7 +15,8 @@ const [plugin, directory, steps] = process.argv.slice(2)
 const start = process.env.START
 if (start === "window") {
   process.argv = ["bun", "/$bunfs/root/src/cli/tui/worker.js"]
-  process.on("uncaughtException", (error) => console.log("not caught: " + error.message)) // as its worker.js does
+  for (const name of ["uncaughtException", "unhandledRejection"]) // as its worker.js does
+    process.on(name, (error: any) => console.log("not caught: " + error.message))
 } else if (start) process.argv = ["bun", "/$bunfs/root/opencode", ...start.split(" ")]
 if (process.env.GETUID) process.getuid = () => Number(process.env.GETUID)
 const wait = setTimeout
@@ -39,10 +40,12 @@ const client = {
       return { data: url === "/global/health" ? { healthy: true, version: process.env.VERSION ?? "1.19.5" } : undefined }
     },
   },
-  // per_gone was answered in the window a moment ago, and with per_bad the call fails.
+  // per_gone was answered in the window a moment ago, and with per_bad the call fails. To a path that it does not know,
+  // as another version might with per_page, OpenCode answers 200 and a web page.
   postSessionIdPermissionsPermissionId: async ({ path, body }: any) => {
     console.log(`reply: ${path.id} ${path.permissionID} ${JSON.stringify(body)}`)
     if (path.permissionID === "per_bad") throw new Error("the call failed")
+    if (path.permissionID === "per_page") return { data: "<!doctype html>" }
     return path.permissionID === "per_gone" ? { error: { name: "NotFoundError" } } : { data: true }
   },
   tui: { showToast: async ({ body }: any) => console.log("toast: " + body.message) },

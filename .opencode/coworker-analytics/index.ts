@@ -1,7 +1,7 @@
 import type { Hooks, PluginInput } from "@opencode-ai/plugin"
 import { statSync } from "fs"
 import { dirname, isAbsolute, join, resolve } from "path"
-import { hook, isOn } from "./hook-scripts"
+import { hook, isOn, LIMIT, Unchecked } from "./hook-scripts"
 import { loaded, stillHere } from "./mark"
 import { coworkerBin, summarise } from "./session-end"
 
@@ -85,9 +85,11 @@ export default {
         const top = await topOf(id)
         const agent = !top || top === id ? {} : { agent_id: id }
         const payload = { session_id: top ?? id, ...call, cwd: input.directory, ...agent }
-        const said = await hook("on-pre-tool.sh", payload, stop)
+        const said = await hook("on-pre-tool.sh", payload, stop, LIMIT, 5)
         return said.hookSpecificOutput ?? {}
-      } catch {
+      } catch (error) {
+        // A check that was cut off as often as it was tried: the call may not go on.
+        if (error instanceof Unchecked) return { permissionDecision: "deny", permissionDecisionReason: error.message }
         return {}
       }
     }

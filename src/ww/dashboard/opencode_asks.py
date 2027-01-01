@@ -43,6 +43,7 @@ OTHER_COMMAND = "its command is not that of the call"
 OVERWRITES = "it puts a file where one stands, and does not show what is lost"
 HIDDEN = "it holds a sign that cannot be shown as it is"
 TOO_LONG = "it is too long to be shown here"
+TWICE = "it changes one file more than once"
 
 REQUEST = {"id", "sessionID", "permission", "patterns", "metadata", "always", "tool"}
 # What `metadata` holds, by the tool of the call and the name of the request.
@@ -119,9 +120,10 @@ def _shown(asked: list[dict]) -> dict:
     along = sum(one["request"].get("sessionID") == request.get("sessionID") for one in others)
     reject = (f"Reject, with {along} more request{'s' * (along > 1)} of this session; its turn ends" if along else "Reject; its turn ends")
     found = [{"key": key, "label": label, "hint": "", "recommended": False} for key, label in (("1", "Allow once"), ("2", reject))]
-    seen = json.dumps([question, reject, first], sort_keys=True)
+    seen = json.dumps([question, reject, first, text], sort_keys=True)
     return {"kind": "permission", "question": question, "answers": found, "free": None, "command": text, "flag": None,
-            "mark": hashlib.sha256(seen.encode()).hexdigest()[:16], "request": request["id"]}
+            "mark": hashlib.sha256(seen.encode()).hexdigest()[:16], "request": request["id"],
+            "tool": first.get("tool"), "detail": first.get("detail")}
 
 
 def _content(one: dict) -> tuple[str, str]:
@@ -140,7 +142,10 @@ def _content(one: dict) -> tuple[str, str]:
         return _command(about, one.get("args"))
     if tool == "apply_patch":
         return _patch(about["files"], request.get("patterns"))
-    return ("write a file" if tool == "write" else "change a file"), f"{_line(about['filepath'])}\n\n{_text(about['diff'])}"
+    path = _path(about["filepath"])
+    _, real = _link(path)
+    text = path + (f"\n  through a link: {real}" if real else "") + f"\n\n{_text(about['diff'])}"
+    return ("write a file" if tool == "write" else "change a file"), text
 
 
 def _command(about: dict, args) -> tuple[str, str]:
@@ -163,17 +168,41 @@ def _command(about: dict, args) -> tuple[str, str]:
     return f"run a command; the first {lines}", "\n".join([*above, "", command])
 
 
+def _link(path: str, delete: bool = False) -> tuple[str, str | None]:
+    """The name a file is known by (folded, as a disk that ignores case does), and the real path when a link leads elsewhere.
+
+    A deleted link itself goes: what is behind it is not touched."""
+    if delete and os.path.islink(path):
+        return os.path.normpath(path).casefold(), None
+    real = os.path.realpath(path)
+    key = os.path.normpath(real).casefold()
+    return key, real if real != os.path.normpath(path) else None
+
+
 def _patch(files, patterns) -> tuple[str, str]:
     if not files or len(_list(files)) != len(_list(patterns)):
         raise InTerminal(NEW_FIELD)
-    parts = []
+    parts, seen = [], set()
     for file in files:
         if not isinstance(file, dict) or set(file) - ENTRY or file.get("type") not in WORDS or ("movePath" in file) != (file["type"] == "move"):
             raise InTerminal(NEW_FIELD)
-        path, to = _line(file.get("filePath")), _line(file["movePath"]) if "movePath" in file else None
+        path = _path(file.get("filePath"))
+        to = _path(file["movePath"]) if "movePath" in file else None
+        key, real = _link(path, delete=file["type"] == "delete")
+        moved, moved_real = _link(to) if to else (None, None)
+        for name in (key, moved):
+            if name:
+                if name in seen:
+                    raise InTerminal(TWICE)
+                seen.add(name)
         if os.path.lexists(to or path) and file["type"] in ("add", "move"):
             raise InTerminal(OVERWRITES)
-        parts.append(f"{WORDS[file['type']]} {path}" + (f"\n  to {to}" if to else "") + f"\n\n{_text(file.get('patch'))}")
+        part = f"{WORDS[file['type']]} {path}"
+        if to:
+            part += f"\n  to {to}" + (f"\n  through a link: {moved_real}" if moved_real else "")
+        if real:
+            part += f"\n  through a link: {real}"
+        parts.append(part + f"\n\n{_text(file.get('patch'))}")
     return f"change {len(files)} file{'s' * (len(files) > 1)}", "\n".join(parts)
 
 
@@ -186,6 +215,13 @@ def _text(value) -> str:
 def _line(value) -> str:
     if answers.UNSEEN.search(_text(value)):
         raise InTerminal(HIDDEN)
+    return value
+
+
+def _path(value) -> str:
+    value = _line(value)
+    if not os.path.isabs(value):
+        raise InTerminal(NEW_FIELD)
     return value
 
 

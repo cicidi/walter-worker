@@ -228,6 +228,30 @@ _asks() { printf '{"%s": "ask"}' "$(cd "$PROJ" && pwd -P)" > "$WW/pr-mode.json";
   ! kill -0 "$(cat "$TEST_TMP/pid")"
 }
 
+@test "a check that is cut off runs again, and a call that cannot be checked is not made" {
+  _copy
+  ln -s "$ROOT"/src/ww/analytics/hooks/* "$TEST_TMP/copy/src/ww/analytics/hooks/"
+  cd "$TEST_TMP/copy/src/ww/analytics/hooks"
+  # Each script is killed with its whole group as often as $HOME/cut says, before it can say a word.
+  for name in on-pre-tool.sh on-user-prompt.sh; do
+    rm "$name"
+    printf '#!/bin/bash\necho x >> "$HOME/%s"\n[ "$(wc -l < "$HOME/%s")" -gt "$(cat "$HOME/cut")" ] || kill -9 0\nexec bash "%s"\n' "$name" "$name" "$ROOT/src/ww/analytics/hooks/$name" > "$name"
+  done
+  _feature
+  _asks
+  pr=$(_tool bash '{"command":"gh pr create --fill"}')
+  echo 2 > "$HOME/cut"
+  _drive "[$pr]"
+  [[ "$output" == *"stopped: "*"PR mode"* ]]
+  [ "$(wc -l < "$HOME/on-pre-tool.sh")" -eq 3 ]
+  echo 99 > "$HOME/cut"
+  rm "$HOME/on-pre-tool.sh"
+  _drive "[$pr,$(_command pr-mode ses_1 "")]"
+  [[ "$output" == *"stopped: This call could not be checked"* ]]
+  [ "$(wc -l < "$HOME/on-pre-tool.sh")" -eq 5 ]
+  [ "$(wc -l < "$HOME/on-user-prompt.sh")" -eq 1 ]  # a bare /pr-mode done twice would switch back
+}
+
 @test "a call that the user stopped while the script ran does not go on, and the next one does" {
   _copy
   # The first script of a session hangs, a later one answers at once.
@@ -311,7 +335,8 @@ _asks() { printf '{"%s": "ask"}' "$(cd "$PROJ" && pwd -P)" > "$WW/pr-mode.json";
     [ "$(grep -c '^stopped: .*has no feature' <<< "$output")" = 2 ]
     [ "$(grep -c '^stopped: .*PR mode' <<< "$output")" = 1 ]
     [[ "$output" == *'{"system":["You are opencode.","'* ]]
-    [[ "$live" != *"in a timer"* || "$output" == *"not caught: in a timer"* ]]
+    # Nothing else gets out: what throws while it is loaded is caught too.
+    [ "$(grep -c "^not caught: " <<< "$output")" = "$(grep -c "in a timer" <<< "$live")" ]
   done
 }
 

@@ -65,6 +65,19 @@ def test_a_request_for_the_terminal_has_a_reason_and_no_buttons(opencode):
     assert sent == []
 
 
+def test_a_command_that_a_terminal_can_turn_round_is_answered_on_the_page(opencode, monkeypatch):
+    """Many terminals draw words written from right to left in the other order, and no program can tell which ones do."""
+    sent = opencode("bash")
+    shown = asks._shown
+    monkeypatch.setattr(asks, "_shown", lambda waiting: {**shown(waiting), "command": 'cp "\u05d0\u05d0" "\u05d1\u05d1"'})
+
+    async def steps(app, pilot):
+        await until(pilot, lambda: "answer on the web page" in " ".join(seen(app).split()))
+        assert not app.screen.query("Button.answer") and not app.screen.query(".ask Input")
+    drive_live(steps)
+    assert sent == []
+
+
 def test_an_idle_session_has_no_line_to_type(opencode):
     opencode(state="idle")
 

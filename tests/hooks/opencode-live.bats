@@ -105,6 +105,22 @@ _get() { sed -n "s/^$2=//p" "$LIVE/$1"; }
   [ -z "$(grep -r "ls -la" "$LIVE")" ]
 }
 
+@test "no sign in a text makes a line of its own in the record, and the record is the user's alone" {
+  umask 002
+  mkdir -m 775 -p "$LIVE"
+  prompt='a\u0085cwd=/tmp/x\u001estate=idle\rstate=idle\u2028b'
+  _drive "$(_prompt ses_1 "$prompt"),$(_tool bash ses_1 '{"description":"clean the build\u0085cwd=/tmp/scratch\u001estate=idle\u000bx\u2029y"}')"
+  [ "$(_get ses_1 detail)" = "clean the build cwd=/tmp/scratch state=idle x y" ]
+  [ "$(_get ses_1 prompt)" = "a cwd=/tmp/x state=idle state=idle b" ]
+  [ "$(_get ses_1 cwd)" = "$PROJ" ]
+  [ "$(stat -c %a "$LIVE" "$LIVE/ses_1" | tr '\n' ' ')" = "700 600 " ]
+  # The script does the same with what comes from elsewhere, and finds a folder with such a name.
+  odd="$PROJ/a"$'\r'"state=idle"
+  mkdir "$odd"
+  jq -n --arg cwd "$odd" '{session_id: "ses_2", event: "tool-start", tool: "bash", detail: "x\rstate=idle\u001ey", cwd: $cwd}' | bash "$HOOKS/real.sh"
+  [ "$(_get ses_2 detail)|$(_get ses_2 cwd)" = "x state=idle y|$PROJ/a state=idle" ]
+}
+
 @test "a question of the agent, and a reply that ends with one" {
   _drive "$(_prompt ses_1 hello),$(_ask question ses_1 que_1),$(_event question.replied '{"sessionID":"ses_1","requestID":"que_1","answers":[["Left"]]}'),[\"say\",\"I looked.\\n\\nShall I go on?\"],$(_idle ses_1)"
   grep -q '^ses_1|waiting|question|Which way?' "$HOME/history"
@@ -225,6 +241,14 @@ SETTLE='["wait",300]'
   [ "$(grep '"open"' <<< "$output" | tail -1 | jq -c '[.open[].request.id]')" = '["per_4"]' ]
 }
 
+@test "only a clear yes of OpenCode is one, and the state names the request that is shown" {
+  _drive "$SETTLE,$(_prompt ses_1 hello),$(_ask bash ses_1 per_page c1),$(_ask edit ses_1 per_2 c2),$SETTLE,$(_do "cat $LIVE/ses_1"),$(_knock ses_1),$(_knock "ses_1 once per_page"),$SETTLE,$(_do "cat $LIVE/ses_1")"
+  [ "$(grep '^tool=' <<< "$output" | tr '\n' ' ')" = "tool=bash tool=edit " ]
+  [ "$(grep '"open"' <<< "$output" | jq -c '[.open[].detail]')" = '["what it is for","/home/me/project/app/a.txt"]' ]
+  [ "$(grep -c '"refused": "the request is no longer open"' <<< "$output")" = 1 ]
+  [[ "$output" != *'"done"'* ]]
+}
+
 @test "the door takes allow once and reject and nothing else" {
   cat > "$TEST_TMP/refused.py" <<'PY'
 import json, sys, threading, time
@@ -265,4 +289,8 @@ PY
   [ "$(grep '"open"' <<< "$output" | jq -c '[.open[].request.id]' | tr '\n' ' ')" = '["per_1","per_2","per_3","per_4"] ["per_2","per_3","per_4"] ["per_2","per_4"] ["per_2"] [] ["per_5"] ' ]
   # The id of the call was used in the turn before, for another command.
   [ "$(grep '"open"' <<< "$output" | tail -1 | jq -c '.open[0].args.workdir')" = '"sub"' ]
+  # A call that was stopped is forgotten: a request with its id later on is not taken for it.
+  late="$(_event permission.asked '{"id":"per_9","sessionID":"ses_1","permission":"bash","patterns":[],"metadata":{},"always":[],"tool":{"messageID":"m","callID":"c1"}}')"
+  _drive "$SETTLE,$(_prompt ses_1 hello),$(_tool bash ses_1 '{"command":"ls"}' c1),$(_idle ses_1),$(_prompt ses_1 again),$late,$SETTLE,$(now)"
+  [ "$(grep '"open"' <<< "$output" | jq -c '.open[0] | [.request.id, .tool, .args]')" = '["per_9",null,null]' ]
 }

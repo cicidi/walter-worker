@@ -64,6 +64,24 @@ def test_a_permission_of_opencode_is_allowed_and_refused_from_its_card(page, boa
     assert door.sent == [("per_1", reply)]
 
 
+@pytest.mark.parametrize("agent", ["opencode", "codex", "claude-code"])
+def test_words_written_from_right_to_left_keep_their_place(page, board, door, monkeypatch, agent):
+    """A browser puts two such words beside each other in the other order: `cp a b` would be read as `cp b a`."""
+    text = 'cp "\u05d0\u05d0" "\u05d1\u05d1" "\u0627\u0628" 12'
+    ask = {"kind": "permission", "question": text, "answers": [{"key": "1", "label": text, "hint": "", "recommended": False}],
+           "free": None, "command": text, "flag": None, "mark": "m"}
+    monkeypatch.setattr(live, "_ask", lambda *of: ask)
+    board.live.put("oc-1", "waiting", agent=agent, tool="bash")
+    box = ask_box(page, board)
+    for part in (box.locator("pre"), box.locator(".live-answer"), box.locator(".live-ask-q")):
+        places = part.evaluate("""el => {
+          const all = [], walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+          for (let n; (n = walk.nextNode()); ) for (let i = 0; i < n.length; i++) {
+            const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); all.push(r.getBoundingClientRect().left) }
+          return all }""")
+        assert len(places) > 15 and places == sorted(places), part
+
+
 def test_a_request_that_is_no_longer_open_is_said(page, board, door):
     door.says = "the request is no longer open"
     box = ask_box(page, board)

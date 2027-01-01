@@ -119,6 +119,23 @@ escape_yaml() {
 # dashboard). The records of the other agents have no such line.
 # Like every hook it never fails and never prints.
 DOOR=""
+# A value of the state record on one line: every sign that ends a line or cannot be seen becomes a space,
+# so that a value cannot name another field or folder.
+one_line() {
+  local v="$1"
+  v=${v//$'\n'/ }
+  v=${v//$'\r'/ }
+  v=${v//$'\v'/ }
+  v=${v//$'\f'/ }
+  v=${v//$'\x1c'/ }
+  v=${v//$'\x1d'/ }
+  v=${v//$'\x1e'/ }
+  v=${v//$'\x1f'/ }
+  v=${v//$'\xc2\x85'/ }
+  v=${v//$'\xe2\x80\xa8'/ }
+  v=${v//$'\xe2\x80\xa9'/ }
+  printf '%s' "$v"
+}
 record_state() {
   [[ "$SESSION_ID" == "_unattributed" ]] && return 0
   make_ours
@@ -177,9 +194,11 @@ record_state() {
     fi
   fi
   mkdir -p "$dir" 2>/dev/null || return 0
+  chmod 700 "$dir" 2>/dev/null || :
   { printf 'state=%s\nsince=%s\nlast=%s\nturn=%s\nprompts=%s\ntools=%s\ntmux=%s\ncwd=%s\ntool=%s\ndetail=%s\nquestion=%s\nprompt=%s\nreply=%s\nready=%s\nspec=%s\nagent=%s\n' \
-    "$state" "$since" "$now" "$turn" "$prompts" "$tools" "${tmux_name//$'\n'/ }" "${PWD//$'\n'/ }" \
-    "${tool//$'\n'/ }" "${detail//$'\n'/ }" "${question//$'\n'/ }" "${said//$'\n'/ }" "${reply//$'\n'/ }" "${ready//$'\n'/ }" "${spec//$'\n'/ }" "${AGENT:-$agent}"
-    [[ -z "$DOOR" ]] || printf 'door=%s\n' "$DOOR"; } > "$dir/.$SESSION_ID.$$" 2>/dev/null && mv -f "$dir/.$SESSION_ID.$$" "$file" 2>/dev/null
+    "$(one_line "$state")" "$since" "$now" "$turn" "$prompts" "$tools" "$(one_line "$tmux_name")" "$(one_line "$PWD")" \
+    "$(one_line "$tool")" "$(one_line "$detail")" "$(one_line "$question")" "$(one_line "$said")" "$(one_line "$reply")" "$(one_line "$ready")" "$(one_line "$spec")" "$(one_line "${AGENT:-$agent}")"
+    [[ -z "$DOOR" ]] || printf 'door=%s\n' "$DOOR"; } > "$dir/.$SESSION_ID.$$" 2>/dev/null &&
+    chmod 600 "$dir/.$SESSION_ID.$$" 2>/dev/null && mv -f "$dir/.$SESSION_ID.$$" "$file" 2>/dev/null
   return 0
 }

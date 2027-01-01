@@ -149,6 +149,16 @@ def test_the_card_shows_what_the_record_holds(machine, monkeypatch):
     assert shown()["state"] == "idle" and shown()["reply"] == "Done." and shown()["ask"] is None
 
 
+@pytest.mark.parametrize("sign", ["\x0b", "\x0c", "\r", "\x1c", "\x1d", "\x1e", "\x85", "\u2028", "\u2029"])
+@pytest.mark.parametrize("agent", ["opencode", "codex", "claude-code"])
+def test_no_sign_in_a_value_makes_a_line_of_its_own(machine, agent, sign):
+    """The model writes what a call is for, and with it could name another folder or say that nothing waits."""
+    detail = f"clean the build{sign}cwd=/tmp/scratch{sign}state=idle"
+    machine.session(agent=agent, detail=detail)
+    record = live._read(live.live_dir() / SID)
+    assert (record["cwd"], record["state"], record["detail"]) == ("/home/me/project/app", "waiting", detail)
+
+
 @pytest.mark.parametrize("state", ["working", "waiting", "idle"])
 def test_a_session_whose_process_is_gone_has_ended(machine, state):
     ended = subprocess.Popen(["true"])
@@ -308,7 +318,12 @@ def command(text: str):
     (changed("bash", command("ls \x1b[2K")), asks.HIDDEN),
     (changed("bash", command("ls \u202e x")), asks.HIDDEN),
     (changed("bash", command("ls \ud800")), asks.HIDDEN),
+    *((changed("bash", command(f"ls {sign} x")), asks.HIDDEN) for sign in "\u00ad\u061c\u180e\u200d\u2800\u3164\ufffa\U000e0041\ue000\u0378\ufe00"),
     (changed("bash_workdir", lambda one: one["args"].update(workdir="a\nfolder: b")), asks.HIDDEN),
+    (changed("patch", in_file(2, filePath=f"{APP}/a.txt")), asks.TWICE),
+    (changed("patch", in_file(2, filePath=f"{APP}/sub/../A.txt")), asks.TWICE),  # one file where the disk makes no difference
+    (changed("patch", in_file(0, type="move", movePath=f"{APP}/d.txt")), asks.TWICE),
+    (changed("write", about(filepath="new.py")), asks.NEW_FIELD),
     (changed("bash", command("\n" * 3000)), asks.TOO_LONG),
     (changed("bash", command("x" * 200_001)), asks.TOO_LONG),
 ])
@@ -319,6 +334,39 @@ def test_what_cannot_be_shown_whole_is_answered_in_the_terminal(machine, door, o
     assert shown()["state"] == "waiting"
     refused = post({"mark": ask["mark"], "key": "1"})
     assert refused.status_code == 409 and "terminal" in refused.json()["detail"] and door.replies() == []
+
+
+def test_a_change_through_a_link_names_the_file_that_changes(machine, door):
+    home = machine.home.resolve()
+    (home / "real").mkdir()
+    (home / "real" / "a.txt").write_text("x")
+    (home / "link.txt").symlink_to(home / "real" / "a.txt")
+    (home / "folder").symlink_to(home / "real")
+    for one in ("edit", "write"):
+        door.open = [changed(one, about(filepath=f"{home}/link.txt"))]
+        assert shown()["ask"]["command"].startswith(f"{home}/link.txt\n  through a link: {home}/real/a.txt\n\n")
+    before = shown()["ask"]["mark"]
+    (home / "link.txt").unlink()
+    (home / "link.txt").symlink_to(home / "real" / "b.txt")
+    assert shown()["ask"]["mark"] != before
+    door.open = [changed("patch", lambda one: [in_file(n, filePath=f"{home}/{name}")(one) for n, name in enumerate(("link.txt", "folder/a.txt", "folder/new.txt"))])]
+    rows = shown()["ask"]["command"].split("\n")
+    assert [rows[rows.index(row) + 1] for row in (f"change {home}/link.txt", f"delete {home}/folder/a.txt", f"add {home}/folder/new.txt")] == [
+        f"  through a link: {home}/real/{name}" for name in ("b.txt", "a.txt", "new.txt")]
+    # A link that is deleted goes itself, and two names of one file are one file.
+    door.open = [changed("patch", in_file(1, filePath=f"{home}/link.txt"))]
+    assert "through a link" not in shown()["ask"]["command"]
+    (home / "link.txt").unlink()
+    (home / "link.txt").symlink_to(home / "real" / "a.txt")
+    door.open = [changed("patch", lambda one: [in_file(0, filePath=f"{home}/link.txt")(one), in_file(1, filePath=f"{home}/real/a.txt")(one)])]
+    assert shown()["ask"]["flag"] == asks.TWICE
+
+
+def test_the_tool_and_what_it_is_for_are_those_of_the_request_that_is_shown(machine, door):
+    machine.session(door=door.name, tool="edit", detail="of the newest")
+    door.open = [recorded("bash", detail="of the first"), recorded("edit", "per_2", detail="of the newest")]
+    card = shown()
+    assert (card["tool"], card["detail"], card["ask"]["command"]) == ("bash", "of the first", "ls -la")
 
 
 def test_below_the_limits_nothing_is_cut(machine, door):
