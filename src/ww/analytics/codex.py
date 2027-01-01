@@ -10,6 +10,7 @@ import json
 import os
 import re
 from bisect import bisect_right
+from collections import Counter, defaultdict
 from pathlib import Path
 
 from .. import places
@@ -155,6 +156,74 @@ def captured_feature(sid: str) -> str | None:
     return text if not text or re.fullmatch(r"[\w.-]+", text) and text not in {".", ".."} else None
 
 
+# Codex 0.180's exec wrapper can emit a child CommandExecution with its own id.
+# Only literal commands from a tool call can establish identity for that child.
+_COMMAND_LITERAL = re.compile(r"""(?:["']?cmd["']?)\s*:\s*("(?:[^"\\]|\\.)*"|'[^'\\]*'|`[^\`]*`)""")
+
+
+def _literal_commands(script: str) -> set[str]:
+    commands = set()
+    for token in _COMMAND_LITERAL.findall(script):
+        if token.startswith('"'):
+            try:
+                commands.add(json.loads(token))
+            except ValueError:
+                continue
+        elif "${" not in token:
+            commands.add(token[1:-1])
+    return commands
+
+
+def _duration(item: dict) -> int | None:
+    took = item.get("duration")
+    if not isinstance(took, dict) or not took.keys() & {"secs", "nanos"}:
+        return None
+    seconds, nanos = took.get("secs", 0), took.get("nanos", 0)
+    if type(seconds) is int and type(nanos) is int and seconds >= 0 and 0 <= nanos < 1_000_000_000:
+        return round(seconds * 1000 + nanos / 1e6)
+    return None
+
+
+def _command_results(calls, outputs, completed, results):
+    """Resolve native completion IDs within one rollout; skip ambiguous child executions."""
+    aliases: dict[str, set[str]] = defaultdict(set)
+    for key, (payload, _, _) in calls.items():
+        aliases[key].add(key)
+        if isinstance(alias := payload.get("id"), str):
+            aliases[alias].add(key)
+
+    inferred: dict[str, list] = defaultdict(list)
+    for line, turn, item in completed:
+        key = item.get("call_id") or item.get("id")
+        matched = aliases.get(key, set()) if isinstance(key, str) else set()
+        if len(matched) == 1:
+            call, = matched
+            results.setdefault(call, {}).update(error=int(bool(item.get("exit_code"))), ms=_duration(item))
+        elif not matched and item.get("source") == "unified_exec_startup":
+            inferred[turn].append((line, item))
+
+    wrappers: dict[str, list] = defaultdict(list)
+    for key, (payload, turn, start) in calls.items():
+        if turn and payload.get("type") == "custom_tool_call" and payload.get("name") == "exec":
+            wrappers[turn].append((key, payload, start))
+    for call, (payload, turn, start) in calls.items():
+        if call not in outputs or not turn or payload.get("type") != "custom_tool_call" or payload.get("name") != "exec":
+            continue
+        children = [(line, i) for line, i in inferred[turn] if start < line < outputs[call]]
+        if len(children) != 1:
+            continue
+        (when, child), = children
+        overlapping = sum(began < when < outputs.get(other, float("inf")) for other, _, began in wrappers[turn])
+        command = child.get("command")
+        if (overlapping != 1 or child.get("status") not in {"completed", "failed"}
+                or not isinstance(command, list) or len(command) != 3 or command[1] not in {"-c", "-lc"}
+                or not isinstance(command[2], str) or not isinstance(script := payload.get("input"), str)
+                or _literal_commands(script) != {command[2]}):
+            continue
+        if (duration := _duration(child)) is not None:
+            results.setdefault(call, {}).update(error=int(bool(child.get("exit_code"))), ms=duration)
+
+
 def import_session(sid: str, found: list[Path], conn) -> bool:
     """Store one session with its sub-agents. A second import adds what was written since. False when nothing was said in it."""
     metas = {file: about(file) for file in found}
@@ -164,12 +233,14 @@ def import_session(sid: str, found: list[Path], conn) -> bool:
     cwd = metas[own].get("cwd") or ""
     project = project_from_cwd(cwd)
     messages, older, calls, changes, replies = [], [], [], [], []
-    results: dict[str, dict] = {}  # of each call what is known: error, text, ms
+    result_groups = []  # results stay local to the parent or subagent rollout
     clock: list[str] = []  # the latest time up to each line of the session's own file
     model = ""
     for file in (own, *(f for f in found if f != own)):
         agent = None if file == own else metas[file]["id"]
         models: dict[str, str] = {}  # of each turn
+        native_calls, outputs, completed, results = {}, {}, [], {}
+        turn = None
         for line_no, line in enumerate(file.read_text(encoding="utf-8", errors="replace").splitlines()):
             entry = _entry(line)
             payload, at = entry.get("payload"), entry.get("timestamp") or ""
@@ -181,7 +252,8 @@ def import_session(sid: str, found: list[Path], conn) -> bool:
             kind, sort = entry.get("type"), payload.get("type") or ""
             item = payload.get("item") if sort == "item_completed" and isinstance(payload.get("item"), dict) else {}
             if kind == "turn_context":
-                models[payload.get("turn_id")] = payload.get("model") or ""
+                turn = payload.get("turn_id")
+                models[turn] = payload.get("model") or ""
                 model = model if agent else payload.get("model") or model
             elif kind == "token_usage_record":
                 used = payload.get("usage") or {}
@@ -199,9 +271,7 @@ def import_session(sid: str, found: list[Path], conn) -> bool:
                 if text := str(payload.get("message") or "").strip():
                     older.append((sid, seq, "user" if sort == "user_message" else "assistant", text, utc_iso(at)))
             elif item.get("type") == "CommandExecution":
-                took = item.get("duration") or {}
-                results.setdefault(item.get("id"), {}).update(
-                    error=int(bool(item.get("exit_code"))), ms=round((took.get("secs") or 0) * 1000 + (took.get("nanos") or 0) / 1e6))
+                completed.append((line_no, payload.get("turn_id"), item))
             elif item.get("type") == "FileChange":
                 results.setdefault(item.get("id"), {}).update(error=int(item.get("status") != "completed"))
                 for path, change in (item.get("changes") or {}).items():
@@ -210,13 +280,21 @@ def import_session(sid: str, found: list[Path], conn) -> bool:
             elif kind == "response_item" and sort.endswith("_call"):
                 tool, args = _call(payload)
                 server = payload.get("namespace") or ""
-                calls.append((sid, payload.get("call_id") or payload.get("id") or f"{line_no}", tool, "mcp" if server.startswith("mcp__") else "builtin",
+                key = payload.get("call_id") or payload.get("id") or f"{line_no}"
+                native_calls[key] = (payload, turn, line_no)
+                calls.append((sid, key, tool, "mcp" if server.startswith("mcp__") else "builtin",
                               server.removeprefix("mcp__") or None, agent, json.dumps(args, ensure_ascii=False), seq, seq, utc_iso(at)))
             elif kind == "response_item" and sort.endswith("_call_output"):
                 text = _output(payload.get("output"))
-                known = results.setdefault(payload.get("call_id"), {})
+                key = payload.get("call_id")
+                outputs[key] = line_no
+                known = results.setdefault(key, {})
                 known.setdefault("error", int(bool(_FAILED.search(text))))
                 known["text"] = text[:RESULT_LIMIT]
+        _command_results(native_calls, outputs, completed, results)
+        result_groups.append(results)
+    counts = Counter(call[1] for call in calls)
+    results = {key: value for group in result_groups for key, value in group.items() if counts[key] == 1}
     messages = messages or older
     if not messages:
         return False

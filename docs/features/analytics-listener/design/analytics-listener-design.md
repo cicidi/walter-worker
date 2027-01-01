@@ -147,6 +147,14 @@ This implements PRD-T. Codex keeps one file for each session, `sessions/<year>/<
 | Tokens | One record for each reply. Codex counts tokens from the cache as input too; they are taken out, as they are for the other agents |
 | Model, folder, branch | The first line and the start of each turn |
 
+Codex 0.180 can give a child command completion its own ID. The importer
+first checks native call and response IDs in the same rollout. An independent
+child is attributed only when one recorded exec call encloses it in the same
+turn, the call has a recorded output, and its literal command matches the
+single native completion. Concurrent, interrupted and multi-command results
+without a proven match leave duration unknown. Replaying a rollout fills
+confirmed durations on existing rows (#339).
+
 A sub-agent has a file of its own, whose first line names the session it works for. Its calls and tokens count there, as PRD-O asks. A file of a review or another task that Codex starts for itself names no session and is left out.
 
 The Stop hook and `once` import a Codex session as they do a transcript: again when a file changed, and only new lines are added. A session has no price, because Codex writes none. The files are read without a switch, as those of Claude Code are.

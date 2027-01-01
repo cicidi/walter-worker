@@ -136,6 +136,77 @@ def test_recorded_feature_survives_checkout_changes_and_history_reimport(home, c
     assert rows(conn, "SELECT feature FROM sessions WHERE id = 'historical'") == [(None,)]
 
 
+def _wrapper(trace, call="wrapper", command="sleep 0.5"):
+    trace.line("response_item", {"type": "custom_tool_call", "name": "exec", "call_id": call,
+                                "input": f'text(await tools.exec_command({{cmd: "{command}"}}));'})
+
+
+def _child(trace, command="sleep 0.5", *, name="exec-native", status="completed", exit_code=0):
+    trace.item("CommandExecution", id=name, source="unified_exec_startup", status=status, exit_code=exit_code,
+               command=["/bin/zsh", "-lc", command], duration={"secs": 0, "nanos": 512_000_000})
+
+
+def _wrapper_output(trace, call="wrapper"):
+    trace.line("response_item", {"type": "custom_tool_call_output", "call_id": call, "output": "fixture result"})
+
+
+def test_native_wrapper_duration_reaches_the_tool_and_dashboard(home, conn):
+    from ww.dashboard import queries_v2
+
+    trace = Rollout(home)
+    trace.said("Run one test command")
+    _wrapper(trace)
+    assert codex.import_all(conn, force=True)[0] == 1
+    assert rows(conn, "SELECT duration_ms FROM tool_calls") == [(None,)]
+    _child(trace)
+    _wrapper_output(trace)
+    for _ in range(2):
+        assert codex.import_all(conn, force=True)[0] == 1
+        assert rows(conn, "SELECT call_id, duration_ms, is_error FROM tool_calls") == [("wrapper", 512, 0)]
+    tool, = queries_v2.tools(queries_v2.Filters())["tools"]
+    assert tool["median_ms"] == 512 and tool["calls"] == 1
+    coverage = next(row for row in queries_v2.health()["checks"] if row["name"] == "Tool call duration")
+    assert (coverage["covered"], coverage["total"]) == (1, 1)
+
+
+@pytest.mark.parametrize("case", ["concurrent", "different", "interrupted", "multiple", "subagent", "later-turn"])
+def test_native_completion_without_unique_identity_stays_unknown(home, conn, case):
+    trace = Rollout(home)
+    trace.said("fixture")
+    _wrapper(trace)
+    finishing = trace
+    if case == "concurrent":
+        _wrapper(trace, "another")
+    if case == "subagent":
+        finishing = Rollout(home, sid=SUB, session_id=SID)
+    if case == "later-turn":
+        trace.line("turn_context", {"turn_id": "t2", "model": "fixture"})
+        trace.line("event_msg", {"type": "item_completed", "turn_id": "t2", "item": {
+            "type": "CommandExecution", "id": "exec-native", "source": "unified_exec_startup", "status": "completed",
+            "command": ["/bin/zsh", "-lc", "sleep 0.5"], "duration": {"secs": 1},
+        }})
+    else:
+        _child(finishing, "echo other" if case == "different" else "sleep 0.5")
+    if case == "multiple":
+        _child(trace, name="second-native")
+    if case == "concurrent":
+        _wrapper_output(trace, "another")
+    if case != "interrupted":
+        _wrapper_output(trace)
+    assert codex.import_all(conn, force=True)[0] == 1
+    assert rows(conn, "SELECT duration_ms FROM tool_calls") == [(None,)] * (2 if case == "concurrent" else 1)
+
+
+def test_a_confirmed_failed_wrapper_keeps_the_native_duration(home, conn):
+    trace = Rollout(home)
+    trace.said("fixture")
+    _wrapper(trace, command="false")
+    _child(trace, command="false", status="failed", exit_code=1)
+    _wrapper_output(trace)
+    assert codex.import_all(conn, force=True)[0] == 1
+    assert rows(conn, "SELECT is_error, duration_ms FROM tool_calls") == [(1, 512)]
+
+
 def test_a_second_import_adds_only_what_is_new(home, conn):
     one = Rollout(home)
     one.said("first")
