@@ -113,7 +113,7 @@ def parity_gaps(home: Path) -> list[str] | None:
     if not config_path(home).is_file():
         return None
     _, settings = _read(config_path(home))
-    from ..codex_skills import missing_skills
+    from ..codex_skills import skill_gaps
 
     claude = {name for name, server in claude_servers(home).items() if _from_claude(server) is not None}
     codex = {name for name, server in settings.get("mcp_servers", {}).items()
@@ -123,8 +123,11 @@ def parity_gaps(home: Path) -> list[str] | None:
         messages.append(f"MCP missing in Codex: {', '.join(sorted(missing))} (ww sync --tool codex --from claude)")
     if missing := codex - claude:
         messages.append(f"MCP missing in Claude Code: {', '.join(sorted(missing))} (configure with claude mcp add)")
-    if missing := missing_skills(home):
-        messages.append(f"Claude skills missing in Codex: {', '.join(sorted(missing))} (ww sync --tool codex)")
+    needs_codex, needs_claude = skill_gaps(home)
+    if needs_codex:
+        messages.append(f"Claude skills missing in Codex: {', '.join(sorted(needs_codex))} (ww sync --tool codex)")
+    if needs_claude:
+        messages.append(f"Codex skills missing in Claude Code: {', '.join(needs_claude)} (install in the Claude skills folder)")
     plugins = settings.get("plugins", {})
     if plugins.get("walter-worker@walter-worker", {}).get("enabled") is True:
         missing = [name for name in _dependencies() if not plugins.get(f"{name}@walter-worker", {}).get("enabled")]

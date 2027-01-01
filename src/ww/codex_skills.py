@@ -73,9 +73,28 @@ def _read_record(path: Path) -> dict:
     raise ValueError("Could not read the Walter Worker Codex skill sync record")
 
 
-def missing_skills(home: Path) -> list[str]:
+def skill_gaps(home: Path) -> tuple[list[str], list[str]]:
+    """Compare local user skill sources in both directions."""
+    from .config import _parse_skill_frontmatter
+
     root = home / ".agents" / "skills"
-    return [name for name in candidates(home) if not (root / name / "SKILL.md").is_file()]
+    generated = candidates(home)
+    native = {}
+    for paths in skill_import.skills_in(root).values():
+        for path in paths:
+            file = path / "SKILL.md"
+            name, _ = _parse_skill_frontmatter(file)
+            if isinstance(name, str) and name:
+                native[name] = path
+    claude = set(generated)
+    for source, _ in generated.values():
+        name, _ = _parse_skill_frontmatter(source)
+        if isinstance(name, str) and name:
+            claude.add(name)
+        claude.add(source.parent.name if source.name == "SKILL.md" else source.stem)
+    needs_codex = [name for name in generated if not (root / name / "SKILL.md").is_file() and name not in native]
+    needs_claude = sorted(native.keys() - claude)
+    return needs_codex, needs_claude
 
 
 def sync_skills(home: Path) -> list[str]:

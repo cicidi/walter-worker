@@ -97,11 +97,15 @@ def test_parity_check_reports_both_directions_and_missing_skills(profile):
     command = Path.home() / ".claude" / "commands" / "fixture.md"
     command.parent.mkdir(parents=True)
     command.write_text("Fixture command\n")
+    native_skill = Path.home() / ".agents/skills/codex-fixture/SKILL.md"
+    native_skill.parent.mkdir(parents=True)
+    native_skill.write_text("---\nname: codex-fixture\ndescription: Test skill\n---\n")
     gaps = codex.parity_gaps(Path.home())
     assert gaps is not None
     assert "MCP missing in Codex: claude-only" in gaps[0]
     assert "MCP missing in Claude Code: codex-only" in gaps[1]
     assert "Claude skills missing in Codex: source-command-fixture" in gaps[2]
+    assert "Codex skills missing in Claude Code: codex-fixture" in gaps[3]
 
 
 def test_sync_installs_marketplace_dependencies_without_overriding_disabled_plugins(profile, monkeypatch):
