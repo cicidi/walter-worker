@@ -68,7 +68,7 @@ Every bats and pytest case must pass; the threshold is 100%. An area requirement
 | PRD-X | TST-V, TST-Z, TST-AA to TST-AE |
 | PRD-AA | TST-AG |
 | PRD-AB, PRD-AC | TST-AH |
-| PRD-AD | none: a rule for documents, checked in the review of each feature |
+| PRD-AD | [Claude Code and Codex release checklist](walter-worker-test-plan-client-parity.md) |
 
 ## Change Log
 
