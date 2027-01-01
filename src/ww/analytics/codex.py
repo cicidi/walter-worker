@@ -12,6 +12,7 @@ import re
 from bisect import bisect_right
 from pathlib import Path
 
+from .. import places
 from . import relations
 from .auto_import import _changed, _entry, _write_replies, stats_from_rows
 from .normalize import canonical_tool, project_from_cwd, utc_iso
@@ -143,6 +144,17 @@ def talk(file: Path) -> list[tuple[str, str]]:
     return [(who, text) for who, text in said if text]
 
 
+def captured_feature(sid: str) -> str | None:
+    """Snapshot from SessionStart. Empty means the checkout had no active feature."""
+    if not re.fullmatch(r"[\w-]{1,100}", sid):
+        return None
+    try:
+        text = (places.folder() / "analytics" / "sessions" / sid / "feature-at-start").read_text(encoding="utf-8")
+    except (OSError, UnicodeError):
+        return None
+    return text if not text or re.fullmatch(r"[\w.-]+", text) and text not in {".", ".."} else None
+
+
 def import_session(sid: str, found: list[Path], conn) -> bool:
     """Store one session with its sub-agents. A second import adds what was written since. False when nothing was said in it."""
     metas = {file: about(file) for file in found}
@@ -209,12 +221,13 @@ def import_session(sid: str, found: list[Path], conn) -> bool:
     if not messages:
         return False
     conn.execute(
-        """INSERT INTO sessions (id, ide, project, cwd, model, branch, created_at, closed_at)
-           VALUES (?, 'codex', ?, ?, ?, ?, ?, ?)
+        """INSERT INTO sessions (id, ide, project, cwd, model, branch, created_at, closed_at, feature)
+           VALUES (?, 'codex', ?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT(id) DO UPDATE SET ide='codex', project=excluded.project, cwd=excluded.cwd, model=excluded.model,
-               branch=excluded.branch, created_at=excluded.created_at, closed_at=excluded.closed_at""",
+               branch=excluded.branch, created_at=excluded.created_at, closed_at=excluded.closed_at,
+               feature=COALESCE(sessions.feature, excluded.feature)""",
         (sid, project, cwd, model, (metas[own].get("git") or {}).get("branch") or None,
-         utc_iso(metas[own].get("timestamp") or clock[0]), utc_iso(clock[-1])))
+         utc_iso(metas[own].get("timestamp") or clock[0]), utc_iso(clock[-1]), captured_feature(sid) or None))
     conn.executemany("INSERT OR IGNORE INTO messages (session_id, seq, type, content, ts) VALUES (?, ?, ?, ?, ?)", messages)
     conn.executemany("""INSERT OR IGNORE INTO tool_calls (session_id, call_id, tool, tool_type, server_name, parent_call_id, args,
                         seq_before, seq_after, ts) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""", calls)

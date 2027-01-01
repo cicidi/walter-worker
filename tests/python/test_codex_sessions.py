@@ -110,6 +110,32 @@ def test_a_call_that_failed_or_was_refused_is_an_error(home, conn, output, error
     assert rows(conn, "SELECT json_extract(args, '$.command'), is_error, result FROM tool_calls") == [("git status", error, output)]
 
 
+def test_recorded_feature_survives_checkout_changes_and_history_reimport(home, conn, tmp_path, monkeypatch):
+    from ww import places
+    from ww.dashboard import spec_progress
+
+    monkeypatch.setenv("HOME", str(tmp_path))
+    for sid, feature in ((SID, "checkout-one"), (SUB, "checkout-two")):
+        checkout = tmp_path / feature
+        checkout.mkdir()
+        (checkout / "CLAUDE.local.md").write_text("<!-- FEATURE:new-feature START -->\n")
+        trace = Rollout(home, sid=sid, cwd=str(checkout))
+        trace.said("fixture")
+        snapshot = places.folder() / "analytics" / "sessions" / sid / "feature-at-start"
+        places.mkdir(snapshot.parent)
+        snapshot.write_text(feature)
+        spec, _, _ = spec_progress.of_session(None, str(checkout), captured=codex.captured_feature(sid))
+        assert spec["feature"] == feature
+        assert codex.import_file(trace.path, conn)
+        snapshot.unlink()
+        assert codex.import_file(trace.path, conn)
+    assert rows(conn, "SELECT feature FROM sessions ORDER BY feature") == [("checkout-one",), ("checkout-two",)]
+    unrecorded = Rollout(home, sid="historical", cwd=str(tmp_path / "checkout-one"), git={"branch": "feat/today"})
+    unrecorded.said("old fixture")
+    assert codex.import_file(unrecorded.path, conn)
+    assert rows(conn, "SELECT feature FROM sessions WHERE id = 'historical'") == [(None,)]
+
+
 def test_a_second_import_adds_only_what_is_new(home, conn):
     one = Rollout(home)
     one.said("first")

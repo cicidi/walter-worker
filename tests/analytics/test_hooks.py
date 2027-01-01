@@ -914,6 +914,26 @@ def test_a_session_of_codex_is_recorded_as_one(tmp_path):
     assert {row["session_id"]: row["ide"] for row in index} == {"c1": "codex", "s1": "claude-code"}
 
 
+def test_codex_captures_feature_only_on_original_session_start(tmp_path):
+    home = tmp_path / "home"
+    home.mkdir()
+    checkouts = [tmp_path / "shop", tmp_path / "checkout"]
+    for folder in checkouts:
+        folder.mkdir()
+        subprocess.run(["git", "init", "-q", str(folder)], check=True)
+        (folder / "CLAUDE.local.md").write_text(f"<!-- FEATURE:{folder.name} START -->\n<!-- FEATURE:{folder.name} END -->\n")
+    for folder in checkouts:
+        payload = {**ROLLOUT, "session_id": folder.name, "cwd": str(folder), "source": "startup"}
+        sessions = _run_hook("on-session-start.sh", payload, home, folder)
+        marker = sessions / folder.name / "feature-at-start"
+        assert marker.read_text() == folder.name
+        (folder / "CLAUDE.local.md").write_text("<!-- FEATURE:new-feature START -->\n")
+        _run_hook("on-session-start.sh", {**payload, "source": "resume"}, home, folder)
+        assert marker.read_text() == folder.name
+        _run_hook("on-session-start.sh", {**payload, "session_id": folder.name + "-old", "source": "resume"}, home, folder)
+        assert not (sessions / (folder.name + "-old") / marker.name).exists()
+
+
 def test_codex_waits_for_a_permission_and_is_idle_after_an_interrupt(tmp_path, monkeypatch):
     home, codex = tmp_path / "home", {"session_id": "c1", "turn_id": "t1", **ROLLOUT}
     home.mkdir()

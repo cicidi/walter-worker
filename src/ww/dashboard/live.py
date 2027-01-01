@@ -569,10 +569,11 @@ def document_states(spec: Path) -> dict[str, str | None]:
     return found
 
 
-def _work(edited: str | None, cwd: str | None, worked: tuple[str, str] | None = None) -> dict:
+def _work(edited: str | None, cwd: str | None, worked: tuple[str, str] | None = None,
+          captured: str | None = None) -> dict:
     """The feature a session works on, with the addresses of its pages, the state of its documents, and the length of its rule files."""
     try:
-        spec, rules, checkout = spec_progress.of_session(edited, cwd, worked)
+        spec, rules, checkout = spec_progress.of_session(edited, cwd, worked, captured)
     except OSError:
         return {"spec": None, "rules": {}, "documents": None}  # a document was removed while it was being read
     name = _checkout_name(checkout) if checkout else ""
@@ -762,6 +763,7 @@ def live_sessions(now: float | None = None, quick: bool = False) -> dict:
         cwd = folders[sid] or None
         project = led.get(folders[sid]) or db.get("project") or project_from_cwd(record.get("cwd") or "") or None
         checkout = str(spec_progress.checkout_of(Path(cwd))) if cwd else None
+        captured = (db.get("feature") or codex.captured_feature(sid) or "") if agent == "codex" and not quick else None
         sessions.append({
             "id": sid,
             "agent": agent,
@@ -801,7 +803,7 @@ def live_sessions(now: float | None = None, quick: bool = False) -> dict:
             "tool_count": (db.get("tool_count") or 0) + _int(record.get("tools")) if counted else None,
             "active_min": active,
             **({} if quick else {"asks": asked_models.card(asked.get(sid, []), state, now)}),  # the models it asked with `ww ask` (swarm DSGN-AG)
-            **({} if quick else _work(record.get("spec") or edited.get(sid), cwd, _worked(sid))),
+            **({} if quick else _work(record.get("spec") or edited.get(sid), cwd, _worked(sid), captured)),
         })
     if quick:
         return {"now": now, "sessions": sessions}
