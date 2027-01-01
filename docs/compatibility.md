@@ -87,3 +87,4 @@ journalctl --user -u walter-worker-compatibility-audit.service -n 30
 | 2027-01-01 | 四端 | 宿主升级后立即重跑该端验收：测试里写死宿主旧行为的断言会过期（#331 改了 Live 轮询，`test_dashboard_v2` 仍在断言旧行） | `pytest tests/python/test_dashboard_v2.py` | #331、#335 |
 | 2027-01-01 | Cursor | 本机只有 Cursor 编辑器（`cursor 3.36.19`），没有 Cursor Agent CLI（`agent`、`cursor-agent` 都不在 PATH）；编辑器版本不能当作 CLI 验收证据 | `command -v agent cursor-agent` | 2027-01-01 安装检查 |
 | 2027-01-01 | 四端 | 版本对齐：`ww` 的构建、Claude 插件缓存、`~/.ww/src/walter-worker`（OpenCode 插件与 hooks 的来源）是三处，升级后互相对不上；`ww check` 的 `opencode plugin` 行会点名版本不一致 | `ww check`；`ww --help` 看构建 | 2027-01-01 安装检查 |
+| 2027-01-01 | walter-worker | 定时审计 352：fix: distinguish unsupported and malformed uninstall manifests from legacy manifests（细节见 issue） | 见 issue | #352 |
