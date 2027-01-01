@@ -2529,3 +2529,20 @@ def test_each_skill_has_its_wave_of_the_last_three_months(page, board):
     expect(rows.first.locator(".skill-trend svg.spark polyline")).to_have_count(1)
     assert rows.first.locator(".skill-trend").get_attribute("title").endswith("uses a week")
     assert len(rows.first.locator(".skill-trend").get_attribute("title").split(" · ")) == 13
+
+
+def test_a_session_of_opencode_has_its_card(page, board, monkeypatch):
+    from ww.dashboard import live
+
+    monkeypatch.setattr(live, "process_runs", lambda folder: True)
+    said = {"agent": "opencode", "prompt": "Build it", "reply": "I look at it", "tmux": "oc-pane"}
+    board.live.put("oc-1", "working", **said, tool="read", detail="/a.py")
+    del board.live.alive["oc-1"]  # Claude Code's list does not have it
+    go(page, board, "live")
+    card = page.locator('.live-item[data-sid="oc-1"]')
+    for text in ("OpenCode", "working", "you: Build it", "opencode: I look at it", "read", "/a.py", "shop", "oc-pane"):
+        expect(card).to_contain_text(text)
+    board.live.put("oc-1", "waiting", **said, tool="bash", detail="list")
+    del board.live.alive["oc-1"]
+    expect(card).to_contain_text("answer in the terminal")
+    expect(card.locator(".live-ask").locator("button, input")).to_have_count(0)

@@ -239,7 +239,7 @@
 <h3 id="out-of-scope">Out of Scope</h3>
 <p>The dashboard, session summaries, knowledge cards, and hook registration are specified elsewhere, as listed in the <a href="../prd/analytics-listener-prd.html#out-of-scope">PRD</a>.</p>
 <h3 id="further-notes">Further Notes</h3>
-<p>The installer also registers an OpenCode analytics plugin when the directory <code>.opencode/coworker-analytics</code> exists in the checkout and the file <code>~/.config/opencode/config.json</code> exists (<code>setup/install.sh:712-713</code> at <code>634adf1</code>). The directory is part of the repository again. Where it is missing, no plugin is registered, and OpenCode sessions still reach the database, from <code>opencode.db</code> (<a class="id-ref" href="#DSGN-C">DSGN-C</a>). The plugin records nothing itself: it starts the session summary when OpenCode quits, asks for <code>ww state-update</code> before a compaction, and holds the rules of a session (walter-worker DSGN-N). Folders it wrote before 2026-12-26 have <code>ide: &quot;opencode&quot;</code> in their <code>session.yaml</code>, and <code>once</code> still skips them (<a class="id-ref" href="#QUES-S">QUES-S</a>).</p>
+<p>The installer also registers an OpenCode analytics plugin when the directory <code>.opencode/coworker-analytics</code> exists in the checkout and the file <code>~/.config/opencode/config.json</code> exists (<code>setup/install.sh:712-713</code> at <code>634adf1</code>). The directory is part of the repository again. Where it is missing, no plugin is registered, and OpenCode sessions still reach the database, from <code>opencode.db</code> (<a class="id-ref" href="#DSGN-C">DSGN-C</a>). The plugin records nothing of what is said and done: it starts the session summary when OpenCode quits, asks for <code>ww state-update</code> before a compaction, and holds the rules of a session (walter-worker DSGN-N). For the Live page it has the state of each session written, and its process into <code>~/.ww/analytics/sessions/&lt;id&gt;/</code>, without a <code>session.yaml</code>, so the importer passes that folder over (web-dashboard DSGN-EH). Folders it wrote before 2026-12-26 have <code>ide: &quot;opencode&quot;</code> in their <code>session.yaml</code>, and <code>once</code> still skips them (<a class="id-ref" href="#QUES-S">QUES-S</a>).</p>
 <h3 id="alternatives-considered">Alternatives Considered</h3>
 <p>Writing hook events straight into SQLite was rejected; the reason is UNKNOWN, and a likely one is that a hook interrupted mid-write could leave a locked or damaged database, and every hook would need the Python package. Relying only on Claude Code transcripts was rejected because they carry no tool durations (<a class="id-ref" href="../decision-history/analytics-listener-decision-history.html#ARD-C">ARD-C</a>). Since 2026-12-14 the importer works a call&#x27;s duration out from the times of the call and of its result (<a class="id-ref" href="#DSGN-C">DSGN-C</a>).</p>
 <h3 id="drawbacks">Drawbacks</h3>
@@ -407,7 +407,7 @@
 <tr>
 <td id="QUES-S"><a id="ques-s"></a><a class="id-ref" href="#QUES-S">QUES-S</a></td>
 <td>The OpenCode plugin writes a folder for each session that no importer reads, since sessions come from <code>opencode.db</code>. Stop writing it?</td>
-<td><strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes; built. Every reader of <code>~/.ww/analytics/sessions/</code> was looked up first: the Live page, the handoff, the edit gate, the facts of a session and the outcome of a session read files that only Claude Code&#x27;s hooks write, the curator only deletes folders whose session the database knows, and memory capture reads the output of <code>opencode export</code>.</td>
+<td><strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes; built. Every reader of <code>~/.ww/analytics/sessions/</code> was looked up first: the Live page, the handoff, the edit gate, the facts of a session and the outcome of a session read files that only Claude Code&#x27;s hooks write, the curator only deletes folders whose session the database knows, and memory capture reads the output of <code>opencode export</code>. Since 2026-12-28 a folder with the process of the session alone is written for the Live page (Further Notes).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -638,6 +638,11 @@
 <td>0.28.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-C">DSGN-C</a>, <a class="id-ref" href="#DSGN-E">DSGN-E</a>: the records of asked models (cicidi/walter-worker#277)</td>
+</tr>
+<tr>
+<td>0.28.1</td>
+<td>2026-12-28</td>
+<td>Further Notes and <a class="id-ref" href="#QUES-S">QUES-S</a>: the OpenCode plugin has the state and the process written for the Live page (cicidi/walter-worker#273)</td>
 </tr>
 </tbody></table></div>
       </div>

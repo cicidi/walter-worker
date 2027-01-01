@@ -14,8 +14,8 @@ if [[ "$AGENT" == opencode ]]; then  # nothing is recorded (common.sh)
 else
   doing=$(echo "$raw" | "$PY" "${0%/*}/record.py" before "$SEQ_FILE" "$SESSIONS/$SESSION_ID/tools.jsonl" 2>/dev/null) || true
   { IFS= read -r tool; IFS= read -r detail; IFS= read -r spec; } <<< "$doing" || true
+  record_state tool-start "$tool" "$detail" "$spec"
 fi
-record_state tool-start "$tool" "$detail" "$spec"
 # A session that uses a skill of a lead is one: the status bar and the Live page say so (roster.py). A subagent is not.
 if [[ "$tool" == Skill && "$detail" =~ ^$LEAD_SKILL$ && "$raw" != *'"agent_id"'* ]]; then : > "$SESSIONS/$SESSION_ID/lead"; fi
 
