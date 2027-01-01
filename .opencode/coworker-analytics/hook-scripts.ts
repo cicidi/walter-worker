@@ -29,7 +29,7 @@ export class Unchecked extends Error {}
 // Runs a script and beside it a shell that reads a pipe from OpenCode. The pipe ends when the time is over, when the
 // user stops the call, or when OpenCode ends in whatever way. Then that shell ends the script with all it started:
 // they are one process group.
-const WATCHED = '(read -r _ <&3; kill -9 0) >/dev/null 2>&1 & exec 3<&-; bash "$0"; kill $!'
+const WATCHED = '(read -r _ <&3; kill -9 0) >/dev/null 2>&1 & exec 3<&-; bash "$0"; st=$?; kill $! >/dev/null 2>&1; exit "$st"'
 
 type Spoken = { text: string; killed: boolean }
 
@@ -42,13 +42,13 @@ function speak(script: string, payload: object, stop: AbortSignal | undefined, l
     let text = ""
     let ended = false
     let timer: ReturnType<typeof setTimeout> | undefined
-    const end = (killed: boolean) => {
+    const end = (killed: boolean, ok = true) => {
       if (ended) return
       ended = true
       clearTimeout(timer)
       stop?.removeEventListener("abort", giveUp)
       child.stdio[3]?.destroy()
-      done({ text, killed })
+      done({ text: ok ? text : "", killed })
     }
     const giveUp = () => end(false)
     timer = setTimeout(giveUp, limit * 1000)
@@ -56,7 +56,10 @@ function speak(script: string, payload: object, stop: AbortSignal | undefined, l
     child.stdout!.setEncoding("utf8").on("data", (part) => (text += part))
     // Killed by a signal on its own, before it said a word: cut off, not a hang (the timer is not up) and not
     // a failure that answered (the shell says so itself).
-    child.on("error", giveUp).on("close", (code, signal) => end(!ended && code === null && signal !== null && text === ""))
+    child.on("error", giveUp).on("close", (code, signal) => {
+      if (!ended && code === null && signal !== null && text === "") return end(true)
+      end(false, code === 0)
+    })
     child.stdio[3]?.on("error", () => {})
     child.stdin!.on("error", () => {}) // the script ended without reading it all
     child.stdin!.end(JSON.stringify({ agent: "opencode", ...payload }))

@@ -214,6 +214,17 @@ _asks() { printf '{"%s": "ask"}' "$(cd "$PROJ" && pwd -P)" > "$WW/pr-mode.json";
   [ "$(grep -c '^went on' <<< "$output")" = 2 ]
 }
 
+@test "a failed script's output is discarded, and the same JSON at exit 0 is used" {
+  _copy
+  said='{"hookSpecificOutput":{"permissionDecision":"deny","permissionDecisionReason":"from the script"}}'
+  printf "printf '%%s' '%s'\nexit 1\n" "$said" > "$TEST_TMP/copy/src/ww/analytics/hooks/on-pre-tool.sh"
+  _drive "[$(_tool write '{"filePath":"a.py","content":"x"}')]"
+  [[ "$output" == "went on"* ]]
+  printf "printf '%%s' '%s'\nexit 0\n" "$said" > "$TEST_TMP/copy/src/ww/analytics/hooks/on-pre-tool.sh"
+  _drive "[$(_tool write '{"filePath":"a.py","content":"x"}')]"
+  [[ "$output" == "stopped: from the script"* ]]
+}
+
 @test "a script that hangs is stopped with what it started, and the edit goes on" {
   _copy
   printf 'sleep 300 & echo $! > "%s/pid"; wait\n' "$TEST_TMP" > "$TEST_TMP/copy/src/ww/analytics/hooks/on-pre-tool.sh"
