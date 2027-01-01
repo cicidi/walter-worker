@@ -85,6 +85,11 @@ Two options, set with `/plugin configure walter-worker@walter-worker` in a sessi
 | Update | `codex plugin marketplace upgrade walter-worker`, then a new session |
 | Uninstall | `codex plugin remove walter-worker@walter-worker` |
 
+Run `ww check` to see Codex hook health separately from Claude Code. Revisit `/hooks` after
+an update if Codex reports new or modified hooks. After approving, start a fresh Codex session,
+submit a short test prompt and have Codex run a read-only command such as `pwd`. Look for the
+session in Live while it is open and for the prompt and tool call in History after import.
+
 A session of Codex gets your `AGENTS.md`, your private `CLAUDE.local.md`, the feature with its last handoff,
 the edit gate and the PR mode. It shows on the Live page and is recorded, summarized and searched like one
 of Claude Code. The tasks of the tracker can go to either agent: `ww task list`.
