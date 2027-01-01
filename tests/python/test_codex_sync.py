@@ -1,0 +1,129 @@
+"""Codex sync must preserve user configuration and require consent for imports."""
+import json
+import tomllib
+from pathlib import Path
+
+import pytest
+import yaml
+from click.testing import CliRunner
+
+from ww.adapters import codex
+from ww.cli import main
+from ww.models import CoworkerConfig, McpServer
+
+
+@pytest.fixture
+def profile(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("CODEX_HOME", str(tmp_path / "profile"))
+    monkeypatch.delenv("CLAUDE_CONFIG_DIR", raising=False)
+    path = codex.config_path(tmp_path)
+    path.parent.mkdir()
+    return path
+
+
+def test_sync_adds_updates_and_retires_only_unmodified_managed_servers(profile):
+    original = '# custom settings\nmodel = "my-model"\n[mcp_servers.manual]\ncommand = "mine"\n'
+    profile.write_text(original)
+    config = CoworkerConfig(mcp=[
+        McpServer(name="manage.me", command="first", env={"NAME": "value"}),
+        McpServer(name="manual", command="do not replace"),
+    ])
+    codex.sync(config)
+    assert profile.read_text().startswith(original)
+    assert tomllib.loads(profile.read_text())["mcp_servers"] == {
+        "manual": {"command": "mine"},
+        "manage.me": {"command": "first", "args": [], "env": {"NAME": "value"}},
+    }
+    config.mcp[0].command = "second"
+    codex.sync(config)
+    assert tomllib.loads(profile.read_text())["mcp_servers"]["manage.me"]["command"] == "second"
+    codex.sync(CoworkerConfig())
+    assert tomllib.loads(profile.read_text())["mcp_servers"] == {"manual": {"command": "mine"}}
+
+
+def test_sync_keeps_an_entry_edited_by_the_user(profile):
+    profile.touch()
+    config = CoworkerConfig(mcp=[McpServer(name="remember", command="original")])
+    codex.sync(config)
+    profile.write_text(profile.read_text().replace("original", "user command"))
+    codex.sync(CoworkerConfig())
+    assert tomllib.loads(profile.read_text())["mcp_servers"]["remember"]["command"] == "user command"
+
+
+def test_cli_previews_import_before_touching_config(profile, monkeypatch):
+    monkeypatch.setattr("ww.cli.merged_config", CoworkerConfig)
+    path = Path.home() / ".claude.json"
+    path.write_text(json.dumps({"mcpServers": {
+        "stdio": {"command": "fixture", "args": ["--test"], "env": {"TOKEN": "fixture-value"}},
+        "http": {"type": "http", "url": "https://example.test/mcp", "headers": {"X-Token": "fixture-value"}},
+        "sse": {"type": "sse", "url": "https://example.test/sse"},
+    }}))
+    runner = CliRunner()
+    rejected = runner.invoke(main, ["sync", "--tool", "codex", "--from", "claude"], input="n\n")
+    assert rejected.exit_code == 0 and not profile.exists()
+    assert "MCP add: http, stdio" in rejected.output and "sse" in rejected.output
+    assert "fixture-value" not in rejected.output
+    accepted = runner.invoke(main, ["sync", "--tool", "codex", "--from", "claude"], input="y\n")
+    assert accepted.exit_code == 0 and "fixture-value" not in accepted.output
+    servers = tomllib.loads(profile.read_text())["mcp_servers"]
+    assert set(servers) == {"stdio", "http"}
+    assert servers["http"]["http_headers"] == {"X-Token": "fixture-value"}
+    codex.sync(CoworkerConfig())
+    assert tomllib.loads(profile.read_text())["mcp_servers"] == servers
+
+
+def test_long_claude_commands_reach_codex_and_sync_again(profile):
+    profile.touch()
+    source = Path.home() / ".claude" / "commands" / ("long-command-" * 8 + "end.md")
+    source.parent.mkdir(parents=True)
+    source.write_text("---\ndescription: |\n  First line.\n  Second line.\ntriggers: test\n---\nFirst body\n")
+    codex.sync(CoworkerConfig())
+    path, = (Path.home() / ".agents" / "skills").glob("*/SKILL.md")
+    front = yaml.safe_load(path.read_text().split("---")[1])
+    assert front == {"name": path.parent.name, "description": "First line.\nSecond line.\n"}
+    assert len(front["name"]) <= 64
+    source.write_text(source.read_text().replace("First body", "Second body"))
+    codex.sync(CoworkerConfig())
+    assert path.read_text().endswith("Second body\n")
+    path.write_text("Local edits\n")
+    codex.sync(CoworkerConfig())
+    assert path.read_text() == "Local edits\n"
+
+
+def test_parity_check_reports_both_directions_and_missing_skills(profile):
+    profile.write_text('[mcp_servers.codex-only]\ncommand = "fixture"\n')
+    (Path.home() / ".claude.json").write_text('{"mcpServers": {"claude-only": {"command": "fixture"}}}')
+    command = Path.home() / ".claude" / "commands" / "fixture.md"
+    command.parent.mkdir(parents=True)
+    command.write_text("Fixture command\n")
+    native_skill = Path.home() / ".agents/skills/codex-fixture/SKILL.md"
+    native_skill.parent.mkdir(parents=True)
+    native_skill.write_text("---\nname: codex-fixture\ndescription: Test skill\n---\n")
+    gaps = codex.parity_gaps(Path.home())
+    assert gaps is not None
+    assert "MCP missing in Codex: claude-only" in gaps[0]
+    assert "MCP missing in Claude Code: codex-only" in gaps[1]
+    assert "Claude skills missing in Codex: source-command-fixture" in gaps[2]
+    assert "Codex skills missing in Claude Code: codex-fixture" in gaps[3]
+
+
+def test_sync_installs_marketplace_dependencies_without_overriding_disabled_plugins(profile, monkeypatch):
+    profile.write_text('''
+[plugins."walter-worker@walter-worker"]
+enabled = true
+[plugins."the-super-lab@walter-worker"]
+enabled = false
+''')
+    called = []
+    monkeypatch.setattr(codex.shutil, "which", lambda _: "/fixture/codex")
+
+    def run(args, **kwargs):
+        assert kwargs["env"]["CODEX_HOME"] == str(profile.parent)
+        called.append(args[3])
+        return codex.subprocess.CompletedProcess(args, 0)
+
+    monkeypatch.setattr(codex.subprocess, "run", run)
+    actions = codex.sync_dependencies(Path.home())
+    assert "Codex plugin kept disabled: the-super-lab@walter-worker" in actions
+    assert called == ["mattpocock-skills@walter-worker", "blader-humanizer@walter-worker", "op7418-humanizer-zh@walter-worker"]
