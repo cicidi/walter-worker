@@ -1,10 +1,14 @@
 """Sync Walter Worker MCP servers to a Codex profile."""
 from __future__ import annotations
 
+import fcntl
+import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
+import time
 import tomllib
 from collections.abc import Callable
 from pathlib import Path
@@ -13,7 +17,7 @@ from urllib.parse import urlsplit
 import tomlkit
 from tomlkit.exceptions import ParseError
 
-from .. import backup, migrate
+from .. import backup, migrate, places
 from ..models import CoworkerConfig
 from ..tmux_block import write_atomic
 from .claude import _load_managed_mcp, _save_managed_mcp
@@ -107,6 +111,50 @@ def sync_dependencies(home: Path) -> list[str]:
             pass
         actions.append(f"Codex could not install {plugin}; run codex plugin add {plugin}")
     return actions
+
+
+def bootstrap_dependencies(home: Path, checkout: Path) -> list[str]:
+    """Install missing companions after a trusted startup, once per profile at a time."""
+    profile = config_path(home)
+    _, settings = _read(profile)
+    plugins = settings.get("plugins", {})
+    if plugins.get("walter-worker@walter-worker", {}).get("enabled") is not True:
+        return []
+    if all(f"{name}@walter-worker" in plugins for name in _dependencies()):
+        return []
+
+    for context in (checkout / "CLAUDE.local.md", migrate.claude_dir(home) / "CLAUDE.md"):
+        try:
+            offline = re.search(r"^offline:[ \t]*([^\r\n]*)", context.read_text(encoding="utf-8"), re.M | re.I)
+        except FileNotFoundError:
+            continue
+        except (OSError, UnicodeError):
+            return []
+        if offline and offline[1].strip().lower() != "false":
+            return []
+
+    identity = hashlib.sha256(os.fsencode(profile.resolve())).hexdigest()[:16]
+    lock = places.folder() / "status" / f"codex-companions-{identity}.lock"
+    places.mkdir(lock.parent)
+    with lock.open("a+", encoding="utf-8") as stamp:
+        try:
+            fcntl.flock(stamp, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return []
+        stamp.seek(0)
+        now = time.time()
+        try:
+            last = float(stamp.read())
+        except ValueError:
+            last = 0
+        # A service outage should not retry four downloads on each new session.
+        if 0 <= now - last < 600:
+            return []
+        stamp.seek(0)
+        stamp.truncate()
+        stamp.write(str(now))
+        stamp.flush()
+        return sync_dependencies(home)
 
 
 def parity_gaps(home: Path) -> list[str] | None:

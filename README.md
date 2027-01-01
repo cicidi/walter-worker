@@ -81,7 +81,7 @@ Two options, set with `/plugin configure walter-worker@walter-worker` in a sessi
 |---|---|
 | 1. Install | `codex plugin marketplace add cicidi/walter-worker` then `codex plugin add walter-worker@walter-worker` |
 | 2. Trust its hooks | Start `codex`, type `/hooks` and allow those of walter-worker. Until then none of them runs |
-| 3. Companion skills | After starting the plugin and trusting its hooks, run `ww sync --tool codex --install-dependencies` to install Walter Worker’s companion plugins from its Codex marketplace |
+| 3. Companion skills | After hook approval, a fresh session installs missing companion plugins from Walter Worker’s Codex marketplace in the background. To retry explicitly, run `ww sync --tool codex --install-dependencies` |
 | 4. Options | Codex has no plugin options. For a tracker on GitHub: `ww config set tracker.type github` and `ww config set tracker.project owner/repo`. For a cloud model: `ww config set llm.fallback deepseek` or `gemini` |
 | Update | `codex plugin marketplace upgrade walter-worker`, then a new session |
 | Uninstall | `codex plugin remove walter-worker@walter-worker` |

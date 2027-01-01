@@ -127,3 +127,26 @@ enabled = false
     actions = codex.sync_dependencies(Path.home())
     assert "Codex plugin kept disabled: the-super-lab@walter-worker" in actions
     assert called == ["mattpocock-skills@walter-worker", "blader-humanizer@walter-worker", "op7418-humanizer-zh@walter-worker"]
+
+
+def test_codex_bootstrap_runs_once_per_recent_startup(profile, tmp_path, monkeypatch):
+    profile.write_text('[plugins."walter-worker@walter-worker"]\nenabled = true\n')
+    offline = tmp_path / "CLAUDE.local.md"
+    attempts = []
+    monkeypatch.setattr(codex, "sync_dependencies", lambda home: attempts.append(home) or ["installed fixture"])
+    offline.write_text("offline: true\n")
+    assert codex.bootstrap_dependencies(Path.home(), tmp_path) == []
+    assert attempts == []
+    offline.write_text("offline: false\n")
+    assert codex.bootstrap_dependencies(Path.home(), tmp_path) == ["installed fixture"]
+    assert codex.bootstrap_dependencies(Path.home(), tmp_path) == []
+    assert attempts == [Path.home()]
+
+
+def test_codex_bootstrap_keeps_disabled_companions(profile, tmp_path, monkeypatch):
+    entries = {"walter-worker": True, **dict.fromkeys(codex._dependencies(), False)}
+    profile.write_text("".join(
+        f'[plugins."{name}@walter-worker"]\nenabled = {str(enabled).lower()}\n' for name, enabled in entries.items()
+    ))
+    monkeypatch.setattr(codex, "sync_dependencies", lambda _home: pytest.fail("Companions were already configured"))
+    assert codex.bootstrap_dependencies(Path.home(), tmp_path) == []
