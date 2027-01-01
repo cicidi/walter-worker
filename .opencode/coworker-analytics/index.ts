@@ -4,11 +4,13 @@ import { dirname, isAbsolute, join, resolve } from "path"
 import { hook, isOn } from "./hook-scripts"
 import { loaded, stillHere } from "./mark"
 import { coworkerBin, summarise } from "./session-end"
+import { importTurn, importWhatIsOwed } from "./after-turn"
 
 // The only file that knows OpenCode's names (walter-worker DSGN-N). Tried with OpenCode 1.19.5.
 //
 // What was said and done is not written here: `ww analytics` reads it from
-// OpenCode's own opencode.db (analytics-listener QUES-S).
+// OpenCode's own opencode.db (analytics-listener QUES-S). A turn that ended starts that reading
+// (after-turn.ts), as the Stop hook does for Claude Code.
 
 // A tool call under the names of Claude Code, which the hook scripts know; null when they have nothing to say to it.
 // Paths are made absolute here, as OpenCode does it: a ~ is a name like any other, and the scripts would expand it.
@@ -154,6 +156,7 @@ export default {
           }
           if (event.type === "session.idle" && !subagents.has(event.properties.sessionID)) {
             toSummarise.add(event.properties.sessionID)
+            importTurn(event.properties.sessionID)
           }
           if (event.type === "session.error" && event.properties.error?.name === "MessageAbortedError") {
             const id = event.properties.sessionID ?? ""
@@ -165,6 +168,7 @@ export default {
       },
 
       async dispose() {
+        importWhatIsOwed()
         for (const id of toSummarise) {
           try {
             summarise(id, input.directory)
