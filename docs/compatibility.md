@@ -83,6 +83,7 @@ journalctl --user -u walter-worker-compatibility-audit.service -n 30
 | 2027-01-01 | OpenCode | 每轮结束必须入库：插件在 `session.idle` 启动 `ww analytics import-session`，`ww check` 的 `opencode data` 要过；接上之前只有手工 `ww analytics once` 才入库，dashboard 当天计数为 0 | `ww check`；`ww status` 的 Sessions | #336 |
 | 2027-01-01 | OpenCode | hook 脚本退出非 0 时输出必须丢弃；包装脚本的清理命令会盖掉退出码，close 回调也不看退出码 | 合成 hook：输出合法 JSON 再 `exit 1` | #344 |
 | 2027-01-01 | the-super-lab | `bug` skill 的自愈 hook 检查只按脚本名 grep，会把无关字段里的同名文本误报为“已注册”；要按事件与有效命令行核对 | `skills/bug/SKILL.md` | [the-super-lab#154](https://github.com/cicidi/the-super-lab/issues/154) |
+| 2027-01-01 | OpenCode / Cursor | `setup/opencode-cursor.sh` 的 skill 链接刷新把“处理过目标目录”当成功：候选全因存在非托管目录而跳过时仍报告已链接；要按实际新建的链接数区分成功、全跳过、无候选 | 合成目录：目标放同名普通目录再跑刷新 | #351 |
 | 2027-01-01 | 四端 | 宿主升级后立即重跑该端验收：测试里写死宿主旧行为的断言会过期（#331 改了 Live 轮询，`test_dashboard_v2` 仍在断言旧行） | `pytest tests/python/test_dashboard_v2.py` | #331、#335 |
 | 2027-01-01 | Cursor | 本机只有 Cursor 编辑器（`cursor 3.36.19`），没有 Cursor Agent CLI（`agent`、`cursor-agent` 都不在 PATH）；编辑器版本不能当作 CLI 验收证据 | `command -v agent cursor-agent` | 2027-01-01 安装检查 |
 | 2027-01-01 | 四端 | 版本对齐：`ww` 的构建、Claude 插件缓存、`~/.ww/src/walter-worker`（OpenCode 插件与 hooks 的来源）是三处，升级后互相对不上；`ww check` 的 `opencode plugin` 行会点名版本不一致 | `ww check`；`ww --help` 看构建 | 2027-01-01 安装检查 |
