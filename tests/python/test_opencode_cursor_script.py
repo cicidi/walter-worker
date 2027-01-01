@@ -534,6 +534,49 @@ def test_no_opencode_no_cursor_links_nothing(env):
     assert "opencode" not in yaml_of(e)
 
 
+def test_refresh_reports_no_new_links_when_every_skill_is_left_alone(env):
+    e = env
+    assert run(e, "install", "--cloud-llm", "off").returncode == 0
+    names = sorted(links(e.oc_skills))
+    assert names
+    for name in names:
+        (e.oc_skills / name).unlink()
+        write(e.oc_skills / name / "mine.txt", "mine\n")
+    r = run(e, "update")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "Skills linked into" not in r.stdout
+    assert "No new skill links" in r.stdout
+    assert f"0 new links, {len(names)} left alone" in r.stdout
+    assert links(e.oc_skills) == {}
+    assert all((e.oc_skills / name / "mine.txt").read_text() == "mine\n" for name in names)
+
+
+def test_refresh_reports_linked_and_left_alone_counts_together(env):
+    e = env
+    write(e.oc_skills / "alpha" / "mine.txt", "mine\n")
+    r = run(e, "install", "--cloud-llm", "off")
+    assert r.returncode == 0, r.stdout + r.stderr
+    made = links(e.oc_skills)
+    assert "alpha" not in made and (e.oc_skills / "alpha" / "mine.txt").read_text() == "mine\n"
+    assert "Skills linked into:" in r.stdout
+    assert f"({len(made)} linked, 1 left alone)" in r.stdout
+    assert str(e.oc_skills / "alpha") in r.stdout
+
+
+def test_refresh_reports_zero_links_when_no_skill_is_found(env):
+    e = env
+    for root in (e.ww / "skills", e.tsl / "skills", e.tsl / "import-skills", e.tsl / "personal-skills"):
+        shutil.rmtree(root, ignore_errors=True)
+    commit_and_push(e.ww, "no skills")
+    commit_and_push(e.tsl, "no skills")
+    r = run(e, "install", "--cloud-llm", "off")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "Skills linked into" not in r.stdout
+    assert "No new skill links" in r.stdout
+    assert "0 new links, no candidate skills" in r.stdout
+    assert links(e.oc_skills) == {}
+
+
 @pytest.mark.parametrize("args", [["install", "--cloud-llm", "openai"], ["frobnicate"], []])
 def test_bad_arguments_exit_2(env, args):
     r = run(env, *args)

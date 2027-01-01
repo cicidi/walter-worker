@@ -198,14 +198,17 @@ link_tree() {
       else
         SKIPPED="$SKIPPED
   $target"
+        LINKS_SKIPPED=$((LINKS_SKIPPED + 1))
         continue
       fi
     elif [ -e "$target" ]; then
       SKIPPED="$SKIPPED
   $target"
+      LINKS_SKIPPED=$((LINKS_SKIPPED + 1))
       continue
     fi
     ln -s "$dir" "$target"
+    LINKS_MADE=$((LINKS_MADE + 1))
   done
 }
 
@@ -243,21 +246,38 @@ personal_profile() {
 
 refresh_links() {
   linked=""
+  no_links=""
+  found=0
   for tool in opencode cursor; do
     if [ "$tool" = opencode ]; then has_opencode || continue; dest=$OPENCODE_SKILLS
     else has_cursor || continue; dest=$CURSOR_SKILLS; fi
+    found=1
+    LINKS_MADE=0
+    LINKS_SKIPPED=0
     mkdir -p "$dest" || die "cannot create $dest."
     unlink_ours "$dest"
     link_tree "$WW/skills" "$dest"
     link_tree "$TSL/skills" "$dest"
     link_tree "$TSL/import-skills" "$dest"
     [ "$PERSONAL" = 1 ] && link_tree "$TSL/personal-skills" "$dest"
-    linked="$linked $dest"
+    if [ "$LINKS_MADE" -gt 0 ]; then
+      detail="$LINKS_MADE linked"
+      if [ "$LINKS_SKIPPED" -gt 0 ]; then detail="$detail, $LINKS_SKIPPED left alone"; fi
+      linked="$linked
+  $dest ($detail)"
+    elif [ "$LINKS_SKIPPED" -gt 0 ]; then
+      no_links="$no_links
+  $dest (0 new links, $LINKS_SKIPPED left alone)"
+    else
+      no_links="$no_links
+  $dest (0 new links, no candidate skills)"
+    fi
   done
-  if [ -z "$linked" ]; then
+  if [ "$found" = 0 ]; then
     log "Neither opencode nor cursor was found (no opencode command, no ~/.config/opencode, no ~/.cursor); no skills linked."
   else
-    log "Skills linked into:$linked"
+    if [ -n "$linked" ]; then log "Skills linked into:$linked"; fi
+    if [ -n "$no_links" ]; then log "No new skill links:$no_links"; fi
   fi
   if [ -n "$SKIPPED" ]; then
     log "Left alone, because something that is not this script's link is already there (an older install may have copied it; remove it to get the link):$SKIPPED"
