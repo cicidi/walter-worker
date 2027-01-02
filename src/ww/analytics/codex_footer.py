@@ -187,12 +187,15 @@ def layout(rows, quotas, details, width):
     """Keep workspace, usage, repository and session fields on four fixed lines."""
     workspace, usage, repo, session = (list(row) for row in rows)
     if draw.seen("  ".join(filter(None, workspace))) > width:
-        workspace[2] = workspace[2].replace("unsupported in Codex", "n/a")
+        workspace[3] = workspace[3].replace("unsupported in Codex", "n/a")
     if draw.seen(workspace[0]) > width // 3 and draw.seen("  ".join(filter(None, workspace))) > width:
         path = _STYLE.sub("", workspace[0]).partition(": ")[2]
         short = Path(path).name or path
         limit = max(10, width // 3 - 17)
-        short = short[-limit:]
+        if workspace[2]:
+            reserved = draw.seen("  ".join((workspace[1], workspace[2], "📁 project path: …")))
+            limit = max(0, min(limit, width - reserved))
+        short = short[-limit:] if limit else ""
         while draw.seen(short) > limit:
             short = short[1:]
         workspace[0] = draw.item("📁 project path", draw.paint("…" + short, "teal", True), "green")
@@ -214,7 +217,7 @@ def layout(rows, quotas, details, width):
 
     usage.extend(quotas + details)
     return [
-        fit_row(workspace, range(len(workspace)), width),
+        fit_row(workspace, (2, 0, 1, *range(3, len(workspace))), width),
         fit_row(usage, (0, 2, 3, 1, *range(4, len(usage))), width),
         fit_row(repo, (0, 2, 5, 1, 3, 8, 4, 6, 7), width),
         fit_row(session, (1, 0, 2, 3), width),

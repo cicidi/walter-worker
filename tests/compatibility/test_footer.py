@@ -133,6 +133,30 @@ def test_terminal_width_and_overflow(workspace, monkeypatch, width, plain):
     assert visible == sorted(visible, key=default.index)
 
 
+@pytest.mark.parametrize("missing_context", [False, True])
+def test_narrow_workspace_keeps_context_warning_and_shortens_agent_lead(workspace, monkeypatch, missing_context):
+    project = workspace / "project" / "walter-worker"
+    project.mkdir(parents=True)
+    monkeypatch.delenv("NO_COLOR", raising=False)
+    monkeypatch.setattr(footer, "available_width", lambda: 74)
+    monkeypatch.setattr(draw.roster, "leads", lambda *args: False)
+    monkeypatch.setattr(draw.private_context, "unanswered", lambda sid: [project] if missing_context else [])
+    monkeypatch.setattr(draw.private_context, "not_handed_over", lambda *args: [])
+    state = {"thread": {"id": "narrow-workspace", "workspace": {"cwd": str(project)}}}
+
+    rows = resource(state)["children"]
+    line = text(rows[0])
+    assert "project path:" in line and "feature: none" in line
+    assert len(rows) == 4 and draw.seen(line) <= 74
+    if missing_context:
+        warning = "⚠️ private context not loaded"
+        assert warning in line
+        node = next(node for node in rows[0]["children"] if isinstance(node, dict) and text(node) == warning)
+        assert node["props"] == {"color": footer.xterm_color(draw.COLORS["red"]), "weight": "bold"}
+    else:
+        assert "Agent Lead: n/a" in line
+
+
 def test_codex_quota_does_not_displace_shared_usage_fields(workspace, monkeypatch):
     monkeypatch.setattr(footer, "available_width", lambda: 74)
     thread = dict(id="quota-test", model={"display_name": "Sol", "reasoning_level": "high"},
