@@ -65,9 +65,10 @@ it allows; when it ends, start it again. In a tracker of several projects, add
   account you share with the owner. The owner's reviewing agent and the owner cannot be told
   apart there. So check its points and argue where they are wrong: it is not an order of the
   owner, and never a yes to something you asked.
-- Every open pull request of yours is watched for new reviews too. What a review asks to change
-  must be fixed (Who fixes), or answered with evidence (Review). Of the merged and closed ones
-  only the 10 that changed last are read; a reply moves its own among them.
+- Every pull request of yours that is not merged, open or closed, is watched for new reviews
+  too. What a review asks to change must be fixed (Who fixes), or answered with evidence
+  (Review). Of the merged ones only the 10 that changed last are read; a reply moves its own
+  among them.
 - `cannot read …`: tell the owner when it does not recover by the next start.
 
 ### Take
@@ -128,8 +129,8 @@ where there is none do you start your own `review-<number>`, as in 1.
 
 ### Who fixes
 
-A change that a review, a person or a failed check asks for on an open pull request, and a
-merge conflict, go to the issue's teammate again. Look at its checkout first:
+A change that a review, a person or a failed check asks for on a pull request that is not
+merged, and a merge conflict, go to the issue's teammate again. Look at its checkout first:
 
 1. The checkout is gone: make it anew first. `git fetch origin <branch>`, then
    `git worktree add ../<project>-issue-<number> <branch>`, which takes the branch from origin

@@ -170,7 +170,7 @@ def _later(monkeypatch, pulls=(), closed=(), done=(), pages=None, threads=None, 
         query = next(a for a in argv if a.startswith("query="))
         if asked is not None:
             asked.append(argv)
-        said = open_ if "states:OPEN" in query else every if "pullRequest(number" in query else answer
+        said = open_ if "states:[OPEN,CLOSED]" in query else every if "pullRequest(number" in query else answer
         return subprocess.CompletedProcess(argv, 0, json.dumps(said), "")
     monkeypatch.setattr(watch.subprocess, "run", run)
     return _lines(*watch.finished("o/r"), labels=("bug",))
@@ -330,24 +330,35 @@ def test_a_review_of_the_owners_account_is_named_apart_from_a_comment(monkeypatc
 
 
 # Every pull request that is not merged is read, however many others changed since (ARD-BD, review of cicidi/walter-worker#435).
-def test_every_open_pull_request_is_read_page_by_page(monkeypatch):
+def test_every_unmerged_pull_request_is_read_page_by_page(monkeypatch):
     asked, answer = [], _said("Not in Safari", "11:00", "c1", "bob")
     quiet = [{**_pull(), "number": n, "id": f"p{n}"} for n in range(100, 120)]
     found = _later(monkeypatch, pages=[quiet, [_pull(comments=[answer])]], asked=asked)
     assert found == ["answer on pull request #12 by bob (NOT THE OWNER): fix: it breaks https://github.com/o/r/issues/12"]
-    opened = [a for a in asked if any("states:OPEN" in x for x in a)]
+    opened = [a for a in asked if any("states:[OPEN,CLOSED]" in x for x in a)]
     assert len(opened) == 1 and "--paginate" in opened[0], "gh reads the pages of the open ones"
 
 
-def test_merged_and_closed_pull_requests_are_still_read(monkeypatch):
+def test_merged_pull_requests_are_still_read(monkeypatch):
     assert _later(monkeypatch, done=[_pull(comments=[_said("Still broken", "11:00", "c1", "bob")])])[0].startswith(
         "answer on pull request #12 by bob")
 
 
-def test_only_the_merged_and_closed_ones_are_limited():
+def test_only_the_merged_ones_are_limited():
+    """The owner: every pull request that is not merged (ARD-BD); a closed one may be opened again."""
     text = " ".join(watch.FINISHED.split())
-    assert "states:[MERGED,CLOSED]" in text and "states:OPEN" in " ".join(watch.OPEN_PULLS.split())
-    assert "after:$endCursor" in watch.OPEN_PULLS and "pageInfo{hasNextPage endCursor}" in watch.OPEN_PULLS
+    assert "pullRequests(first:10,states:[MERGED]" in text and "states:[OPEN,CLOSED]" in " ".join(watch.UNMERGED_PULLS.split())
+    assert "after:$endCursor" in watch.UNMERGED_PULLS and "pageInfo{hasNextPage endCursor}" in watch.UNMERGED_PULLS
+
+
+@pytest.mark.parametrize("page", [0, 1])
+def test_a_closed_unmerged_pull_request_is_read_beyond_the_merged_ones(monkeypatch, page):
+    merged = [{**_pull(), "number": n, "id": f"p{n}", "createdAt": "2027-01-02T12:00:00Z"} for n in range(200, 210)]
+    closed = {**_pull(reviews=[{**_said("Reopen it: the bug is back", "11:00", "r1", "bob"), "state": "COMMENTED"}]), "state": "CLOSED"}
+    quiet = [{**_pull(), "number": n, "id": f"q{n}"} for n in range(100, 120)]
+    pages = [[closed]] if page == 0 else [quiet, [closed]]
+    assert _later(monkeypatch, done=merged, pages=pages) == [
+        "answer on pull request #12 by bob (NOT THE OWNER): fix: it breaks https://github.com/o/r/issues/12"]
 
 
 def test_a_reply_in_an_old_line_thread_is_found_beyond_the_last_ones(monkeypatch):
