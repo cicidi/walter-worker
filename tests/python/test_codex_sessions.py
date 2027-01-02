@@ -249,6 +249,19 @@ def test_an_older_file_and_one_that_was_opened_and_left(home, conn):
     assert rows(conn, "SELECT type, content FROM messages ORDER BY seq") == [("user", "from before"), ("assistant", "yes")]
 
 
+@pytest.mark.parametrize("value,expected", [("", "demo"), ("  ", "demo"), ("\tshop", "shop")])
+def test_codex_hook_only_feature_stays_on_the_heading_line(home, conn, tmp_path, value, expected):
+    (tmp_path / "CLAUDE.local.md").write_text(f"## Active Feature:{value}\n## Notes\n")
+    hooks = tmp_path / "hooks" / SID
+    hooks.mkdir(parents=True)
+    (hooks / "session.yaml").write_text(
+        f'session_id: "{SID}"\nide: "codex"\ncwd: "{tmp_path}"\nbranch: "feat/demo"\n'
+    )
+    (hooks / "messages.jsonl").write_text('{"content": "go"}\n')
+    auto_import.run_once(force=True)
+    assert rows(conn, "SELECT ide, feature FROM sessions") == [("codex", expected)]
+
+
 def test_the_hook_and_the_general_import_know_codex(home, conn, tmp_path):
     one = Rollout(home)
     one.said("go")
