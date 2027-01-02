@@ -177,7 +177,7 @@ try:
 except ValueError:
     payload = {}
 cwd = payload.get("cwd") or os.getcwd()
-r = subprocess.run(["git", "-C", cwd, "rev-parse", "--show-toplevel"],
+r = subprocess.run(["git", "-c", "safe.bareRepository=explicit", "-C", cwd, "rev-parse", "--show-toplevel"],
                    capture_output=True, text=True)
 in_repo = r.returncode == 0 and bool(r.stdout.strip())
 project = r.stdout.strip() if in_repo else cwd

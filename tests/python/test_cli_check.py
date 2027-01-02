@@ -444,6 +444,44 @@ def test_tmux_fails_when_it_is_missing_or_too_old(tmp_path, monkeypatch, version
     assert not ok and said in detail and "ww setup" in detail
 
 
+def _fake_git(tmp_path, monkeypatch, said):
+    """A git on an otherwise empty PATH that says `said` to `git --version`."""
+    folder = tmp_path / "fake-bin"
+    folder.mkdir(exist_ok=True)
+    if said is not None:
+        _write(folder / "git", f"#!/bin/sh\necho '{said}'\n").chmod(0o755)
+    monkeypatch.setenv("PATH", str(folder))
+
+
+@pytest.mark.parametrize("said, version", [
+    ("git version 2.38.0", "2.38.0"),
+    ("git version 2.39.5 (Apple Git-154)", "2.39.5"),
+    ("git version 2.45.1.windows.1", "2.45.1"),
+    ("git version 3.0.0", "3.0.0"),
+])
+def test_git_passes_from_2_38_on(tmp_path, monkeypatch, said, version):
+    _fake_git(tmp_path, monkeypatch, said)
+    ok, detail = cc.check_git(tmp_path)
+    assert ok and version in detail
+
+
+@pytest.mark.parametrize("said", ["git version 2.37.3", "git version 1.9.1"])
+def test_git_fails_when_older_than_2_38(tmp_path, monkeypatch, said):
+    """An older git does not know safe.bareRepository and uses a bare repository found in a cloned folder."""
+    _fake_git(tmp_path, monkeypatch, said)
+    ok, detail = cc.check_git(tmp_path)
+    assert not ok and "older than 2.38" in detail and "safe.bareRepository" in detail
+
+
+def test_git_is_skipped_without_a_git(tmp_path, monkeypatch):
+    _fake_git(tmp_path, monkeypatch, None)
+    assert cc.check_git(tmp_path) is None
+
+
+def test_git_is_one_of_the_quick_checks():
+    assert cc.QUICK["git"] is cc.check_git
+
+
 @pytest.mark.parametrize("name", setup_steps.PLUGINS)
 def test_tmux_fails_without_a_plugin_or_with_another_commit_of_it(tmp_path, monkeypatch, name):
     _set_up(tmp_path, monkeypatch)
@@ -524,6 +562,7 @@ def test_tmux_fails_when_an_old_session_is_in_no_save(tmux, monkeypatch):
 
 def test_check_writes_the_result_and_exits_1_on_a_failure(tmp_path, monkeypatch):
     monkeypatch.setattr(cc.Path, "home", lambda: tmp_path)
+    monkeypatch.setattr(cc, "git_version", lambda: None)  # the git of this machine is not what is tested here
     _write(tmp_path / ".claude.json", json.dumps({"mcpServers": {}}))
 
     result = CliRunner().invoke(main, ["check"])
@@ -744,6 +783,7 @@ def test_opencode_plugin_is_skipped_without_opencode_or_its_support(opencode, tm
 
 def test_a_skipped_check_is_named_and_nothing_checked_is_no_pass(tmp_path, monkeypatch):
     monkeypatch.setattr(cc.Path, "home", lambda: tmp_path)
+    monkeypatch.setattr(cc, "git_version", lambda: None)  # a machine without git: nothing applies
     result = CliRunner().invoke(main, ["check"])
     saved = json.loads((places.folder() / "status" / "harness-check.json").read_text())
     assert (result.exit_code, saved["ok"], saved["checks"]) == (0, None, [])
@@ -759,6 +799,7 @@ def test_a_skipped_check_is_named_and_nothing_checked_is_no_pass(tmp_path, monke
 def test_a_check_that_breaks_is_a_failed_check_and_the_others_still_run(tmp_path, monkeypatch):
     """A settings.json that may not be read ended the command with a Python error and no result."""
     monkeypatch.setattr(cc.Path, "home", lambda: tmp_path)
+    monkeypatch.setattr(cc, "git_version", lambda: None)  # the git of this machine is not what is tested here
     _write(tmp_path / ".claude.json", json.dumps({"projects": {}}))
     settings = tmp_path / ".claude" / "settings.json"
     _settings(tmp_path, [])
