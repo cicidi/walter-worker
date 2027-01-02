@@ -169,7 +169,9 @@ def _later(monkeypatch, pulls=(), closed=()):
 def test_a_reply_on_the_leads_pull_request_waits(monkeypatch, where):
     reply = _said("Not in Safari", "11:00")
     said = {where: [[reply]] if where == "threads" else [reply]}
-    assert _later(monkeypatch, [_pull(**said)]) == ["answer on pull request #12 by cicidi (owner): fix: it breaks https://github.com/o/r/issues/12"]
+    # A review or line remark of the owner's account may be the owner's reviewing agent: it cannot be told apart (ARD-BD).
+    what = "answer on pull request #12 by cicidi (owner)" if where == "comments" else "review on pull request #12 from the owner's account"
+    assert _later(monkeypatch, [_pull(**said)]) == [f"{what}: fix: it breaks https://github.com/o/r/issues/12"]
     done = _said(f"Mended\n{watch.mark(ME)}", "11:30", "c2")
     assert _later(monkeypatch, [_pull(**{**said, "comments": [*said.get("comments", []), done]})]) == [], "the lead answered"
 
@@ -304,3 +306,13 @@ def test_the_review_agent_is_named_as_such(monkeypatch):
         "answer on pull request #12 by ann (NOT THE OWNER): fix: it breaks https://github.com/o/r/issues/12"], "anybody can copy the mark"
     answered = _said(f"1. fixed in {'b' * 7}\n{watch.mark(ME)}", "11:30", "c2")
     assert _later(monkeypatch, [_pull(comments=[_said(body, "11:00", "v1"), answered])]) == [], "the lead answered"
+
+
+def test_a_review_of_the_owners_account_is_named_apart_from_a_comment(monkeypatch):
+    review = {**_said("1. The test passes without the fix.", "11:00", "r1"), "state": "COMMENTED"}
+    assert _later(monkeypatch, [_pull(reviews=[review])]) == [
+        "review on pull request #12 from the owner's account: fix: it breaks https://github.com/o/r/issues/12"]
+    asked = {**_said("", "11:00", "r2"), "state": "CHANGES_REQUESTED"}
+    assert _later(monkeypatch, [_pull(reviews=[asked])])[0].startswith("review on pull request #12 from the owner's account")
+    other = {**review, "author": {"login": "bob"}, "viewerDidAuthor": False}
+    assert _later(monkeypatch, [_pull(reviews=[other])])[0].startswith("answer on pull request #12 by bob (NOT THE OWNER)")

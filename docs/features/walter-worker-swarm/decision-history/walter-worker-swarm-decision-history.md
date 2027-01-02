@@ -79,7 +79,7 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 
 ### ARD-BD — A review before every merge, and the same session fixes
 
-**Status.** The owner, 2027-01-01, three rules given to the issue lead of the-super-lab. The details below were decided by that lead session, not by the owner.
+**Status.** The owner, 2027-01-01, three rules given to the issue lead of the-super-lab. The details below were decided by that lead session, not by the owner. Points 1, 3 and 4 were changed by it on the same day, after it found that the owner already runs an agent that reviews pull requests.
 
 **Depends on:** ARD-AH, ARD-AW
 
@@ -91,10 +91,10 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 
 The details:
 
-1. The reviewer is a fresh agent, `review-<number>`, neither the teammate nor the lead. It posts a comment whose first line is `review: approve <head sha>` or `review: changes <head sha>`, then numbered points, and ends with `<!-- ww-review:<folder> -->`.
-2. The lead answers point by point, `fixed in <sha>` or `disagree:` with evidence; no disagreement without evidence. After each push the reviewer gives a new verdict. A point that still stands after two rounds goes to the owner, whose word counts.
-3. The merge command, in both PR modes, merges only when the latest such verdict approves the pull request's head commit. Change requests from a person or a bot are handled the same way.
-4. `ww lead watch` also names a change request without words, a bot's review or line remark, and the review agent's verdict, which it names as such.
+1. When the owner has an agent that reviews the repository's pull requests, its review is the one needed and the lead starts no second reviewer. The lead knows of it when the owner says so, or when earlier pull requests carry such reviews. walter-worker names no such agent of the owner: it is a general tool. Only where there is none is the reviewer a fresh agent, `review-<number>`, neither the teammate nor the lead. It posts a comment whose first line is `review: approve <head sha>` or `review: changes <head sha>`, then numbered points, and ends with `<!-- ww-review:<folder> -->`.
+2. The lead answers point by point, `fixed in <sha>` or `disagree:` with evidence; no disagreement without evidence. It resolves a line thread only when its point is fixed or withdrawn. After each push the reviewer gives a new verdict. A point that still stands after two rounds goes to the owner, whose word counts.
+3. The owner's reviewer may merge by itself; the lead then does not merge, a pull request found merged counts as merged, and the lead cleans up. When it does not merge, the lead asks the owner. The lead merges only where it started the reviewer, with the merge command, which in both PR modes merges only when the latest `ww-review` verdict approves the head commit. Change requests from a person or a bot are handled the same way.
+4. `ww lead watch` also names a change request without words, a bot's review or line remark, and the review agent's verdict. A review of the owner's account without a mark is named `review … from the owner's account`, apart from a plain comment: it cannot be told from the owner, so the lead checks its points and argues where they are wrong, and never takes it for an order or a yes of the owner.
 5. Who fixes: the running teammate by a message; else its ended session, resumed with `ww lead reopen --run` in the teammates' tmux session; else a new teammate `issue-<n>-2` in the same checkout; else a new checkout from the branch on origin, with the spec documents in the brief.
 
 **Rejected:** a merge after the lead's own look at the diff (the owner, rule 1); a new teammate for every fix after the first one ended, as ARD-AW had it (the owner, rule 3).

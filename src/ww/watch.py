@@ -165,6 +165,9 @@ def waiting(found: list[dict], name: str, labels: tuple[str, ...] = ()) -> dict[
         after = [c for c in comments[own[-1] + 1:] if not _by_session(c) and (c.get("review") or not _by_bot(c))] if own else []
         if after and _by_reviewer(after[-1]):
             key, what = after[-1]["id"], f"review on {kind}#{issue['number']} by the review agent"
+        elif after and after[-1].get("review") and after[-1]["viewerDidAuthor"]:
+            # The owner's own reviewing agent writes so too, without a mark: the line cannot say which one it was (ARD-BD).
+            key, what = after[-1]["id"], f"review on {kind}#{issue['number']} from the owner's account"
         elif after:
             key, what = after[-1]["id"], f"answer on {kind}#{issue['number']} by {_by(after[-1])}"
         elif not kind and not claims(issue) and _offered(issue, own):
@@ -193,7 +196,7 @@ def watch_cmd(repo, labels, every, once):
 
     An issue waits when no claim of the last 24 hours holds on it, or when a person commented after the lead's
     last comment, also after it was closed and on a pull request the lead signed. On such a pull request a change request,
-    a bot's review or line remark, and the review agent's verdict wait too. It runs until it is stopped; what still waits is printed again at the next start.
+    a bot's review or line remark, and the review agent's verdict wait too; a review of the owner's account is named apart. It runs until it is stopped; what still waits is printed again at the next start.
     The first line is the mode of /pr-mode, and so is one more when the mode changes.
     """
     from pathlib import Path
