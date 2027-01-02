@@ -246,7 +246,8 @@ def hidden_by(folder) -> tuple[Path | None, list[str]]:
 # looks like a git folder is not used (safe.bareRepository), and git fetches nothing it misses (GIT_NO_LAZY_FETCH): a
 # promisor remote of such a folder ran a command in the review of c9656583.
 SAFE = ("--no-optional-locks", "-c", "core.fsmonitor=false", "-c", f"core.hooksPath={os.devnull}", "-c", "safe.bareRepository=explicit",
-        "-c", "protocol.allow=never")
+        # protocol.allow only sets the default: a repository's own protocol.<name>.allow would come before it
+        "-c", "protocol.allow=never", "-c", "protocol.ext.allow=never", "-c", "protocol.file.allow=never")
 
 
 def safe_env() -> dict:
@@ -291,7 +292,7 @@ def is_ours(path) -> bool | None:
     path = Path(path)
     if path.is_symlink():
         real = Path(os.path.realpath(path))
-        if real.name not in PRIVATE_NAMES or _in_ignored_folder(real):
+        if real.name not in PRIVATE_NAMES or in_ignored_folder(real):
             return False
     try:
         if os.stat(path).st_uid != os.getuid():
@@ -301,14 +302,35 @@ def is_ours(path) -> bool | None:
     said = tracked(path)
     if said is None or said:
         return None if said is None else False
-    return not _in_ignored_folder(path)
+    return not in_ignored_folder(path)
 
 
-def _in_ignored_folder(path: Path) -> bool:
-    if not in_git(path.parent):
+#: A folder name that no folder has, to tell a rule for everything from one for a folder.
+_NO_FOLDER = "ww-no-such-folder-4f1c"
+
+
+def in_ignored_folder(path) -> bool:
+    """Whether the file lies in a folder below the top of its repository that git ignores by a rule for that folder, as
+    `node_modules/` or `vendor/`: a package brought it there. The top never counts. Nor does a folder that a rule for
+    everything ignores, as `*` in the .gitignore of a home folder that holds dotfiles: there a folder that is not there is
+    ignored too, and the rule says nothing about whose the file is."""
+    folder = Path(os.path.realpath(Path(path).parent))
+    if not in_git(folder):
         return False
-    said = _git(path.parent, "check-ignore", "-q", "--no-index", "--", "./")
-    return bool(said) and said.returncode == 0
+    said = _git(folder, "rev-parse", "--show-toplevel")
+    if not said or said.returncode or not said.stdout.strip():
+        return False
+    top = Path(os.path.realpath(said.stdout.strip()))
+    if folder == top or top not in folder.parents:
+        return False
+    levels = [folder, *[up for up in folder.parents if top in up.parents]][::-1]  # from the top down
+    folders = [f"{level.relative_to(top)}/" for level in levels]
+    probes = [f"{(level.parent / _NO_FOLDER).relative_to(top)}/" for level in levels]
+    said = _git(top, "check-ignore", "--no-index", "--", *folders, *probes)
+    if not said or said.returncode not in (0, 1):
+        return False
+    ignored = set(said.stdout.splitlines())
+    return next((probe not in ignored for level, probe in zip(folders, probes) if level in ignored), False)  # the highest one decides
 
 
 # ── writing ─────────────────────────────────────────────────────────────────

@@ -141,6 +141,14 @@ def _follow(like):
 
 def text_of(part, folder, agent="", limit=LIMIT):
     """What the agent is told of one part, or "" when there is nothing to tell. It is the same each time."""
+    packed = [file for file, ours in _candidates(part, folder) if ours is False and (agent or file.name == project_files.PRIVATE)
+              and project_files.in_ignored_folder(file)]
+    if not packed:
+        return _text_of(part, folder, agent, limit)
+    return "\n\n".join(text for text in (_text_of(part, folder, agent, limit - 600), left_out(packed[:2])) if text)
+
+
+def _text_of(part, folder, agent, limit):
     found = _texts((files if agent else new_files)(part, folder))
     if not found:
         return ""
@@ -247,15 +255,26 @@ def below(payload):
         at = project_files.way_up(os.path.join(payload.get("cwd") or start, path))
         fresh = [file for up in at if (file := up / project_files.PRIVATE).is_file() and str(file) not in known]
         mark.write("".join(f"{file}\n" for file in fresh))  # also one from elsewhere, so that no program is started for it again
-    found, unsure = [], []
+    found, unsure, packed = [], [], []
     for file in fresh:
-        if str(file.parent).startswith(start.rstrip(os.sep) + os.sep) and (ours := project_files.is_ours(file)) is not False:
-            (found if ours else unsure).append(file)
+        if str(file.parent).startswith(start.rstrip(os.sep) + os.sep):
+            if (ours := project_files.is_ours(file)) is not False:
+                (found if ours else unsure).append(file)
+            elif project_files.in_ignored_folder(file):
+                packed.append(file)
     beside = project_files.with_imports([file.parent / name for file in found for name in project_files.HIDING if (file.parent / name).is_file()], start)
     found = _texts(not_loaded(found, beside))
     heads = [f"What the user wrote in {file}. {_follow('your own private file') if i == 0 else ''} It counts for the files in and below "
              f"{file.parent}." for i, (file, _) in enumerate(found)]
-    return "\n\n".join([*([_told(found, heads, LIMIT - 400, beside)] if found else []), *([no_answer(unsure[:2])] if unsure else [])])
+    return "\n\n".join([*([_told(found, heads, LIMIT - 400, beside)] if found else []), *([no_answer(unsure[:2])] if unsure else []),
+                        *([left_out(packed[:2])] if packed else [])])
+
+
+def left_out(found):
+    """The sentence about files that lie in a folder that git ignores, as a package's folder, and were not handed over."""
+    return (f"{', '.join(map(str, found))} lies in a folder that git ignores, as the folder of a package, so it was taken for the "
+            f"package's and not handed over. Tell the user; the rule: git -C {shlex.quote(os.path.dirname(str(found[0])))} "
+            "check-ignore -v --no-index ./")
 
 
 def no_answer(found):

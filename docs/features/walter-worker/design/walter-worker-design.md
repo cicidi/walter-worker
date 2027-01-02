@@ -201,6 +201,8 @@ The names are taken from the owner's words, "use `ww` for all" (ARD-P). `walter-
 | QUES-M | Does Codex run a `SubagentStart` hook, and does the helper get the text? | decided by a trial with Codex 0.180.0: yes, and the start hook runs again after the conversation was shortened ([DSGN-Q](walter-worker-design-project-files.md#dsgn-q)). From the plugin it was not tried; IMPL-X does | cicidi | no |
 | QUES-N | The lead changed three things in the words of #286. The change of a shared file is one commit on a local branch, not "commits nothing" (R10). The private files of the folders above are handed over, not only the checkout's own (R5). And "automatic" means one command, `ww upgrade`, which a line at the start of a session names. Does the owner agree? | decided (the owner, 2026-12-28): yes to all three 「可以」 ([ARD-AA, ARD-AB, ARD-AD](../decision-history/walter-worker-decision-history-02-project-files.md#ard-aa)) | cicidi | no |
 | QUES-O | A company project has an `AGENTS.md`. May the commit that adds the lines to `CLAUDE.md` also add one line there, that says to read `CLAUDE.md` too? | decided (the owner, 2026-12-28): there the user's own file is `AGENTS.md`, it says to read `CLAUDE.md` too, and both have to be read ([ARD-AJ](../decision-history/walter-worker-decision-history-02-project-files.md#ard-aj)). An `AGENTS.md` that the team has committed gets the line on the local branch: the lead's reading | cicidi | no |
+| QUES-Q | A folder that somebody unpacked or copied into the checkout, that git neither tracks nor ignores, can hold a private file. It is handed over as the user's own. Should it count as theirs? | open; until it is decided it counts as the user's, as before (review of `3a513dc8`, cicidi/walter-worker#286) | cicidi | no |
+| QUES-R | A `CLAUDE.local.md` that is a link to a file of another name, such as `~/notes.md`, is no longer handed to Codex and OpenCode: a link counts only when it leads to a file under a private name ([DSGN-S](walter-worker-design-project-files.md#dsgn-s)). Claude Code still reads it by itself. Should such a link count again? | open; until it is decided it does not count (review of `3a513dc8`, cicidi/walter-worker#286) | cicidi | no |
 
 ## Reversibility
 
@@ -289,3 +291,4 @@ Terms used across walter-worker's specifications. Sub-feature designs may add th
 | 0.27.0 | 2026-12-28 | QUES-K, QUES-L and QUES-M decided, QUES-N added; PRD-AR (cicidi/walter-worker#286) |
 | 0.27.1 | 2026-12-28 | QUES-O added (cicidi/walter-worker#286) |
 | 0.27.2 | 2026-12-28 | QUES-N and QUES-O decided; PRD-AS (cicidi/walter-worker#286) |
+| 0.27.3 | 2027-01-02 | QUES-Q and QUES-R added (cicidi/walter-worker#286) |

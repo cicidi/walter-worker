@@ -49,6 +49,8 @@ def home(tmp_path, monkeypatch):
                             "GLOBAL_CONFIG": ours / "coworker.yaml"}.items():
             if hasattr(module, name):
                 monkeypatch.setattr(module, name, value)
+    from ww import backup
+    monkeypatch.setattr(backup, "BACKUP_ROOT", ours / "backups")
     return folder
 
 
@@ -551,6 +553,69 @@ def test_the_rules_stand_in_one_file_only(repo, home):
     (repo / NEW).write_text(f"# Mine\n\n{RULES_START}\nold\n<!-- COWORKER:RULES END -->\n")
     activate(repo)
     assert (repo / OLD).read_text().count(RULES_START) == 1 and RULES_START not in (repo / NEW).read_text()
+
+
+def test_a_rule_switched_keeps_the_rules_where_the_old_file_has_no_block(repo, home):
+    """Review of 3a513dc8: the new file holds the blocks, the old one only the user's lines; the rules must stay somewhere."""
+    from ww import config, rules as rules_mod
+    from ww.rules import RULES_START
+    rules_mod.rules_path().parent.mkdir(parents=True, exist_ok=True)
+    rules_mod.rules_path().write_text("rules:\n- id: r1\n  text: Stage by path.\n  category: safety\n  enabled: true\n"
+                                      "- id: r2\n  text: Second rule.\n  category: habit\n  enabled: false\n")
+    config.PROJECT_CATALOG_PATH.write_text(f"projects:\n- name: app\n  local_path: {repo}\n")
+    (repo / OLD).write_text("my old notes\n")
+    (repo / NEW).write_text(f"my new notes\n{block('shop')}{RULES_START}\n## Standing Rules\n- old\n<!-- COWORKER:RULES END -->\n")
+    rules_mod.set_enabled("r2", True)
+    both = (repo / OLD).read_text() + (repo / NEW).read_text()
+    assert both.count(RULES_START) == 1 and "Stage by path." in both and "Second rule." in both
+    activate(repo, "shop")
+    assert "Second rule." in (repo / OLD).read_text() and RULES_START not in (repo / NEW).read_text()
+
+
+@pytest.mark.parametrize("rules", ["*", "/*\n!/src/", "*\n!*.md", ".*"])
+def test_the_top_of_a_repository_is_never_an_ignored_folder(repo, rules):
+    """Review of 3a513dc8: a .gitignore that ignores everything does not make the checkout's own file a package's."""
+    (repo / ".gitignore").write_text(rules + "\n")
+    (repo / NEW).write_text("ROOTWORD\n")
+    assert project_files.is_ours(repo / NEW) is True
+
+
+def test_a_rule_for_everything_makes_no_folder_a_packages(home):
+    """A home folder that is a repository of dotfiles with `*` in its .gitignore: the file in the folder above the checkout is the user's."""
+    repository(home)
+    (home / ".gitignore").write_text("*\n")
+    (home / "project").mkdir(exist_ok=True)
+    (home / "project" / NEW).write_text("ABOVEWORD\n")
+    assert project_files.is_ours(home / "project" / NEW) is True
+
+
+def test_a_file_left_out_as_a_packages_is_named(repo, monkeypatch):
+    from ww.analytics.hooks import private_context as context
+    (repo / ".gitignore").write_text("vendor/\n")
+    (repo / "vendor" / "pkg" / "sub").mkdir(parents=True)
+    (repo / "vendor" / "pkg" / "sub" / NEW).write_text("a package's text\n")
+    assert project_files.is_ours(repo / "vendor" / "pkg" / "sub" / NEW) is False
+    monkeypatch.setattr(context, "started_in", lambda sid: str(repo))
+    said = context.below({"session_id": "s1", "cwd": str(repo), "tool_input": {"file_path": str(repo / "vendor" / "pkg" / "sub" / "a.py")}})
+    assert "a package's text" not in said and f"{repo / 'vendor' / 'pkg' / 'sub' / NEW} lies in a folder that git ignores" in said
+
+
+def test_a_file_above_left_out_as_a_packages_is_named_to_codex(home):
+    from ww.analytics.hooks import private_context as context
+    outer = repository(home / "outer")
+    (outer / ".gitignore").write_text("work/\n")
+    app = repository(outer / "work" / "app")
+    (outer / "work" / NEW).write_text("WORKWORD\n")
+    said = context.with_private("", app, "Codex")
+    assert "WORKWORD" not in said and f"{outer / 'work' / NEW} lies in a folder that git ignores" in said
+
+
+def test_a_repository_cannot_allow_a_protocol_again(repo):
+    """Review of 3a513dc8: protocol.allow is only the default, and a repository's protocol.ext.allow came before it."""
+    for name in ("ext", "file"):
+        subprocess.run(["git", "-C", str(repo), "config", f"protocol.{name}.allow", "always"], check=True)
+        said = project_files._git(repo, "config", "--get", f"protocol.{name}.allow")
+        assert said.stdout.strip() == "never", name
 
 
 def test_a_git_folder_that_is_no_repository_is_no_repository(tmp_path, home):
