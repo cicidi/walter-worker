@@ -128,23 +128,26 @@ where there is none do you start your own `review-<number>`, as in 1.
 ### Who fixes
 
 A change that a review, a person or a failed check asks for on a pull request that is not
-merged, and a merge conflict, go to the issue's teammate again:
+merged, and a merge conflict, go to the issue's teammate again. Look at its checkout first:
 
-1. It still runs: send it a message with the points.
-2. It has ended: resume that very session in its checkout with
-   `ww lead reopen <session> --run`, `<session>` being the teammate's name, `issue-170`. It starts
-   the session in a new window of the teammates' tmux session, types into no pane, and prints
-   its name; send it a message by that name. Not tried yet: whether a session started so is in
-   the list of sessions that messages reach. When no answer comes, name the window to the owner
-   and go on with 3.
-3. It cannot be resumed, and the command says why: a new teammate `issue-<number>-2` in the
-   same checkout. Its brief: the issue, the pull request, every review point, the old session's
-   id and its handoff.
-4. The checkout is gone: `git fetch origin <branch>`, then
+1. The checkout is gone: make it anew first. `git fetch origin <branch>`, then
    `git worktree add ../<project>-issue-<number> <branch>`, which takes the branch from origin
    when there is none here; when there is one, run `git merge --ff-only origin/<branch>` in the
    new checkout. When the work belongs to a feature, run `ww feature activate <feature>` there,
-   as for a new checkout. Brief the new teammate as in 3, with the feature's spec documents too.
+   as for a new checkout. Then go on with 2 to 4, and tell whoever gets the work that the
+   checkout was made anew.
+2. The teammate still runs: send it a message with the points and the absolute path of the
+   checkout.
+3. It has ended: resume that very session with `ww lead reopen <session> --run`, `<session>`
+   being its teammate name, `issue-170`. It resumes in the folder it was started in, which is
+   your folder and not the checkout, so your message names the absolute path of the checkout.
+   The command starts the session in a new window of the teammates' tmux session, types into no
+   pane, and prints the teammate name; send the message to that name. Tried on 2027-01-02 with
+   Claude Code 2.1.349: the session is listed under its teammate name, a message to that name
+   arrived, and it answered, still knowing its work.
+4. It cannot be resumed, and the command says why: a new teammate `issue-<number>-2` in the
+   same checkout. Its brief: the issue, the pull request, every review point, the old session's
+   id, its handoff and the feature's spec documents.
 
 ### Pull request
 

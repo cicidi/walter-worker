@@ -226,7 +226,13 @@ def test_run_makes_the_teammates_tmux_session_and_prints_the_name(started):
     assert out.exit_code == 0, out.output
     assert calls == [["has-session", "-t", "=app-search-swarm"],
                      ["new-session", "-d", "-s", "app-search-swarm", "-c", CWD, f"claude --resume {SID}"]]
-    assert "'Ranking'" in out.stdout and "app-search-swarm" in out.stdout and SID in out.stdout
+    # Claude Code lists a teammate under its name in the team, not under its title (tried 2027-01-02).
+    assert "'impl-1'" in out.stdout and "Ranking" not in out.stdout and "app-search-swarm" in out.stdout and SID in out.stdout
+
+
+def test_run_prints_the_title_of_a_session_that_was_no_teammate(started):
+    out = started[0]("dotted", "--run")
+    assert out.exit_code == 0 and "'dotted'" in out.stdout
 
 
 def test_run_takes_a_new_window_in_a_tmux_session_that_is_there(started):

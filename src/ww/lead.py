@@ -257,10 +257,10 @@ def find_session(conn: sqlite3.Connection, wanted: str, here: str | Path = "") -
     With `here`, those of the checkout that folder is in come before the others (DSGN-O); a whole id comes first of all.
     """
     rows = conn.execute(
-        "SELECT id, name, cwd, ide FROM sessions WHERE id = ? OR LOWER(SUBSTR(id, 1, LENGTH(?))) = LOWER(?) OR name = ? OR agent_name = ? "
+        "SELECT id, name, cwd, ide, agent_name FROM sessions WHERE id = ? OR LOWER(SUBSTR(id, 1, LENGTH(?))) = LOWER(?) OR name = ? OR agent_name = ? "
         "ORDER BY COALESCE(NULLIF(closed_at, ''), created_at) DESC",
         (wanted,) * 5).fetchall() if wanted else []  # "" is the start of every id
-    found = [dict(zip(("id", "name", "cwd", "ide"), row)) for row in rows]
+    found = [dict(zip(("id", "name", "cwd", "ide", "agent_name"), row)) for row in rows]
     if here:
         found.sort(key=lambda s: (s["id"] != wanted, not s["cwd"] or _checkout(s["cwd"]) != _checkout(here)))
     return found

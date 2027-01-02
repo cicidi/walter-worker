@@ -106,7 +106,8 @@ def register_lead(main_group: click.Group) -> None:
         team = lead.team_session(root, lead.project_at(root, _catalog()))
         if why := lead.reopen_in({**found[0], "cwd": folder}, team):
             raise click.ClickException(f"{found[0]['id']} was not started: {why}")
-        name = found[0]["name"] or found[0]["id"]
+        # Claude Code lists a teammate under its name in the team, not under its title (tried 2027-01-02).
+        name = found[0]["agent_name"] or found[0]["name"] or found[0]["id"]
         click.echo(f"{name!r} (id {found[0]['id']}) runs again in {folder}, in a new window of the tmux session "
                    f"{team}. Send it a message by that name.")
 
