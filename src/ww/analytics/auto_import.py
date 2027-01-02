@@ -36,16 +36,22 @@ def session_scalar(raw: str) -> str:
     return value
 
 
+def session_fields(session_dir: Path) -> dict[str, str]:
+    """Read flat hook metadata, leaving quoted values for the caller to decode."""
+    yaml_file = session_dir / "session.yaml"
+    fields = {}
+    if yaml_file.exists():
+        for line in yaml_file.read_text(encoding="utf-8", errors="replace").split("\n"):
+            key, sep, value = line.partition(":")
+            if sep:
+                fields[key.strip()] = value
+    return fields
+
+
 def _parse_session_id(session_dir: Path) -> str:
     """Read session_id from session.yaml, falling back to directory name."""
-    yaml_file = session_dir / "session.yaml"
-    if yaml_file.exists():
-        for line in yaml_file.read_text(encoding="utf-8", errors="replace").strip().split("\n"):
-            if line.startswith("session_id:"):
-                val = session_scalar(line.split(":", 1)[1])
-                if val.strip():
-                    return val
-    return session_dir.name
+    value = session_scalar(session_fields(session_dir).get("session_id", ""))
+    return value if value.strip() else session_dir.name
 
 
 def _skill_name(block: dict) -> str:
@@ -717,11 +723,7 @@ def import_opencode(conn, force: bool = False, verbose: bool = False) -> int:
 
 
 def _hook_ide(session_dir: Path) -> str:
-    yaml_file = session_dir / "session.yaml"
-    for line in yaml_file.read_text(encoding="utf-8", errors="replace").splitlines():
-        if line.startswith("ide:"):
-            return session_scalar(line.split(":", 1)[1])
-    return ""
+    return session_scalar(session_fields(session_dir).get("ide", ""))
 
 
 def _newer(jsonl_file: Path, imported_at: str | None) -> bool:
