@@ -322,7 +322,7 @@ def test_the_reviewers_cannot_write():
     ("the path is relative", False, False), ("the path is relative, and a program runs there", True, True),
     ("a program runs in the checkout", True, True), ("a program runs in a folder of it", True, True),
     ("a program runs beside it", False, False), ("another pull request builds on it", True, True),
-    ("the branch on GitHub moved on", False, True),
+    ("the branch on GitHub moved on", False, True), ("a commit comes meanwhile", False, True),
 ])
 def test_the_clean_up(case, checkout_stays, github_stays, shell, tmp_path):
     if not shutil.which(shell):
@@ -363,13 +363,16 @@ def test_the_clean_up(case, checkout_stays, github_stays, shell, tmp_path):
         (tools / "lsof").write_text("#!/bin/sh\nexit 1\n")
     if case == "a long list, with pipefail":
         (tools / "lsof").write_text('#!/bin/sh\necho "n$CWD"; seq -f "n/a/long/name/of/a/folder/%.0f" 20000\n')
+    if case == "a commit comes meanwhile":  # after the checks, while the ignored files are copied
+        (tools / "mktemp").write_text('#!/bin/sh\ngit -c user.name=t -c user.email=t@t -C "$PIECE" commit -q --allow-empty -m late\n'
+                                      f'exec {shutil.which("mktemp")} "$@"\n')
     if case == "lsof fails half way":
         (tools / "lsof").write_text("#!/bin/sh\necho p1; echo n/; exit 1\n")
     for tool in tools.iterdir():
         tool.chmod(0o755)
     cwd = {"a long list, with pipefail": piece, "the path is relative, and a program runs there": piece, "a program runs in the checkout": piece, "a program runs in a folder of it": piece / "src",
            "a program runs beside it": tmp_path / "piece-2"}.get(case, main_)
-    env = {**os.environ, "PATH": f"{tools}{os.pathsep}{os.environ['PATH']}", "CWD": str(cwd), "FAILS": "1" if case == "gh fails" else "",
+    env = {**os.environ, "PATH": f"{tools}{os.pathsep}{os.environ['PATH']}", "CWD": str(cwd), "PIECE": str(piece), "FAILS": "1" if case == "gh fails" else "",
            "SHA": "" if case == "not merged" else head, "BUILDS": "1" if case == "another pull request builds on it" else "0"}
     command = _commands("(top=")
     for name, value in {"<main>": main_, "<checkout>": "../../piece" if "relative" in case else piece, "<kept>": tmp_path / "kept", "<branch>": "fix/12-x", "<number>": 12}.items():
@@ -384,7 +387,9 @@ def test_the_clean_up(case, checkout_stays, github_stays, shell, tmp_path):
     if not checkout_stays:
         (kept,) = (tmp_path / "kept").iterdir()
         assert [str(f.relative_to(kept)) for f in kept.rglob("*") if f.is_file()] == ["docs/raw/my note.md"]
-    assert bool(git(main_, "branch", "--list", "fix/12-x")) is checkout_stays
+    assert bool(git(main_, "branch", "--list", "fix/12-x")) is (checkout_stays or "meanwhile" in case)
+    if "meanwhile" in case:
+        assert git(main_, "log", "-1", "--format=%s", "fix/12-x") == "late"
     assert bool(git(hub, "branch", "--list", "fix/12-x")) is github_stays
     assert ("not cleaned up" in ran.stdout) is github_stays and (ran.returncode != 0) is github_stays
     if case == "merged":  # the same place and the same branch once more: the first notes stay as they were
@@ -425,3 +430,35 @@ def test_a_head_from_another_machine_is_fetched(moved, shell, tmp_path):
     assert (tmp_path / "pr-12").exists() is not moved
     if not moved:
         assert git(tmp_path / "pr-12", "rev-parse", "HEAD") == head
+
+
+@pytest.mark.parametrize("shell", ["bash", "zsh"])
+@pytest.mark.parametrize("case, stays", [("merged", False), ("not merged", True), ("another pull request builds on it", True), ("it moved on", True)])
+def test_the_clean_up_of_a_branch_that_only_github_has(case, stays, shell, tmp_path):
+    if not shutil.which(shell):
+        pytest.skip(f"{shell} is not installed")
+    hub, main_, tools = (tmp_path / name for name in ("hub.git", "main", "bin"))
+
+    def git(at, *words):
+        return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "-C", str(at), *words],
+                              check=True, capture_output=True, text=True).stdout.strip()
+    subprocess.run(["git", "init", "-q", "--bare", str(hub)], check=True)
+    subprocess.run(["git", "init", "-q", str(main_)], check=True)
+    git(main_, "remote", "add", "origin", str(hub))
+    git(main_, "commit", "-q", "--allow-empty", "-m", "first")
+    head = git(main_, "rev-parse", "HEAD")
+    if case == "it moved on":
+        git(main_, "commit", "-q", "--allow-empty", "-m", "more")
+    git(main_, "push", "-q", str(hub), "HEAD:refs/heads/fix/12-x")
+    tools.mkdir()
+    (tools / "gh").write_text('#!/bin/sh\n[ "$2" = list ] && { echo "$BUILDS"; exit 0; }\necho "$SHA"\n')
+    (tools / "gh").chmod(0o755)
+    env = {**os.environ, "PATH": f"{tools}{os.pathsep}{os.environ['PATH']}", "SHA": "" if case == "not merged" else head,
+           "BUILDS": "1" if "builds" in case else "0"}
+    command = _commands("(cd <main>")
+    for name, value in {"<main>": main_, "<branch>": "fix/12-x", "<number>": 12}.items():
+        command = command.replace(name, str(value))
+    assert not re.search(r"<[a-z]+>", command)
+    ran = subprocess.run([shell, "-c", command], env=env, cwd=tmp_path, capture_output=True, text=True)
+    assert bool(git(hub, "branch", "--list", "fix/12-x")) is stays, ran.stderr
+    assert ("not cleaned up" in ran.stdout) is stays and (ran.returncode != 0) is stays

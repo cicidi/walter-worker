@@ -229,19 +229,27 @@ absolute path of `docs/state/removed-checkouts` in your own checkout:
   sha=$(gh pr view <number> --json state,headRefOid --jq 'select(.state == "MERGED") | .headRefOid') && [ "$sha" ] &&
   [ "$(gh pr list --base <branch> --json number --jq length)" = 0 ] &&
   [ "$(git -C "$top" status --porcelain | wc -l)" -eq 0 ] && git -C "$top" merge-base --is-ancestor HEAD "$sha" &&
-  git merge-base --is-ancestor <branch> "$sha" && open=$(lsof -a -d cwd -Fn 2> /dev/null) && [ "$open" ] &&
+  tip=$(git rev-parse refs/heads/<branch>) && git merge-base --is-ancestor "$tip" "$sha" && open=$(lsof -a -d cwd -Fn 2> /dev/null) && [ "$open" ] &&
   [ "$(printf '%s\n' "$open" | sed -n 's|^n\(.*\)|^\1/|p' | grep -cF "^$top/")" = 0 ] &&
   mkdir -p <kept> && kept=$(mktemp -d "<kept>/${top##*/}.XXXXXX") && (set -o pipefail; cd "$top" && git ls-files -oiz --exclude-standard -- . ':(exclude,glob)**/__pycache__/**' \
     ':(exclude,glob)**/.*_cache/**' ':(exclude,glob)**/node_modules/**' ':(exclude,glob)**/.venv/**' ':(exclude,glob)**/*.egg-info/**' |
     tar --null -T - -cf - | tar -xf - -C "$kept") &&
-  { rmdir "$kept" 2> /dev/null; git worktree remove "$top"; } && git branch -D <branch> &&
+  { rmdir "$kept" 2> /dev/null; git worktree remove "$top"; } && git update-ref -d refs/heads/<branch> "$tip" &&
   git push --force-with-lease=<branch>:"$sha" origin :<branch>) || { echo "not cleaned up"; false; }
 ```
 
-Run it from your own checkout, where a relative `<checkout>` counts. `-D` loses nothing here: the
-command made sure that the merged head holds the branch, while `-d` would compare it with what it
-tracks, often an old default branch. With no checkout or no branch on this machine, leave out the
-lines that name it. The command
+Run it from your own checkout, where a relative `<checkout>` counts. It deletes the branch only
+while it stands where it was when the command made sure that the merged head holds it, so a commit
+that comes meanwhile stays. When this machine has neither the branch nor its checkout, as after a
+review in a detached one, only the branch on GitHub is left to delete:
+
+```bash
+(cd <main> && sha=$(gh pr view <number> --json state,headRefOid --jq 'select(.state == "MERGED") | .headRefOid') && [ "$sha" ] &&
+  [ "$(gh pr list --base <branch> --json number --jq length)" = 0 ] &&
+  git push --force-with-lease=<branch>:"$sha" origin :<branch>) || { echo "not cleaned up"; false; }
+```
+
+The first command
 sees only programs whose working folder is the checkout. A teammate works there by absolute path, so a
 checkout of another lead's teammate is left to that lead: tell it of the merge. When another pull request builds on the
 branch, give it the default branch as its base first: `gh pr edit <other> --base <default>`. After
