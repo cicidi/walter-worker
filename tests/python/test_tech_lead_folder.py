@@ -18,6 +18,10 @@ def machine(monkeypatch, temp_coworker_dir, tmp_path):
     (temp_coworker_dir / "project.yaml").write_text(f"projects:\n- name: app\n  local_path: {root}/app-worktrees/app\n")
     (temp_coworker_dir / "coworker.yaml").write_text(f"projects_root: {root}\n")
     monkeypatch.setattr("ww.config.GLOBAL_CONFIG", temp_coworker_dir / "coworker.yaml")
+    monkeypatch.setenv("HOME", str(temp_coworker_dir.parent))  # the home whose folder is the one config reads: ww upgrade checks it
+    from ww import places
+    (temp_coworker_dir / places.MARKER).touch()
+    monkeypatch.setattr("ww.backup.BACKUP_ROOT", temp_coworker_dir / "backups")
     monkeypatch.setattr("ww.cli._migrate_legacy_markers", lambda dry_run, auto_confirm: None)
     return root
 

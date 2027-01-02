@@ -40,6 +40,11 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-AM">ARD-AM</a></td>
+<td>2027-01-02</td>
+<td>The user&#x27;s own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> is kept and named in every checkout in git, of any kind, not in company projects only. &quot;Git has an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>&quot; counts one on any branch, of this machine or of a remote, and one added in any checkout of the repository. The lead, under the owner&#x27;s rule to decide at 90% confidence; the owner has not confirmed it yet.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-AL">ARD-AL</a></td>
 <td>2027-01-01</td>
 <td><a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> is the user&#x27;s file for every project, reached by one move with <code>ww upgrade</code>. Where the team keeps <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>, that file stays as it is, and the user&#x27;s <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> says to read it. The text of <code>CLAUDE.local.md</code> goes into <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>; where git has an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, it goes into <code>AGENTS.local.md</code> instead, and no private text ever goes into a file that git could commit. The owner, relayed by the lead. It replaces the company half of <a href="#ard-af">ARD-AF</a> and changes <a href="#ard-aj">ARD-AJ</a> and <a href="#ard-v">ARD-V</a>. How it is built is the lead&#x27;s reading and the agent&#x27;s; the owner has not confirmed those readings yet.</td>
@@ -122,6 +127,16 @@
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
 <p>The identifier <a class="id-ref" href="walter-worker-decision-history.html#ARD-AG">ARD-AG</a> is not used here, because the branch <code>fix/299-bats-macos</code> holds one that is not merged yet.</p>
+<a id="ard-am"></a>
+<h4 id="ARD-AM"><a class="id-ref" href="#ARD-AM">ARD-AM</a></h4>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-AL">ARD-AL</a></p>
+<p>The review of part 2 of cicidi/walter-worker#286 (<code>ee467d53</code>; the findings reproduced on <code>69f6f49c</code>) found two holes in what <a class="id-ref" href="#ARD-AL">ARD-AL</a> built. The lead decided both on 2027-01-02, under the owner&#x27;s rule that the lead decides at 90% confidence while the owner is asleep, and asked for them to be written here:</p>
+<ol>
+<li><strong>The copy, the notice and the line of the report are for every checkout in git.</strong> After the move, a project of no kind and a personal project without a shared file have their private text in the user&#x27;s own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> too. A <code>git pull</code> that brings the team&#x27;s <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> puts it in that file&#x27;s place without a word, as in a company project (probe S4: the text was lost, and nothing kept a copy). So the start of each session copies the user&#x27;s own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> of any checkout that lies in a git repository, tells once when git tracks one there, the report of <code>ww upgrade</code> names the danger for each project whose own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> it wrote, and <code>ww uninstall</code> names those files for every project.</li>
+<li><strong>&quot;Git has an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>&quot; counts every branch and every checkout.</strong> A worktree whose branch is older than the team&#x27;s <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> does not see it, but the next merge brings it (probe S5). Git has one for a folder when any checkout of the repository tracks one at that place, also one added and not committed, or when one stands there in <code>HEAD</code> or on any branch under <code>refs/heads</code> or <code>refs/remotes</code>. Then the private text goes to <code>AGENTS.local.md</code>.</li>
+</ol>
+<p>*Left open.* A branch that a remote has and that was never fetched is not seen; nothing on this machine can see it. <code>ww upgrade</code> adds the new <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> to the commit of <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-U">DSGN-U</a> with <code>git add -f</code>, because the exclude of the repository, which all its worktrees share, can name <code>/AGENTS.md</code> for the user&#x27;s own file of another checkout. What is added is the text of the plan, never the user&#x27;s file; but in that one commit git&#x27;s list of ignored files does not guard the name.</p>
+<p>Rejected: keeping both company-only and writing it down as a known risk. The text lost is the user&#x27;s private text, and nothing would tell them. Rejected: asking the remote (<code>git ls-remote</code>) for its branches, because <code>ww upgrade</code> fetches nothing (<a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-S">DSGN-S</a>).</p>
 <a id="ard-al"></a>
 <h4 id="ARD-AL"><a class="id-ref" href="#ARD-AL">ARD-AL</a></h4>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-V">ARD-V</a>, <a class="id-ref" href="#ARD-AF">ARD-AF</a>, <a class="id-ref" href="#ARD-AJ">ARD-AJ</a>, <a class="id-ref" href="#ARD-AK">ARD-AK</a></p>
@@ -282,6 +297,11 @@
 <td>0.6.0</td>
 <td>2027-01-01</td>
 <td><a class="id-ref" href="#ARD-AL">ARD-AL</a> of the owner, relayed by the lead, with the lead&#x27;s and the agent&#x27;s readings; it replaces the company half of <a class="id-ref" href="#ARD-AF">ARD-AF</a> and changes <a class="id-ref" href="#ARD-AJ">ARD-AJ</a> and <a class="id-ref" href="#ARD-V">ARD-V</a></td>
+</tr>
+<tr>
+<td>0.7.0</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#ARD-AM">ARD-AM</a> of the lead, after the review of part 2</td>
 </tr>
 </tbody></table></div>
       </div>

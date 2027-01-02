@@ -298,9 +298,10 @@ def waiting():
 
 
 def own_agents(top):
-    """The user's own AGENTS.md at the top of a checkout of a company project, or None: one that git does not track."""
+    """The user's own AGENTS.md at the top of a checkout in git, of any kind of project, or None: one that git does not
+    track. A `git pull` that brings the team's puts that in its place without a word (ARD-AM)."""
     file = Path(top, project_files.SHARED)
-    if kind_of(top) != "company" or file.is_symlink() or not file.is_file():
+    if file.is_symlink() or not file.is_file() or not project_files.in_git(top):
         return None
     return file if project_files.is_ours(file) else None
 
@@ -316,8 +317,8 @@ def left_behind():
                 f"Claude Code reads such notes by itself under the name {project_files.OLD_PRIVATE}, and a file of that name hides "
                 f"{project_files.SHARED} from it. Nothing was renamed."]
     if own:
-        out += [f"Your own {project_files.SHARED} files in company projects stay too. Without walter-worker, Codex and OpenCode find "
-                f"only their sentence there, and not the text of the {project_files.OLD_SHARED} beside them:", *(f"  {file}" for file in own)]
+        out += [f"Your own {project_files.SHARED} files stay too, and git still ignores them. Where a {project_files.OLD_SHARED} is "
+                f"beside one, Codex and OpenCode find only the sentence that leads to it there, and not its text:", *(f"  {file}" for file in own)]
     return out
 
 
@@ -326,7 +327,7 @@ def _copy_of(top):
 
 
 def keep_own_agents(folder):
-    """Copy the user's own AGENTS.md of a company project when it changed (DSGN-U): a `git pull` that brings the team's
+    """Copy the user's own AGENTS.md of a checkout in git when it changed (DSGN-U, ARD-AM): a `git pull` that brings the team's
     puts that in its place without a word. When git tracks one where the user's own was, a line for the user, once; else ""."""
     top = top_of(folder)
     file, copy = Path(top, project_files.SHARED), _copy_of(top)
@@ -343,7 +344,7 @@ def keep_own_agents(folder):
                 os.umask(before)
         said_before(top, "own-agents-tracked", [])
         return ""
-    if kind_of(top) == "company" and copy.is_file() and file.is_file() and project_files.tracked(file) \
+    if copy.is_file() and file.is_file() and project_files.tracked(file) \
             and not said_before(top, "own-agents-tracked", [str(file)]):
         return (f"walter-worker: git now tracks {file}, in the place of your own {project_files.SHARED}. Your text of before is in "
                 f"{copy}. Rules that must not be lost are safer in {project_files.PRIVATE}.")

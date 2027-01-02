@@ -1606,14 +1606,15 @@ def restore(backup, yes):
                 "<date>-<time>-<label>). Copy the files you need from it by hand."
             )
 
-        files = [f for f in target.rglob("*") if f.is_file()]
+        run = backup_mod.run_of(backup)
+        files = [f for folder in run or [target] for f in folder.rglob("*") if f.is_file()]
         if not files:
             raise click.ClickException(f"Backup at {target} holds no files")
 
-        console.print(f"[cyan]{target}[/cyan] holds {len(files)} file(s):")
+        console.print(f"[cyan]{', '.join(map(str, reversed(run))) if len(run) > 1 else target}[/cyan] holds {len(files)} file(s):")
         state_copy = None
         for f in files[:10]:
-            orig = Path("/") / f.relative_to(target)
+            orig = Path("/") / f.relative_to(next(folder for folder in run or [target] if f.is_relative_to(folder)))
             note = ""
             if backup_mod.is_claude_state(orig):
                 state_copy, note = f, "  (mcpServers only)"
@@ -1633,8 +1634,10 @@ def restore(backup, yes):
             console.print("[dim]Cancelled.[/dim]")
             return
 
+        # Of a label, every folder of its last run, the newest first, so that the state before the run stays
+        run = backup_mod.run_of(backup)
         try:
-            restored = backup_mod.restore(target)
+            restored = [path for folder in run for path in backup_mod.restore(folder)] if len(run) > 1 else backup_mod.restore(target)
         except FileNotFoundError:  # a program that changes a file all the time had it trimmed: of a label, take the newest
             restored = backup_mod.restore(backup)
     except (FileNotFoundError, ValueError) as exc:

@@ -220,6 +220,17 @@ def _restore_claude_state(snap: Path, live: Path) -> bool:
     return True
 
 
+def run_of(name: str) -> list[Path]:
+    """Of a label, the folders of its last run, the newest first: snapshot() makes one with the next number in the same
+    second when a file was copied already in that run. Restored in this order, the oldest copy, the state before the
+    run, is the one that stays. [] when `name` is no label of a folder."""
+    labelled = _labelled(name) if Path(name).name == name and not (BACKUP_ROOT / name).is_dir() else []
+    if not labelled:
+        return []
+    second = _NAME.fullmatch(labelled[-1].name)[1].partition(".")[0]
+    return [folder for folder in reversed(labelled) if _NAME.fullmatch(folder.name)[1].partition(".")[0] == second]
+
+
 def find(name: str | Path) -> Path:
     """The backup folder that a folder name, a label (its newest one) or a path means. Only one under BACKUP_ROOT."""
     given = Path(name).expanduser()

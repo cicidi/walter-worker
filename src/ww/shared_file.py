@@ -261,7 +261,9 @@ def _commit(tmp: Path, start: str, todo: Plan, message: str) -> tuple[str, str]:
             _must(tmp, "rm", "-q", "--cached", "--", name)
         else:
             (tmp / name).write_bytes(data)
-            _must(tmp, "add", "--", name)
+            # -f: the exclude of the repository, which all its worktrees share, can name /AGENTS.md for the user's own
+            # one of another checkout; what is added is the text of the plan, never that file
+            _must(tmp, "add", "-f", "--", name)
     said = _run(tmp, "commit", "-q", "-m", message, hooks=True)
     if said.returncode:
         return "", (said.stdout + said.stderr).decode(errors="replace").strip()
@@ -303,7 +305,7 @@ def linked(folders: list[Path]) -> Path | None:
                  and (folder / OLD_SHARED).is_symlink() != (folder / SHARED).is_symlink()), None)
 
 
-def own_agents(name: str, folders: list[Path], at_start: dict[str, tuple[str, bytes]] | None, report, dry_run: bool) -> None:
+def own_agents(name: str, folders: list[Path], at_start: dict[str, tuple[str, bytes]] | None, report, dry_run: bool) -> bool:
     """The user's own AGENTS.md in each checkout of a company project (DSGN-U). It says that CLAUDE.md is to be read too,
     git ignores it, and it is in no commit. `at_start`: the shared files of the commit the branch starts from, or None
     outside git."""
@@ -336,10 +338,7 @@ def own_agents(name: str, folders: list[Path], at_start: dict[str, tuple[str, by
             kept = copy([agents], "project-files") if there else None
             config.write_whole(agents, new)
             report.changed.append(f"{what}. Git ignores it, and it is in no commit" + (f"; the file as it was is in {kept}" if kept else ""))
-    if done:
-        report.todo.append(f"{name}: a git pull that brings an {SHARED} of the team puts it in the place of yours without a word. The start of "
-                           f"each session keeps a copy of yours in {places.folder() / 'backups' / 'own-agents-md'}, but rules that "
-                           f"must not be lost are safer in {PRIVATE}")
+    return done  # the line about a git pull is move_files.own_in_git's, for every kind
 
 
 # ── one project ─────────────────────────────────────────────────────────────
@@ -402,6 +401,8 @@ def _outside_git(name: str, kind: str, folder: Path, stay: list[Path], report, d
         if file.is_symlink() or file.is_file():
             found[file.name] = (LINK, b"") if file.is_symlink() else ("100644", file.read_bytes())
     todo = plan(kind, found, agents_tracked=False)
+    if kind == "personal" and todo.why_not and not any(mode == LINK for mode, _ in found.values()):
+        todo = _joined(found[OLD_SHARED][1], found[SHARED][1])
     if kind == "company" and not todo.why_not:
         own_agents(name, [folder], None, report, dry_run)
     if todo.why_not or not todo.change:
@@ -427,6 +428,14 @@ def _outside_git(name: str, kind: str, folder: Path, stay: list[Path], report, d
     report.changed.append(f"{name}: {what}, outside git; the old file is in {kept}")
     if todo.takes_away:
         report.todo.append(f"{name}: {OTHERS}")
+
+
+def _joined(claude: bytes, agents: bytes) -> Plan:
+    """Outside git both files are the user's own, and the private text went into AGENTS.md before: the shared rules come
+    first in one AGENTS.md, and CLAUDE.md goes (ARD-AM). A run stopped before CLAUDE.md went finds them at the top already."""
+    joined = agents if agents.startswith(claude) else claude + (b"\n" if claude and not claude.endswith(b"\n") else b"") + agents
+    return Plan(change={SHARED: joined, OLD_SHARED: None}, did=[f"puts the text of {OLD_SHARED} at the top of {SHARED}"],
+                by_hand=[f"put the text of {OLD_SHARED} at the top of {SHARED}, then remove {OLD_SHARED}"], takes_away=True, renamed=True)
 
 
 def run(projects: list[ProjectEntry], folders: dict[str, list[Path]], stay: list[Path], report, dry_run: bool, found: dict[str, str],

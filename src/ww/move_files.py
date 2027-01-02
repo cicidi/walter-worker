@@ -9,6 +9,7 @@ import filecmp
 import json
 import os
 import re
+import stat
 import sys
 import time
 from dataclasses import dataclass, field
@@ -179,9 +180,12 @@ def destination(old: Path, kinds: dict[Path, tuple[str, str]]) -> tuple[str, str
         return SHARED, ""
     said = _git(folder, "rev-parse", "--show-toplevel")
     top = Path(os.path.realpath(said.stdout.strip())) if said.returncode == 0 else None
-    # Only at the top can the commit of a personal project make an AGENTS.md of its CLAUDE.md (DSGN-U).
-    if top != Path(os.path.realpath(folder)) or project_files.tracked(folder / project_files.OLD_SHARED) is False:
+    # Only at the top can the commit of a personal project make an AGENTS.md of its CLAUDE.md (DSGN-U). Whether it does is
+    # seen in the commit it starts from, not in this checkout: a worktree's branch can be older than the CLAUDE.md.
+    if top != Path(os.path.realpath(folder)):
         return (SHARED, "") if top else (PRIVATE, "")
+    if project_files.tracked(folder / project_files.OLD_SHARED) is False and not _claude_at_start(top):
+        return SHARED, ""
     name, kind = kinds.get(top, ("", ""))
     if kind in shared_file.KINDS:
         return (PRIVATE if kind == "personal" else SHARED), ""
@@ -189,11 +193,29 @@ def destination(old: Path, kinds: dict[Path, tuple[str, str]]) -> tuple[str, str
     return "", f"where its text goes depends on the kind of {name or 'its repository'}, which is not known: {how}"
 
 
+def _claude_at_start(top: Path) -> bool:
+    """Whether the commit that the branch of `ww upgrade` would start from has a CLAUDE.md at the top. It is found from
+    the main checkout of the repository, as shared_file does: without a remote it is the branch checked out there."""
+    said = _git(top, "worktree", "list", "--porcelain")
+    main = Path(said.stdout.splitlines()[0][9:]) if said.returncode == 0 and said.stdout.startswith("worktree ") else top
+    try:
+        start, _, why = shared_file.start_of(main)
+        return not why and project_files.OLD_SHARED in shared_file.files_at(main, start)
+    except (OSError, shared_file.GitFailed):
+        return False
+
+
 def _append(old: Path, agents: Path) -> None:
     """The bytes of the old file at the end of the user's own AGENTS.md, in one step, then the old file goes. Its text
     stays in front byte for byte. A run stopped after the write finds the bytes there and appends nothing."""
     text, there = old.read_bytes(), agents.read_bytes()
-    if text not in there:
+    # Whoever may not read the old file may not read AGENTS.md once it holds the text: its mode becomes the narrower one,
+    # before the text is written.
+    mode = stat.S_IMODE(os.stat(agents).st_mode)
+    narrower = mode & stat.S_IMODE(os.stat(old).st_mode) | stat.S_IRUSR | stat.S_IWUSR
+    if narrower != mode:
+        os.chmod(agents, narrower)
+    if not there.endswith(text):  # a run stopped after the write left the text at the end
         end = b"\r\n" if b"\r\n" in there else b"\n"
         config.write_whole(agents, (there + (end if there and not there.endswith(b"\n") else b"") + text).decode("utf-8"))
     os.unlink(old)
@@ -231,7 +253,7 @@ def move_private_files(folders: list[Path], report: Report, dry_run: bool,
         except OSError as error:
             report.errors.append(f"no private file was moved, because the copies could not be made: {error}")
             return stay + [old for old, *_ in go], local
-    if folders:  # before the first file: a run that is stopped goes on
+    if go or folders and not stay:  # before the first file: a run that is stopped goes on. Not when every file was left
         _switch()
     for old, new, line in go:
         try:
@@ -281,6 +303,16 @@ def look_at(folders: list[Path], report: Report) -> None:
 # ── all of it ───────────────────────────────────────────────────────────────
 
 
+def own_in_git(projects, folders: dict[str, list[Path]], report: Report) -> None:
+    """One line for each project whose own AGENTS.md in git this run wrote: a pull can put the team's in its place (ARD-AM)."""
+    said = "\n".join(report.moved + report.changed)
+    for project in projects:
+        if any((own := private_context.own_agents(str(checkout))) and str(own) in said for checkout in folders[project.name]):
+            report.todo.append(f"{project.name}: a git pull that brings an {SHARED} of the team puts it in the place of yours without a "
+                               f"word. The start of each session keeps a copy of yours in {places.folder() / 'backups' / 'own-agents-md'}, "
+                               f"but rules that must not be lost are safer in {PRIVATE}")
+
+
 def _switch() -> None:
     """From now on new private files have the new name too."""
     mark = project_files.switched()
@@ -306,6 +338,11 @@ def _may_move(home: Path, report: Report, dry_run: bool) -> bool:
 
 
 def run(dry_run: bool, auto_confirm: bool = False) -> Report:
+    # config took its paths from the home of the moment it was loaded. Is that another home than the one that counts now,
+    # the catalog and the copies would be of another machine's files (the test that moved 46 real files, 2027-01-01).
+    if Path(os.path.realpath(config.GLOBAL_DIR)) != Path(os.path.realpath(places.folder())):
+        raise SystemExit(f"Nothing was moved: the folder of walter-worker is {places.folder()} for this home, but the program read "
+                         f"its settings from {config.GLOBAL_DIR}. Start ww upgrade again from a shell with the home it is meant for.")
     home, report = Path.home(), Report()
     projects = load_project_catalog().projects
     folders = {project.name: real_checkouts(project) for project in projects}
@@ -322,6 +359,7 @@ def run(dry_run: bool, auto_confirm: bool = False) -> Report:
     if every:
         look_at(every, report)
     shared_file.run(projects, folders, stay, report, dry_run, found, local)
+    own_in_git(projects, folders, report)
     if report.moved and codex_plugin(home):
         report.todo.append("In Codex, approve the new hooks once: start codex and enter /hooks")
     return report

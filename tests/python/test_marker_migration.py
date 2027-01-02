@@ -53,6 +53,13 @@ def home(tmp_path, monkeypatch):
     h = tmp_path / "home"
     h.mkdir()
     monkeypatch.setenv("HOME", str(h))
+    from ww import cli, config
+    ours = h / ".ww"
+    for module in (config, cli):  # the paths that config took from the real home at its import
+        for name, value in {"GLOBAL_DIR": ours, "PROJECT_CATALOG_PATH": ours / "project.yaml", "FEATURES_DIR": ours / "features",
+                            "GLOBAL_CONFIG": ours / "coworker.yaml"}.items():
+            if hasattr(module, name):
+                monkeypatch.setattr(module, name, value)
     monkeypatch.setattr(backup, "BACKUP_ROOT", tmp_path / "backups")
     return h
 

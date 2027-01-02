@@ -297,10 +297,10 @@ def safe_env() -> dict:
     return {**os.environ, "GIT_NO_LAZY_FETCH": "1", "LC_ALL": "C"}
 
 
-def _git(folder, *args) -> subprocess.CompletedProcess | None:
+def _git(folder, *args, input=None) -> subprocess.CompletedProcess | None:
     try:
         return subprocess.run(["git", *SAFE, "-C", str(folder), *args], capture_output=True, text=True, errors="surrogateescape",
-                              timeout=10, env=safe_env())
+                              timeout=10, env=safe_env(), input=input)
     except (OSError, subprocess.SubprocessError):
         return None
 
@@ -325,18 +325,30 @@ def tracked(path) -> bool | None:
 
 
 def shared_in_git(folder) -> bool:
-    """Whether git has an AGENTS.md for the folder (ARD-AL): it tracks one there, or one stands in HEAD, in the default
-    branch of a remote as git last fetched it, or on the branch that `ww upgrade` makes. When git says nothing, it has one:
-    the private text then goes to the name that git must never take."""
+    """Whether git has an AGENTS.md for the folder (ARD-AL, ARD-AM): a checkout of the repository tracks one at that place,
+    or one stands there in HEAD or on any branch, of this machine or of a remote as git last fetched it, the branch that
+    `ww upgrade` makes among them. A merge would bring it over the user's own. When git says nothing, it has one: the
+    private text then goes to the name that git must never take."""
     if not in_git(folder):
         return False
     if tracked(Path(folder, SHARED)) is not False:
         return True
-    said = _git(folder, "for-each-ref", "--format=%(refname)", "refs/remotes", f"refs/heads/{BRANCH}")
+    prefix = _git(folder, "rev-parse", "--show-prefix")
+    trees = _git(folder, "worktree", "list", "--porcelain")
+    refs = _git(folder, "for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes")
+    if any(said is None or said.returncode for said in (prefix, trees, refs)):
+        return True
+    at = prefix.stdout.strip() + SHARED
+    for line in trees.stdout.splitlines():  # one added in another checkout and not committed yet
+        if line.startswith("worktree ") and os.path.isdir(line[9:]):
+            said = _git(line[9:], "ls-files", "--error-unmatch", "--", at)
+            if said is None or said.returncode != 1:
+                return True
+    asked = "".join(f"{ref}:{at}\n" for ref in ("HEAD", *refs.stdout.split()))
+    said = _git(folder, "cat-file", "--batch-check", input=asked)
     if said is None or said.returncode:
         return True
-    refs = ["HEAD", *(ref for ref in said.stdout.split() if ref.endswith("/HEAD") or ref == f"refs/heads/{BRANCH}")]
-    return any((got := _git(folder, "cat-file", "-e", f"{ref}:./{SHARED}")) is not None and got.returncode == 0 for ref in refs)
+    return any(not line.endswith(" missing") for line in said.stdout.splitlines())
 
 
 def is_ours(path) -> bool | None:
@@ -552,12 +564,14 @@ def fate(old, into: str = PRIVATE) -> tuple[str, str]:
             return "left", "it belongs to another user" if old.stat().st_uid != os.getuid() else f"{new} belongs to another user"
         if tracked(old) is not False:
             return "left", "git tracks it, or cannot say: then it is not private"
+        if in_ignored_folder(old):
+            return "left", "it lies in a folder that git ignores, as the folder of a package, so it is the package's file"
         if tracked(new) is not False:
             return "error", f"git tracks a file named {into} there, or cannot say. Your private text would become part of the repository"
         text, same = old.read_bytes(), False
         if into == SHARED and new.is_file():
             there = new.read_bytes()
-            same = text in there  # a run that stopped after the append
+            same = there.endswith(text)  # a run that stopped after the append; a line somewhere inside is no sign of it
             try:
                 text.decode("utf-8"), there.decode("utf-8")
             except UnicodeDecodeError:

@@ -16,7 +16,20 @@ def _setup_home(tmp_path, monkeypatch, content=None):
     if content is not None:
         md.write_text(content, encoding="utf-8")
     monkeypatch.setenv("HOME", str(home))
+    _paths_of(home, monkeypatch)
     return md
+
+
+def _paths_of(home, monkeypatch):
+    """The paths that config took from the real home at its import: else `ww upgrade` moves the files of its catalog."""
+    from ww import backup, cli, config
+    ours = home / ".ww"
+    for module in (config, cli):
+        for name, value in {"GLOBAL_DIR": ours, "PROJECT_CATALOG_PATH": ours / "project.yaml", "FEATURES_DIR": ours / "features",
+                            "GLOBAL_CONFIG": ours / "coworker.yaml"}.items():
+            if hasattr(module, name):
+                monkeypatch.setattr(module, name, value)
+    monkeypatch.setattr(backup, "BACKUP_ROOT", ours / "backups")
 
 
 def test_upgrade_leaves_the_global_claude_md_alone(tmp_path, monkeypatch):

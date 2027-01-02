@@ -611,3 +611,155 @@ def test_what_cannot_be_appended_is_left(machine, case):
     said = machine.upgrade()
     assert {k: v for k, v in tree_of(app).items() if "/.git/" not in k} == {k: v for k, v in before.items() if "/.git/" not in k}
     assert says in said and str(app / OLD) in said and not machine.backups()
+
+
+# ── after the review of ee467d53 ────────────────────────────────────────────
+
+
+def commit(folder, *names, message="change"):
+    git(folder, "add", "-f", *names)
+    git(folder, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", message)
+
+
+def test_the_users_own_agents_file_is_kept_in_every_project_in_git(machine):
+    """TST-CZ (S4): no kind, no shared file. The copy at the start of a session, the line when git tracks one there, the
+    line of the report and the note of the uninstaller are not for company projects only (ARD-AM)."""
+    app = machine.project()
+    write(app / OLD, "private\n")
+    said = machine.upgrade()
+    assert (app / SHARED).read_text() == "private\n" and "a git pull that brings an AGENTS.md of the team" in said
+    assert private_context.keep_own_agents(str(app)) == ""
+    copy = private_context._copy_of(str(app))
+    assert copy.read_text() == "private\n" and stat.S_IMODE(copy.stat().st_mode) == 0o600
+    assert any(str(app / SHARED) in line for line in private_context.left_behind())
+    write(app / SHARED, "# the team's\n")
+    commit(app, SHARED)
+    told = private_context.keep_own_agents(str(app))
+    assert f"git now tracks {app / SHARED}" in told and str(copy) in told and copy.read_text() == "private\n"
+    assert private_context.keep_own_agents(str(app)) == "", "once"
+
+
+@pytest.mark.parametrize("where", ["another branch", "a branch of a remote", "the index of another worktree"])
+def test_an_agents_file_anywhere_in_the_repository_is_in_git(machine, where):
+    """TST-DN (S5): the worktree's branch is from before AGENTS.md; a later merge would bring it over the user's text."""
+    app = machine.project("app", "personal", {"README.md": "x\n"})
+    tree = machine.worktree(app, "old")
+    if where == "another branch":
+        write(app / SHARED, RULES)
+        commit(app, SHARED)
+    elif where == "a branch of a remote":
+        bare = machine.home / "remotes" / "app.git"
+        git(machine.home, "init", "-q", "--bare", str(bare))
+        git(app, "remote", "add", "origin", str(bare))
+        git(app, "checkout", "-q", "-b", "side")
+        write(app / SHARED, RULES)
+        commit(app, SHARED)
+        git(app, "push", "-q", "origin", "side")
+        git(app, "checkout", "-q", "main")
+        git(app, "branch", "-q", "-D", "side")
+    else:
+        write(app / SHARED, RULES)
+        git(app, "add", SHARED)
+    assert project_files.shared_in_git(tree), where
+    write(tree / OLD, "private of the worktree\n")
+    machine.upgrade()
+    assert (tree / NEW).read_text() == "private of the worktree\n" and not (tree / SHARED).exists()
+
+
+def test_the_kind_decides_from_the_start_commit(machine):
+    """TST-DO (P-c): personal; CLAUDE.md is committed on main after the worktree's branch was made, and the exclude of
+    the repository already names /AGENTS.md. The worktree's text goes to AGENTS.local.md, and the branch is made."""
+    seed = machine.project("seed", files={"README.md": "x\n"}, catalog=False)
+    bare = machine.home / "remotes" / "app.git"
+    git(machine.home, "clone", "-q", "--bare", str(seed), str(bare))
+    app = machine.home / "project" / "app"
+    git(machine.home, "clone", "-q", str(bare), str(app))
+    machine.listed("app", app, "personal")
+    tree = machine.worktree(app, "old")
+    write(app / CLAUDE, RULES)
+    commit(app, CLAUDE)
+    git(app, "push", "-q", "origin", "main")
+    with open(app / ".git" / "info" / "exclude", "a") as exclude:
+        exclude.write("/AGENTS.md\n")
+    write(app / OLD, "private of main\n")
+    write(tree / OLD, "private of the old branch\n")
+    machine.upgrade()
+    assert (tree / NEW).read_text() == "private of the old branch\n" and not (tree / SHARED).exists()
+    assert (app / NEW).read_text() == "private of main\n"
+    assert git(app, "show", f"{project_files.BRANCH}:{SHARED}").startswith(RULES)
+
+
+def test_a_packages_private_file_is_not_moved(machine):
+    """TST-DP (S13): a file in node_modules is the package's."""
+    app = machine.project(files={SHARED: RULES, ".gitignore": "node_modules/\n"})
+    package = app / "node_modules" / "pkg"
+    write(package / OLD, "the package's own file\n")
+    write(package / SHARED, "the package's agents file\n")
+    assert project_files.fate(package / OLD, SHARED)[0] == "left"
+    machine.upgrade()
+    assert (package / OLD).read_text() == "the package's own file\n" and (package / SHARED).read_text() == "the package's agents file\n"
+
+
+def test_a_personal_project_outside_git_gets_one_agents_file(machine):
+    """TST-DQ (S17): outside git both files are the user's; the shared rules come first, then the private text."""
+    folder = machine.home / "project" / "p"
+    write(folder / CLAUDE, "my rules\n")
+    write(folder / OLD, "private\n")
+    machine.listed("p", folder, "personal")
+    machine.upgrade()
+    assert (folder / SHARED).read_text() == "my rules\nprivate\n" and not (folder / CLAUDE).exists() and not (folder / OLD).exists()
+    before = tree_of(folder)
+    assert "->" not in machine.upgrade() and tree_of(folder) == before
+
+
+def test_restore_puts_back_all_of_the_last_run(machine):
+    """TST-DR (p9): a company project whose own AGENTS.md is copied twice in one run."""
+    seed = machine.project("seed", files={CLAUDE: "# company rules\n"}, catalog=False)
+    corp = machine.home / "project" / "corp"
+    git(machine.home, "clone", "-q", str(seed), str(corp))
+    machine.listed("corp", corp, "company")
+    write(corp / SHARED, "my own notes\n")
+    write(corp / OLD, "private\n")
+    machine.upgrade()
+    assert len(machine.backups()) == 2
+    from click.testing import CliRunner
+    from ww.cli import main
+    done = CliRunner().invoke(main, ["restore", "project-files", "--yes"])
+    assert done.exit_code == 0, done.output
+    assert (corp / SHARED).read_text() == "my own notes\n" and (corp / OLD).read_text() == "private\n"
+
+
+def test_a_text_inside_agents_md_is_no_same_text(machine):
+    """TST-DS (S9): a line of the private file that AGENTS.md has somewhere is no sign of a stopped append."""
+    app = machine.project()
+    write(app / SHARED, "# Notes\n\n- use tabs\n- tracker: github:x/y\n")
+    write(app / OLD, "- use tabs\n")
+    machine.upgrade()
+    assert (app / SHARED).read_text() == "# Notes\n\n- use tabs\n- tracker: github:x/y\n- use tabs\n"
+
+
+def test_an_append_keeps_the_private_files_mode(machine):
+    """TST-DT (S8): the old file could be read by its user alone; so can AGENTS.md after the append."""
+    app = machine.project()
+    write(app / SHARED, "# mine\n").chmod(0o664)
+    write(app / OLD, "private\n").chmod(0o600)
+    machine.upgrade()
+    assert (app / SHARED).read_text() == "# mine\nprivate\n" and stat.S_IMODE((app / SHARED).stat().st_mode) == 0o600
+
+
+def test_no_switch_when_every_file_was_left(machine):
+    """TST-DU: a run that moved nothing leaves the writers at the old name."""
+    app = machine.project(files={OLD: "tracked\n"})
+    machine.upgrade()
+    assert (app / OLD).is_file() and not project_files.switched().exists()
+
+
+def test_a_home_that_changed_after_the_import_moves_nothing(machine, monkeypatch):
+    """TST-DV: the paths of config were taken from another home than the one that counts now: the run refuses."""
+    from ww import move_files
+    app = machine.project()
+    write(app / OLD, "private\n")
+    monkeypatch.setattr(config, "GLOBAL_DIR", machine.home / "elsewhere" / ".ww")
+    with pytest.raises(SystemExit, match="home"):
+        move_files.run(dry_run=False)
+    assert (app / OLD).read_text() == "private\n" and not (app / SHARED).exists()

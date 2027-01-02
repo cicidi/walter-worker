@@ -4,7 +4,7 @@ type: test-plan
 state: draft
 health: active
 owner: cicidi
-last_verified: 2027-01-01
+last_verified: 2027-01-02
 ---
 
 # walter-worker — Test Plan: the project's two files
@@ -153,6 +153,16 @@ These cases follow version 0.10.0 of the design part. Cases of the tasks before 
 | TST-CW | PRD-AT, PRD-AG | the user's own `AGENTS.md` with a word of its own: in a company project, where `CLAUDE.md` hides it, in Claude Code at the top and from a subfolder; in a project without a shared file, in Claude Code, hidden by a `CLAUDE.local.md` above and not hidden; in Codex at the top, and in a folder above the checkout | the word is in the texts of the hand-over once where the agent does not read the file itself: by the third text in the company project and not in the first; by the first text where a file above hides it; not at all where Claude Code loads it and in Codex at the top; in the second text for Codex from the folder above | files: `test_the_users_own_agents_file_is_handed_over_once`; bench: `company-own`, `company-own-codex` | fails | pass 2027-01-01; on the bench with Claude Code 2.1.349 and Codex 0.180.0, with `company`, `company-subagent`, `company-subfolder`, `company-old-private`, `both-claude`, `both-codex`, `twice` and `below`, now with a `CLAUDE.md` without lines. `tests/hooks/on-private-context.bats`: the third text names the user's own `AGENTS.md` as theirs |
 | TST-CX | PRD-AT | the old file or `AGENTS.md` is a link; a text that is not UTF-8; a `.gitignore` rule `!AGENTS.md` | nothing is changed and the report says why, with the command that shows the rule | upgrade: `test_what_cannot_be_appended_is_left` | fails | pass 2027-01-01 |
 | TST-CY | PRD-AT | a new worktree of a checkout whose user's own `AGENTS.md` holds a feature block and notes | the worktree's `AGENTS.md` has the notes without the feature block, and the other private file of the checkout is copied too | `test_feature_worktree.py`: `test_a_new_worktree_gets_the_users_agents_file_without_its_feature` | fails | pass 2027-01-01 |
+| TST-CZ | PRD-AT | a project of no kind without a shared file, whose old private file goes into the user's own `AGENTS.md`; later the team commits an `AGENTS.md` | the report names the danger of `git pull`; the start of a session copies the file, with mode 0600; `ww uninstall` lists it; once git tracks one, the start of a session says so once, with the path of the copy | upgrade: `test_the_users_own_agents_file_is_kept_in_every_project_in_git` | fails | pass 2027-01-02 |
+| TST-DN | PRD-AT | a worktree whose branch is older than an `AGENTS.md` that stands on another local branch, on a branch of a remote only, or added in the index of another checkout | the worktree's private text goes to `AGENTS.local.md` | upgrade: `test_an_agents_file_anywhere_in_the_repository_is_in_git` (3 cases) | fails | pass 2027-01-02 |
+| TST-DO | PRD-AT | a personal project whose `CLAUDE.md` is committed after the worktree's branch was made, and whose `info/exclude` names `/AGENTS.md` | the worktree's text goes to `AGENTS.local.md`, and the branch `chore/agents-md` is made with `AGENTS.md` | upgrade: `test_the_kind_decides_from_the_start_commit` | fails | pass 2027-01-02 |
+| TST-DP | PRD-AT | a `CLAUDE.local.md` in `node_modules/pkg/`, which `.gitignore` ignores | it is left, and so is the package's `AGENTS.md` | upgrade: `test_a_packages_private_file_is_not_moved` | fails | pass 2027-01-02 |
+| TST-DQ | PRD-AT | a personal project outside git with `CLAUDE.md` and `CLAUDE.local.md` | one `AGENTS.md` with the rules first and the private text after; no `CLAUDE.md`; a second run changes nothing | upgrade: `test_a_personal_project_outside_git_gets_one_agents_file` | fails | pass 2027-01-02 |
+| TST-DR | PRD-AT | a company project whose user's own `AGENTS.md` is copied twice in one run | `ww restore project-files` restores both folders of the run, and the files are as before it | upgrade: `test_restore_puts_back_all_of_the_last_run` | fails | pass 2027-01-02 |
+| TST-DS | PRD-AT | an old file whose text is a line in the middle of the user's `AGENTS.md` | the text is appended | upgrade: `test_a_text_inside_agents_md_is_no_same_text` | fails | pass 2027-01-02 |
+| TST-DT | PRD-AT | an old file with mode 0600 and an `AGENTS.md` with mode 0664 | `AGENTS.md` has mode 0600 after the append | upgrade: `test_an_append_keeps_the_private_files_mode` | fails | pass 2027-01-02 |
+| TST-DU | PRD-AT | only an old file that git tracks | it stays, and the name for new files is not switched | upgrade: `test_no_switch_when_every_file_was_left` | fails | pass 2027-01-02 |
+| TST-DV | PRD-AT | config's folder of walter-worker is not the one of the current home | nothing is moved, and the run says why | upgrade: `test_a_home_that_changed_after_the_import_moves_nothing` | fails | pass 2027-01-02 |
 
 ### IMPL-AC, IMPL-AD and IMPL-AE — the words, the owner's machine, this repository
 
@@ -190,7 +200,7 @@ The tests of a task are written before its code, and those marked `fails` have t
 | 5 | IMPL-Z | TST-BN to TST-BY | all pass; TST-BR before any other case of the step is trusted |
 | 6 | IMPL-AB | TST-BZ to TST-CF | all pass |
 | 7 | IMPL-AG | TST-CG, TST-CK to TST-CN | all pass |
-| 7a | IMPL-AH | TST-CO to TST-CY, and the cases it changes | all pass |
+| 7a | IMPL-AH | TST-CO to TST-CZ, TST-DN to TST-DV, and the cases it changes | all pass |
 | 8 | IMPL-AC | TST-CH, and every case above once more | all pass |
 | 9 | IMPL-AD | TST-BC and TST-BD once more, then TST-CI | the owner said yes to the list of `--dry-run` |
 | 10 | IMPL-AE | TST-CJ | passes |
@@ -230,7 +240,7 @@ Every automated case passes on the system the work is done on, Linux or macOS (w
 | PRD-AQ | TST-AN, TST-CH |
 | PRD-AR | TST-BX |
 | PRD-AS | TST-CG, TST-CK, TST-CL, TST-CM, TST-CN, TST-CS |
-| PRD-AT | TST-CO to TST-CY |
+| PRD-AT | TST-CO to TST-CZ, TST-DN to TST-DV |
 
 The seven goals of the PRD part: one pair of files, TST-BC; nothing a person wrote is lost, TST-BR and TST-BO; private text stays private, TST-BP and TST-BG; work goes on, TST-BT and TST-BS; nobody loses rules without being told, TST-BJ, TST-BK and TST-BB; a company's file is never taken for the user's own, TST-BZ and TST-CD; both files count in a company project, TST-CK.
 
@@ -252,3 +262,4 @@ The seven goals of the PRD part: one pair of files, TST-BC; nothing a person wro
 | 0.10.0 | 2027-01-01 | TST-CO to TST-CY run and pass; TST-BL, TST-BN, TST-BO, TST-CC, TST-CF and TST-CL run again and pass; the bench has `company-own` and `company-own-codex`, and its company cases start from a `CLAUDE.md` without lines |
 | 0.10.1 | 2027-01-01 | After the review of `c9656583`: TST-DH to TST-DJ, run; TST-BF: with both names the old one is written (part 1, merged) |
 | 0.10.2 | 2027-01-02 | After the review of `3a513dc8`: TST-DK to TST-DM, run (part 1, merged) |
+| 0.11.0 | 2027-01-02 | After the review of part 2 (`ee467d53`), ARD-AM: TST-CZ and TST-DN to TST-DV, run; the tests of `ww upgrade` and of the markers get a home of their own, because `ww upgrade` now refuses one that changed after the start |

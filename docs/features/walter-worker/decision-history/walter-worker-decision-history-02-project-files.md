@@ -4,7 +4,7 @@ type: decision-history
 state: draft
 health: active
 owner: cicidi
-last_verified: 2027-01-01
+last_verified: 2027-01-02
 ---
 
 # walter-worker — Decision History, part 02 (the project's two files)
@@ -15,6 +15,7 @@ This is a part of the [decision history](walter-worker-decision-history.md). It 
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-AM | 2027-01-02 | The user's own `AGENTS.md` is kept and named in every checkout in git, of any kind, not in company projects only. "Git has an `AGENTS.md`" counts one on any branch, of this machine or of a remote, and one added in any checkout of the repository. The lead, under the owner's rule to decide at 90% confidence; the owner has not confirmed it yet. |
 | ARD-AL | 2027-01-01 | `AGENTS.md` is the user's file for every project, reached by one move with `ww upgrade`. Where the team keeps `CLAUDE.md`, that file stays as it is, and the user's `AGENTS.md` says to read it. The text of `CLAUDE.local.md` goes into `AGENTS.md`; where git has an `AGENTS.md`, it goes into `AGENTS.local.md` instead, and no private text ever goes into a file that git could commit. The owner, relayed by the lead. It replaces the company half of [ARD-AF](#ard-af) and changes [ARD-AJ](#ard-aj) and [ARD-V](#ard-v). How it is built is the lead's reading and the agent's; the owner has not confirmed those readings yet. |
 | ARD-AK | 2026-12-28 | A new private file keeps the old name until this machine has been moved. The step that moves the files switches the name, and it names every open session that has to be started again before it asks for the yes. The lead; confirmed as decided in the lead's brief of 2027-01-01 for cicidi/walter-worker#286. |
 | ARD-AJ | 2026-12-28 | In a company project the team's file is `CLAUDE.md` and the user's own is `AGENTS.md`. Each leads to the other, and every agent gets both. The owner. That `AGENTS.md` stays out of git unless the team has committed one, and how each agent gets both, is the lead's reading; the owner has not confirmed it yet. Changed by [ARD-AL](#ard-al): only the user's `AGENTS.md` leads to `CLAUDE.md`, and it holds the private text too. |
@@ -35,6 +36,21 @@ This is a part of the [decision history](walter-worker-decision-history.md). It 
 ## Evidence Appendix
 
 The identifier ARD-AG is not used here, because the branch `fix/299-bats-macos` holds one that is not merged yet.
+
+<a id="ard-am"></a>
+
+### ARD-AM
+
+**Depends on:** ARD-AL
+
+The review of part 2 of cicidi/walter-worker#286 (`ee467d53`; the findings reproduced on `69f6f49c`) found two holes in what ARD-AL built. The lead decided both on 2027-01-02, under the owner's rule that the lead decides at 90% confidence while the owner is asleep, and asked for them to be written here:
+
+1. **The copy, the notice and the line of the report are for every checkout in git.** After the move, a project of no kind and a personal project without a shared file have their private text in the user's own `AGENTS.md` too. A `git pull` that brings the team's `AGENTS.md` puts it in that file's place without a word, as in a company project (probe S4: the text was lost, and nothing kept a copy). So the start of each session copies the user's own `AGENTS.md` of any checkout that lies in a git repository, tells once when git tracks one there, the report of `ww upgrade` names the danger for each project whose own `AGENTS.md` it wrote, and `ww uninstall` names those files for every project.
+2. **"Git has an `AGENTS.md`" counts every branch and every checkout.** A worktree whose branch is older than the team's `AGENTS.md` does not see it, but the next merge brings it (probe S5). Git has one for a folder when any checkout of the repository tracks one at that place, also one added and not committed, or when one stands there in `HEAD` or on any branch under `refs/heads` or `refs/remotes`. Then the private text goes to `AGENTS.local.md`.
+
+*Left open.* A branch that a remote has and that was never fetched is not seen; nothing on this machine can see it. `ww upgrade` adds the new `AGENTS.md` to the commit of DSGN-U with `git add -f`, because the exclude of the repository, which all its worktrees share, can name `/AGENTS.md` for the user's own file of another checkout. What is added is the text of the plan, never the user's file; but in that one commit git's list of ignored files does not guard the name.
+
+Rejected: keeping both company-only and writing it down as a known risk. The text lost is the user's private text, and nothing would tell them. Rejected: asking the remote (`git ls-remote`) for its branches, because `ww upgrade` fetches nothing (DSGN-S).
 
 <a id="ard-al"></a>
 
@@ -270,3 +286,4 @@ Rejected: `AGENTS.override.md` for the private text, because Codex reads it in p
 | 0.4.0 | 2026-12-28 | ARD-AJ of the owner, with the lead's reading, replaces ARD-AI; the owner confirmed ARD-AA, ARD-AB and ARD-AD (QUES-N) |
 | 0.5.0 | 2026-12-28 | ARD-AK of the lead |
 | 0.6.0 | 2027-01-01 | ARD-AL of the owner, relayed by the lead, with the lead's and the agent's readings; it replaces the company half of ARD-AF and changes ARD-AJ and ARD-V |
+| 0.7.0 | 2027-01-02 | ARD-AM of the lead, after the review of part 2 |
