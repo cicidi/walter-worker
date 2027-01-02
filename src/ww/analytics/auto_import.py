@@ -197,9 +197,9 @@ def _conversation(file: Path):
     """The prompts, replies and results of a sub-agent's transcript. Most of the file are copies of what the model was sent."""
     with file.open(errors="replace") as lines:
         for line in lines:
-            if '"api-request-blob"' in line[:400]:
-                continue
             obj = _entry(line)
+            if obj.get("type") == "api-request-blob":
+                continue
             if obj.get("type") in ("user", "assistant") and isinstance(obj.get("message"), dict):
                 yield obj
 
@@ -517,12 +517,16 @@ def import_claude_hooks(session_dir: Path, conn):
         conn.rollback()
         info = parse_session_yaml(session_dir)
         ide = info.get("ide") or "claude-code"
-        conn.execute(
-            """INSERT OR REPLACE INTO sessions (id, ide, project, cwd, model, created_at)
-               VALUES (?, ?, ?, ?, ?, ?)""",
+        inserted = conn.execute(
+            """INSERT INTO sessions (id, ide, project, cwd, model, created_at)
+               VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING""",
             (sid, "claude-code" if ide == "claude" else ide, info.get("project", ""),
              info.get("cwd", ""), info.get("model", ""), utc_iso(info.get("created", ""))),
         )
+        if not inserted.rowcount:
+            # Another importer has already stored this session.
+            conn.commit()
+            return
         conn.execute(
             """INSERT OR REPLACE INTO session_stats
                (session_id, message_count, tool_count, updated_at)

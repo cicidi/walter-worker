@@ -25,7 +25,7 @@ from . import answers
 
 FORM = 1  # of the lines the door takes; door.ts of the plugin has the same
 WAIT_S = 1  # for what is open, from the first moment on
-REPLY_S = 2  # for the word that an answer was taken; the door closes then
+REPLY_S = 10  # for the word that an answer was taken; same as WORK in door.ts, which closes the door then
 SOCKET = re.compile(r"(\d+)-[0-9a-f]{12}\.sock")
 MOST_ROWS, MOST_CHARS = 3_000, 200_000  # of a request that is shown here
 MANY_ROWS = 30  # from here on the card says how many rows there are

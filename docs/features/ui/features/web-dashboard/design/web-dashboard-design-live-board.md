@@ -98,7 +98,7 @@ The board has two views, chosen with two buttons above it and remembered in the 
 |---|---|
 | State label | grey, blue, yellow, or green (PRD-CD) |
 | Session name | the page's text color, bold |
-| tmux place | brown; tmux writes it as `name:window.pane` and counts from 0, so `lab:0.1` is the second pane of the first window. The row counts from 1 and says "lab · screen 2"; it names the window only when it is not the first. The exact place shows on hover |
+| tmux place | brown; tmux writes the target as `name:window.pane`. Each index is shown as tmux reports it when its configured base is nonzero. The default zero-based index is displayed from 1, so `lab:0.1` still says "lab · screen 2". The row omits the window number for the first window. The exact target shows on hover |
 | Feature, files, and progress | DSGN-CQ; hidden while the card is folded (DSGN-DD, ARD-CV) |
 | What Claude said last | light clay on a brown background ([ui DSGN-D](../../../design/ui-design.md#dsgn-d)) |
 | What the user said last | white on a bluish background |
@@ -229,6 +229,7 @@ No skill calls the dashboard. A skill writes the documents and the pages, and th
 | `tool`, `detail`, `waiting_for` | What the session does or waits for now |
 | `asks` | The models the session asked with `ww ask` in the last 48 hours: tool, model, role, state and times, in the order of the card ([walter-worker-swarm DSGN-AG](../../../../walter-worker-swarm/design/walter-worker-swarm-design-call-record.md#dsgn-ag--the-lines-on-the-card)) |
 | `tmux`, `name`, `project` | Where the session is and what it is called |
+| `tmux_position` | The displayed window number, screen number and whether this is the first window, or null when the live tmux position is unavailable or the tmux session has only one pane |
 | `context` | The tokens in the context and the percentage; after a compaction only `compacted`, the tokens before it; or nothing |
 | `status` | What the status line showed last: the model, its effort, the cost, the lines added and removed, and when (DSGN-CX); or nothing |
 | `rules` | The number of lines of `CLAUDE.local.md`, and the folder and the address it is in |
@@ -359,3 +360,4 @@ Where the database has another cost, the status line's is shown, because the dat
 | 0.47.0 | 2026-12-27 | DSGN-CB: walter-worker's own model calls are not on the board |
 | 0.47.1 | 2026-12-28 | DSGN-CE: the colors of what was said last (ui ARD-E) |
 | 0.48.0 | 2026-12-28 | DSGN-CM: the field `asks` (cicidi/walter-worker#277) |
+| 0.48.1 | 2027-01-02 | DSGN-CE and DSGN-CM: tmux location respects configured indices (cicidi/walter-worker#332) |

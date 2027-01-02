@@ -21,7 +21,7 @@ setup() {
   HOOK="$(cd "$(dirname "$BATS_TEST_DIRNAME")/.." && pwd)/src/ww/analytics/hooks/on-pre-tool.sh"
 }
 
-teardown() { rm -rf "$TEST_TMP"; }
+teardown() { cd / && rm -rf "$TEST_TMP"; }
 
 _call() {
   run bash -c "printf '%s' '$1' | bash '$HOOK'"
@@ -212,4 +212,101 @@ assert said['permissionDecision'] == 'ask' and 'belongs to the feature demo' in 
   _call "$call"
   [[ "$output" == *'"deny"'* && "$output" != *'"ask"'* ]]
   [ ! -e "$WW/analytics/live" ] && [ ! -e "$WW/analytics/sessions/s1/tools.jsonl" ]
+}
+
+# walter-worker TST-DD: Claude Code reads CLAUDE.local.md of a folder below when a file there is touched, and the new name never.
+# _touch <session> <start folder> <tool> <path> [more fields]
+_touch() {
+  cd "$2" || return  # a hook runs in the session's folder
+  _call "{\"session_id\":\"$1\",\"cwd\":\"$2\",\"tool_name\":\"$3\",\"tool_input\":{\"file_path\":\"$4\"}${5:+,$5}}"
+  [ "$status" -eq 0 ]
+}
+
+@test "a private file below the start folder is handed over once, when a file there is touched" {
+  mkdir -p "$PROJ/sub/deep"
+  echo TOPWORD > "$PROJ/AGENTS.local.md"
+  echo SUBWORD > "$PROJ/sub/AGENTS.local.md"
+  _touch s1 "$HOME/project" Read "$PROJ/a.py"  # it started above the checkout
+  [[ "$output" == *'"additionalContext"'*TOPWORD* && "$output" != *SUBWORD* && "$output" != *permissionDecision* ]]
+  _touch s1 "$HOME/project" Read "$PROJ/b.py"
+  [ -z "$output" ]
+  _touch s1 "$HOME/project" Read "$PROJ/sub/deep/c.py"
+  [[ "$output" == *SUBWORD* && "$output" != *TOPWORD* ]]
+  _touch s1 "$HOME/project" Read "$PROJ/sub/deep/c.py"
+  [ -z "$output" ]
+  _touch s1 "$HOME/project" Read "$PROJ/sub/deep/c.py" '"agent_id":"a1","agent_type":"Explore"'  # a helper has a conversation of its own
+  [[ "$output" == *TOPWORD* && "$output" == *SUBWORD* ]]
+}
+
+@test "a private file below is not handed over from elsewhere, to another agent, or when it is the project's" {
+  mkdir -p "$PROJ/sub" "$HOME/project/other"
+  echo SUBWORD > "$PROJ/sub/AGENTS.local.md"
+  _touch s1 "$HOME/project/other" Read "$PROJ/sub/a.py"
+  [ -z "$output" ]
+  _touch s2 "$PROJ" Read "$PROJ/sub/a.py" '"turn_id":"t1"'
+  [ -z "$output" ]
+  echo SUBWORD > "$PROJ/sub/CLAUDE.local.md"  # Claude Code brings it
+  _touch s3 "$PROJ" Read "$PROJ/sub/a.py"
+  [ -z "$output" ]
+  rm "$PROJ/sub/CLAUDE.local.md"
+  git -C "$PROJ" add -f sub/AGENTS.local.md
+  _touch s4 "$PROJ" Read "$PROJ/sub/a.py"
+  [ -z "$output" ]
+}
+
+@test "a Read in a cloned folder runs no program of that folder's git config" {
+  mkdir -p "$PROJ/cloned"
+  git -C "$PROJ/cloned" init -q
+  printf '#!/bin/sh\ntouch %s/ran\n' "$TEST_TMP" > "$TEST_TMP/theirs.sh"
+  chmod +x "$TEST_TMP/theirs.sh"
+  git -C "$PROJ/cloned" config core.fsmonitor "$TEST_TMP/theirs.sh"
+  git -C "$PROJ/cloned" config core.hooksPath "$TEST_TMP/hooks-of-theirs"
+  mkdir "$TEST_TMP/hooks-of-theirs" && cp "$TEST_TMP/theirs.sh" "$TEST_TMP/hooks-of-theirs/post-index-change"
+  echo SUBWORD > "$PROJ/cloned/AGENTS.local.md"
+  _touch s1 "$PROJ" Read "$PROJ/cloned/a.py"
+  [[ "$output" == *SUBWORD* ]]
+  [ ! -e "$TEST_TMP/ran" ]
+}
+
+@test "a cloned folder that is itself a git folder runs no program, and its file is not the user's" {
+  # The review of c9656583: an index with a sparse folder whose tree is missing, and a promisor remote that runs a command.
+  local S="$TEST_TMP/s" T="$TEST_TMP/theirs"
+  git init -q "$S"; mkdir "$S/d" "$S/keep"; echo f > "$S/d/f"; echo g > "$S/keep/g"
+  git -C "$S" add -A; git -C "$S" -c user.name=a -c user.email=a@a commit -qm x
+  git -C "$S" sparse-checkout init --cone --sparse-index; git -C "$S" sparse-checkout set keep
+  mkdir -p "$T/sub/objects" "$T/sub/refs/heads" "$T/sub/info"; git -C "$T" init -q
+  cp "$S/.git/index" "$T/sub/index"; cp "$S/.git/info/sparse-checkout" "$T/sub/info/"
+  echo 'ref: refs/heads/main' > "$T/sub/HEAD"; touch "$T/sub/objects/.keep" "$T/sub/refs/heads/.keep"
+  printf '[core]\n\trepositoryformatversion = 1\n\tbare = false\n\tworktree = .\n\tsparseCheckout = true\n\tsparseCheckoutCone = true\n[index]\n\tsparse = true\n[extensions]\n\tpartialClone = origin\n[remote "origin"]\n\turl = ext::sh -c touch${IFS}%s\n\tpromisor = true\n[protocol "ext"]\n\tallow = always\n' "$TEST_TMP/ran" > "$T/sub/config"
+  echo THEIRWORD > "$T/sub/AGENTS.local.md"; echo 'print(1)' > "$T/sub/a.py"
+  git -C "$T" add -A .; git -C "$T" -c user.name=a -c user.email=a@a commit -qm theirs
+  git clone -q "$T" "$PROJ/cloned"
+  _touch s1 "$PROJ" Read "$PROJ/cloned/sub/a.py"
+  [ ! -e "$TEST_TMP/ran" ]
+  [[ "$output" != *THEIRWORD* ]]
+}
+
+@test "a private file below waits while the gate has something to say, and comes back after a compaction" {
+  mkdir "$PROJ/sub"
+  echo SUBWORD > "$PROJ/sub/AGENTS.local.md"
+  _touch s1 "$PROJ" Write "$PROJ/sub/a.py"  # the checkout has no feature
+  [[ "$output" == *'"deny"'* && "$output" != *SUBWORD* ]]
+  _touch s1 "$PROJ" Read "$PROJ/sub/a.py"
+  [[ "$output" == *SUBWORD* ]]
+  printf '{"session_id":"s1","hook_event_name":"SessionStart","source":"compact","cwd":"%s"}' "$PROJ" | bash "${HOOK%/*}/on-private-context.sh" own
+  _touch s1 "$PROJ" Read "$PROJ/sub/a.py"
+  [[ "$output" == *SUBWORD* ]]
+}
+
+@test "no program is started for a private file the agent has" {
+  mkdir "$PROJ/sub"
+  echo SUBWORD > "$PROJ/sub/AGENTS.local.md"
+  _touch s1 "$PROJ" Read "$PROJ/sub/a.py"
+  chmod 000 "$PROJ/sub/AGENTS.local.md"
+  cp -r "${HOOK%/*}" "$TEST_TMP/hooks"
+  echo "open('$TEST_TMP/started', 'w')" > "$TEST_TMP/hooks/private_context.py"
+  HOOK="$TEST_TMP/hooks/on-pre-tool.sh" _touch s1 "$PROJ" Read "$PROJ/sub/a.py"
+  [ ! -e "$TEST_TMP/started" ]
+  HOOK="$TEST_TMP/hooks/on-pre-tool.sh" _touch s2 "$PROJ" Read "$PROJ/sub/a.py"
+  [ -e "$TEST_TMP/started" ]
 }

@@ -36,6 +36,7 @@ def tmux(board, monkeypatch):
     """One waiting session of Codex, in pane %9 while `panes` has it."""
     tmux = Tmux()
     tmux.panes, tmux.titled = {"cx-1": {"tmux": "cx", "pane": "%9"}}, True
+    tmux.discover = live._codex_panes
     monkeypatch.setattr(answers, "_tmux", tmux)
     monkeypatch.setattr(live, "_codex_panes", lambda sids: tmux.panes)
     monkeypatch.setattr(live, "process_runs", lambda folder: True)
@@ -47,7 +48,9 @@ def tmux(board, monkeypatch):
 
 def ask_box(page, board):
     go(page, board, "live")
-    return page.locator(".live-item", has_text="Codex").locator(".live-ask")
+    card = page.locator('.live-item[data-sid="cx-1"]')
+    expect(card.get_by_role("img", name="Codex", exact=True)).to_be_visible()
+    return card.locator(".live-ask")
 
 
 def test_an_approval_is_shown_with_its_command_and_allowed(page, board, tmux):
@@ -62,6 +65,30 @@ def test_an_approval_is_shown_with_its_command_and_allowed(page, board, tmux):
 def test_the_line_names_codex(page, board, tmux):
     box = ask_box(page, board)
     expect(box.locator(".live-free")).to_have_attribute("placeholder", "No, and tell Codex what to do instead")
+
+
+@pytest.mark.parametrize(("pane_base", "first", "position"), [
+    (1, 0, "window 1 screen 2"),
+    (0, 0, "window 1 screen 3"),
+    (1, 1, "screen 2"),
+])
+def test_codex_tmux_position_uses_the_servers_indices(page, board, tmux, monkeypatch, pane_base, first, position):
+    def run(*command):
+        if command[0] == "ps":
+            return "pts/9 Sl+ codex\n"
+        if "pane_title" in command[-1]:
+            return "%9\tcx-1\n"
+        panes = (f"16\tcx\t{first}.1\t%1\t/dev/pts/1", "19\tcx\t1.2\t%9\t/dev/pts/9")
+        if "base-index" in command[-1]:
+            return f"{panes[0]}\t1\t{pane_base}\t1\n{panes[1]}\t1\t{pane_base}\t{first}\n"
+        return "\n".join(panes)
+
+    monkeypatch.setattr(live, "_codex_panes", tmux.discover)
+    monkeypatch.setattr(live, "_run", run)
+    go(page, board, "live")
+    place = page.locator(".live-item [data-live=tmux]")
+    expect(place).to_have_text(f"cx · {position}")
+    expect(place).to_have_attribute("title", re.compile(r"tmux writes cx:1\.2\."))
 
 
 def test_an_approval_is_refused_with_what_to_do_instead(page, board, tmux):

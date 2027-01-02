@@ -2,7 +2,7 @@
 
 Claude Code hands the command a JSON document on standard input and shows what it prints. This
 is the owner's own shell script, written again with the standard library alone, so that it runs
-the same on Linux and on a Mac. It reads the document, git, CLAUDE.local.md and the transcript,
+the same on Linux and on a Mac. It reads the document, git, the private file of the project and the transcript,
 and sends nothing anywhere. Beside it, a process of its own asks GitHub about the branch (branch_state.py).
 """
 from __future__ import annotations
@@ -17,10 +17,10 @@ import unicodedata
 from datetime import datetime
 from pathlib import Path
 
-from .. import places, settings
+from .. import places, project_files, settings
 from ..templates.local_claude_md import active_feature
 from . import branch_state, roster
-from .hooks import pr_mode
+from .hooks import pr_mode, private_context
 
 COLORS = {"green": 71, "red": 131, "orange": 172, "yellow": 220, "blue": 39, "soft": 108, "gray": 243, "silver": 250,
           "teal": 43, "gold": 214, "lavender": 183, "sky": 117, "peach": 216, "mint": 121, "coral": 209, "rose": 211}
@@ -61,11 +61,12 @@ GIT_SECONDS = 2.0  # for all calls of one drawing together: the line is drawn ag
 _git_used = 0.0
 
 
-def git(folder: str, *args: str, leave=0.0) -> str | None:
+def git(folder: str, *args: str, leave=0.0, outside="") -> str | None:
     """What git says, "" when it fails, and None when it does not answer in time. `leave`: seconds kept for the calls after it.
 
     No call takes the lock on the index: a commit made at that moment would fail. A bare repository that git finds
     in a cloned folder is not used: its config could name a program that `git status` runs (core.fsmonitor).
+    With `outside` set, return it on Git's explicit not-a-repository diagnostic.
     """
     global _git_used
     began = time.monotonic()
@@ -73,14 +74,17 @@ def git(folder: str, *args: str, leave=0.0) -> str | None:
         return None
     try:
         said = subprocess.run(["git", "--no-optional-locks", "-c", "safe.bareRepository=explicit", "-C", folder, *args], capture_output=True, encoding="utf-8",
-                              errors="replace", timeout=max(0.05, GIT_SECONDS - _git_used - leave))
+                              errors="replace", timeout=max(0.05, GIT_SECONDS - _git_used - leave),
+                              env={**os.environ, "LC_ALL": "C"} if outside else None)
     except subprocess.TimeoutExpired:
         return None
     except OSError:
         return ""
     finally:
         _git_used += time.monotonic() - began
-    return said.stdout.strip() if said.returncode == 0 else ""
+    if said.returncode == 0:
+        return said.stdout.strip()
+    return outside if outside and said.stderr.startswith("fatal: not a git repository (") else ""
 
 
 def family(model) -> str:
@@ -175,13 +179,21 @@ def earlier_turns(data) -> tuple[int, str]:
 def feature(*folders: str) -> str:
     """The active feature of the session's own folder or its checkout, never of a folder above them."""
     for folder in filter(None, folders):
-        try:
-            name = active_feature((Path(folder) / "CLAUDE.local.md").read_text(encoding="utf-8", errors="replace"))
-        except OSError:
-            continue
+        name = active_feature(project_files.feature_text(folder))
         if name:
             return name
     return ""
+
+
+def not_loaded(data, folder: str) -> str:
+    """Said when a private file under its new name was not handed over, also when no hook of ours runs."""
+    session = str(at(data, "session_id", default=""))
+    try:
+        files = session and (private_context.unanswered(session)
+                             or private_context.not_handed_over(session, private_context.started_in(session) or folder))
+    except (OSError, ValueError):
+        return ""
+    return paint("⚠️ private context not loaded", "red", True) if files else ""
 
 
 def pull_requests(data, folder: str) -> str:
@@ -421,12 +433,16 @@ def draw(data: dict, home: Path, cost: float | None, size: int | None) -> str:
     return "\n".join(line for row in status_rows(data, home, cost, size) for line in fold(row, columns()))
 
 
-def status_rows(data: dict, home: Path, cost: float | None, size: int | None) -> list[list[str]]:
+def status_rows(data: dict, home: Path, cost: float | None, size: int | None, *, codex_footer=False) -> list[list[str]]:
     """Logical rows shared by the terminal renderer and the Codex MCP provider."""
     global _git_used
     _git_used = 0.0
     folder = str(at(data, "workspace", "current_dir") or at(data, "cwd") or here())
-    top = git(folder, "rev-parse", "--show-toplevel")
+    outside = "no Git repository"
+    top = git(folder, "rev-parse", "--show-toplevel", outside=outside) if codex_footer else git(folder, "rev-parse", "--show-toplevel")
+    no_repo = top == outside
+    if no_repo:
+        top = ""
     is_codex = data.get("client") == "codex"
     count, start = (data.get("turn_count"), data.get("start", "unknown")) if is_codex else turns(data)
     elapsed, waited = number(at(data, "cost", "total_duration_ms")), number(at(data, "cost", "total_api_duration_ms"))
@@ -467,6 +483,7 @@ def status_rows(data: dict, home: Path, cost: float | None, size: int | None) ->
     rows = [
         [item("📁 project path", paint(short(top or folder), "teal", True), "green"),
          item("🎯 feature", paint(name, "gold") if name else paint("none", "red"), "orange"),
+         not_loaded(data, folder),
          lead,
          item("🖥️ tmux", paint(pane, "lavender"), "blue") if pane else "",
          item("👤 user", paint(os.environ.get("USER", "?"), "silver", True) + paint("@", "yellow") + paint(socket.gethostname().split(".")[0], "sky"), "blue"),
@@ -494,4 +511,6 @@ def status_rows(data: dict, home: Path, cost: float | None, size: int | None) ->
     ]
     if not is_codex:
         rows[3][:2] = ["      ".join(rows[3][:2])]
+    if no_repo:
+        rows[2][0] = item("🌿 branch", paint(outside, "gray"), "green")
     return rows

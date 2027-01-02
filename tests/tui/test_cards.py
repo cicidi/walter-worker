@@ -35,6 +35,12 @@ def test_a_session_of_opencode_has_its_card():
     assert " OpenCode " in text and "you: Build it." in text and "opencode: I look." in text and "claude" not in text
 
 
+def test_the_window_and_screen_use_the_live_tmux_position():
+    assert boards.place("cx:1.2", (1, 2, False)) == "cx · window 1 screen 2"
+    assert boards.place("cx:1.2", (1, 2, True)) == "cx · screen 2"
+    assert boards.place("cx:1.2") == "cx · window 2 screen 3"
+
+
 # ── The two sides of the talk (ui TST-N) ─────────────────────────────────────
 
 LONG = {"en": "Add an index to the table of the orders, and say how long the search takes before and after it. " * 9,
@@ -75,12 +81,12 @@ def boxes(lines, side) -> list[tuple[int, int, str, bool, str]]:
 
 @pytest.mark.parametrize("open_", [False, True], ids=["folded", "open"])
 @pytest.mark.parametrize("state", ["working", "waiting", "ready", "idle", "ended"])
-@pytest.mark.parametrize("agent", ["claude", "codex", "opencode"])
+@pytest.mark.parametrize("agent", ["claude", "codex", "opencode", "Custom"])
 def test_each_side_has_its_ground_its_bar_and_its_type(state, open_, agent):
     lines = talk(70, open_, state=state, agent=agent, prompt="Build it.", reply="It is built.")
     (you,), (claude,) = boxes(lines, "you"), boxes(lines, "claude")
     assert you[1:4] == (70, "▐", True) and "you: Build it." in you[4] and you[0] > 35
-    assert claude[0] == 0 and claude[2:4] == ("▌", False) and f"{agent}: It is built." in claude[4] and claude[1] < 35
+    assert claude[0] == 0 and claude[2:4] == ("▌", False) and f"{agent.lower()}: It is built." in claude[4] and claude[1] < 35
     first, second = ("claude", "you") if state == "working" else ("you", "claude")
     rows = {side: next(n for n, line in enumerate(lines) if boxes([line], side)) for side in ("you", "claude")}
     assert rows[second] == rows[first] + 2 and lines[rows[first] + 1].plain == RULE * 70
@@ -245,3 +251,14 @@ def test_a_click_beside_the_cards_does_not_take_the_arrows_away(board, monkeypat
         await pilot.pause(0.05)
         assert chosen(app) == "card 0"
     drive(monkeypatch, project("alpha", 0, 1), steps)
+
+
+@pytest.mark.parametrize("agent,label", [("claude-code", "Claude Code"), ("codex", "Codex"), ("opencode", "OpenCode"), ("other", "other")])
+@pytest.mark.parametrize("role", ["lead", "teammate", "solo"])
+def test_agent_beside_team(agent, label, role):
+    s = {**sample.SESSIONS[0], "agent": agent, "lead": role == "lead", "team": None if role == "solo" else "test"}
+    for expanded in (False, True):
+        text = "\n".join(line.plain for line in boards.Face(s, [s], expanded).lines(70))
+        assert f" {label} " in text
+        if role != "solo":
+            assert role in text

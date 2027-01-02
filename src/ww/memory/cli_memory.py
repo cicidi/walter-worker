@@ -13,6 +13,8 @@ from rich.console import Console
 from rich.markup import escape
 from rich.table import Table
 
+from .. import project_files
+
 console = Console()
 
 
@@ -594,14 +596,15 @@ def register_memory_commands(main_group: click.Group) -> None:
 
     @memory.command("refresh")
     def memory_refresh():
-        """Refresh the CLAUDE.local.md memory snapshot + wrong-history rules."""
-        import os
-
+        """Refresh the memory snapshot and the wrong-history rules in the private file of the home folder."""
         from ww.memory.inject import build_snapshot, inject_into_local_md
         from ww.memory.mem0_client import Mem0Client
         from ww.memory.wrong_history import build_snapshot as build_wh_snapshot, inject_into_local_md as inject_wh
 
-        local_md = os.path.expanduser("~/CLAUDE.local.md")
+        try:
+            local_md = project_files.private_file_for_writing(Path.home())
+        except project_files.NotWritten as error:
+            raise click.ClickException(str(error)) from None
         changed = False
 
         # Memory snapshot
@@ -623,7 +626,10 @@ def register_memory_commands(main_group: click.Group) -> None:
         except Exception as e:
             console.print(f"[yellow]Wrong-history injection failed: {e}[/yellow]")
 
-        if not changed:
+        if changed:
+            from ww.adapters.claude import take_out_of_others
+            take_out_of_others(local_md)
+        else:
             console.print("[dim]Both snapshots unchanged.[/dim]")
 
 

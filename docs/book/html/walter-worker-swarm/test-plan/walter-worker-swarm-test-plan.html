@@ -159,9 +159,9 @@
 <tr>
 <td><strong id="TST-X"><a id="tst-x"></a><a class="id-ref" href="#TST-X">TST-X</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-G">PRD-G</a></td>
-<td>What the session-start hook gives a session in a folder of checkouts names the checkouts, says that the session leads no feature and gives the command that starts a lead. It gives no feature&#x27;s facts or handoff when that folder&#x27;s own <code>CLAUDE.local.md</code> names a feature. A session in a checkout below that folder gets its own feature</td>
-<td><code>tests/python/test_facts.py::test_a_session_in_a_folder_of_checkouts_leads_nothing</code>, <code>::test_a_feature_named_in_the_folder_of_checkouts_is_not_the_sessions</code>, <code>::test_a_session_in_a_checkout_has_its_own_feature</code>, <code>::test_a_command_that_fails_or_is_missing_is_not_spoken_of</code></td>
-<td>pass 2026-12-26</td>
+<td>What the session-start hook gives a session in a folder of checkouts names the checkouts, says that the session leads no feature and gives the command that starts a lead. It gives no feature&#x27;s facts or handoff when that folder&#x27;s own <code>CLAUDE.local.md</code> names a feature. A session in a checkout below that folder gets its own feature. Codex records an empty startup feature for containers with either name, including registered containers with and without markers. The Codex startup message omits the container&#x27;s unfinished-work and legacy shared-rules hints. It retains the feature of a registered non-Git project with a single nested checkout</td>
+<td><code>tests/python/test_facts.py::test_a_session_in_a_folder_of_checkouts_leads_nothing</code>, <code>::test_a_feature_named_in_the_folder_of_checkouts_is_not_the_sessions</code>, <code>::test_a_session_in_a_checkout_has_its_own_feature</code>, <code>::test_a_command_that_fails_or_is_missing_is_not_spoken_of</code>; <a href="../../../../../tests/hooks/on-session-start.bats"><code>tests/hooks/on-session-start.bats</code></a></td>
+<td>pass 2026-12-26 (Python), pass 2027-01-02 (Codex hook cases)</td>
 </tr>
 <tr>
 <td><strong id="TST-Y"><a id="tst-y"></a><a class="id-ref" href="#TST-Y">TST-Y</a></strong></td>
@@ -274,6 +274,27 @@
 <td>The skill <code>lead-watch</code> states the rules of <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-P">DSGN-P</a>, for the lead and for the teammate. Its merge command, taken from the text and run in bash and zsh with a stand-in for <code>gh</code>, merges only when all passed: not when a check failed, is pending or is missing, <code>gh</code> fails, the head moved or a file is not committed. The hook of the PR mode sees that merge. Its mark is the one the command looks for, and the command and options it names exist. The skill <code>worktree-lead</code> leads to it</td>
 <td><a href="../../../../../tests/python/test_lead_watch_skill.py"><code>tests/python/test_lead_watch_skill.py</code></a></td>
 <td>pass 2026-12-28</td>
+</tr>
+<tr>
+<td><strong id="TST-FA"><a id="tst-fa"></a><a class="id-ref" href="#TST-FA">TST-FA</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AG">PRD-AG</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AH">PRD-AH</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AI">PRD-AI</a></td>
+<td>On a pull request the lead signed, <code>ww lead watch</code> names a review that requests changes without a word, and a bot&#x27;s review or line remark; a bot&#x27;s plain comment still waits for nothing. A comment of the owner&#x27;s account with the review agent&#x27;s mark is named <code>review … by the review agent</code>; the same mark from another account is a person&#x27;s answer. A review or line remark of the owner&#x27;s account without a mark is named <code>review … from the owner&#x27;s account</code>, a plain comment of it still <code>answer … (owner)</code>. GitHub is asked for the state of a review. Every pull request that is not merged is read, open or closed, also on a second page and beside 10 merged ones that changed later, and a reply in a line thread older than the last 30 is found; merged ones are still read. A list of comments, reviews, threads or a thread&#x27;s remarks that has more than was read, and the comments of an issue, are read whole; a review sent after the lead&#x27;s answer waits though drafted before, and a draft is not shown; a review followed by a plain comment is named as the review, not after the lead&#x27;s answer; a quoted mark, also as the last line, and a mark behind a word in the last line are not taken for one, and the mark of any reviewer, the owner&#x27;s review lead&#x27;s included, is a review (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BD">ARD-BD</a>)</td>
+<td><a href="../../../../../tests/python/test_lead_watch.py"><code>tests/python/test_lead_watch.py</code></a></td>
+<td>pass 2027-01-02</td>
+</tr>
+<tr>
+<td><strong id="TST-FB"><a id="tst-fb"></a><a class="id-ref" href="#TST-FB">TST-FB</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-F">PRD-F</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-N">PRD-N</a></td>
+<td><code>ww lead reopen &lt;session&gt; --run</code> makes the teammates&#x27; tmux session <code>&lt;project&gt;-&lt;folder&gt;-swarm</code>, or takes a new window in the one that is there, resumes the session in its folder and prints its teammate name, or its title when it was no teammate. It types into no pane, says when tmux failed, refuses a session that runs now, and keeps values from the database one argument each. By a name it refuses a session only another checkout has, a name two sessions of this checkout have, and a session whose transcript moved to another checkout; a whole id still works (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BD">ARD-BD</a>)</td>
+<td><a href="../../../../../tests/python/test_lead_reopen.py"><code>tests/python/test_lead_reopen.py</code></a></td>
+<td>pass 2027-01-02</td>
+</tr>
+<tr>
+<td><strong id="TST-FC"><a id="tst-fc"></a><a class="id-ref" href="#TST-FC">TST-FC</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AG">PRD-AG</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AH">PRD-AH</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AI">PRD-AI</a></td>
+<td>The skill <code>lead-watch</code> states the review before every merge, that the owner&#x27;s reviewer is the one needed and may merge by itself, how the lead learns of it, the answers with evidence, when a line thread is resolved, the two rounds, how a review of the owner&#x27;s account is read, and who fixes, the checkout first. Its merge command, run with a stand-in for <code>gh</code> that applies the command&#x27;s own jq expression, merges only when the last comment of the owner&#x27;s account with the review agent&#x27;s mark approves the head commit: not without a review, after a change request, for an older head, from another account or without the mark, nor when a change request comes while the checks run, nor on a GitHub review that asks for changes: also after a plain comment of the same person, beside another person&#x27;s approval, from a deleted account, also two with an empty login, or only at the second read; a change request its author replaced by an approval does not stop it, whatever the order of the list; the verdict is read before the checks and again before the merge. The mark of the reviewer filled in as <code>&lt;reviewer&gt;</code> is taken; an approval with another reviewer&#x27;s mark, one that quotes the mark, one whose mark is not at the end, is quoted in the last line or stands behind a word there, and one whose verdict is not the first line are refused; a marked note after an approval is no verdict. The skill also says what the lead does when a resumed session gives no answer (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BD">ARD-BD</a>)</td>
+<td><a href="../../../../../tests/python/test_lead_watch_skill.py"><code>tests/python/test_lead_watch_skill.py</code></a></td>
+<td>pass 2027-01-02</td>
 </tr>
 <tr>
 <td><strong id="TST-AY"><a id="tst-ay"></a><a class="id-ref" href="#TST-AY">TST-AY</a></strong></td>
@@ -479,7 +500,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-F">PRD-F</a></td>
-<td><a class="id-ref" href="#TST-J">TST-J</a>, <a class="id-ref" href="#TST-AO">TST-AO</a></td>
+<td><a class="id-ref" href="#TST-J">TST-J</a>, <a class="id-ref" href="#TST-AO">TST-AO</a>, <a class="id-ref" href="#TST-FB">TST-FB</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-G">PRD-G</a></td>
@@ -511,7 +532,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-N">PRD-N</a></td>
-<td><a class="id-ref" href="#TST-F">TST-F</a>, <a class="id-ref" href="#TST-J">TST-J</a>, <a class="id-ref" href="#TST-R">TST-R</a>, <a class="id-ref" href="#TST-AH">TST-AH</a>, <a class="id-ref" href="#TST-AJ">TST-AJ</a>, <a class="id-ref" href="#TST-AO">TST-AO</a></td>
+<td><a class="id-ref" href="#TST-F">TST-F</a>, <a class="id-ref" href="#TST-J">TST-J</a>, <a class="id-ref" href="#TST-R">TST-R</a>, <a class="id-ref" href="#TST-AH">TST-AH</a>, <a class="id-ref" href="#TST-AJ">TST-AJ</a>, <a class="id-ref" href="#TST-AO">TST-AO</a>, <a class="id-ref" href="#TST-FB">TST-FB</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-O">PRD-O</a></td>
@@ -587,15 +608,15 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AG">PRD-AG</a></td>
-<td><a class="id-ref" href="#TST-AU">TST-AU</a>, <a class="id-ref" href="#TST-AV">TST-AV</a>, <a class="id-ref" href="#TST-AW">TST-AW</a></td>
+<td><a class="id-ref" href="#TST-AU">TST-AU</a>, <a class="id-ref" href="#TST-AV">TST-AV</a>, <a class="id-ref" href="#TST-AW">TST-AW</a>, <a class="id-ref" href="#TST-FA">TST-FA</a>, <a class="id-ref" href="#TST-FC">TST-FC</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AH">PRD-AH</a></td>
-<td><a class="id-ref" href="#TST-AU">TST-AU</a>, <a class="id-ref" href="#TST-AV">TST-AV</a>, <a class="id-ref" href="#TST-AW">TST-AW</a></td>
+<td><a class="id-ref" href="#TST-AU">TST-AU</a>, <a class="id-ref" href="#TST-AV">TST-AV</a>, <a class="id-ref" href="#TST-AW">TST-AW</a>, <a class="id-ref" href="#TST-FA">TST-FA</a>, <a class="id-ref" href="#TST-FC">TST-FC</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AI">PRD-AI</a></td>
-<td><a class="id-ref" href="#TST-AU">TST-AU</a>, <a class="id-ref" href="#TST-AV">TST-AV</a></td>
+<td><a class="id-ref" href="#TST-AU">TST-AU</a>, <a class="id-ref" href="#TST-AV">TST-AV</a>, <a class="id-ref" href="#TST-FA">TST-FA</a>, <a class="id-ref" href="#TST-FC">TST-FC</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-BA">PRD-BA</a></td>
@@ -806,6 +827,21 @@
 <td>1.24.0</td>
 <td>2026-12-28</td>
 <td>A part for the record of asked models is linked: <a class="id-ref" href="walter-worker-swarm-test-plan-call-record.html#TST-DE">TST-DE</a> to <a class="id-ref" href="walter-worker-swarm-test-plan-call-record.html#TST-EV">TST-EV</a>, for <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BD">PRD-BD</a> to <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BL">PRD-BL</a></td>
+</tr>
+<tr>
+<td>1.24.1</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#TST-X">TST-X</a> covers the Codex startup snapshot for checkout containers and registered non-Git projects (cicidi/walter-worker#478)</td>
+</tr>
+<tr>
+<td>1.25.0</td>
+<td>2027-01-01</td>
+<td><a class="id-ref" href="#TST-FA">TST-FA</a>, <a class="id-ref" href="#TST-FB">TST-FB</a> and <a class="id-ref" href="#TST-FC">TST-FC</a>: the review before every merge and who fixes (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BD">ARD-BD</a>)</td>
+</tr>
+<tr>
+<td>1.26.0</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#TST-FA">TST-FA</a>, <a class="id-ref" href="#TST-FB">TST-FB</a> and <a class="id-ref" href="#TST-FC">TST-FC</a>: whole lists, sent times, whole marks, a name of another checkout (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BD">ARD-BD</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

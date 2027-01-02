@@ -105,7 +105,8 @@ def test_the_state_is_never_cut():
         assert cell_len(line) <= width
         assert line.endswith(SAYS) if width >= len(SAYS) else line.startswith("failed") and line.endswith("…"), (width, line)
     asks = [{**sample._asked("codex", "gpt-6.3-astra", "a\x1b[31mb", "failed", 5, 1, "stopped")}]
-    (line,) = [row for row in boards.Face(made(0, "idle", asks=card_of(asks, "idle", time.time())), [], False).lines(60) if "codex" in row.plain]
+    face = boards.Face(made(0, "idle", asks=card_of(asks, "idle", time.time())), [], False)
+    (line,) = [row for row in face.lines(60) if row.plain.startswith(f"{ASTRA} · ")]
     assert line.plain == "codex gpt-6.3-astra · a [31mb · failed: stopped"
 
 

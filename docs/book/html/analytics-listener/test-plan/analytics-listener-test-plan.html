@@ -157,9 +157,9 @@
 <tr>
 <td><strong id="TST-Q"><a id="tst-q"></a><a class="id-ref" href="#TST-Q">TST-Q</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-M">PRD-M</a></td>
-<td>A repair keeps what it cannot import again</td>
-<td><code>test_analytics_normalize.py</code> <code>test_repair_removes_seed_and_duplicates_and_keeps_orphans</code></td>
-<td>pass 2026-12-26</td>
+<td>A repair keeps what it cannot import again. Two repairs in the same second report distinct backups with their respective pre-repair Codex data. A failed backup is removed, the connection is closed, and repair leaves the source rows unchanged.</td>
+<td><code>test_analytics_normalize.py</code> <code>test_repair_removes_seed_and_duplicates_and_keeps_orphans</code>, <code>test_repairs_in_the_same_second_preserve_both_codex_backups</code>, <code>test_failed_repair_backup_leaves_codex_data_unchanged</code></td>
+<td>orphan retention passed 2026-12-26. Both backup cases passed 2027-01-02.</td>
 </tr>
 <tr>
 <td><strong id="TST-R"><a id="tst-r"></a><a class="id-ref" href="#TST-R">TST-R</a></strong></td>
@@ -455,6 +455,11 @@
 <td>1.10.1</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#TST-E">TST-E</a>: several processes that open a new database at once</td>
+</tr>
+<tr>
+<td>1.10.2</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#TST-Q">TST-Q</a>: check same-second backup paths and contents (#490)</td>
 </tr>
 </tbody></table></div>
       </div>

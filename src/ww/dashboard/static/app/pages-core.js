@@ -319,7 +319,7 @@ function age(seconds) {
   return Math.floor(s / 3600) + "h " + String(Math.floor((s % 3600) / 60)).padStart(2, "0") + "m";
 }
 
-// A place the watcher fills: `field` is state, name, project, team, task, tmux, prompt, reply, doing, spec, context, prompts, tool_count or active_min.
+// A place the watcher fills: `field` is state, name, project, agent, team, task, tmux, prompt, reply, doing, spec, context, prompts, tool_count or active_min.
 export const liveSlot = (field, id, text) => h("span", { "data-live": field, "data-sid": id }, text);
 
 // Plays a short movement of app.css again, even while its last run is still going.
@@ -359,7 +359,7 @@ function sync(parent, kids, keys, make, quiet) {
 // Every file is a tile with the sign and the color of its kind, so a kind is found by its looks.
 // kind: [label, the paths of its sign in a 16 by 16 box]
 const TILE = {
-  local: ["CLAUDE.local.md", "M8 1.5l5.5 2v4.2c0 3.4-2.3 5.7-5.5 6.8-3.2-1.1-5.5-3.4-5.5-6.8V3.5zM8 5v3.5M8 10.5v.2"],
+  local: ["AGENTS.local.md", "M8 1.5l5.5 2v4.2c0 3.4-2.3 5.7-5.5 6.8-3.2-1.1-5.5-3.4-5.5-6.8V3.5zM8 5v3.5M8 10.5v.2"],
   prd: ["PRD", "M8 1.8a6.2 6.2 0 1 0 0 12.4A6.2 6.2 0 1 0 8 1.8M8 5.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 1 0 0-5.6"],
   design: ["design", "M2.5 13.5l.8-3.3 7.7-7.7 2.5 2.5-7.7 7.7zM9.3 4.2l2.5 2.5"],
   "impl-plan": ["plan", "M2 4l1.2 1.2L5.5 2.8M2 11l1.2 1.2 2.3-2.4M8 4h6M8 11h6"],
@@ -426,9 +426,9 @@ document.addEventListener("click", (e) => {
 });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && panel && !panel.hidden) shutPanel(); });
 
-function tile(kind, count, { url, path: at, stale } = {}, state) {
+function tile(kind, count, { url, path: at, stale, label: called } = {}, state) {
   const [label, looks] = ALIAS[kind] || [null, kind], [own, path] = TILE[looks];
-  const missing = count == null, name = label || own;
+  const missing = count == null, name = called || label || own;
   const link = url && !missing;
   return h(link ? "a" : "div", { href: link ? url : null, target: link ? "_blank" : null, "data-kind": looks, class: "tile" + (missing ? " is-missing" : "") + (stale ? " is-stale" : ""),
     title: missing ? `${name}: there is no such file` : `${at || name}\n${fmt.n(count)} lines${stale ? ", changed after its page was built" : ""}${state ? "\nstate: " + state : ""}` },
@@ -449,7 +449,7 @@ function stretches(label, total, parts) {
 export function specParts(s) {
   const p = s.spec, rules = s.rules || {};
   const ruled = h("div", { class: "tiles tiles-rules" },
-    tile("local", rules.local, { url: rules.url && rules.url + "CLAUDE.local.md", path: `${rules.folder}/CLAUDE.local.md` }));
+    tile("local", rules.local, { label: rules.name, url: rules.url && rules.url + rules.name, path: `${rules.folder}/${rules.name}` }));
   if (!p) return [h("div", { class: "spec-head" }, h("span", { class: "spec-none" }, "no feature")), ruled];
   if (!p.documents) return [h("div", { class: "spec-head" }, h("strong", null, p.feature), h("span", { class: "spec-none" }, "no spec")), ruled];
   const q = p.questions, t = p.tasks, c = p.tests, research = p.stage === "research";
@@ -474,13 +474,13 @@ export function specParts(s) {
   ].filter(Boolean);
 }
 
-// tmux writes a place as name:window.pane and counts both from 0. The page says "screen" and counts from 1; the
-// window is named only when it is not the first.
-function tmuxPlace(at) {
+// The server knows the tmux indices. Older records have only the target and use the default numbering.
+function tmuxPlace(at, position) {
   const [, name, window, pane] = /^(.*):(\d+)\.(\d+)$/.exec(at) || [null, at];
   if (pane === undefined) return { name, where: "", title: `The tmux session "${name}"` };
-  return { name, where: `${window === "0" ? "" : `window ${Number(window) + 1} `}screen ${Number(pane) + 1}`,
-    title: `The tmux session "${name}", window ${Number(window) + 1}, screen ${Number(pane) + 1}. tmux itself counts from 0 and writes ${at}.` };
+  const [shownWindow, screen, first] = position || [Number(window) + 1, Number(pane) + 1, window === "0"];
+  return { name, where: `${first ? "" : `window ${shownWindow} `}screen ${screen}`,
+    title: `The tmux session "${name}", window ${shownWindow}, screen ${screen}. tmux writes ${at}.` };
 }
 
 // The tmux session's name as a small label of its own color: the cards of one tmux session share it, and
@@ -518,7 +518,7 @@ const liveItem = (id) => h("li", { class: "live-item", "data-sid": id },
   h("div", { class: "live-head" }, liveSlot("place", id), " ", liveSlot("tmux", id)),
   h("div", { class: "live-head" },
     h("button", { type: "button", class: "live-toggle", "aria-expanded": "false", "aria-controls": `live-more-${id}-1 live-more-${id}-2` },
-      h("strong", null, liveSlot("name", id))), " ", liveSlot("team", id)),
+      h("strong", null, liveSlot("name", id))), " ", liveSlot("agent", id), " ", liveSlot("team", id)),
   h("div", { class: "live-talk" },
     h("div", { class: "live-you" }, liveSlot("prompt", id)),
     h("hr"),
@@ -597,7 +597,27 @@ function suggest(button, text) {
 
 // What a waiting session asks, with its answers: buttons on this machine, text elsewhere (DSGN-DG).
 const ASK_KIND = { choice: "choice", permission: "permission", text: "question" };
-const AGENT_CHIP = { codex: "Codex", opencode: "OpenCode" }; // the mark on a card; Claude Code has none
+const LOGOS = new Map([
+  ["claude-code", ["Claude Code", "claude"]],
+  ["codex", ["Codex", "openai"]],
+  ["opencode", ["OpenCode", "opencode"]],
+]);
+
+function showAgent(el, agent) {
+  if (el.dataset.agent === agent) return;
+  el.dataset.agent = agent;
+  const [name, file] = LOGOS.get(agent) || [agent];
+  el.textContent = name;
+  if (!file || !CSS.supports("mask-image", "url(x)")) return;
+  // Keep the text until the browser has decoded the local file.
+  const image = new Image();
+  image.onload = () => {
+    if (el.dataset.agent !== agent) return;
+    el.replaceChildren(h("span", { class: "agent-logo", role: "img", title: name, "aria-label": name,
+      style: { maskImage: `url(/agents/${file}.svg)` } }));
+  };
+  image.src = `/agents/${file}.svg`;
+}
 const NEW_PROMPT_MS = 1500; // how long a permission prompt that follows another question takes no click
 function askParts(s, canSend, follows) {
   const { ask } = s;
@@ -853,12 +873,14 @@ export function watchLive(root, ask = () => api("v2/sessions/live")) {
       el.textContent = s.place || "no project";
     } else if (field === "project") {
       el.textContent = s.project || "no project";
+    } else if (field === "agent") {
+      showAgent(el, s.agent || "claude-code");
     } else if (field === "team") {
       // A lead says how many of its teammates run; a teammate, its name in the team and whose team it is.
       const mates = s.lead ? data.sessions.filter((m) => m.lead_session === s.id && m.state !== "ended").length : 0;
       const lead = data.sessions.find((m) => m.id === s.lead_session);
       el.textContent = (s.lead ? `lead · ${mates} teammate${mates === 1 ? "" : "s"}`
-        : s.team ? `teammate ${s.agent_name || "?"} of ${lead ? called(lead) : s.lead_session ? "session " + s.lead_session.slice(0, 8) : s.team}` : AGENT_CHIP[s.agent] || "");
+        : s.team ? `teammate ${s.agent_name || "?"} of ${lead ? called(lead) : s.lead_session ? "session " + s.lead_session.slice(0, 8) : s.team}` : "");
       el.title = s.lead ? "It leads a team; the count is of the teammates that run now" : s.team ? "The team " + s.team : "";
       el.closest(".live-item")?.classList.toggle("is-teammate", !!s.team && !s.lead);
     } else if (field === "task") {
@@ -920,16 +942,18 @@ export function watchLive(root, ask = () => api("v2/sessions/live")) {
       el.dataset.sign = sign;
       el.replaceChildren(...specParts(s));
     } else if (field === "tmux") {
-      const place = s.tmux ? tmuxPlace(s.tmux) : null;
-      if (el.dataset.sign === (s.tmux || "")) return;
-      el.dataset.sign = s.tmux || "";
+      const sign = JSON.stringify([s.tmux, s.tmux_position]);
+      if (el.dataset.sign === sign) return;
+      el.dataset.sign = sign;
+      const place = s.tmux ? tmuxPlace(s.tmux, s.tmux_position) : null;
       el.replaceChildren(...(place ? [tmuxTag(place.name), place.where ? " · " + place.where : ""] : []));
       el.title = place ? place.title : "";
     } else if (field === "prompt") {
       el.textContent = s.prompt ? "you: " + s.prompt : "";
       el.title = s.prompt || ""; // the whole of what is kept shows on hover
     } else if (field === "reply") {
-      el.textContent = s.reply ? (AGENT_CHIP[s.agent] || "Claude").toLowerCase() + ": " + plain(s.reply) : "";
+      const speaker = !s.agent || s.agent === "claude-code" ? "claude" : s.agent.toLowerCase();
+      el.textContent = s.reply ? speaker + ": " + plain(s.reply) : "";
       el.title = plain(s.reply || "");
       // A question is read whole, with its answers; another reply keeps to a few lines.
       el.parentNode.classList.toggle("is-question", !!s.question);

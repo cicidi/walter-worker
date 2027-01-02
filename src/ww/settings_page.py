@@ -14,7 +14,7 @@ from typing import Any
 
 import click
 
-from . import flags, migrate, settings, switches, tracker
+from . import flags, migrate, project_files, settings, switches, tracker
 from .redact import looks_like_key
 
 #: The title of each behaviour of flags.py.
@@ -96,22 +96,36 @@ def _command(key: settings.Key, kind: str) -> str:
     return f"ww config set {key.name} {value}"
 
 
+#: What is still open about a key as text or in a file (core-cli ARD-AC).
+NOT_COVERED = ("Every session on this machine can read this key if it opens the file. walter-worker's record of tool "
+               "calls leaves it out, but a session's model still sees what a tool read, and Claude Code, Codex and "
+               "OpenCode keep that in their own session files, from which the analytics are imported.")
+
+
 def _secret(key: settings.Key, row: dict) -> dict:
-    """How a secret is kept and, of a variable, whether it leads to a value; in place of the value."""
+    """How a secret is kept and whether it leads to a value; in place of the value. No command runs for it."""
     held = settings.layers((key.name,), Path.home())[0][key.name]
     usable = settings.find(key.name, Path.home())
     if usable.layer == "environment":
         kept = "variable"
     elif usable.value:
-        kept = "command" if "command" in usable.value else "variable"
-    else:  # text is refused; `problems` says so
+        kept = next(form for form in ("command", "text", "path", "env") if form in usable.value)
+        kept = "variable" if kept == "env" else kept
+    else:  # a bare text, or a form this secret may not have; `problems` says so
         kept = "text" if any(isinstance(raw, str) and raw for raw, _ in held) else "none"
-    there = None if kept == "command" else kept == "variable" and bool(settings.secret(key.name))
-    ways = {"variable": "set, in a variable", "command": "set, a command prints it", "text": "not set: it stands in the file as text, which is not used",
-            "none": f"not set: {key.empty}" if key.empty != "none" else "not set"}
+    value, why = ("", "") if kept == "command" else settings.secret_or_why(key.name) if kept != "none" else ("", "")
+    there = None if kept == "command" else bool(value)
+    ways = {"variable": "set, in a variable", "command": "set, a command prints it",
+            "text": "set, as text in the file" if usable.value else "not set: it stands in the file as text, which is not used",
+            "path": "set, in a file of its own",  # not its path: one that leads nowhere may be the key
+            "none": ("not set: it stands in the file in a form that is not used, and nothing stands in for it"
+                     if held else f"not set: {key.empty}" if key.empty != "none" else "not set")}
     says = ways[kept] + (", but it leads to no value" if kept == "variable" and not there else "")
+    if kept in ("text", "path") and usable.value and not there:
+        says += f", but {why.removeprefix('its key is not used: ')}" if why else ", but it leads to no value"
+    note = NOT_COVERED if kept in ("text", "path") and usable.value else row["note"]
     return {k: v for k, v in row.items() if k != "value"} | {
-        "kept": kept, "there": there, "says": says, "default": None, "default_says": "not set", "differs": kept != "none"}
+        "kept": kept, "there": there, "says": says, "default": None, "default_says": "not set", "differs": kept != "none", "note": note}
 
 
 def _tracker(rows: dict[str, dict], values: dict[str, settings.Value], elsewhere: list) -> None:
@@ -120,8 +134,9 @@ def _tracker(rows: dict[str, dict], values: dict[str, settings.Value], elsewhere
     for name, (value, source) in settings.tracker_at_home(*(values[name] for name in settings.TRACKER)).items():
         rows[name] |= {"value": value, "source": source}
     for folder, _, own in elsewhere:
-        file = folder / "CLAUDE.local.md"
-        if not {"tracker.type", "tracker.project"} & own.keys() and (line := tracker.line_in(file)):
+        # The new name counts, the old one for what the new one does not say (walter-worker DSGN-S).
+        file, line = next(((file, line) for file in project_files.private_files(folder) if (line := tracker.line_in(file))), (None, ""))
+        if not {"tracker.type", "tracker.project"} & own.keys() and line:
             for row, value in zip((kind, repo), tracker.named_in(line)):
                 row["overrides"].append({"where": str(file), "says": value or "none"})
 

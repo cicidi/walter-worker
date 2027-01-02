@@ -3,6 +3,7 @@
 They are shell, they write the session record, and they run unattended — so a
 quoting mistake silently corrupts telemetry rather than failing loudly.
 """
+import hashlib
 import json
 import os
 import re
@@ -889,13 +890,13 @@ def test_codex_is_given_the_private_file_and_claude_is_not(tmp_path):
     local = "Answer in French.\n<!-- FEATURE:shop START -->\n<!-- FEATURE:shop END -->\n"
     told = _told_at_the_start(tmp_path, local, ["AGENTS.md", "CLAUDE.md"], **ROLLOUT)
     assert told.index("Answer in French.") < told.index("Feature: shop")
-    assert "does not load" not in told.replace("which Codex does not load by itself", "")
+    assert "does not load" not in told
     assert "Answer in French." not in _told_at_the_start(tmp_path, transcript_path="/home/u/.claude/projects/x/s1.jsonl")
 
 
 def test_a_long_private_file_is_cut_and_says_so(tmp_path):
     told = _told_at_the_start(tmp_path, "x" * 12000 + "THE END", **ROLLOUT)
-    assert "THE END" not in told and "cut at 12000 characters" in told
+    assert "THE END" not in told and "characters are missing; read the rest in the file" in told
 
 
 def test_codex_is_pointed_to_rules_that_only_claude_loads(tmp_path):
@@ -903,10 +904,12 @@ def test_codex_is_pointed_to_rules_that_only_claude_loads(tmp_path):
     assert "the rules of this project" not in _told_at_the_start(tmp_path)
 
 
-def test_codex_is_not_told_of_a_parents_file_that_it_never_loads(tmp_path):
+def test_codex_is_given_the_files_of_the_parent_folders_too(tmp_path):
+    """DSGN-R: Claude Code reads them by itself, so every agent gets them."""
     (tmp_path / "CLAUDE.local.md").write_text("of the home folder\n")
-    assert "comes from a parent folder" not in _told_at_the_start(tmp_path, **ROLLOUT)
-    assert "comes from a parent folder" in _told_at_the_start(tmp_path)
+    for more in (ROLLOUT, {}):
+        told = _told_at_the_start(tmp_path, **more)
+        assert "comes from a parent folder" in told and ("of the home folder" in told) is bool(more)
 
 
 # ---- walter-worker TST-AH: the start of a session of OpenCode ----
@@ -916,7 +919,7 @@ def test_opencode_is_given_the_private_file_and_nothing_that_does_not_hold_there
     local = "Answer in French.\n<!-- FEATURE:shop START -->\n<!-- FEATURE:shop END -->\n"
     told = _told_at_the_start(tmp_path, local, ["CLAUDE.md"], agent="opencode")
     assert told.index("Answer in French.") < told.index("Feature: shop")
-    assert "which OpenCode does not load by itself" in told and "Codex does not" not in told
+    assert "of the home folder" in told and "Codex does not" not in told
     assert "the rules of this project" not in told, "OpenCode reads CLAUDE.md when there is no AGENTS.md"
     assert "ww handoff write shop" in told and "automatic one" not in told
     ours = tmp_path / ".ww/analytics"
@@ -973,6 +976,35 @@ def test_codex_waits_for_a_permission_and_is_idle_after_an_interrupt(tmp_path, m
     assert [record["state"] for record in seen] == ["working", "waiting", "working", "idle"]
     assert {record["agent"] for record in seen} == {"codex"}
     assert "secret" not in str(seen)
+
+
+def _entries():
+    """hooks.json: the entries of the hand-over, and the older ones, each by its event."""
+    new, old = {}, {}
+    for event, groups in json.loads((REPO / "hooks/hooks.json").read_text(encoding="utf-8"))["hooks"].items():
+        for group in groups:
+            (new if "on-private-context.sh" in json.dumps(group) else old).setdefault(event, []).append(group)
+    return new, old
+
+
+def test_the_private_context_has_entries_of_its_own():
+    """walter-worker TST-AR. The script itself leaves out the helpers that run without the project's rules."""
+    new, _ = _entries()
+    assert set(new) == {"SessionStart", "SubagentStart"}
+    for groups in new.values():
+        hooks = [hook for group in groups for hook in group["hooks"]]
+        assert [hook["command"].rsplit(" ", 1)[1] for hook in hooks] == ["own", "above"] and len(groups) == 2
+        assert all(hook["additionalContextLimit"] == 12000 for hook in hooks)
+        assert not any("matcher" in group for group in groups), "every source of a start gets it"
+
+
+def test_the_older_entries_are_unchanged():
+    """walter-worker TST-AR. Codex skips an entry that changed until the user approves it with /hooks, the edit gate too.
+
+    When an entry has to change, write the new sum here and tell the users of Codex in the release.
+    """
+    _, old = _entries()
+    assert hashlib.sha256(json.dumps(old, sort_keys=True).encode()).hexdigest()[:16] == "e18c237530b0c69b"
 
 
 def test_concurrent_codex_tools_both_reach_live(tmp_path, monkeypatch):

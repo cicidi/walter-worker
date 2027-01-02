@@ -3,16 +3,16 @@
 # feature.
 #
 # Every session gets its own record under analytics/sessions/<session_id>.
-# The feature is read from CLAUDE.local.md in the session's project folder
+# The feature is read from the private file in the session's project folder
 # (the git root, or the folder itself when it is not a repo). A folder under
-# $HOME that has no CLAUDE.local.md of its own inherits $HOME/CLAUDE.local.md,
+# $HOME that has no private file of its own inherits the one of $HOME,
 # whose feature belongs to some other project; the agent then loads the
 # wrong context and the status bar shows the wrong name. So when the project
 # folder has no feature marker of its own, tell the agent to ask the user
 # to create one before doing anything else.
 #
 # Deprecated, remove after 0.2.0: the marker pattern also matches the
-# pre-rename INITIATIVE marker, so a CLAUDE.local.md that `ww upgrade`
+# pre-rename INITIATIVE marker, so a private file that `ww upgrade`
 # has not migrated yet still reports its feature.
 #
 # It also reports where the last session stopped, so a new session can pick the
@@ -25,10 +25,11 @@
 # notes even when none fits the question (tracker ticket 99).
 #
 # It names the search of what earlier sessions said, ww search, for when
-# CLAUDE.local.md and the tracker do not answer (analytics-dashboard DSGN-DV).
+# the private file and the tracker do not answer (analytics-dashboard DSGN-DV).
 #
-# Codex reads AGENTS.md and no CLAUDE.md or CLAUDE.local.md. A session there gets the
-# text of the project's CLAUDE.local.md from this hook, first of all (walter-worker DSGN-M).
+# Codex reads AGENTS.md and no private file. A session there gets the texts of the
+# private files from this hook, first of all (private_context.py, walter-worker DSGN-R). For
+# Claude Code on-private-context.sh hands them over, in entries of its own.
 # So does one of OpenCode, whose plugin starts this script (DSGN-N) and records nothing.
 #
 # When notes were picked for the feature (ww memory feature-notes
@@ -176,15 +177,17 @@ try:
 except ValueError:
     payload = {}
 cwd = payload.get("cwd") or os.getcwd()
-r = subprocess.run(["git", "-C", cwd, "rev-parse", "--show-toplevel"],
+r = subprocess.run(["git", "-c", "safe.bareRepository=explicit", "-C", cwd, "rev-parse", "--show-toplevel"],
                    capture_output=True, text=True)
 in_repo = r.returncode == 0 and bool(r.stdout.strip())
 project = r.stdout.strip() if in_repo else cwd
-local_md = os.path.join(project, "CLAUDE.local.md")
-name, local_text = None, ""
-if os.path.isfile(local_md):
-    with open(local_md, encoding="utf-8", errors="replace") as f:
-        local_text = f.read()
+sys.path.insert(0, os.environ["HOOKS"])
+import private_context
+from feature_gate import project_files, registered
+private_names = " or ".join(project_files.PRIVATE_NAMES)
+local_md, name = project_files.named(project), None
+for path, local_text in project_files.feature_texts(project)[:1]:
+    local_md = str(path)
     # WW-FEATURE is not written any more (feature-system ARD-K); a block that has it still counts first.
     m = (re.search(r"<!--\s*WW-FEATURE:(\S+)\s+START\s*-->", local_text)
          or re.search(r"<!--\s*(?:FEATURE|INITIATIVE):(\S+)\s+START\s*-->", local_text))
@@ -207,38 +210,41 @@ if not in_repo:
         entries = []
     held = [e.path for e in entries
             if e.is_dir() and os.path.exists(os.path.join(e.path, ".git"))]
-# A lead has one feature, and a folder of checkouts has none: a feature named there is not of the session.
-of_checkouts = bool(held) and os.path.basename(cwd.rstrip("/")).endswith("-worktrees")
+# A non-Git project may contain one vendored checkout. Require both an exact
+# catalog entry and an active feature, and keep the established worktrees folders.
+root = os.path.realpath(project)
+nested_checkout = (len(held) == 1 and name is not None and not root.endswith("-worktrees")
+                   and registered(root) == root)
+of_checkouts = bool(held) and not nested_checkout
 if of_checkouts:
     name = None
 if name:
-    msg = (f"Session {sid}. Feature: {name} (from {local_md}). A feature named in a CLAUDE.md or "
-           "CLAUDE.local.md of a parent folder belongs to other work.")
-elif held:
+    msg = (f"Session {sid}. Feature: {name} (from {local_md}). A feature named in a file "
+           "of a parent folder belongs to other work.")
+elif of_checkouts:
     shown = ", ".join(held[:12]) + (", and more" if len(held) > 12 else "")
     msg = (
         f"Session {sid}. {cwd} is not a project: it is a folder that holds "
         f"the checkouts {shown}. Do not ask to create a feature for it. "
-        "Each checkout has its own CLAUDE.md, CLAUDE.local.md and feature: "
+        "Each checkout has its own rules, private file and feature: "
         "read them before working in it. Editing a file in a checkout of a "
         "catalog project that has no feature is refused, and the refusal says what to do."
     )
-    if of_checkouts:
-        msg += (" This session leads no feature. A lead manages one feature and is started in its checkout: "
-                "ww lead start --checkout <folder>. A feature named in a CLAUDE.local.md of this folder "
-                "does not belong to this session.")
+    msg += (" This session leads no feature. A lead manages one feature and is started in its checkout: "
+            f"ww lead start --checkout <folder>. A feature named in {private_names} of this folder "
+            "does not belong to this session.")
 else:
     msg = (
         f"Session {sid}. The project folder {project} has no feature: "
         f"no FEATURE marker in {local_md}. Any feature that "
-        "appears in a CLAUDE.local.md of a parent folder belongs to another "
+        f"appears in {private_names} of a parent folder belongs to another "
         "project; do not treat it as this session feature. Before any other "
         "work, ask the user whether to create a feature for this folder: "
         "list the existing ones with ww feature list and suggest a name "
         "based on the folder. On a new name run "
         f"ww feature start <name> -p {project}; in a git checkout this "
         f"makes a worktree at {wt_at} with its own "
-        "CLAUDE.local.md, and the next session belongs in that folder. On an "
+        "private file, and the next session belongs in that folder. On an "
         f"existing one run ww feature activate <name> -p {project}, "
         f"which writes {local_md}. A new name for this same folder takes "
         "--create as well. Until the folder has a feature, editing its files is "
@@ -246,7 +252,6 @@ else:
     )
 agent = ""
 try:
-    sys.path.insert(0, os.environ["HOOKS"])
     from feature_gate import capture_session_feature, catalogued, other_agent, own_settings
     agent = other_agent(payload)
     if agent == "Codex" and payload.get("source") == "startup" and re.fullmatch(r"[\w-]{1,100}", sid) and sid != "_unattributed":
@@ -258,27 +263,35 @@ try:
     own_file = own_settings(project) if in_repo else ""
 except Exception:  # an error tells the model nothing, as outside the catalog
     opted, own_file = False, ""
-# Claude Code loads the CLAUDE.local.md of every folder above the session; the others load none. A
-# folder with none of its own still gets one that way, and it reads as this
-# folder file. The file is named; the feature in it is not.
-above, folder = [], project.rstrip("/")
-while not os.path.isfile(local_md) and os.path.dirname(folder) != folder:
-    folder = os.path.dirname(folder)
-    if os.path.isfile(os.path.join(folder, "CLAUDE.local.md")):
-        above.append(os.path.join(folder, "CLAUDE.local.md"))
-if above and not agent:
-    msg += (" {} has no CLAUDE.local.md of its own. The CLAUDE.local.md that Claude Code loaded "
+# A session has the private files of the folders above too. A folder with none of its own
+# still gets one that way, and it reads as this folder file. The file is named; the feature in it is not.
+at = os.path.realpath(project)
+above = [] if project_files.private_files(at) else [
+    str(f) for up in project_files.way_up(at) if up != project_files.Path(at) for f in project_files.private_files(up)]
+if above:
+    msg += (" {} has no private file of its own. The private context of this session "
             "comes from a parent folder: {}. It belongs to that folder, not to this one. "
             "Tell the user so in one line and name the file.").format(project, ", ".join(above))
-if agent:
-    # OpenCode reads CLAUDE.md when there is no AGENTS.md.
-    if agent == "Codex" and not of_checkouts and os.path.isfile(os.path.join(project, "CLAUDE.md")) and not os.path.isfile(os.path.join(project, "AGENTS.md")):
-        msg += f" Codex does not load {project}/CLAUDE.md, the rules of this project: read that file before you change anything."
-    if local_text.strip():
-        limit = 12000
-        rest = f"\n[cut at {limit} characters; read the rest in the file]" if len(local_text) > limit else ""
-        msg = (f"What the user wrote for this project in {local_md}, which {agent} does not load by itself. "
-               f"Follow it as you follow AGENTS.md:\n{local_text[:limit].strip()}{rest}\n[end of {local_md}]\n\n{msg}")
+differing = private_context.differ(at)
+if differing:
+    msg += " " + differing
+# Nothing is hidden in silence (DSGN-W): the model is told in each session, the user once for each change.
+if opted and not agent and sid != "_unattributed":
+    try:
+        shared, causes = project_files.hidden_by(cwd)
+        hidden = [str(shared), *causes] if shared else []
+        private_context.keep_hidden(sid, cwd, hidden)
+        if hidden:
+            msg += " " + private_context.hidden_line(hidden)
+            if not private_context.said_before(cwd, "hidden", hidden):
+                tell_user("walter-worker: Claude Code does not read {} here, because of {}. {}".format(
+                    shared, ", ".join(causes), project_files.WAY_OUT))
+    except OSError:  # the session start never fails because of this
+        pass
+rules, old_rules = (os.path.join(project, n) for n in (project_files.SHARED, project_files.OLD_SHARED))
+# OpenCode reads the old name when there is no AGENTS.md.
+if agent == "Codex" and not of_checkouts and os.path.isfile(old_rules) and not os.path.isfile(rules):
+    msg += f" Codex does not load {old_rules}, the rules of this project: read that file before you change anything."
 # One value of walter-worker.json (ww/settings.py), None when it is not there.
 user_file = os.environ["SETTINGS"]
 def setting(path, section, key):
@@ -382,7 +395,7 @@ if in_repo:
         "session can pick it up."
     )
 # What earlier sessions said can be searched by its words (analytics-dashboard
-# DSGN-DV). CLAUDE.local.md and the tracker say where the work stands, so they
+# DSGN-DV). The private file and the tracker say where the work stands, so they
 # come first. Nothing is said until the build has the short name. A ww on the
 # PATH that is not the built one is another program: the built one is then
 # given by its full path.
@@ -393,12 +406,13 @@ if os.path.isabs(cw) and os.path.exists(built_ww):
     msg += (" What earlier sessions said can be searched by its words: {} search <word> <word> lists the "
             "sessions in which one message holds every word given, newest first, each with a piece of the "
             "text and the command that resumes it. Words inside one pair of quotes are searched as one "
-            "phrase. Use it when CLAUDE.local.md and the tracker do not say what an earlier session "
+            "phrase. Use it when the private file and the tracker do not say what an earlier session "
             "decided or did. It finds words that were said, not their meaning, so search for the words "
             "the user or that session would have used. What is found is what was said then and can be "
             "out of date. The resume command is for the user to run, not for you.").format(ww)
     # The tasks of a feature whose tracker is on GitHub (walter-worker-swarm DSGN-Q).
-    if name and re.search(r"^Tracker issue:\s*[\w.-]+/[\w.-]+#\d+", read(local_md, 60000), re.M):
+    issue = re.compile(r"^Tracker issue:\s*[\w.-]+/[\w.-]+#\d+", re.M)
+    if name and any(issue.search(text) for _, text in project_files.feature_texts(project)):
         msg += (" The open tasks of the feature on its tracker, and whether Claude Code or Codex has each: {0} task list. "
                 "Before you work on one, {0} task claim <number>; when it is committed, {0} task done <number>.").format(ww)
 # The scheduled harness check. Quick checks run every half hour, tests twice a
@@ -487,7 +501,7 @@ if always:
     msg += " " + auto
 # Notes picked for this feature (ww memory feature-notes --write, run
 # in the background when a feature is activated). They sit in their own file,
-# so nothing here writes CLAUDE.local.md. memory.feature_notes in walter-worker.json
+# so nothing here writes a private file. memory.feature_notes in walter-worker.json
 # turns them off or on; when it says nothing, an empty file named off turns them off.
 # They come last: a sentence added after them would read as part of the last note.
 notes_dir = os.path.join(ours, "memory", "feature-notes")
@@ -511,9 +525,14 @@ if name and re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", name) and notes_on:
             "sessions and possibly outdated, so check a note before relying on it):\n{}".format(
                 name, saved, "\n".join(picked))
         )
-if opted:
-    out["hookSpecificOutput"]["additionalContext"] = msg
-elif auto:
-    out["hookSpecificOutput"]["additionalContext"] = auto
-print(json.dumps(out))
+said = msg if opted else auto
+if agent:
+    # First of all what the user wrote, also outside the catalog: the files are their own.
+    said = private_context.with_private(said, cwd, agent)
+if said:
+    out["hookSpecificOutput"]["additionalContext"] = said
+print(json.dumps(out), flush=True)
+if agent == "Codex":  # OpenCode has no folder for a mark
+    for part in private_context.PARTS:
+        private_context.leave_mark(sid, part, cwd, payload.get("source"), agent)
 '

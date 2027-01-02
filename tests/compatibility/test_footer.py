@@ -61,6 +61,8 @@ def test_claude_fields_in_codex_resource(workspace, monkeypatch, pct, cost, bar,
         for field in group:
             if not field or any(k in field for k in ("start:", "turns:", "elapsed:", "avg_api:", "claude_change:")):
                 continue
+            if repo == "none" and "branch:" in field:
+                continue
             for ref in footer.styled_line(field)["children"]:
                 if isinstance(ref, dict):
                     assert ref in nodes, field
@@ -70,6 +72,8 @@ def test_claude_fields_in_codex_resource(workspace, monkeypatch, pct, cost, bar,
     assert labels.index("🤖 model:") < labels.index("🧠 effort:") < labels.index("💭 ctx:") < labels.index("💰 cost:")
     assert labels.index("🌿 branch:") < labels.index("🐙 github:") < labels.index("🪪 session name:")
     assert "📂 folder:" in labels if repo != "none" else "📂 folder:" not in labels
+    if repo == "none":
+        assert "no Git repository" in text(actual["children"][2])
     assert nodes[labels.index("Sol")]["props"] == {"color": "#ffaf87", "weight": "bold"}
     for value, color in [("$%.2f" % cost, money), ("█" * (pct // 5) + "░" * (20 - pct // 5), bar), ("#9 stale", "gray")]:
         assert nodes[labels.index(value)]["props"]["color"] == footer.xterm_color(draw.COLORS[color])
@@ -82,17 +86,30 @@ def test_terminal_width_and_overflow(workspace, monkeypatch, width, plain):
         monkeypatch.setenv("NO_COLOR", "1")
     else:
         monkeypatch.delenv("NO_COLOR", raising=False)
-    subprocess.run(["git", "init", "-q", "-b", "check", str(workspace)], check=True)
-    (workspace / "new").touch()
+    project = workspace / ("很长的路径" * 7)
+    subprocess.run(["git", "init", "-q", "-b", "check", str(project)], check=True)
+    (project / "new").touch()
     monkeypatch.setattr(footer, "available_width", lambda: width - 6)
+    folder = project / "nested"
+    folder.mkdir()
     thread = dict(id="12345678-test", name="会话 ABC " * 20, model={"display_name": "GPT-6.3 Astra"},
+                  workspace={"cwd": str(folder)},
                   usage={"context": {"used_tokens": 70, "context_window_size": 100}, "cost": {"total_cost_usd": 12}})
-    rows = resource({"thread": thread})["children"]
-    assert len(rows) == 3
+    account = {"rate_limits": [{"limit_id": "codex",
+                              "primary_limit": {"used_percent": 17, "window_minutes": 300},
+                              "secondary_limit": {"used_percent": 34, "window_minutes": 10080}}]}
+    rows = resource({"thread": thread, "account": account})["children"]
+    assert len(rows) == 4
     for row in rows:
         assert draw.seen(text(row)) <= width - 6
-    for field in ("💰 cost: $12.00", "💭 ctx:", "70%", "🪪 session name:", "session ID: 12345678"):
-        assert field in text(rows[0]) + text(rows[1]) + text(rows[2])
+        assert row["props"]["maxLines"] == 1
+    for line, expected in zip(map(text, rows), (
+        ("project path:", "feature:"),
+        ("model: GPT-6.3 Astra", "ctx:", "70%", "cost: $12.00"),
+        ("branch: check", "local_change:"),
+        ("session name:", "session ID: 12345678"),
+    ), strict=True):
+        assert all(field in line for field in expected)
     default = "\n".join(map(text, rows))
     full = footer.full_view(thread["id"])
     assert "12345678-test" in full
@@ -103,8 +120,129 @@ def test_terminal_width_and_overflow(workspace, monkeypatch, width, plain):
     assert "branch: check" in default and "model:" in default
     for label in labels:
         assert label in full
+    group_labels = (labels[:6], labels[6:13] + ("5h 83% left", "Week 66% left", "70/100"),
+                    labels[13:19], labels[19:])
+    for index, expected in enumerate(group_labels):
+        visible = [label for label in expected if label in default]
+        assert all(label in text(rows[index]) for label in visible)
+        assert visible == sorted(visible, key=text(rows[index]).index)
+    if width >= 153:
+        assert "5h 83% left" in text(rows[1])
+        assert ("Week 66% left" in text(rows[1])) == (width == 200)
     visible = [label for label in labels if label in default]
     assert visible == sorted(visible, key=default.index)
+
+
+@pytest.mark.parametrize("missing_context", [False, True])
+def test_narrow_workspace_keeps_context_warning_and_shortens_agent_lead(workspace, monkeypatch, missing_context):
+    project = workspace / "project" / "walter-worker"
+    project.mkdir(parents=True)
+    monkeypatch.delenv("NO_COLOR", raising=False)
+    monkeypatch.setattr(footer, "available_width", lambda: 74)
+    monkeypatch.setattr(draw.roster, "leads", lambda *args: False)
+    monkeypatch.setattr(draw.private_context, "unanswered", lambda sid: [project] if missing_context else [])
+    monkeypatch.setattr(draw.private_context, "not_handed_over", lambda *args: [])
+    state = {"thread": {"id": "narrow-workspace", "workspace": {"cwd": str(project)}}}
+
+    rows = resource(state)["children"]
+    line = text(rows[0])
+    assert "project path:" in line and "feature: none" in line
+    assert len(rows) == 4 and draw.seen(line) <= 74
+    if missing_context:
+        warning = "⚠️ private context not loaded"
+        assert warning in line
+        node = next(node for node in rows[0]["children"] if isinstance(node, dict) and text(node) == warning)
+        assert node["props"] == {"color": footer.xterm_color(draw.COLORS["red"]), "weight": "bold"}
+    else:
+        assert "Agent Lead: n/a" in line
+
+
+def test_narrow_workspace_keeps_the_path_when_the_feature_cannot_fit(workspace, monkeypatch):
+    project = workspace / "project" / "walter-worker"
+    project.mkdir(parents=True)
+    monkeypatch.setattr(footer, "available_width", lambda: 74)
+    monkeypatch.setattr(draw, "feature", lambda *_: "walter-worker-swarm")
+    monkeypatch.setattr(draw.private_context, "unanswered", lambda sid: [project])
+    monkeypatch.setattr(draw.private_context, "not_handed_over", lambda *args: [])
+    state = {"thread": {"id": "long-feature", "workspace": {"cwd": str(project)}}}
+
+    line = text(resource(state)["children"][0])
+    assert "⚠️ private context not loaded" in line
+    assert "project path: …ter-worker" in line
+    assert "feature:" not in line
+    assert draw.seen(line) <= 74
+
+
+def test_codex_quota_does_not_displace_shared_usage_fields(workspace, monkeypatch):
+    monkeypatch.setattr(footer, "available_width", lambda: 74)
+    thread = dict(id="quota-test", model={"display_name": "Sol", "reasoning_level": "high"},
+                  workspace={"cwd": str(workspace)},
+                  usage={"context": {"used_tokens": 70, "context_window_size": 100}, "cost": {"total_cost_usd": 12}})
+    account = {"rate_limits": [{"limit_id": "codex", "primary_limit": {"used_percent": 17, "window_minutes": 300}}]}
+    for state in ({"thread": thread}, {"thread": thread, "account": account}):
+        line = text(resource(state)["children"][1])
+        assert all(field in line for field in ("model: Sol", "effort: high", "ctx:", "70%", "cost: $12.00"))
+        assert "5h 83% left" not in line
+
+
+def test_long_model_and_branch_leave_room_for_context_and_cost(workspace, monkeypatch):
+    branch = "checkout/" + "很长的分支" * 12
+    subprocess.run(["git", "init", "-q", "-b", branch, str(workspace)], check=True)
+    monkeypatch.setattr(footer, "available_width", lambda: 74)
+
+    def estimate(self, data, *_):
+        data["estimate"] = "partial"
+        return 12
+
+    monkeypatch.setattr(Meter, "enrich", estimate)
+    thread = dict(id="long-fields", model={"display_name": "模型" * 5},
+                  workspace={"cwd": str(workspace)},
+                  usage={"context": {"used_tokens": 70, "context_window_size": 100}})
+    rows = resource({"thread": thread})["children"]
+    usage_row, repo_row = map(text, rows[1:3])
+    assert draw.seen(usage_row) <= 74 and draw.seen(repo_row) <= 74
+    assert re.search(r"model: 模型.+….*ctx:.*70%.*cost: ~\$12.00 API partial", usage_row)
+    assert re.search(r"branch: checkout/很长的分支.+…", repo_row)
+
+
+def test_branch_that_fits_alone_leaves_room_for_pr_and_local_changes(workspace, monkeypatch):
+    branch = "topic-" + "a" * 44
+    subprocess.run(["git", "init", "-q", "-b", branch, str(workspace)], check=True)
+    monkeypatch.setattr(footer, "available_width", lambda: 74)
+    monkeypatch.setattr(draw, "github", lambda *_: draw.item("🐙 github", "no PR"))
+    rows = resource({"thread": {"id": "branch-width", "workspace": {"cwd": str(workspace)}}})["children"]
+    line = text(rows[2])
+    assert draw.seen(line) <= 74
+    assert re.search(r"branch: topic-a+….*github: no PR.*local_change: clean", line)
+
+
+def test_branch_keeps_its_width_when_local_changes_cannot_fit(workspace, monkeypatch):
+    branch = "fix/450-codex-fixed-line"
+    subprocess.run(["git", "init", "-q", "-b", branch, str(workspace)], check=True)
+    monkeypatch.setattr(footer, "available_width", lambda: 74)
+    monkeypatch.setattr(draw, "github", lambda *_: draw.item("🐙 github", "#452 open, checks passed"))
+    rows = resource({"thread": {"id": "branch-width", "workspace": {"cwd": str(workspace)}}})["children"]
+    line = text(rows[2])
+    assert draw.seen(line) <= 74
+    assert f"branch: {branch}" in line
+    assert "github: #452 open, checks passed" in line
+    assert "local_change:" not in line
+
+
+@pytest.mark.parametrize("failure", ["missing", "dubious ownership"])
+def test_git_failure_does_not_report_no_repository(workspace, monkeypatch, failure):
+    subprocess.run(["git", "init", "-q", str(workspace)], check=True)
+    monkeypatch.setattr(footer, "available_width", lambda: 74)
+
+    def fail(args, **_):
+        if failure == "missing":
+            raise FileNotFoundError("git")
+        return subprocess.CompletedProcess(args, 128, "", f"fatal: {failure}\n")
+
+    monkeypatch.setattr(draw.subprocess, "run", fail)
+    rows = resource({"thread": {"id": "git-error", "workspace": {"cwd": str(workspace)}}})["children"]
+    assert "branch: -" in text(rows[2])
+    assert "no Git repository" not in text(rows[2])
 
 
 def usage(rid, model="gpt-6.2-sol", n=272000):
