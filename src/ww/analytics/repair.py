@@ -19,6 +19,8 @@ from __future__ import annotations
 import json
 import os
 import sqlite3
+import tempfile
+from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -72,15 +74,30 @@ def _opencode_hook_duplicates(conn) -> list[str]:
     return dups
 
 
-def repair(db_path: str | Path | None = None, verbose: bool = True) -> dict:
-    path = Path(db_path) if db_path else _default_db_path()
+def _backup_database(conn: sqlite3.Connection, path: Path) -> Path:
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    backup = path.with_name(f"{path.name}.bak-{stamp}")
-    conn = get_db(path)
+    fd, name = tempfile.mkstemp(dir=path.parent, prefix=f"{path.name}.bak-{stamp}-")
+    os.close(fd)
+    backup = Path(name)
     # The backup API, not a file copy: the database runs in WAL mode and a copy
     # of the main file alone misses whatever is still in the -wal file.
-    with sqlite3.connect(backup) as dst:
-        conn.backup(dst)
+    try:
+        with closing(sqlite3.connect(backup)) as dst:
+            conn.backup(dst)
+    except BaseException:
+        backup.unlink(missing_ok=True)
+        raise
+    return backup
+
+
+def repair(db_path: str | Path | None = None, verbose: bool = True) -> dict:
+    path = Path(db_path) if db_path else _default_db_path()
+    conn = get_db(path)
+    try:
+        backup = _backup_database(conn, path)
+    except BaseException:
+        conn.close()
+        raise
     report: dict = {"backup": str(backup)}
 
     seed = [r[0] for r in conn.execute(
