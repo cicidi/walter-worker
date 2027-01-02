@@ -4,7 +4,7 @@ type: impl-plan
 state: draft
 health: active
 owner: cicidi
-last_verified: 2026-12-28
+last_verified: 2027-01-02
 ---
 
 # walter-worker Swarm — Implementation Plan 03: the record of asked models
@@ -57,7 +57,7 @@ Verify: PRD-BD, PRD-BE for the file, PRD-BF except the id of OpenCode, PRD-BH ex
 
 ## IMPL-AQ — The session of OpenCode
 
-Status: todo
+Status: done 2027-01-02 (branch `feat/277-rest`, not merged)
 
 The plugin gives each command the id of the topmost session (DSGN-AD).
 
@@ -147,3 +147,4 @@ Verify: the acceptance list of cicidi/walter-worker#277 is met, point by point, 
 | 0.2.0 | 2026-12-28 | After the review by Fable (ARD-BB): the thread and the lock in IMPL-AP, what is expected from cicidi/walter-worker#272, the README in IMPL-AR, the interactive Codex and the KILL without the paid key in IMPL-AV |
 | 0.3.0 | 2026-12-28 | IMPL-AP, IMPL-AR and IMPL-AS are built |
 | 0.4.0 | 2026-12-28 | IMPL-AT and IMPL-AU are built, with cicidi/walter-worker#272 and cicidi/walter-worker#275 merged into the branch before they were on master (the lead). Their tests were written together with the code, and then seen to fail on the source before it |
+| 0.5.0 | 2027-01-02 | IMPL-AQ is built and tried with the real OpenCode 1.19.5 (cicidi/walter-worker#273 is merged). A lock that is no plain file counts as gone, so the import closes its seat |

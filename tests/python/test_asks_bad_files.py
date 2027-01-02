@@ -53,17 +53,20 @@ def no_file(make):
 
 def lock_that_is(make):
     def write(world, hours):
-        make(world.asks / f"{world.keep(hours, ('running',), session=ONE)['call']}.lock")
+        call = world.keep(hours, ("running",), session=ONE)["call"]
+        make(world.asks / f"{call}.lock")
+        return call
     return write
 
 
-BAD = {"a name without a date": name_without_a_date, "a folder": no_file(os.mkdir), "a pipe": no_file(os.mkfifo),
+BAD ={"a name without a date": name_without_a_date, "a folder": no_file(os.mkdir), "a pipe": no_file(os.mkfifo),
        "a link to nothing": no_file(lambda file: file.symlink_to("/nowhere")),
        "a number too large": value(tokens_in=2**63), "too many characters": value(characters=2**70), "a number below 0": value(tokens_out=-1),
        "seconds as text": value(seconds="abc"), "tokens as text": value(tokens_in="x"), "true for a number": value(seconds=True),
        "a number for a text": value(role=5), "a number for the session": value(session=7), "an end that is no time": value(ended="soon"),
        "a beginning that is no time": value(started="yesterday"), "no beginning": value(started=None)}
-LOCKS = {"a folder": lock_that_is(os.mkdir), "a pipe": lock_that_is(os.mkfifo)}
+LOCKS = {"a folder": lock_that_is(os.mkdir), "a pipe": lock_that_is(os.mkfifo),
+         "a link to nothing": lock_that_is(lambda file: file.symlink_to(file.parents[3] / "made-through-the-link"))}
 
 
 @pytest.mark.parametrize("hours", [YOUNG, OLD], ids=["young", "old"])
@@ -83,13 +86,28 @@ def test_a_bad_file_costs_only_itself(world, cards, conn, bad, hours):  # noqa: 
 @pytest.mark.parametrize("hours", [YOUNG, OLD], ids=["young", "old"])
 @pytest.mark.parametrize("bad", LOCKS.values(), ids=LOCKS)
 def test_a_lock_that_is_no_file_costs_only_itself(world, cards, conn, bad, hours):  # noqa: F811
-    bad(world, hours)
+    broken = bad(world, hours)
     good, gone = world.keep(1, session=ONE)["call"], world.keep(50)["call"]
     states_ = {seat["call"]: seat["state"] for seat in asks.on_cards(time.time())[ONE]}
     assert states_.pop(good) == "done" and set(states_.values()) <= {"failed"}
     asks.take_in(conn)
     assert {good, gone} <= {call for call, _ in rows(conn)} and not (world.asks / f"{gone}.json").exists()
-    assert world.ww("session", "asked").code == 0
+    # Nobody can hold a lock there, so the call is gone: the import closes it, and it is running nowhere any more.
+    assert {state for (call, _), state in states(conn).items() if call == broken} == {("failed", "broken off")}
+    assert (world.asks / f"{broken}.json").exists() == (hours == YOUNG)
+    assert not (world.home / "made-through-the-link").exists()
+    data = world.ww("session", "asked", "--json").json
+    assert "running" not in {seat["state"] for seat in data}
+
+
+def test_a_link_that_comes_after_the_look_is_not_followed(world, monkeypatch):
+    call = world.keep(1, ("running",), session=ONE)["call"]
+    (world.home / "elsewhere").touch()
+    (world.asks / f"{call}.lock").symlink_to(world.home / "elsewhere")
+    monkeypatch.setattr(asks, "_no_lock_file", lambda lock: False)  # it was a plain file a moment before
+    followed = []
+    monkeypatch.setattr(asks.fcntl, "flock", lambda *args: followed.append(args))
+    assert asks._lives(world.asks / f"{call}.json") and not followed
 
 
 def test_no_text_of_a_record_steers_the_terminal(world):
