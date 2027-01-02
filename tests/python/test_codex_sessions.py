@@ -419,6 +419,9 @@ def test_yielded_exec_polling_uses_the_matching_wait(home, conn, case, code):
     ("bound-launch", 1), ("bound-polls", 1), ("bound-both", 1), ("wrong-launch-binding", 1),
     ("wrong-poll-binding", 1), ("multiple-bound-launch", 1), ("dynamic-bound-command", 1),
     ("dynamic-bound-handle", 1), ("reused-bound-handle", 1),
+    ("stored-launch", 1), ("stored-polls", 1), ("stored-both", 1), ("stored-both", 0),
+    ("stored-wrong-binding", 1), ("stored-reassigned", 1), ("stored-dynamic-key", 1),
+    ("stored-wrong-handle", 1), ("stored-wrong-output", 1), ("stored-duplicate-native", 1),
     ("wrong-handle", 1), ("reused-handle", 1), ("duplicate-native", 1), ("wrong-command", 1), ("dynamic-command", 1),
     ("wrong-turn", 1), ("wrong-output", 1), ("wrong-exit", 1), ("plain-stdout", 1), ("overlapping-command", 1),
     ("wrong-intermediate", 1), ("duplicate-result", 1), ("dynamic-handle", 1), ("other-rollout", 1),
@@ -448,7 +451,14 @@ def test_exec_polling_attributes_the_native_completion_once(home, conn, case, co
     chunks = ("first\n", "middle\n", "last\n") if case in {"chunked", "wrong-output"} else ("", "", "")
     source = "dynamicCommand" if case in {"dynamic-command", "dynamic-bound-command"} else json.dumps(command)
     launch = f"await tools.exec_command({{cmd: {source}, yield_time_ms: 250}})"
-    if case in {"bound-launch", "bound-both", "wrong-launch-binding", "dynamic-bound-command", "reused-bound-handle"}:
+    if case.startswith("stored-") and case != "stored-polls":
+        store = {
+            "stored-reassigned": 'store("launch", result); result = replacement',
+            "stored-dynamic-key": "store(getKey(), result)",
+        }.get(case, 'store("cmd: launch", result)')
+        printed = "other" if case == "stored-wrong-binding" else "result"
+        call("launch", f"const result = {launch}; {store}; text({printed});")
+    elif case in {"bound-launch", "bound-both", "wrong-launch-binding", "dynamic-bound-command", "reused-bound-handle"}:
         printed = "other" if case == "wrong-launch-binding" else "result"
         call("launch", f"const result = {launch};\ntext({printed});")
     elif case == "multiple-bound-launch":
@@ -461,7 +471,9 @@ def test_exec_polling_attributes_the_native_completion_once(home, conn, case, co
         output("second-launch", session_id=handle, wall_time_seconds=0.25)
     poll_handle = "handle" if case in {"dynamic-handle", "dynamic-bound-handle"} else handle
     read = f'await tools.write_stdin({{session_id: {poll_handle}, chars: "", yield_time_ms: 250}})'
-    if case in {"bound-polls", "bound-both", "wrong-poll-binding", "dynamic-bound-handle"}:
+    if case.startswith("stored-") and case != "stored-launch":
+        poll = f"const $poll = {read}\nstore('poll', $poll)\ntext($poll)"
+    elif case in {"bound-polls", "bound-both", "wrong-poll-binding", "dynamic-bound-handle"}:
         printed = "other" if case == "wrong-poll-binding" else "$poll"
         poll = f"const $poll = {read}\ntext({printed})"
     else:
@@ -483,9 +495,11 @@ def test_exec_polling_attributes_the_native_completion_once(home, conn, case, co
     if not early_completion:
         call("terminal", poll)
     native = Rollout(home, sid=SUB, session_id=SID) if case == "other-rollout" else trace
-    for native_id in ("native", "second-native") if case == "duplicate-native" else ("native",):
+    duplicate = case in {"duplicate-native", "stored-duplicate-native"}
+    wrong_handle = case in {"wrong-handle", "stored-wrong-handle"}
+    for native_id in ("native", "second-native") if duplicate else ("native",):
         native.item("CommandExecution", id=native_id, source="unified_exec_startup",
-                    process_id=str(handle + (case == "wrong-handle")), status="failed" if code else "completed", exit_code=code,
+                    process_id=str(handle + wrong_handle), status="failed" if code else "completed", exit_code=code,
                     command=["/bin/sh", "-lc", "another command" if case == "wrong-command" else command],
                     aggregated_output="".join(chunks), duration={"secs": 3})
     if independent:
@@ -499,12 +513,13 @@ def test_exec_polling_attributes_the_native_completion_once(home, conn, case, co
     if early_completion:
         call("terminal", poll)
     output("terminal", exit_code=code + (case == "wrong-exit"), wall_time_seconds=2.5, original_token_count=0,
-           output="another command" if case == "wrong-output" else chunks[2])
+           output="another command" if case in {"wrong-output", "stored-wrong-output"} else chunks[2])
     if case == "duplicate-result":
         output("terminal", exit_code=code, wall_time_seconds=2.5, original_token_count=0)
 
     matched = {"match", "colon-header", "between-polls", "single-poll", "chunked", "overlapping-command",
-               "independent-completion", "independent-helper", "bound-launch", "bound-polls", "bound-both"}
+               "independent-completion", "independent-helper", "bound-launch", "bound-polls", "bound-both",
+               "stored-launch", "stored-polls", "stored-both"}
     expected = [("launch", code, 3000)] if case in matched else [("launch", 0, None)]
     if case in {"reused-handle", "reused-bound-handle"}:
         expected.append(("second-launch", 0, None))

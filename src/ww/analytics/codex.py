@@ -211,14 +211,18 @@ _EXEC_CALL = re.compile(r"\s*text\(\s*await\s+tools\.exec_command\(\{.+\}\)\s*\)
 _STDIN_POLL = re.compile(
     r"""\s*text\(\s*await\s+tools\.write_stdin\(\{([^{}]*)\}\)\s*\)\s*;?\s*""", re.S,
 )
-# Match a single tool call with literal arguments and the same binding at print time.
+# Match a single tool call and an optional store of the same binding before printing it.
 _JS_IDENTIFIER = r"[A-Za-z_$][A-Za-z0-9_$]*"
+_JS_STRING = r"""(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')"""
+_JS_STATEMENT_END = r"(?:\s*;|[ \t]*[\r\n])\s*"
 _BOUND_ARG = rf"""(?:{_JS_IDENTIFIER}|"{_JS_IDENTIFIER}"|'{_JS_IDENTIFIER}')\s*:\s*
-    (?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:(?!\$\{{)[^`\\]|\\.)*`|[0-9]+|true|false|null)"""
+    (?:{_JS_STRING}|`(?:(?!\$\{{)[^`\\]|\\.)*`|[0-9]+|true|false|null)"""
 _BOUND_POLL_CALL = re.compile(
     rf"""\s*const\s+(?P<binding>{_JS_IDENTIFIER})\s*=\s*await\s+tools\.(?P<tool>exec_command|write_stdin)
-        \(\s*\{{\s*(?P<args>(?:{_BOUND_ARG}\s*,\s*)*{_BOUND_ARG}\s*,?\s*)\}}\s*\)
-        (?:\s*;|[ \t]*[\r\n])\s*text\(\s*(?P=binding)\s*\)\s*;?\s*""",
+        \(\s*(?P<object>\{{\s*(?P<args>(?:{_BOUND_ARG}\s*,\s*)*{_BOUND_ARG}\s*,?\s*)\}})\s*\)
+        {_JS_STATEMENT_END}
+        (?:store\(\s*{_JS_STRING}\s*,\s*(?P=binding)\s*\){_JS_STATEMENT_END})?
+        text\(\s*(?P=binding)\s*\)\s*;?\s*""",
     re.S | re.X,
 )
 _POLL_ARG = re.compile(r"""\s*(["']?)(session_id|chars|yield_time_ms|max_output_tokens)\1\s*:\s*([0-9]{1,10}|""|'')\s*""")
@@ -368,7 +372,7 @@ def _polled_commands(calls, outputs, unmatched, results, wrapper_outputs, duplic
                 # On replay, later evidence can invalidate a previous attribution.
                 results[call]["clear_ms"] = True
             if handle:
-                command = _literal_command(script)
+                command = _literal_command(bound["object"] if bound else script)
                 launches[turn, handle].append((call, start, end, command, response["output"]))
 
     for turn, completions in unmatched.items():
