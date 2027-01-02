@@ -137,7 +137,7 @@ All sessions write with the owner's account, so a reader cannot tell them apart 
 | ID | Requirement |
 |---|---|
 | **PRD-BX** | Every comment that an agent writes on an issue or a pull request, and the text of a pull request, shows for whom it speaks: the lead of the issue, the one who works on it or the reviewer of the pull request, with the agent, the full id of its session and the model. What cannot be found out is called unknown and never guessed, and it stops no claim. One session speaks in one role on a pull request, and who wrote the code never signs as its reviewer. A comment without this line is the owner's own. Agents write all these comments in English, whatever language the owner speaks with them (ARD-BJ). |
-| **PRD-BY** | One issue has one working session. Each new worker is named on the issue with the session it replaces and why. Before a lead gives out an issue that had a worker, it goes back to that session: it sends it a message when it runs and opens it again when it has ended, also one of Codex or OpenCode. A new session starts only when that fails, in the same checkout when it still exists (ARD-BJ). |
+| **PRD-BY** | One issue has one working session. Each new worker is named on the issue with the session it replaces and why. Before a lead gives out an issue that had a worker, it goes back to that session: it sends it a message when it runs and opens it again when it has ended, also one of Codex or OpenCode. A new session starts only when the old one is shown to have ended and cannot be opened, in the same checkout when it still exists. What cannot be told is asked of the owner (ARD-BJ). |
 
 ### Asking other models
 

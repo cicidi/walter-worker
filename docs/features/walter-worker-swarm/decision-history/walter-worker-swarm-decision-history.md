@@ -98,7 +98,8 @@ The details:
 8. Both rules, the line and English, stand in the repository's `AGENTS.md` too, because a reviewer that uses no skill of walter-worker learns them only there.
 9. Sessions of Cursor are left out for now (the owner, 2027-01-02); they are `unknown` until cicidi/walter-worker#341.
 10. A handoff keeps its own form. Its first line names the branch and the checkout, its last one the session, and its language is the owner's.
-11. When nobody can tell whether a session still runs, no second one starts. Two sessions would change the same files, and a question to the owner costs less.
+11. A new session starts only when nobody works on the issue, or when the last worker is shown to have ended and cannot be opened.
+12. Everything else goes to the owner: two sessions would change the same files. **Rejected:** a new session when the old one is not found, because one in its first turn is not found yet.
 
 <a id="ard-bd"></a>
 
