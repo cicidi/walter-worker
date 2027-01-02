@@ -67,7 +67,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-Q"><a id="prd-q"></a><a class="id-ref" href="#PRD-Q">PRD-Q</a></strong></td>
-<td>A secret is never written as text in a settings file. The file names an environment variable or a command that gives the secret, and no command prints the secret.</td>
+<td>A secret is never written as text in a settings file, except the key of the stand-in in the user&#x27;s own file (<a href="../decision-history/core-cli-decision-history-02-settings-page.html#ard-ac">ARD-AC</a>). The file names an environment variable or a command that gives the secret, and no command prints the secret.</td>
 </tr>
 </tbody></table></div>
 <p>Four settings can send data to another machine: <code>llm.fallback</code> (a cloud model), <code>llm.base_url</code> (the address of that model), <code>memory.qdrant_url</code> (a server for the memory store) and <code>memory.telemetry</code> (usage figures of the memory library to its maker, off by default). Only the user&#x27;s own file may set them, never a project&#x27;s.</p>
@@ -111,6 +111,11 @@
 <td>0.3.0</td>
 <td>2026-12-28</td>
 <td>Out of Scope: the settings page has a part of its own (<a class="id-ref" href="../decision-history/core-cli-decision-history-02-settings-page.html#ARD-Q">ARD-Q</a>)</td>
+</tr>
+<tr>
+<td>0.4.0</td>
+<td>2027-01-01</td>
+<td><a class="id-ref" href="#PRD-Q">PRD-Q</a> leaves out the key of the stand-in in the user&#x27;s file (<a class="id-ref" href="../decision-history/core-cli-decision-history-02-settings-page.html#ARD-AC">ARD-AC</a>)</td>
 </tr>
 </tbody></table></div>
       </div>
