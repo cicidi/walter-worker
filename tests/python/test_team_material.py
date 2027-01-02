@@ -243,17 +243,24 @@ def test_a_file_swapped_for_a_link(three, outside):
     swapping = threading.Thread(target=swap)
     swapping.start()
     try:
-        got = 0
         for _ in range(50):
             three.world.forget()
             said = three.step("critic", "--with", "swapped.md", "--seat", "fable")
             texts = [start["text"].decode() for start in three.record()]
             assert not any(MARKER in text for text in texts) and said.code in (0, 2) and "Traceback" not in said.err
-            got += len(texts)
     finally:
         ended.set()
         swapping.join()
-    assert 0 < got < 50  # both the file and the link were met
+    # Both ways, for certain and not only where the race happens to meet them: the file goes, the link does not.
+    three.world.forget()
+    plan.unlink()
+    plan.write_text("harmless\n")
+    assert three.step("critic", "--with", "swapped.md", "--seat", "fable").code == 0 and len(three.record()) == 1
+    three.world.forget()
+    plan.unlink()
+    plan.symlink_to(outside)
+    said = three.step("critic", "--with", "swapped.md", "--seat", "fable")
+    assert said.code == 2 and "link" in said.err and three.record() == []
 
 
 def test_a_link_outside_the_project_does_no_harm(three):
@@ -491,7 +498,7 @@ def test_the_key_and_the_choice_are_never_sent(judged):
         never_sent(draft)
         data = file.read_bytes()
         cut = ask._draft(judged.run, file.name)  # a draft that a kill cut off, behind the first writer of a key
-        cut.write_bytes(data[:data.index(b'"seat"') + 30] if file == key else data[:40])
+        cut.write_bytes(data[:data.index(b'"seat"') + 30] if file == key else data[:data.index(b'",') + 2])  # a choice: its letter alone
         never_sent(cut)
         os.link(cut, judged.work / f"cut-{file.name}.md")  # and under another name: it is known by how it begins
         never_sent(f"cut-{file.name}.md")

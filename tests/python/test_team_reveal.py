@@ -245,12 +245,13 @@ def test_a_correction_while_the_choice_is_stored_again_stays(three, monkeypatch)
 
 
 def test_a_record_of_asked_is_no_choice(three):
-    """A row of `ww session asked --json` has `chosen` and `session` too, and is an ordinary text."""
+    """A row of `ww session asked --json` has `chosen` and `session` too, and is an ordinary text; so is whole JSON that only
+    begins like a choice."""
     three.reveal("A")
     rows = json.loads(three.world.ww("session", "asked", "--json").out)
-    for data in (rows, rows[0], {**rows[0], "chosen": None, "session": None}):
+    for data in (rows, rows[0], {**rows[0], "chosen": None, "session": None}, {"chosen": "blue", "at": 1}, {"chosen": "A", "at": "noon"}):
         three.world.forget()
-        three.write("row.md", json.dumps(data))
+        three.write("row.md", json.dumps(data, indent=2))
         said = three.world.ww("ask", "fable", "--input", "row.md", "--out", "out")
         assert said.code == 0, said.err
 

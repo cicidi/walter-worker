@@ -117,21 +117,20 @@ def holds_input() -> bool:
     return _is_env(real.name) or bool(SET_FILE.fullmatch(real.name)) or _is_one(real, found)
 
 
-#: How a key and a choice begin, as `team_run.as_json` writes them; so a draft that a kill cut off is known too. A key that is
-#: cut before `copies` names nobody.
-_BEGINS = re.compile(rb'\A\s*\{\s*("session"\s*:\s*\{[^{}]*\}\s*,\s*"made"\s*:\s*"[^"]*"\s*,\s*"copies"\s*:|"chosen"\s*:\s*"[^"]*"\s*,\s*"at"\s*:)')
+#: How a key and a choice begin, as `team_run.as_json` writes them, for a draft that a kill cut off: a key as far as `copies`
+#: (cut before, it names nobody), a choice as far as its letter. Only for a text that is no whole JSON.
+_BEGINS = re.compile(rb'\A\s*\{\s*("session"\s*:\s*\{[^{}]*\}\s*,\s*"made"\s*:\s*"[^"]*"\s*,\s*"copies"\s*:|"chosen"\s*:\s*"([A-Z]|none)")')
 
 
 def tells_writers(data: bytes) -> bool:
-    """Whether a text is the key of a set of blind copies or the file with its choice, whole or cut off, under whatever name (PRD-BQ)."""
-    if _BEGINS.match(data):
-        return True
+    """Whether a text is the key of a set of blind copies or the file with its choice, whole or cut off, under whatever name (PRD-BQ).
+    Whole JSON counts by its structure alone, so other JSON that begins alike goes on."""
     if not data.lstrip().startswith(b"{"):
         return False
     try:
         held = json.loads(data)
     except (ValueError, RecursionError):
-        return False
+        return bool(_BEGINS.match(data))
     if not isinstance(held, dict):
         return False
     copies, session = held.get("copies"), held.get("session")
