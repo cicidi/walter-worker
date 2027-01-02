@@ -20,7 +20,7 @@ from textual.geometry import Offset
 from textual.screen import ModalScreen
 from textual.widgets import Button, Input, Static
 
-from .. import look
+from .. import look, project_files
 from ..dashboard import answers, live
 from . import blocks as b
 from . import fmt, motion, pages
@@ -165,7 +165,7 @@ def spec_lines(s: dict, width: int) -> list[Text]:
     """How far the feature's documents, tasks and tests are."""
     p = s["spec"]
     states = s.get("documents") or {}
-    local = b.flowed([_document("CLAUDE.local.md", "local", (s["rules"] or {}).get("local"))], width)
+    local = b.flowed([_document((s["rules"] or {}).get("name") or project_files.FOR_NEW, "local", (s["rules"] or {}).get("local"))], width)
     if not p:
         return [Text("no feature", style=b.INK2), *local]
     if not p.get("documents"):
@@ -626,7 +626,8 @@ class Card(Vertical, can_focus=True):
             return self.app.say("The session runs in no checkout.", bad=True)
 
         def made() -> list:
-            rules = [{"name": name, "path": checkout / name} for name in ("CLAUDE.md", "CLAUDE.local.md") if (checkout / name).is_file()]
+            rules = [{"name": name, "path": checkout / name} for name in
+                     (project_files.SHARED, project_files.OLD_SHARED, *project_files.PRIVATE_NAMES) if (checkout / name).is_file()]
             return [b.Head(self.s["project"] or checkout.name, str(checkout)),
                     *([b.Table([b.Col("name", "Rules", grow=1)], rules, expand=lambda r: pages.document(r["path"]), title=lambda r: r["name"])] if rules else []),
                     b.Docs([b.DocRoot("", checkout, Path(folder))]) if folder and Path(folder).is_dir() else b.Note("The session works on no feature with documents.")]

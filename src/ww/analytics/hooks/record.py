@@ -14,13 +14,19 @@ two hooks took the same number, or one read the file mid-write and wrote
 "seq":, which no importer can parse. Here the whole record is built by one
 json.dumps, and the number is taken and the line appended under one lock.
 fcntl is in the standard library on Linux and macOS; flock(1) is not on macOS.
+
+The key of the stand-in that llm.auth names is taken out of everything first, and
+the file is mode 600 (core-cli DSGN-AB): a tool result can hold any file it read.
 """
 import fcntl
 import json
 import os
 import re
+import stat
 import sys
 import time
+from importlib.util import module_from_spec, spec_from_file_location
+from pathlib import Path
 
 # The argument that says most about a call, in the order they are looked for.
 # A command or a prompt is not among them: the line is shown on the Sessions
@@ -33,6 +39,52 @@ SPEC = re.compile(r"^(/.+/docs/features/.+?)/(?:prd|design|impl-plan|test-plan|d
                   r"proposal|synthesis|judgment-log|monitoring-plan|verification|spec)/[^/]+\.md$")
 WRITERS = ("Edit", "Write", "MultiEdit")
 QUESTION_LIMIT = 600  # of a choice dialog: its questions and the answers they offer
+
+
+REMOVED = "[secret removed]"  # as in ww/settings.py
+KEY_LEAST, KEY_FILE_MOST = 16, 4096  # as in ww/settings.py: a shorter text is no key, a bigger file holds none
+
+
+def known_keys() -> list:
+    """The key that llm.auth names: as text, in a file of its own or in a variable. No command is run: that would ask
+    a key store at every tool call. Only the standard library: the hook may run with the system's Python."""
+    spec = spec_from_file_location("places", Path(__file__).resolve().parents[2] / "places.py")
+    places = module_from_spec(spec)
+    spec.loader.exec_module(places)
+    file = Path(places.env("WW_CONFIG") or places.folder() / "walter-worker.json")
+    data = json.loads(file.read_text(encoding="utf-8"))
+    llm = data.get("llm") if isinstance(data.get("llm"), dict) else {}
+    found = []
+    for raw in (data.get("llm.auth"), llm.get("auth")):
+        kind, held = next(iter(raw.items())) if isinstance(raw, dict) and len(raw) == 1 else ("text", raw)
+        if not isinstance(held, str):
+            continue
+        if kind == "env":
+            held = os.environ.get(held, "")
+        elif kind == "path":
+            at = Path(os.path.expanduser(held))
+            fd = os.open(at if at.is_absolute() else file.parent / at, os.O_RDONLY | os.O_NONBLOCK)
+            try:
+                held = os.read(fd, KEY_FILE_MOST + 1).decode("utf-8") if stat.S_ISREG(os.fstat(fd).st_mode) else ""
+            finally:
+                os.close(fd)
+        held = held.strip()
+        if len(held) >= KEY_LEAST and held != REMOVED:
+            found.append(held)
+    return found
+
+
+def cleaned(value, keys):
+    """`value` with each key replaced, however deep it stands."""
+    if isinstance(value, str):
+        for key in keys:
+            value = value.replace(key, REMOVED)
+        return value
+    if isinstance(value, dict):
+        return {cleaned(k, keys): cleaned(v, keys) for k, v in value.items()}
+    if isinstance(value, list):
+        return [cleaned(v, keys) for v in value]
+    return value
 
 
 def purpose(args) -> str:
@@ -85,6 +137,10 @@ except ValueError:
     d = {}
 if not isinstance(d, dict):
     d = {}
+try:
+    d = cleaned(d, known_keys())
+except Exception:  # noqa: BLE001 - a settings file or key file that cannot be read stops no tool call
+    pass
 
 if kind == "prompt":
     # prompt is a top-level sibling of session_id; there is no data wrapper.
@@ -114,7 +170,8 @@ with open(seq_file, "a+") as s:
     s.flush()
     line = json.dumps({"ts": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "seq": seq, **rec},
                       ensure_ascii=False)
-    with open(out_file, "a", encoding="utf-8") as o:
+    with open(os.open(out_file, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600), "a", encoding="utf-8") as o:
+        os.fchmod(o.fileno(), 0o600)  # one that an older version made is mode 664
         o.write(line + "\n")
 
 if kind == "before":

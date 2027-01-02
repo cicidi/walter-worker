@@ -170,6 +170,8 @@ This machine's manifest lists 151 files and 8 hooks (`~/.coworker/install-manife
 
 The owner chose to keep each machine's `~/.claude/CLAUDE.md` as it is and let coworker write only `CLAUDE.local.md`, then chose not to distribute the 7,418-character rules template. The review found that coworker also writes a STATIC block into a project's `CLAUDE.md` (`src/coworker/adapters/claude.py:366` at `44112ad`) and that `coworker init` writes whole files (review finding R12); following the owner's rule, both move to `CLAUDE.local.md`. Rejected: injecting the template at each session start (it would live in no file) and a template block in every `CLAUDE.local.md` (copies in every project, with no uninstall hook to remove them).
 
+**后来的修改。** The private file will be called `AGENTS.local.md` ([walter-worker ARD-V](../../walter-worker/decision-history/walter-worker-decision-history-02-project-files.md#ard-v)). The rest stays.
+
 ### ARD-J
 
 Plugin skills always carry the plugin name as a prefix, such as `/walter-worker:dashboard` ([plugin research](../raw/research/plugin-capabilities.md) §5). The owner preferred names that show which repository a skill comes from. Rejected: short names such as `ww` and `lab`.
@@ -260,6 +262,7 @@ Later change: [ARD-Y](#ard-y) limits the scheduled test run to a machine that na
 
 | Version | Date | Change |
 |---|---|---|
+| 0.13.4 | 2026-12-28 | ARD-K: the private file gets a new name (cicidi/walter-worker#286) |
 | 0.13.3 | 2026-12-28 | ARD-X and ARD-E name the later decisions of core-cli (cicidi/walter-worker#302) |
 | 0.13.2 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.13.1 | 2026-12-27 | ARD-AL confirmed by the owner |
