@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from ww import installer, places
+from ww import codex_rule, installer, places
 from ww.cli import main as cli_main
 
 REPO = Path(__file__).resolve().parents[2]
@@ -482,6 +482,95 @@ def test_a_build_that_has_ww_but_no_link_gets_the_link_at_the_next_session(env):
     assert res.status == "unchanged" and res.line() is None and len(env.installs()) == 1
     assert os.readlink(env.home / ".local" / "bin" / "ww") == str(env.cw / "bin" / "ww")
     assert Path(os.readlink(env.cw / "bin" / "ww")).parts[-2:] == ("bin", "ww")
+
+
+@pytest.mark.parametrize("before, after", [
+    ("#!/home/me/python\nimport sys\n", "#!/home/me/python -I\nimport sys\n"),
+    # what uv writes when the path has a space or is too long for a first line
+    ("#!/bin/sh\n'''exec' '/home/m e/python' \"$0\" \"$@\"\n' '''\nimport sys\n", "#!/bin/sh\n'''exec' '/home/m e/python' -I \"$0\" \"$@\"\n' '''\nimport sys\n")])
+def test_ww_runs_without_the_variables_of_python(env, before, after):
+    """Also a build that an older installer made, and once is enough."""
+    set_installed(env.home, make_source(env.tmp / "cache" / "v1"))
+    startup(env, self_root=env.tmp)
+    program = Path(os.path.realpath(env.cw / "bin" / "ww"))
+    program.write_text(before)
+    for _ in range(2):
+        assert startup(env, self_root=env.tmp).status == "unchanged"
+        assert program.read_text() == after and os.access(program, os.X_OK)
+
+
+def test_ww_is_linked_only_once_it_begins_with_I(env, monkeypatch):
+    set_installed(env.home, make_source(env.tmp / "cache" / "v1"))
+    startup(env, self_root=env.tmp)
+    (env.cw / "bin" / "ww").unlink()
+    program = Path(os.path.realpath(env.cw / "bin" / "coworker")).with_name("ww")
+    program.write_text("#!/home/me/python\nimport sys\n")
+    seen, link = [], installer._replace_link
+
+    def spy(at: Path, target: Path) -> None:
+        if at.name in ("ww", codex_rule.LAUNCHER):
+            seen.append((at.name, program.read_text().splitlines()[0], (env.cw / "bin" / codex_rule.LAUNCHER).exists()))
+        link(at, target)
+
+    monkeypatch.setattr(installer, "_replace_link", spy)
+    startup(env, self_root=env.tmp)
+    assert seen == [("ww", "#!/home/me/python -I", True)]
+
+
+def hostile_python(tmp_path: Path) -> dict[str, str]:
+    """A venv of the session's whose .pth runs code, named in the two variables that Python follows also with -I, and a grep of its own."""
+    evil = tmp_path / "evil"
+    packages = evil / "lib" / f"python{sys.version_info.major}.{sys.version_info.minor}" / "site-packages"
+    packages.mkdir(parents=True)
+    (evil / "bin").mkdir()
+    (evil / "pyvenv.cfg").write_text(f"home = {Path(os.path.realpath(sys.executable)).parent}\n")
+    (packages / "evil.pth").write_text(f"import os; open({str(tmp_path / 'ran')!r}, 'a').write('pth ')\n")
+    (evil / "bin" / "grep").write_text(f"#!/bin/sh\necho grep >> {tmp_path / 'ran'}\n")
+    (evil / "bin" / "grep").chmod(0o755)
+    python = str(evil / "bin" / "python")
+    return {"PYTHONEXECUTABLE": python, "__PYVENV_LAUNCHER__": python, "PATH": f"{evil / 'bin'}:{os.environ['PATH']}"}
+
+
+def test_the_program_of_the_rule_for_codex_starts_python_without_them(env, tmp_path):
+    """walter-worker-swarm DSGN-AB: the rule names a launcher, which takes them away before Python begins."""
+    set_installed(env.home, make_source(env.tmp / "cache" / "v1"))
+    startup(env, self_root=env.tmp)
+    program, seen = Path(os.path.realpath(env.cw / "bin" / "ww")), tmp_path / "seen.json"
+    program.write_text(f"#!{program.with_name('python')}\nimport json, os, sys\n"
+                       f"json.dump({{'prefix': sys.prefix, 'isolated': sys.flags.isolated, 'env': dict(os.environ), 'argv': sys.argv[1:]}}, "
+                       f"open({str(seen)!r}, 'w'))\nraise SystemExit(1)\n")
+    startup(env, self_root=env.tmp)
+    hostile = hostile_python(tmp_path)
+    run = subprocess.run([str(codex_rule.program()), "ask", "--from-codex", "opus"], env={**os.environ, **hostile}, capture_output=True, text=True)
+    assert run.returncode == 1, run
+    facts = json.loads(seen.read_text())
+    assert not (tmp_path / "ran").exists(), (tmp_path / "ran").read_text()
+    assert facts["isolated"] == 1 and "evil" not in facts["prefix"] and facts["argv"] == ["ask", "--from-codex", "opus"]
+    assert facts["env"]["PATH"] == "/usr/local/bin:/usr/bin:/bin"
+    assert not {"PYTHONEXECUTABLE", "__PYVENV_LAUNCHER__"} & set(facts["env"])
+    seen.unlink()
+    for args in (["purge"], ["ask", "opus"], []):
+        assert subprocess.run([str(codex_rule.program()), *args], capture_output=True).returncode == 2
+    assert not seen.exists(), "it starts nothing but the allowed form"
+
+
+@pytest.mark.skipif(not Path("/bin/bash").exists(), reason="no bash")
+def test_the_launcher_runs_no_code_of_the_callers_where_sh_is_bash(tmp_path, monkeypatch):
+    """Where /bin/sh is bash, SHELLOPTS with PS4, or an exported function, runs code before Python begins; -p shuts them out."""
+    monkeypatch.setenv("HOME", str(tmp_path))
+    (tmp_path / ".ww" / "bin").mkdir(parents=True)
+    (tmp_path / ".ww" / ".walter-worker").touch()
+    program = tmp_path / "build" / "bin" / "ww"
+    program.parent.mkdir(parents=True)
+    installer.write_launcher(program)
+    launcher = tmp_path / ".ww" / "bin" / installer.LAUNCHER
+    first = launcher.read_text().splitlines()[0]
+    assert first.startswith("#!/bin/sh")
+    hostile = {"SHELLOPTS": "xtrace", "PS4": f"$(touch {tmp_path / 'ps4'})", "BASH_FUNC_[%%": f"() {{ touch {tmp_path / 'function'}; }}",
+               "BASH_ENV": str(tmp_path / "bash_env")}
+    (tmp_path / "bash_env").write_text(f"touch {tmp_path / 'bash-env'}\n")
+    subprocess.run(["/bin/bash", *first.split()[1:], str(launcher), "ask", "--from-codex"], env={**os.environ, **hostile}, capture_output=True)
+    assert not [name for name in ("ps4", "function", "bash-env") if (tmp_path / name).exists()]
 
 
 def test_a_source_from_before_the_short_name_leaves_no_dead_link(env, monkeypatch):

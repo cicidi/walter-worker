@@ -43,7 +43,7 @@ The page also works when it is opened with the login in its address. The browser
 
 ### DSGN-B — Pages
 
-The groups and pages of the left column are in [DSGN-CN](#dsgn-cn). There are five filters: an agent (the AI tool), a model, a project, a time range and "Only mine". All five stand above Overview, Session history, Tools and skills, Files, Projects and Insights. Memory, Data health and Evolution cover every agent, model and project over all time, so only "Only mine" stands above them. Live, Rules and Flags have no filter. The filters are kept in the address, so a filtered page can be linked. A page whose data cannot be loaded says so, with a button that tries again. The search of sessions does the same. The Live page keeps its last states, with their times standing still. It says since when they are old and why, and offers the same button. It goes on asking every three seconds, and the first answer takes the notice away. As long as it has had no answer yet, it says that instead of "no session runs". When a browser gets no answer at all, it gives no reason of its own, so the page says that the dashboard's server does not answer. Every page inserts text as text, never as markup (PRD-FV). This implements PRD-B.
+The groups and pages of the left column are in [DSGN-CN](#dsgn-cn). There are five filters: an agent (the AI tool), a model, a project, a time range and "Only mine". All five stand above Overview, Session history, Tools and skills, Files, Projects and Insights. Memory, Data health and Evolution cover every agent, model and project over all time, so only "Only mine" stands above them. Live, Rules and Settings have no filter. The filters are kept in the address, so a filtered page can be linked. A page whose data cannot be loaded says so, with a button that tries again. The search of sessions does the same. The Live page keeps its last states, with their times standing still. It says since when they are old and why, and offers the same button. It goes on asking every three seconds, and the first answer takes the notice away. As long as it has had no answer yet, it says that instead of "no session runs". When a browser gets no answer at all, it gives no reason of its own, so the page says that the dashboard's server does not answer. Every page inserts text as text, never as markup (PRD-FV). This implements PRD-B.
 
 The Overview asks for its figures again every minute and when the user comes back to its browser tab, and it is drawn again only when the figures have changed. It holds still while the user reads an opened row, has text selected, or moves through the page with the keyboard, and it asks nothing while its tab is hidden. When the server does not answer, the last figures stay. This implements PRD-F. The line on the memory store is read once per visit. The Live page follows the sessions (DSGN-CB).
 
@@ -85,7 +85,7 @@ All read endpoints are `GET` under `/api/`. Today's page reads mainly the endpoi
 | `/api/v2/memory/graph-answer?q=` | Memory | What the knowledge graph holds on a question the lessons had no answer to |
 | `/api/v2/rules` | Rules | The standing rules and the path of their file |
 | `/api/v2/health` (mine) | Data health | For how many sessions or tool calls each field is recorded, over the last 30 days and over all time |
-| `/api/v2/flags` | Flags | The feature flags and installed skills, each on or off, and the path of their file (SDD ARD-DF); the settings that switch a behavior, the cloud model, the skills kept on, and the PR mode ([DSGN-EE](#dsgn-ee)) |
+| `/api/v2/settings` | Settings | Every setting, behavior and skill with its value, its default and where it comes from, and the PR mode ([core-cli DSGN-X](../../../../core-cli/design/core-cli-design-settings-page.md#dsgn-x)) |
 | `/api/v2/site` | the left column | Whether there are spec pages to link to |
 | `/api/v2/look` | the sample page | Made-up sessions, features and figures that show every part in every state ([ui](../../../design/ui-design.md#dsgn-d--one-look) DSGN-D) |
 
@@ -132,8 +132,7 @@ This clause covers PRD-FA, PRD-FY.
 | `POST /api/v2/sessions/{id}/answer` | Gives one answer to what a session waits on, only from this machine; 403, 409, or 422 when refused (DSGN-DH) |
 | `POST /api/v2/sessions/{id}/completion` | Changes nothing. Gives the whole text for what is typed in a session's line, or null, only from this machine; 403 or 422 when refused (DSGN-DK) |
 | `POST /api/v2/rules/{id}?enabled=true\|false` | Switches a standing rule on or off and writes the change into the folders that take the rules; 404 when unknown; 409 with the reason when a file it needs is wrong or cannot be read |
-| `POST /api/v2/flags/{name}?on=true\|false` | Switches one flag on or off in `~/.ww/flags.json`; 404 when no tool reads that name, 409 with the reason when the file cannot be read or written |
-| `POST /api/v2/switches/{name}?value=` | Changes one of the other switches where its command changes it, and returns all of them as they stand then; 404 when it is not a switch, 409 with the reason when nothing was changed |
+| `POST /api/v2/settings/{name}` | Changes one setting, behavior or skill where its command changes it, and returns all of them as they stand then; only for the dashboard's own page on this machine. The errors are in [core-cli DSGN-X](../../../../core-cli/design/core-cli-design-settings-page.md#dsgn-x) |
 
 Every write request without the header `X-Coworker-Dashboard: 1` is refused with 403.  From the page a user can change a skill's status, approve or reject a draft (Evolution), and switch a rule (Rules). Refreshing the memory snapshot and resetting the circuit breaker have no endpoint (ARD-CR, ARD-DL). This implements PRD-D.
 
@@ -176,7 +175,7 @@ The colors are Benjamin Blue, the owner's own theme: a deep ocean blue backgroun
 |---|---|
 | (none) | Overview |
 | Session | Live, Session history |
-| Analysis | Memory, Tools and skills, Files, Projects, Rules, Flags, Data health |
+| Analysis | Memory, Tools and skills, Files, Projects, Rules, Settings, Data health |
 | Insight | Insights, Evolution |
 | at the bottom | Spec |
 
@@ -283,23 +282,24 @@ The interface has 49 endpoints in two families: 34 under `/api/v2/` and 15 older
 
 ### DSGN-EE — One page for all switches
 
-The page Flags shows the flags of `flags.py`, and besides them every switch that is kept elsewhere (`switches.py`):
+The page Settings has every switch, beside every other setting. What it shows, what it changes, who may change it and what it asks first are in [core-cli DSGN-W and DSGN-X](../../../../core-cli/design/core-cli-design-settings-page.md#dsgn-w). It took in the page Flags; the address `#/flags` leads to it.
+
+What is on or off, and where each is kept:
 
 | Switch | Kept in | Its command |
 |---|---|---|
-| The edit gate (`hooks.feature_gate`), old notes at the start (`memory.feature_notes`), notes taken from a session (`memory.capture`), the handoff written at the end (`hooks.auto_handoff`), being told of the other sessions in the checkout (`hooks.peers`), desktop notices (`hooks.notify`), the pull request in the status bar (`statusline.github`) | `~/.ww/walter-worker.json` | `ww config set` |
-| The cloud model (`llm.fallback`), a choice of `off` and the models there are | the same file | `ww config set` |
-| The skills kept on (`skills.auto_apply`), one switch for each installed skill and each name in the list | the same file | `ww config set` |
-| OpenCode | `opencode.enabled` in `~/.ww/coworker.yaml` | `setup/opencode-cursor.sh` |
+| The edit gate (`hooks.feature_gate`), old notes at the start (`memory.feature_notes`), notes taken from a session (`memory.capture`), the handoff written at the end (`hooks.auto_handoff`), being told of the other sessions in the checkout (`hooks.peers`), desktop notices (`hooks.notify`), the pull request in the status bar (`statusline.github`), and every other setting | `~/.ww/walter-worker.json` | `ww config set` |
+| The behaviors of `flags.py` and the installed skills | `~/.ww/flags.json` | `ww flag on` and `off` |
+| OpenCode | `opencode.enabled` in `~/.ww/coworker.yaml` | `setup/opencode-cursor.sh install` |
 | The status line | `statusLine` in Claude Code's `settings.json` | `ww statusline on` and `off` |
 
-A switch on the page calls the function its command calls, so it changes the same place, after a backup where the command makes one, which only the status line's command does. Nothing is stored twice. A file that cannot be read is never replaced; the page says what is wrong with it.
+A switch calls the function its command calls, so it changes the same place, after a backup where the command makes one. Nothing is stored twice. A file that cannot be read is never replaced; the page says what is wrong with it.
 
-**What the page says of a switch.** It shows what holds for this machine and which file or variable said so. It names every checkout of the catalog's projects where something else holds: in the project's own `walter-worker.json`, for the settings a project may set; and in the project's `.claude/settings.json` or `settings.local.json`, for the status line and for a variable under `env`, which reaches the hooks before any file is read. When a variable decides for the whole machine, or the user has a status line of their own, the switch cannot be pressed and the page says why.
+**What the page says of a switch.** It shows what holds for this machine and which file or variable said so. It names every checkout of the catalog's projects where something else holds: in the project's own `walter-worker.json`, for the settings a project may set; and in the project's `.claude/settings.json` or `settings.local.json`, for the status line and for a variable under `env`, which reaches the hooks before any file is read. A setting in a project's file that a project may not set, and a variable whose value the setting cannot take, are named above the settings. What is wrong in `coworker.yaml` is said by field or line, without its text, because keys can stand there. When a variable decides for the whole machine, or the user has a status line of their own, the switch cannot be pressed and the page says why (`switches.py`).
 
 A feature gets a switch when it costs money, sends content out, or interrupts the user. Three such features had no switch and got one on 2026-12-26, all on by default: `memory.capture`, `hooks.auto_handoff` and `hooks.peers`. Only the user's own file may set them.
 
-The dashboard in the terminal has the same switches (`tui/pages.py`).
+The dashboard in the terminal has the same page (`tui/pages.py`).
 
 The PR mode is shown, for the machine, each repository and each running session, and not switched there: only the user's typed `/pr-mode` changes it (feature-system DSGN-R). This clause covers PRD-GB.
 
@@ -419,10 +419,10 @@ Stopping the server ends all access. The write actions change skill status and p
 | 0.41 | 2026-12-26 | DSGN-CS: where the code is, and what does not ask it |
 | 0.42 | 2026-12-26 | From the backfill of 2026-12-12: DSGN-A says when an address is locked out (PRD-GD) |
 | 0.43 | 2026-12-26 | As built (IMPL-EH): DSGN-B, which filters stand above which page; DSGN-C, `mine` and `left_out`; DSGN-CS, what "Only mine" leaves out and when transcripts are read |
-| 0.44 | 2026-12-26 | DSGN-B as built: times stand still, the reason when no answer comes; DSGN-EE as built: which switches, where each is kept, what a project changes, the three new ones; the endpoint `/api/v2/switches/{name}` in DSGN-D |
+| 0.44 | 2026-12-26 | DSGN-B as built: times stand still, the reason when no answer comes; DSGN-EE as built: which switches, where each is kept, what a project changes, the three new ones; the endpoint of the other switches in DSGN-D |
 | 0.45 | 2026-12-26 | `POST /api/evolution/approve/{id}` refuses an item that was rejected (core-cli QUES-Q) |
 | 0.46 | 2026-12-26 | `/api/v2/rules` answers 409 with the reason when the rules file is wrong (feature-system IMPL-U) |
-| 0.47 | 2026-12-27 | `/api/v2/flags` names a flags file that cannot be read, and answers 409 to a switch (feature-system DSGN-J) |
+| 0.47 | 2026-12-27 | The endpoint of the flags names a flags file that cannot be read, and answers 409 to a switch (feature-system DSGN-J) |
 | 0.48 | 2026-12-27 | `/api/v2/look`; the pages of the left column are keys (ui DSGN-D, DSGN-E) |
 | 0.48.1 | 2026-12-27 | QUES-L: Claude Haiku writes the summary since memory-platform ARD-J |
 | 0.48.2 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
@@ -438,5 +438,8 @@ Stopping the server ends all access. The write actions change skill status and p
 | 0.55.1 | 2026-12-28 | DSGN-A after a review: one read of the password at a time |
 | 0.56.0 | 2026-12-28 | DSGN-EE: the switch `statusline.github` |
 | 0.56.1 | 2026-12-28 | The left column without a fixed number of pages |
+| 0.56.2 | 2026-12-28 | DSGN-EE names the planned page Settings (core-cli ARD-R) |
 | 0.57.0 | 2026-12-28 | DSGN-DW places the part on sessions of OpenCode; QUES-CX, QUES-CY and QUES-CZ (cicidi/walter-worker#273) |
 | 0.57.1 | 2026-12-28 | QUES-CX, QUES-CY and QUES-CZ answered; DSGN-DW places ARD-EB and ARD-EC |
+| 0.58.0 | 2026-12-28 | DSGN-B, DSGN-CN: the page Settings; DSGN-EE: what it leaves to the page Flags, and what that page says of wrong values (core-cli IMPL-V, cicidi/walter-worker#302) |
+| 0.59.0 | 2026-12-28 | DSGN-EE: the page Settings took in the page Flags; its three endpoints are gone (core-cli IMPL-X, cicidi/walter-worker#302) |

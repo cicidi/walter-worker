@@ -5,6 +5,7 @@ The lines are those of Codex 0.154.0, with the fields the importer reads.
 import json
 import os
 import time
+from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
@@ -292,6 +293,41 @@ def test_codex_hook_only_feature_stays_on_the_heading_line(home, conn, tmp_path,
     (hooks / "messages.jsonl").write_text('{"content": "go"}\n')
     auto_import.run_once(force=True)
     assert rows(conn, "SELECT ide, feature FROM sessions") == [("codex", expected)]
+
+
+@pytest.mark.parametrize("missing", ["a.jsonl", "a/subagents/agent-x.jsonl"])
+def test_transcript_stat_failure_does_not_block_codex(home, conn, monkeypatch, missing):
+    Rollout(home).said("go")
+    project = auto_import.CLAUDE_PROJECTS / "p"
+    (project / "a/subagents").mkdir(parents=True)
+    for sid in ("a", "b"):
+        (project / f"{sid}.jsonl").touch()
+        conn.execute("INSERT INTO sessions (id, ide, created_at) VALUES (?, 'claude-code', '')", (sid,))
+    conn.execute("INSERT INTO session_stats (session_id, updated_at) VALUES ('a', '2000-01-01')")
+    conn.commit()
+    if missing != "a.jsonl":
+        os.utime(project / "a.jsonl", (1, 1))  # Only the sub-agent changed.
+        (project / missing).touch()
+
+    imported = []
+    monkeypatch.setattr(auto_import, "import_claude_jsonl", lambda path, db: imported.append(path.stem))
+    stat = Path.stat
+
+    def unavailable(path, *args, **kwargs):
+        if path == project / missing:
+            raise FileNotFoundError(path)
+        return stat(path, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "stat", unavailable)
+        stats = auto_import.run_once()
+    assert stats["claude_jsonl"] == 1
+    assert imported == ["b"]
+    assert stats["codex"] == 1
+    assert rows(conn, "SELECT id FROM sessions WHERE ide = 'codex'") == [(SID,)]
+    imported.clear()
+    auto_import.run_once()
+    assert "a" in imported
 
 
 def test_the_hook_and_the_general_import_know_codex(home, conn, tmp_path):

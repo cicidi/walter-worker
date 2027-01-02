@@ -26,7 +26,7 @@ from ww import look
 from test_look_page import painted
 
 PAGES = {"": "Overview", "live": "Live", "sessions": "Session history", "memory": "Memory", "tools": "Tools and skills",
-         "files": "Files", "projects": "Projects", "rules": "Rules", "flags": "Flags", "health": "Data health", "insights": "Insights",
+         "files": "Files", "projects": "Projects", "rules": "Rules", "settings": "Settings", "health": "Data health", "insights": "Insights",
          "evolution": "Evolution"}
 
 
@@ -1687,68 +1687,7 @@ def test_a_rule_is_switched_and_the_file_follows(page, board):
     expect(figure(page, "Rules switched on")).to_have_text("2 of 2")
 
 
-# ── Flags ────────────────────────────────────────────────────────────────────
-
-def test_every_switch_stands_on_the_flags_page_and_changes_its_own_file(page, board):
-    """TST-HK"""
-    from ww import config, flags, settings, switches
-
-    skill = board.home / ".claude" / "skills" / "wayfinder"
-    skill.mkdir(parents=True)
-    (skill / "SKILL.md").write_text("---\nname: x\n---\n")
-    (board.home / ".claude" / "settings.json").write_text('{"statusLine": {"type": "command", "command": "mine.sh"}}')
-    modes = board.home / ".ww" / "pr-mode.json"
-    modes.write_text('{"/p/shop": "auto"}')
-    every = [*flags.listing(), *switches.listing()["switches"]]
-    on, total = sum(switch["on"] for switch in every), len(every)
-    go(page, board, "flags", "Flags")
-    for switch in every:
-        expect(page.get_by_role("switch", name=f"Switch {'off' if switch['on'] else 'on'}: {switch['name']}", exact=True)).to_be_visible()
-    expect(figure(page, "Switched on")).to_have_text(f"{on} of {total}")
-    page.get_by_role("switch", name="Switch off: hooks.peers").click()
-    back = page.get_by_role("switch", name="Switch on: hooks.peers")
-    expect(back).to_have_attribute("aria-checked", "false")
-    expect(back).to_be_focused()  # the row was drawn anew, and the keyboard is where it was
-    expect(figure(page, "Switched on")).to_have_text(f"{on - 1} of {total}")
-    assert settings.get("hooks.peers") is False
-    page.get_by_role("switch", name="Switch on: opencode").click()
-    expect(page.get_by_role("switch", name="Switch off: opencode")).to_be_visible()
-    assert config.opencode_enabled()
-    page.get_by_label("Cloud model").select_option("deepseek")
-    expect(section(page, "cloud-model")).to_contain_text("Default is off")
-    assert settings.get("llm.fallback") == "deepseek"
-    page.get_by_role("button", name="Keep another skill on").click()
-    page.get_by_role("switch", name="Keep on: wayfinder").click()
-    expect(page.get_by_role("switch", name="Do not keep on: wayfinder")).to_have_attribute("aria-checked", "true")
-    assert settings.get("skills.auto_apply") == ["wayfinder"]
-    page.get_by_role("switch", name="Switch off: skill:wayfinder").click()
-    expect(figure(page, "Switched on")).to_have_text(f"{on - 1} of {total}")
-    mine = page.locator(".rule").filter(has=page.get_by_role("switch", name="Switch on: statusline", exact=True))
-    expect(mine.get_by_role("switch")).to_be_disabled()
-    expect(mine).to_contain_text("To replace it: ww statusline on --replace")
-    mode = section(page, "pr-mode")
-    expect(mode).to_contain_text("/p/shop")
-    expect(mode.get_by_role("switch")).to_have_count(0)
-    assert modes.read_text() == '{"/p/shop": "auto"}'
-    page.reload()
-    expect(page.get_by_role("switch", name="Switch on: hooks.peers")).to_be_visible()
-
-
-def test_a_switch_that_is_not_saved_says_why_and_stays(page, board, monkeypatch):
-    """TST-HK: the file cannot be read, so it is not replaced, and the page says so."""
-    from ww import settings
-
-    settings.user_file().parent.mkdir(parents=True, exist_ok=True)
-    settings.user_file().write_text("{not json")
-    go(page, board, "flags", "Flags")
-    expect(page.locator("#main")).to_contain_text("is not read")
-    page.get_by_role("switch", name="Switch off: hooks.notify").click()
-    line = page.locator(".rule").filter(has_text="hooks.notify")
-    expect(line).to_contain_text("Not saved: 409")
-    expect(line.get_by_role("switch")).to_have_attribute("aria-checked", "true")
-    assert settings.user_file().read_text() == "{not json"
-    page.errors.clear()
-
+# ── Rules ────────────────────────────────────────────────────────────────────
 
 def test_a_switch_names_the_folder_it_left_alone(page, board, tmp_path, monkeypatch):
     """A rules block without its end marker: nobody can say where the user's own text begins (PRD-AX)."""

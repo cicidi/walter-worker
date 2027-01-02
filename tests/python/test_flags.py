@@ -14,6 +14,7 @@ from ww.cli import main
 from ww.dashboard.app import app
 
 HEADERS = {"X-Coworker-Dashboard": "1"}
+HERE = {"base_url": "http://127.0.0.1:8099", "client": ("127.0.0.1", 50000)}
 GATE = Path(__file__).resolve().parents[2] / "src/ww/analytics/hooks/skill_gate.py"
 
 
@@ -61,9 +62,10 @@ def test_a_file_that_cannot_be_read_is_said_and_never_replaced(box):
     assert "cannot be read" in run(main, ["flag", "is", "skill:wayfinder"]).output
     result = run(main, ["flag", "off", "skill:spec-write"])
     assert result.exit_code == 1 and "cannot be read" in result.output and "Traceback" not in result.output
-    client = TestClient(app)
-    assert any("flags.json cannot be read" in p for p in client.get("/api/v2/flags").json()["problems"])
-    assert client.post("/api/v2/flags/skill:spec-write?on=false", headers=HEADERS).status_code == 409
+    client = TestClient(app, **HERE)
+    assert any("flags.json cannot be read" in p for p in client.get("/api/v2/settings").json()["problems"])
+    answer = client.post("/api/v2/settings/skill:spec-write", headers=HEADERS, json={"was": True, "value": False})
+    assert (answer.status_code, answer.json()["detail"]["error"]) == (409, "damaged")
     assert (box / "flags.json").read_text() == broken
 
 
@@ -108,14 +110,20 @@ def test_the_cli_switches_and_answers_with_an_exit_code(box):
 
 
 def test_the_api_lists_and_switches(box):
-    client = TestClient(app)
-    body = client.get("/api/v2/flags").json()
-    assert body["total"] == 5 and body["on"] == 4 and body["path"] == str(box / "flags.json")
-    res = client.post("/api/v2/flags/skill:spec-write?on=false", headers=HEADERS)
-    assert res.status_code == 200 and res.json() == {"name": "skill:spec-write", "on": False}
-    assert client.get("/api/v2/flags").json()["on"] == 3
-    assert client.post("/api/v2/flags/skill:spec-write?on=true").status_code in (400, 403)
-    assert client.post("/api/v2/flags/nope?on=true", headers=HEADERS).status_code == 404
+    client = TestClient(app, **HERE)
+
+    def shown():
+        return {r["name"]: r["value"] for r in client.get("/api/v2/settings").json()["settings"] if r["name"] in flags.FEATURES or r["name"].startswith("skill:")}
+
+    def put(name, value, headers=HEADERS):
+        return client.post(f"/api/v2/settings/{name}", headers=headers, json={"was": not value, "value": value}).status_code
+
+    assert shown() == {"handoff-skeleton": True, "gold-eval-repair": True, "judge-strict": False, "skill:spec-write": True, "skill:wayfinder": True}
+    assert put("skill:spec-write", False) == 200
+    assert not flags.is_on("skill:spec-write") and shown()["skill:spec-write"] is False
+    assert put("skill:spec-write", True, headers={}) == 403
+    assert put("nope", True) == 404
+
 
 
 def gate(box, skill, tool="Skill"):

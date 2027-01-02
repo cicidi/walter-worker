@@ -10,13 +10,12 @@ A name the file does not mention has its default. There are two kinds:
   refuses an off skill, so Claude cannot run it.
 
 The hook and the-super-lab's tools read the file with the standard library, so
-it stays a flat JSON object. The dashboard's Flags page and `ww flag`
+it stays a flat JSON object. The dashboard's Settings page and `ww flag`
 write it. A file that cannot be read counts as empty for a reader, so that no
 work stops, but it is never replaced: the switches in it can still be repaired.
 """
 from __future__ import annotations
 
-import fcntl
 import json
 from pathlib import Path
 
@@ -58,25 +57,23 @@ def skills_dir() -> Path:
 
 
 def skills() -> list[str]:
-    """The installed skills, as flag names."""
+    """The installed skills, as flag names. None when the folder is not there or cannot be read; problem() says which."""
     root = skills_dir()
-    if not root.is_dir():
+    try:
+        return sorted(f"skill:{p.name}" for p in root.iterdir() if (p / "SKILL.md").is_file())
+    except OSError:
         return []
-    return sorted(f"skill:{p.name}" for p in root.iterdir() if (p / "SKILL.md").is_file())
 
 
 def _read() -> dict:
     """Everything in the file. Raises settings.Refused when it is there and cannot be read."""
     path = flags_path()
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        return settings._load(path)
     except FileNotFoundError:
         return {}
     except (OSError, ValueError) as exc:
-        raise settings.Refused(f"{path} cannot be read: {exc}") from exc
-    if not isinstance(data, dict):
-        raise settings.Refused(f"{path} cannot be read: it does not hold a JSON object")
-    return data
+        raise settings.Damaged(f"{path} cannot be read: {exc}") from exc
 
 
 def problem() -> str:
@@ -85,6 +82,10 @@ def problem() -> str:
         _read()
     except settings.Refused as exc:
         return f"{exc}. Until it is repaired every flag has its default, so a skill you switched off runs."
+    try:
+        skills_dir().is_dir() and next(skills_dir().iterdir(), None)
+    except OSError as exc:
+        return f"{skills_dir()} cannot be read, so the skills in it are not listed: {exc.strerror}"
     return ""
 
 
@@ -108,25 +109,30 @@ def known(name: str) -> bool:
     return name in FEATURES or name in skills() or name in load()
 
 
-def set_flag(name: str, on: bool) -> bool:
+def set_flag(name: str, on: bool, *, was: bool | None = None, patience: float | None = None) -> bool:
     """Switch one flag and save at once.
 
-    Raises KeyError for a name nobody reads, and settings.Refused when the file cannot be read or written.
+    Raises KeyError for a name nobody reads, and settings.Refused when the file cannot be read or written, when it is
+    no longer as the caller saw it (`was`), or when another program holds it for longer than `patience` seconds.
     """
-    from .config import write_whole
+    from . import config
 
     path = flags_path().resolve()  # it may be a link into the user's own dotfiles
     try:
         places.mkdir(flags_path().parent)  # by the path before the links: that one is known to be ours
         path.parent.mkdir(parents=True, exist_ok=True)
-        with open(path.parent / f".{path.name}.lock", "w") as lock:  # two switches at once otherwise drop one
-            fcntl.flock(lock, fcntl.LOCK_EX)
+        with config.take_lock(path.parent / f".{path.name}.lock", config.LOCK_PATIENCE if patience is None else patience,
+                              tell=patience is None):  # two switches at once otherwise drop one
             state = _read()
             if not known(name):
                 raise KeyError(name)
-            write_whole(path, json.dumps(state | {name: on}, indent=2, sort_keys=True) + "\n", new_mode=0o600)
+            if was is not None and is_on(name) is not was:
+                raise settings.Changed(f"{name} was changed meanwhile, so {path} is not changed. Look at the value that it has now.")
+            config.write_whole(path, json.dumps(state | {name: on}, indent=2, sort_keys=True) + "\n", new_mode=0o600)
+    except config.NotTaken as exc:
+        raise (settings.Busy if exc.busy else settings.Damaged)(str(exc)) from None
     except OSError as exc:
-        raise settings.Refused(f"{path} is not changed: {exc}") from exc
+        raise settings.Damaged(f"{path} is not changed: {exc}") from exc
     return on
 
 

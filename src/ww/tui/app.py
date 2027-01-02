@@ -34,10 +34,12 @@ from .view import SEARCH_HINT, Line, widgets, words
 PAGES = [("", "Overview", pages.overview, True, None), ("live", "Live", pages.running, False, "Session"), ("sessions", "Session history", pages.sessions, True, "Session"),
          ("memory", "Memory", pages.memory, "mine", "Analysis"), ("tools", "Tools and skills", pages.tools, True, "Analysis"),
          ("files", "Files", pages.files, True, "Analysis"), ("projects", "Projects", pages.projects, True, "Analysis"), ("rules", "Rules", pages.rules, False, "Analysis"),
-         ("flags", "Flags", pages.flags, False, "Analysis"), ("health", "Data health", pages.health, "mine", "Analysis"),
+         ("settings", "Settings", pages.settings_page, False, "Analysis"),
+         ("health", "Data health", pages.health, "mine", "Analysis"),
          ("insights", "Insights", pages.insights, True, "Insight"), ("evolution", "Evolution", pages.evolution, "mine", "Insight"), ("spec", "Spec", pages.specs, False, "Documents")]
 SAMPLE = ("look", "Look", look_page.look, False, None)  # every part in every state; it is not in the left column
 NAMES = [p[0] or "overview" for p in (*PAGES, SAMPLE)]
+MOVED = {"flags": "settings"}  # a page that another took in; its old name opens that one
 RANGES = [("All time", 0), ("7 days", 7), ("30 days", 30), ("90 days", 90)]
 REFRESH_S = 60
 ALWAYS = {False: "This page always shows everything; the filters apply to the other pages.",
