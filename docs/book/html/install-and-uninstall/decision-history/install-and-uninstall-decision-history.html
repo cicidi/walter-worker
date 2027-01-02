@@ -285,6 +285,7 @@
 <p>This machine&#x27;s manifest lists 151 files and 8 hooks (<code>~/.coworker/install-manifest.json</code>, 2026-12-15), and <a href="../../../../../setup/uninstall.sh"><code>setup/uninstall.sh</code></a> removes exactly what a manifest lists. Rejected: the plugin cleaning the old install itself, which would edit <code>settings.json</code> and delete files unseen; a one-time <code>coworker migrate</code> command, which adds code that runs once per machine.</p>
 <h4 id="ARD-K"><a id="ard-k"></a><a class="id-ref" href="#ARD-K">ARD-K</a></h4>
 <p>The owner chose to keep each machine&#x27;s <code>~/.claude/CLAUDE.md</code> as it is and let coworker write only <code>CLAUDE.local.md</code>, then chose not to distribute the 7,418-character rules template. The review found that coworker also writes a STATIC block into a project&#x27;s <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> (<code>src/coworker/adapters/claude.py:366</code> at <code>44112ad</code>) and that <code>coworker init</code> writes whole files (review finding R12); following the owner&#x27;s rule, both move to <code>CLAUDE.local.md</code>. Rejected: injecting the template at each session start (it would live in no file) and a template block in every <code>CLAUDE.local.md</code> (copies in every project, with no uninstall hook to remove them).</p>
+<p><strong>后来的修改。</strong> The private file will be called <code>AGENTS.local.md</code> (<a href="../../walter-worker/decision-history/walter-worker-decision-history-02-project-files.html#ard-v">walter-worker ARD-V</a>). The rest stays.</p>
 <h4 id="ARD-J"><a id="ard-j"></a><a class="id-ref" href="#ARD-J">ARD-J</a></h4>
 <p>Plugin skills always carry the plugin name as a prefix, such as <code>/walter-worker:dashboard</code> (<a href="../../../../features/install-and-uninstall/raw/research/plugin-capabilities.md">plugin research</a> §5). The owner preferred names that show which repository a skill comes from. Rejected: short names such as <code>ww</code> and <code>lab</code>.</p>
 <h4 id="ARD-I"><a id="ard-i"></a><a class="id-ref" href="#ARD-I">ARD-I</a></h4>
@@ -334,6 +335,11 @@
 <th>Date</th>
 <th>Change</th>
 </tr></thead><tbody>
+<tr>
+<td>0.13.4</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#ARD-K">ARD-K</a>: the private file gets a new name (cicidi/walter-worker#286)</td>
+</tr>
 <tr>
 <td>0.13.3</td>
 <td>2026-12-28</td>
