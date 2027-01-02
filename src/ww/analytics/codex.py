@@ -112,8 +112,13 @@ def _call(payload: dict) -> tuple[str, dict]:
         args = {"arguments": given}
     args = args if isinstance(args, dict) else {"arguments": args}
     if name in ("exec_command", "shell_command", "shell", "local_shell"):
-        command = args.pop("cmd", None) or args.pop("command", "")
-        return "Bash", {"command": command if isinstance(command, str) else " ".join(map(str, command)), **args}
+        args = args.copy()
+        command = args.pop("cmd", None) or args.get("command")
+        if isinstance(command, list) and command and all(isinstance(part, str) for part in command):
+            command = " ".join(command)
+        # Keep unknown calls in the approval count without inventing command text.
+        args["command"] = command if isinstance(command, str) else None
+        return "Bash", args
     return canonical_tool({"web_search": "websearch"}.get(name, name)), args
 
 
