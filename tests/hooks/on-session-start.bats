@@ -420,6 +420,31 @@ _booted_ago() {  # a fake sysctl that prints kern.boottime as macOS does
   [[ "$(_context)" == *"ww feature start <name> -p $PROJ"* ]]
 }
 
+@test "Codex ignores the feature of a checkout container regardless of its name" {
+  for name in workspace-worktrees workspace; do
+    box="$HOME/project/$name"
+    mkdir -p "$box/app" "$box/lib"
+    git -C "$box/app" init -q
+    git -C "$box/lib" init -q
+    printf '<!-- FEATURE:container-feature START -->\n' > "$box/CLAUDE.local.md"
+    printf '<!-- FEATURE:app-feature START -->\n' > "$box/app/CLAUDE.local.md"
+
+    run bash "$HOOK" <<< "{\"session_id\":\"$name\",\"cwd\":\"$box\",\"source\":\"startup\",\"transcript_path\":\"rollout-demo.jsonl\"}"
+    [ "$status" -eq 0 ]
+    ctx="$(_context)"
+    [[ "$ctx" == *"is not a project"* && "$ctx" == *"leads no feature"* ]]
+    [[ "$ctx" == *"$box/app"* && "$ctx" == *"$box/lib"* ]]
+    [[ "$ctx" != *"Feature: container-feature"* ]]
+    [ -f "$WW/analytics/sessions/$name/feature-at-start" ]
+    [ ! -s "$WW/analytics/sessions/$name/feature-at-start" ]
+
+    run bash "$HOOK" <<< "{\"session_id\":\"$name-app\",\"cwd\":\"$box/app\",\"source\":\"startup\",\"transcript_path\":\"rollout-demo.jsonl\"}"
+    [ "$status" -eq 0 ]
+    [[ "$(_context)" == *"Feature: app-feature"* ]]
+    [ "$(cat "$WW/analytics/sessions/$name-app/feature-at-start")" = app-feature ]
+  done
+}
+
 # Claude Code loads the CLAUDE.local.md of every folder above the session's.
 @test "a folder with no CLAUDE.local.md is told which parent folder's file was loaded" {
   _run_hook "$PROJ"

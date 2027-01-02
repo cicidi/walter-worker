@@ -208,7 +208,7 @@ if not in_repo:
     held = [e.path for e in entries
             if e.is_dir() and os.path.exists(os.path.join(e.path, ".git"))]
 # A lead has one feature, and a folder of checkouts has none: a feature named there is not of the session.
-of_checkouts = bool(held) and os.path.basename(cwd.rstrip("/")).endswith("-worktrees")
+of_checkouts = bool(held)
 if of_checkouts:
     name = None
 if name:

@@ -60,7 +60,7 @@ The requirements are in groups. They stay in this one document, except those abo
 | **PRD-D** | A search of earlier sessions and notes looks at the last 10 days first, widens to 30 days and then to everything only when nothing at all was found, and lists results by session, newest first (ARD-J, ARD-V). |
 | **PRD-E** | The lead can tell which sessions of its feature are running now and the state of each, can send an instruction to one of them by its name, and receives that session's answer. |
 | **PRD-F** | For a session of its feature that has ended, the lead can give the command that reopens it, with its history, in the tmux session of its checkout. tmux is the terminal program that keeps several terminals in one window, each called a pane. |
-| **PRD-G** | A session started in a project's folder of checkouts, the folder `<project>-worktrees`, leads nothing. It is told that the folder only holds checkouts and that a lead is started in one of them. A feature named in an instruction file of that folder is not taken as the session's own (ARD-AF). |
+| **PRD-G** | A session started in a folder of checkouts, such as `<project>-worktrees`, leads nothing. It is told that the folder only holds checkouts and that a lead is started in one of them. A feature named in an instruction file of that folder is not taken as the session's own (ARD-AF). |
 | **PRD-S** | The command that starts a lead can also be printed for another checkout. It then includes a step that goes to the tmux session named after the checkout's folder. The owner runs it; no session starts a lead by itself (ARD-S, ARD-AF). |
 
 ### Worktree team
