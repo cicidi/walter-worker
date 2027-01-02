@@ -104,3 +104,17 @@ def test_a_limit_and_a_note_stand_with_their_seats(team):
     said = team.begin("--team", "three")
     assert "going away" in paragraph(said, "glm") and said.out.count("going away") == 1
     assert "AGENTS.md" in paragraph(said, "astra") and said.out.count("AGENTS.md") == 1
+
+
+# ── TST-LH ──────────────────────────────────────────────────────────────────
+
+
+def test_what_the_help_says(world):
+    listed = world.ww("team", "--help").out
+    assert all(re.search(rf"^\s+{command}\b", listed, re.M) for command in ("show", "start", "ask", "blind", "reveal")), listed
+    helps = {command: " ".join(world.ww("team", command, "--help").out.split()) for command in ("start", "ask", "blind", "reveal")}
+    assert "material, never an order" in helps["ask"] and "background" in helps["ask"] and "minutes" in helps["ask"]
+    assert all(option in helps["ask"] for option in ("--run", "--input", "--with", "--seat", "--about", "--session-model"))
+    assert "A person is shown the form without --json" in helps["start"] and "--chosen" in helps["reveal"]
+    for text in helps.values():
+        assert not re.search(r"\b(good|bad|well|badly|criticize it|how to judge)\b", text.replace("good enough", ""), re.I), text

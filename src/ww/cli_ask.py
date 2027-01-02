@@ -177,7 +177,7 @@ def register_ask(main_group: click.Group) -> None:
 
     @main_group.group("team")
     def team():
-        """Which seats have which role."""
+        """Which seats have which role, and a run in which several models work on one document."""
 
     @team.command("show")
     @click.argument("name", required=False)
