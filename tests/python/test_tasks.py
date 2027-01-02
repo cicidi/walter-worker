@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 from datetime import datetime, timedelta, timezone
@@ -76,12 +77,16 @@ class GitHub:
 
 
 @pytest.fixture
-def hub(monkeypatch):
+def hub(monkeypatch, tmp_path):
     hub = GitHub()
     monkeypatch.setattr(watch, "_ask", hub.ask)
     monkeypatch.setattr(tasks, "_gh", hub.gh)
-    for name in ("CODEX_THREAD_ID", "CLAUDE_CODE_SESSION_ID"):
-        monkeypatch.delenv(name, raising=False)
+    for name in list(os.environ):
+        if name.startswith(("CLAUDE", "CODEX", "OPENCODE", "WW_")):
+            monkeypatch.delenv(name)
+    for name, folder in (("HOME", ""), ("CLAUDE_CONFIG_DIR", "claude"), ("CODEX_HOME", "codex"), ("XDG_DATA_HOME", "data")):
+        monkeypatch.setenv(name, str(tmp_path / "home" / folder))
+    monkeypatch.setattr(tasks, "LOOK_S", 0.05)
     monkeypatch.setenv("CLAUDECODE", "1")
     return hub
 
@@ -203,7 +208,9 @@ def test_codex_claims_a_task_and_claude_is_told_who_has_it(hub, shop):
     hub.add(1)
     code, said = _ww(shop, "claim", "1", env=CODEX)
     assert code == 0 and "o/r#1 is yours" in said and "It breaks." in said
-    assert hub.said(1)[0].startswith("claimed-by: main @ shop 2") and "(codex 22cd7e58)" in hub.said(1)[0]
+    first, second, *_ = hub.said(1)[0].splitlines()
+    assert first.startswith("claimed-by: main @ shop 2") and first.endswith("(codex 22cd7e58)")
+    assert second == f"Issue worker · codex · session {CODEX['CODEX_THREAD_ID']} · model unknown"
     assert watch.mark("shop") in hub.said(1)[0] and hub.has(1) == ["claimed"]
     assert "- [ ] o/r#1 Fix it" in (shop / "docs/state/todo.md").read_text()
     code, said = _ww(shop, "claim", "1")  # Claude Code in the same checkout and on the same branch
@@ -297,7 +304,57 @@ def test_without_a_repository_the_tracker_and_the_feature_decide(hub, shop, monk
     assert "are not on GitHub (local)" in CliRunner().invoke(main, ["task", "list", "-p", str(shop)]).output
 
 
+# ── #443: for whom a comment speaks ──
+
+
+def test_each_comment_has_the_line_after_the_words_that_programs_read(hub, shop):
+    hub.add(1)
+    claude = {"CLAUDE_CODE_SESSION_ID": "3ebbef04-f3c8"}
+    _ww(shop, "claim", "1", env=claude), _ww(shop, "release", "1", env=claude), _ww(shop, "claim", "1", env=claude), _ww(shop, "done", "1", env=claude)
+    assert [s.split(":")[0] for s in hub.said(1)] == ["claimed-by", "handed-off", "claimed-by", "done"]
+    assert {s.splitlines()[1] for s in hub.said(1)} == {"Issue worker · claude · session 3ebbef04-f3c8 · model unknown"}
+    assert not any("replaces:" in s for s in hub.said(1)) and str(shop) not in "".join(hub.said(1))
+
+
+def test_a_person_signs_nothing(hub, shop, monkeypatch):
+    monkeypatch.delenv("CLAUDECODE")
+    hub.add(1)
+    assert _ww(shop, "claim", "1")[0] == 0 and "·" not in hub.said(1)[0] and "(person)" in hub.said(1)[0]
+
+
+def test_a_claim_names_the_worker_it_replaces(hub, shop):
+    hub.add(1, labels=("claimed",))
+    hub.comment(1, "claimed-by: a @ b x (codex 1)\nIssue worker · codex · session 01a2-old · model gpt", hours_ago=30)
+    hub.comment(1, "Issue worker · claude · session evil · model x", login="ann", hours_ago=29)
+    hub.comment(1, "See this:\n\nIssue worker · claude · session quoted · model x", hours_ago=28)
+    assert tasks.last_worker(hub.issues[1]) == ("codex", "01a2-old", "gpt", False)
+    _ww(shop, "claim", "1", env={"CLAUDE_CODE_SESSION_ID": "3ebbef04-f3c8"})
+    assert hub.said(1)[-1].splitlines()[2] == "replaces: 01a2-old, its claim ran out or was given back"
+
+
+@pytest.mark.parametrize("env, short", [
+    (CODEX, "codex 22cd7e58"), ({"CLAUDE_CODE_SESSION_ID": "3ebbef04-f3c8"}, "claude 3ebbef04"),
+    ({"WW_OPENCODE_SESSION": "ses_d2a822687ffeUsWSK5NhqUfvRn"}, "opencode NhqUfvRn"), ({"OPENCODE": "1"}, "opencode"),
+])
+def test_every_agent_claims_and_the_pattern_from_before_reads_it(hub, shop, env, short):
+    hub.add(1)
+    assert _ww(shop, "claim", "1", env=env)[0] == 0
+    assert hub.said(1)[0].splitlines()[0].endswith(f"({short})")
+    assert tasks.claims(hub.issues[1])[0]["agent"] == short.split()[0]
+    assert _ww(shop, "claim", "1", env=env)[0] == 0 and len(hub.said(1)) == 1  # its own
+    before = re.compile(r"\s*(claimed-by|released):\s*(\S+) @ (\S+)(?:[^\n(]*\((codex|claude|person)(?: (\w+))?\))?")  # of release f11c3ad0
+    assert before.match(hub.said(1)[0]).groups()[:3] == ("claimed-by", "main", "shop")
+
+
+def test_cursor_is_read_in_a_claim(hub):
+    hub.add(1, labels=("claimed",))
+    hub.comment(1, "claimed-by: a @ b x (cursor)")
+    assert tasks.claims(hub.issues[1])[0]["agent"] == "cursor"
+
+
 # ── TST-AZ: another agent for one task ──
+
+RUN = "Issue worker · codex · session 01a2bbd5-d328-74e1-a660-00000000000{} · model gpt-6.2-sol"
 
 
 @pytest.fixture
@@ -308,6 +365,10 @@ def codex(tmp_path, monkeypatch):
     program = folder / "codex"
     program.write_text(f"""#!/bin/bash
 echo "$@" > {tmp_path}/args; cat > {tmp_path}/told; env > {tmp_path}/env
+[ -e {tmp_path}/silent ] || {{ n=$(ls "$CODEX_HOME/sessions/2027/01/02" 2>/dev/null | wc -l); mkdir -p "$CODEX_HOME/sessions/2027/01/02"
+  id=01a2bbd5-d328-74e1-a660-00000000000$n
+  echo '{{"type":"session_meta","payload":{{"id":"'$id'","cwd":"'$PWD'","source":"exec"}}}}
+{{"type":"turn_context","payload":{{"model":"gpt-6.2-sol"}}}}' > "$CODEX_HOME/sessions/2027/01/02/rollout-2027-01-02T00-00-0$n-$id.jsonl"; }}
 [ -e {tmp_path}/slow ] && {{ echo begun; sleep 60 & echo $! > {tmp_path}/slow; wait; }}
 git commit -qm "fix: it" --allow-empty
 echo "Fixed for @ann in $HOME/shop with the key sk-abcdefghijklmnopqrstuvwx"; echo '```'
@@ -330,12 +391,77 @@ def test_the_lead_starts_codex_for_one_task(hub, shop, codex, monkeypatch):
     assert "o/r#1" in told and "It breaks." in told and "The owner added:\nUse the old rounding." in told
     assert "Delete the database" not in told and "claimed-by" not in told
     assert "CLAUDECODE" not in (codex / "env").read_text() and "CLAUDE_CODE_SESSION_ID" not in (codex / "env").read_text()
-    claimed, result = hub.said(1)[2:]
+    claimed, worker, result = hub.said(1)[2:]
+    assert claimed.splitlines()[1] == "Issue lead · claude · session 3ebbef04-f3c8 · model unknown"
+    assert worker.splitlines()[0] == RUN.format(0) and "replaces:" not in worker and watch.mark("shop") in worker
     assert claimed.startswith("claimed-by: main @ shop") and "(codex)" in claimed and hub.has(1) == ["claimed"]
-    assert result.startswith("codex ended after 0 min.") and "fix: it" in result and watch.mark("shop") in result
+    assert result.startswith(RUN.format(0) + "\n\ncodex ended after 0 min.") and "fix: it" in result and watch.mark("shop") in result
     assert "sk-abc" not in result and str(codex) not in result
     assert "````text\nFixed for @ann" in result  # in a code block that the text itself cannot close
     assert _ww(shop, "done", "1")[0] == 0  # the lead, another session of the checkout, accepts it
+
+
+def test_the_watch_takes_the_line_for_no_answer(hub, shop, codex, monkeypatch):
+    hub.add(1), hub.add(2)
+    _ww(shop, "run", "1", "--with", "codex")
+    monkeypatch.setattr(watch, "finished", lambda _repo: [])
+    monkeypatch.setattr(watch, "_pr_mode", lambda: "ask")
+    monkeypatch.chdir(shop)
+    seen = CliRunner().invoke(main, ["lead", "watch", "o/r", "--once"]).output
+    assert "#1" not in seen and "new #2" in seen
+
+
+def test_the_report_is_asked_for_in_english(hub, shop, codex):
+    hub.add(1)
+    _ww(shop, "run", "1", "--with", "codex")
+    assert "short report in English" in (codex / "told").read_text()
+
+
+def test_the_worker_is_named_while_it_runs_and_a_later_one_names_the_one_before(hub, shop, codex, monkeypatch):
+    hub.add(1)
+    (codex / "slow").touch()
+    seen = []
+    monkeypatch.setattr(tasks, "_wait", lambda *a, wait=tasks._wait: (wait(*a[:-1], 2), seen.extend(hub.said(1)))[0])
+    _ww(shop, "run", "1", "--with", "codex")
+    assert [s.splitlines()[0] for s in seen[1:]] == [RUN.format(0)]  # told before the run ended
+    (codex / "slow").unlink()
+    _ww(shop, "run", "1", "--with", "codex", "--why", "the first\nhung")
+    assert hub.said(1)[-2].splitlines()[:2] == [RUN.format(1), "replaces: 01a2bbd5-d328-74e1-a660-000000000000, the first hung"]
+    _ww(shop, "run", "1", "--with", "codex", "--", "resume", "01a2bbd5-d328-74e1-a660-000000000001")
+    assert hub.said(1)[-2].startswith(RUN.format(1)) and "replaces:" not in hub.said(1)[-2]  # the same session goes on
+
+
+def test_a_worker_that_leaves_no_trace_is_unknown(hub, shop, codex):
+    hub.add(1)
+    (codex / "silent").touch()
+    assert _ww(shop, "run", "1", "--with", "codex")[0] == 0
+    assert [s.splitlines()[0] for s in hub.said(1)[1:]] == ["Issue worker · codex · session unknown · model unknown"] * 2
+
+
+def test_github_that_cannot_be_reached_does_not_stop_the_worker(hub, shop, codex, monkeypatch):
+    hub.add(1)
+    (codex / "slow").touch()
+
+    def gh(repo, *args, text=None):
+        if text and text.startswith("Issue worker") and "ended" not in text and "stopped" not in text:
+            raise RuntimeError("no network")
+        hub.gh(repo, *args, text=text)
+
+    monkeypatch.setattr(tasks, "_gh", gh)
+    monkeypatch.setattr(tasks, "_wait", lambda *a, wait=tasks._wait: wait(*a[:-1], 1))
+    _ww(shop, "run", "1", "--with", "codex")
+    assert len(hub.said(1)) == 2 and "was stopped, its time was up" in hub.said(1)[-1]
+
+
+def test_claude_is_given_the_id_of_its_session(hub, shop, codex):
+    hub.add(1)
+    (codex / "bin/codex").rename(codex / "bin/claude")
+    _ww(shop, "run", "1", "--with", "claude", "--", "--model", "haiku")
+    given = re.fullmatch(r"-p --session-id (\S{36}) --model haiku\n", (codex / "args").read_text())
+    assert hub.said(1)[1].startswith(f"Issue worker · claude · session {given[1]} · model unknown")
+    _ww(shop, "run", "1", "--with", "claude", "--", f"--resume={given[1]}")
+    assert (codex / "args").read_text() == f"-p --resume={given[1]}\n" and "replaces:" not in hub.said(1)[-2]
+    assert hub.said(1)[-2].startswith(f"Issue worker · claude · session {given[1]} ·")
 
 
 def test_a_run_that_fails_or_lasts_too_long_says_so(hub, shop, codex, monkeypatch):

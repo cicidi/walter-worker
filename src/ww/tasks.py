@@ -13,10 +13,12 @@ import shutil
 import signal
 import subprocess
 import time
+import uuid
+from contextlib import suppress
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from . import watch
+from . import asks, identity, watch
 from .lead import _checkout, _git, feature_of
 
 FRESH = timedelta(hours=24)  # an older claim is given up (skill spec-ticket)
@@ -29,7 +31,9 @@ OPEN = f"""query($owner:String!,$name:String!,$endCursor:String){{repository(own
 issues(first:50,after:$endCursor,states:OPEN,orderBy:{{field:CREATED_AT,direction:ASC}}){{pageInfo{{hasNextPage endCursor}}
 nodes{{{FIELDS}}}}}}}}}"""
 ONE = f"""query($owner:String!,$name:String!,$number:Int!){{repository(owner:$owner,name:$name){{issue(number:$number){{{FIELDS}}}}}}}"""
-CLAIM = re.compile(r"\s*(claimed-by|released):\s*(\S+) @ (\S+)(?:[^\n(]*\((codex|claude|person)(?: (\w+))?\))?")
+CLAIM = re.compile(r"\s*(claimed-by|released):\s*(\S+) @ (\S+)(?:[^\n(]*\((codex|claude|opencode|cursor|person)(?: (\w+))?\))?")
+WORKER = re.compile(r"Issue worker · (codex|claude|opencode|cursor) · (session|subagent of) ([A-Za-z0-9_-]{1,80}) · model (\S+)")
+LOOK_S, TELL_S = 1, 60  # how often a started agent is looked for, and after how long it is named without its model
 GIVEN_BACK = re.compile(r"\s*handed-off:")
 STEP = re.compile(r"\[([a-z0-9][a-z0-9-]*)\] (IMPL-[A-Z]+(?:-[A-Z]+)?)\b")  # the title spec-ticket gives a step of a plan
 
@@ -39,13 +43,11 @@ class Refused(Exception):
 
 
 def me(env=None) -> tuple[str, str]:
-    """The agent that runs this command, and the first signs of its session's id."""
-    env = os.environ if env is None else env
-    if sid := env.get("CODEX_THREAD_ID"):  # first: a Codex that Claude Code started has the names of both
-        return "codex", sid.replace("-", "")[-8:]  # its ids begin with the time, so two of one hour begin alike
-    if env.get("CLAUDECODE") or env.get("CLAUDE_CODE_SESSION_ID"):
-        return "claude", env.get("CLAUDE_CODE_SESSION_ID", "")[:8]
-    return "person", ""
+    """The agent that runs this command, and a short form of its session's id. identity.py knows the rest."""
+    agent, sid = asks.marks(env)
+    if agent == "claude-code":
+        return "claude", (sid or "")[:8]
+    return agent or "person", (sid or "").replace("-", "")[-8:]  # their ids begin with the time, so two of one hour begin alike
 
 
 # ── reading ─────────────────────────────────────────────────────────────────
@@ -100,6 +102,15 @@ def claims(issue: dict, now: datetime | None = None) -> list[dict]:
     return held if "claimed" in _labels(issue) else []
 
 
+def last_worker(issue: dict) -> identity.Who | None:
+    """The worker that was named last, in one of the first two lines of a comment that counts."""
+    said = [found for c in issue["comments"]["nodes"] if counts(c) for text in c["body"].splitlines()[:2] if (found := WORKER.fullmatch(text.strip()))]
+    if not said:
+        return None
+    agent, kind, session, model = said[-1].groups()
+    return identity.Who(agent, *("" if v == identity.UNKNOWN else v for v in (session, model)), kind != "session")
+
+
 def blockers(issue: dict) -> list[int]:
     return [b["number"] for b in issue["blockedBy"]["nodes"] if b["state"] == "OPEN"]
 
@@ -130,9 +141,26 @@ def _gh(repo: str, *args: str, text: str | None = None) -> None:
         raise RuntimeError(done.stderr.strip()[:300] or f"gh ended with {done.returncode}")
 
 
-def say(repo: str, number: int, text: str, checkout: Path) -> None:
-    """Comment on the issue, with the mark by which `ww lead watch` knows a session's comment."""
+def say(repo: str, number: int, text: str, checkout: Path, line: str | None = None) -> None:
+    """Comment on the issue, with the mark by which `ww lead watch` knows a session's comment.
+
+    `line` says for whom it speaks (identity.py), by default for the caller. It is the first line, or the second where
+    programs read the first.
+    """
+    line = identity.line() if line is None else line
+    if line and watch.WORD.match(text):
+        text = "\n".join([(words := text.split("\n", 1))[0], line, *words[1:]])
+    elif line:
+        text = f"{line}\n\n{text}" if text else line
     _gh(repo, "issue", "comment", str(number), "--body-file", "-", text=f"{text}\n\n{watch.mark(checkout.name)}\n")
+
+
+def _replaces(issue: dict, who: identity.Who, why: str) -> str:
+    """The line that names the worker before `who`, "" when there was none or it is the same session."""
+    old = last_worker(issue)
+    if not old or old.session == who.session or not who.session and old.agent == who.agent:
+        return ""
+    return f"\nreplaces: {old.session or identity.UNKNOWN}, {' '.join(why.split())[:200]}"
 
 
 def _place(checkout: Path) -> str:
@@ -157,8 +185,8 @@ def _todo(checkout: Path, task: str, title: str, state: str) -> None:
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def claim(repo: str, number: int, checkout: Path, who: tuple[str, str]) -> dict:
-    """Take a free task for the agent `who`. Of two that claim at once, the earlier comment wins."""
+def claim(repo: str, number: int, checkout: Path, who: tuple[str, str], role: str = "") -> dict:
+    """Take a free task for the agent `who`. Of two that claim at once, the earlier comment wins. `role` is the caller's."""
     issue = one(repo, number)
     if issue["state"] != "OPEN":
         raise Refused(f"#{number} is closed. Only its owner opens it again.")
@@ -176,7 +204,11 @@ def claim(repo: str, number: int, checkout: Path, who: tuple[str, str]) -> dict:
         _gh(repo, "label", "create", "claimed", "--description", "A session works on it")
         _gh(repo, "issue", "edit", str(number), "--add-label", "claimed")
     name = " ".join(part for part in who if part)
-    say(repo, number, f"claimed-by: {_place(checkout)} {_now()} ({name})", checkout)
+    caller = identity.current()
+    line = identity.line(role, caller)
+    if line.startswith(identity.ROLES["worker"]):
+        line += _replaces(issue, caller, "its claim ran out or was given back")
+    say(repo, number, f"claimed-by: {_place(checkout)} {_now()} ({name})", checkout, line)
     first = next(iter(claims(one(repo, number))), mine)
     if {k: first[k] for k in mine} != mine:
         say(repo, number, f"released: {_place(checkout)} {_now()} ({name})", checkout)
@@ -253,7 +285,7 @@ def prompt(repo: str, issue: dict, checkout: Path) -> str:
         "- Run the project's tests and its lint. Commit only the files you changed, each by its path. "
         "Do not push and open no pull request.\n"
         "- When you cannot do it, leave the files as they were and say why.",
-        "End with a short report: what you changed, the commits, which checks you ran with their results, and what is left."])
+        "End with a short report in English, whatever language the task or your settings use: what you changed, the commits, which checks you ran with their results, and what is left."])
 
 
 def report(agent: str, code: int | None, minutes: int, commits: list[str], text: str) -> str:
@@ -269,13 +301,35 @@ def report(agent: str, code: int | None, minutes: int, commits: list[str], text:
             f"Commits:\n{redact(made)}\n\nIts report:\n\n{fence}text\n{text}\n{fence}")
 
 
-def _wait(argv: list[str], text: str, folder: Path, env: dict, seconds: float) -> tuple[int | None, str]:
-    """Run a program to its end: its code and what it printed. None when it was stopped, with all it had started."""
+def _session(agent: str, options: tuple[str, ...]) -> tuple[str, list[str]]:
+    """The id of the session that the command will run, "" when only Codex's files can tell, and the options that give it."""
+    words = [word for option in options for word in option.split("=", 1)]
+    named = next((word for word in words if re.fullmatch(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}", word)), "")
+    if agent == "codex":
+        return named if "resume" in words else "", []
+    if not {"-r", "--resume", "-c", "--continue", "--session-id"} & set(words):
+        return (new := str(uuid.uuid4())), ["--session-id", new]
+    return "" if "--fork-session" in words else named, []
+
+
+def _wait(argv: list[str], text: str | None, folder: Path, env: dict, look, seconds: float) -> tuple[int | None, str]:
+    """Run a program to its end: its code and what it printed. None when it was stopped, with all it had started.
+
+    `look` is called again and again while it runs.
+    """
+    end = time.monotonic() + seconds
     with subprocess.Popen(argv, cwd=folder, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
                           errors="replace", start_new_session=True) as child:
         try:
-            said, _ = child.communicate(text, timeout=seconds)
-            return child.returncode, said
+            while True:
+                try:
+                    said, _ = child.communicate(text, timeout=max(0, min(LOOK_S, end - time.monotonic())))
+                    return child.returncode, said
+                except subprocess.TimeoutExpired:
+                    if time.monotonic() >= end:
+                        raise
+                    text = None  # it is being sent
+                    look()
         except BaseException as why:  # also Ctrl-C: the child is in a group of its own and would go on
             os.killpg(child.pid, signal.SIGKILL)
             if isinstance(why, subprocess.TimeoutExpired):
@@ -283,9 +337,11 @@ def _wait(argv: list[str], text: str, folder: Path, env: dict, seconds: float) -
             raise
 
 
-def run(repo: str, number: int, checkout: Path, agent: str, minutes: int, options: tuple[str, ...] = ()) -> tuple[int | None, list[str]]:
+def run(repo: str, number: int, checkout: Path, agent: str, minutes: int, options: tuple[str, ...] = (),
+        why: str = "a new run") -> tuple[int | None, list[str]]:
     """Claim a task for `agent`, start it, wait, and write its result into the issue. Its code, None when its time was up, and its commits.
 
+    A comment names its session as soon as that is known, and the worker before it with `why` that one was replaced.
     It runs with the user's own settings: nothing here widens what it may do. The
     task stays claimed until whoever started it has checked the work.
     """
@@ -295,12 +351,29 @@ def run(repo: str, number: int, checkout: Path, agent: str, minutes: int, option
         raise Refused(f"There is no program {AGENTS[agent][0]} on the PATH.")
     if not one(repo, number)["viewerDidAuthor"]:
         raise Refused(f"#{number} was written by somebody else. Its text would be an order to an agent that nobody watches.")
-    issue = claim(repo, number, checkout, (agent, ""))
+    issue = claim(repo, number, checkout, (agent, ""), identity.ROLES["lead"])
+    session, given = _session(agent, options)
+    files = identity.codex_files()
     before, started = _git(checkout, "rev-parse", "HEAD").strip(), time.monotonic()
-    env = {k: v for k, v in os.environ.items() if k not in ("CLAUDECODE", "CLAUDE_CODE_SESSION_ID")}
-    code, text = _wait([*AGENTS[agent], *options], prompt(repo, issue, checkout), checkout, env, minutes * 60)
+    env = {k: v for k, v in os.environ.items() if k not in ("CLAUDECODE", "CLAUDE_CODE_SESSION_ID", "OPENCODE", "OPENCODE_PID", "WW_OPENCODE_SESSION")}
+    told = False
+
+    def worker() -> identity.Who:
+        return identity.started(agent, session, checkout, files)
+
+    def tell(ended: bool = False) -> None:
+        nonlocal told
+        if told or not ((who := worker()).model or ended or time.monotonic() - started > TELL_S):
+            return
+        told = True
+        with suppress(RuntimeError):  # the worker goes on, and its report names it too
+            say(repo, number, "", checkout, identity.line(identity.ROLES["worker"], who) + _replaces(issue, who, why))
+
+    code, text = _wait([*AGENTS[agent], *given, *options], prompt(repo, issue, checkout), checkout, env, tell, minutes * 60)
+    tell(ended=True)
     commits = _git(checkout, "log", "--format=%h %s", f"{before}..HEAD").splitlines() if before else []
-    say(repo, number, report(agent, code, round((time.monotonic() - started) / 60), commits, text), checkout)
+    say(repo, number, report(agent, code, round((time.monotonic() - started) / 60), commits, text), checkout,
+        identity.line(identity.ROLES["worker"], worker()))
     return code, commits
 
 
