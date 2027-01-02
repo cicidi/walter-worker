@@ -84,7 +84,8 @@ def session_of(meta: dict) -> str:
         return meta["id"]
     spawned = source.get("subagent")
     spawned = spawned.get("thread_spawn") if isinstance(spawned, dict) else None
-    return (spawned or {}).get("parent_thread_id") or ""
+    parent = spawned.get("parent_thread_id") if isinstance(spawned, dict) else None
+    return parent if isinstance(parent, str) else ""
 
 
 def families(found: list[Path]) -> dict[str, list[Path]]:
