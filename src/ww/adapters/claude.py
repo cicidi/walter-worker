@@ -68,13 +68,16 @@ def take_out_of_others(target: Path) -> list[Path]:
     kinds = {_kind(name) for name in _BLOCK.findall(Path(target).read_text(encoding="utf-8"))}
     changed = []
     for other in project_files.others(Path(target)):
-        text = before = other.read_text(encoding="utf-8")
+        with other.open(encoding="utf-8", newline="") as file:
+            text = before = file.read()
         for name in dict.fromkeys(_BLOCK.findall(before)):
             if _kind(name) in kinds:
-                text = re.sub(rf"<!--\s*{re.escape(name)}\s+START\s*-->.*?<!--\s*{re.escape(name)}\s+END\s*-->\n*", "", text,
-                              flags=re.DOTALL)
+                marker = rf"<!--\s*{re.escape(name)}\s+"
+                # A later start belongs to its own block, even if this start has no end.
+                pattern = rf"{marker}START\s*-->(?:(?!{_BLOCK.pattern}).)*?{marker}END\s*-->(?:\r?\n)?"
+                text = re.sub(pattern, "", text, flags=re.DOTALL)
         if text != before:
-            write_whole(other, re.sub(r"\n{3,}", "\n\n", text).rstrip() + "\n" if text.strip() else "")
+            write_whole(other, text)
             changed.append(other)
     return changed
 
