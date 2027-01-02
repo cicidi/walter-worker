@@ -193,3 +193,66 @@ def test_long_turn_keeps_model_effort_and_capacity_but_live_snapshot_wins(worksp
     assert data["model"]["display_name"] == "live"
     assert data["effort"]["level"] == "medium"
     assert data["context_percent"] == 10
+
+
+@pytest.mark.parametrize("bad", [{}, None, {"input_tokens": 10, "cached_input_tokens": 11, "output_tokens": 2},
+                                 {"input_tokens": -1, "cached_input_tokens": 0, "output_tokens": 2}])
+def test_invalid_usage_allows_one_valid_retry(bad):
+    meter = Meter("abc")
+    record = usage("retry")
+    meter.consume("token_usage_record", dict(record, usage=bad))
+    assert not meter.responses
+    record["usage"] = dict(input_tokens=10, cached_input_tokens=3, output_tokens=2)
+    for _ in range(2):
+        meter.consume("token_usage_record", record)
+    assert (meter.inputs, meter.cached, meter.outputs, meter.priced) == (10, 3, 2, 1)
+
+
+@pytest.mark.parametrize("terminated", [True, False])
+def test_large_record_read_budget(tmp_path, monkeypatch, terminated):
+    meter = Meter("abc")
+    path = meter.path = tmp_path / "rollout.jsonl"
+    budget = 16 * 1024 * 1024
+
+    def line(rid):
+        return json.dumps(dict(type="token_usage_record", payload=usage(rid))).encode()
+
+    first = line("first") + b" " * (budget + 128)
+    path.write_bytes(first + (b"\n" if terminated else b""))
+    opened = Path.open
+    reads = []
+
+    class Counted:
+        def __enter__(self):
+            self.stream = opened(path, "rb")
+            return self
+
+        def __exit__(self, *args):
+            self.stream.close()
+
+        def __getattr__(self, name):
+            return getattr(self.stream, name)
+
+        def readline(self, *args):
+            data = self.stream.readline(*args)
+            reads.append(len(data))
+            return data
+
+        def __iter__(self):
+            return iter(self.readline, b"")
+
+    monkeypatch.setattr(Path, "open", lambda p, *a, **kw: Counted() if p == path and a == ("rb",)
+                        else opened(p, *a, **kw))
+    meter.refresh()
+    assert sum(reads) == meter.offset == budget
+    assert meter.catching_up and not meter.responses
+    reads.clear()
+    meter.refresh()
+    assert sum(reads) == len(first) + int(terminated) - budget
+    assert meter.priced == int(terminated)
+    with path.open("ab") as stream:
+        stream.write((b"" if terminated else b"\n") + line("second") + b"\n")
+    meter.refresh()
+    meter.refresh()
+    assert meter.priced == 2 and not meter.catching_up
+    assert sum(reads) + budget == path.stat().st_size

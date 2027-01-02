@@ -19,6 +19,7 @@ class Meter:
         self.root = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
         self.path = self.identity = self.start = None
         self.offset = self.amount = self.inputs = self.outputs = self.cached = 0
+        self.pending = bytearray()
         self.partial = self.catching_up = False
         self.turns = set()
         self.responses = set()
@@ -48,18 +49,23 @@ class Meter:
                     self.path = path
                 self.identity = key
                 stream.seek(self.offset)
-                self.catching_up = stat.st_size > self.offset + 16 * 1024 * 1024
-                # Limit work per refresh for sessions with large tool results.
-                end = self.offset + 16 * 1024 * 1024
-                for line in stream:
-                    if self.offset >= end or not line.endswith(b"\n"):
+                end = min(stat.st_size, self.offset + 16 * 1024 * 1024)
+                while self.offset < end:
+                    line = stream.readline(end - self.offset)
+                    if not line:
                         break
                     self.offset += len(line)
+                    if self.pending or not line.endswith(b"\n"):
+                        self.pending.extend(line)
+                        if not line.endswith(b"\n"):
+                            break
+                        line, self.pending = self.pending, bytearray()
                     try:
                         record = json.loads(line)
                         self.consume(record["type"], record["payload"])
                     except (ValueError, KeyError, TypeError, AttributeError, OverflowError):
                         self.partial = True
+                self.catching_up = self.offset < stat.st_size or bool(self.pending)
         except OSError:
             self.partial = True
 
@@ -88,14 +94,17 @@ class Meter:
                 return
             if rid in self.responses:
                 return
-            self.responses.add(rid)
-            totals = p.get("thread_token_usage")
-            self.latest = totals if isinstance(totals, dict) else {}
-            usage = p["usage"]
-            i, c, o = (usage[k] for k in ("input_tokens", "cached_input_tokens", "output_tokens"))
+            usage = p.get("usage")
+            if not isinstance(usage, dict):
+                self.partial = True
+                return
+            i, c, o = (usage.get(k) for k in ("input_tokens", "cached_input_tokens", "output_tokens"))
             if not all(type(n) is int and n >= 0 for n in (i, c, o)) or c > i:
                 self.partial = True
                 return
+            self.responses.add(rid)
+            totals = p.get("thread_token_usage")
+            self.latest = totals if isinstance(totals, dict) else {}
             self.inputs += i
             self.cached += c
             self.outputs += o
