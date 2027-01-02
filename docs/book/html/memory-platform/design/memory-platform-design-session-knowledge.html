@@ -115,8 +115,8 @@
 <p>Nine more columns are written by no command: <code>sop_workflows</code>, <code>effective_operations</code>, <code>pitfalls_and_fixes</code>, <code>wasted_actions</code>, <code>bottlenecks</code>, <code>think_action_ratio</code>, <code>edit_redundancy</code>, <code>loop_count</code> and <code>user_wait_minutes</code>. The first five are fields that <a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-O">PRD-O</a> asked for until 2026-12-26. The columns stay, because old rows may hold something in them. <code>efficiency_score</code> is a number that the model picks; it has no fixed scale (<a class="id-ref" href="memory-platform-design.html#QUES-T">QUES-T</a>).</p>
 <p><strong>The cards.</strong> Each entry of a list named <code>cards</code> in the answer that has a title and a type is a candidate. It belongs to the session that was summarized, whatever session the answer names. The prompt asks for at most three (<a class="id-ref" href="memory-platform-design.html#QUES-G">QUES-G</a>). A candidate is compared only with the stored cards of the same session, in three stages:</p>
 <ol>
-<li>A key is made from up to twenty different words longer than three letters in the title, summary and type. Only stored cards with the same key are looked at further.</li>
-<li>The same title makes the candidate a duplicate. So does the same type with a title at most three single-character edits away.</li>
+<li>A key is made from up to twenty different words longer than three characters in the title, summary and type. Only stored cards with the same key are looked at further. When the title and summary have no such words, the full title, summary and type form the key, so different short cards remain separate.</li>
+<li>The same title makes the candidate a duplicate. For cards of the same type, a different title can match within three single-character edits if the edits affect at most a quarter of the shorter title's character count.</li>
 <li>Otherwise the model is asked whether the two are the same insight (<a class="id-ref" href="#DSGN-O">DSGN-O</a>). &quot;Yes&quot; makes it a duplicate, and any failure counts as &quot;no&quot;.</li>
 </ol>
 <p>A candidate that is not a duplicate is stored in the table <code>knowledge</code>, and one row in the table <code>knowledge_sessions</code> links it to its session. The printed number counts only the cards that were stored. A card comes from one session: nothing compares sessions with each other (<a class="id-ref" href="memory-platform-design.html#QUES-U">QUES-U</a>). Cards stored before 2026-12-26 have no link row.</p>
@@ -242,6 +242,11 @@
 <td>0.9.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#DSGN-K">DSGN-K</a>: where the notes are shown; <a class="id-ref" href="#DSGN-O">DSGN-O</a>: the language of the answer</td>
+</tr>
+<tr>
+<td>0.9.1</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#DSGN-N">DSGN-N</a> distinguishes short cards by their full text when the word key lacks content words and limits fuzzy title matches by title length (<a href="https://github.com/cicidi/walter-worker/issues/494">#494</a>).</td>
 </tr>
 </tbody></table></div>
       </div>
