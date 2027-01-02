@@ -980,6 +980,20 @@ def test_import_opencode_db_error(monkeypatch, tmp_path):
     assert ai_mod.import_opencode(_fresh_conn()) == 0
 
 
+def test_conversation_keeps_messages_with_the_api_request_blob_literal(tmp_path):
+    """Replay records are skipped by type, so a message may mention the literal."""
+    from ww.analytics.auto_import import _conversation
+
+    f = _make_jsonl(tmp_path / "sub.jsonl", [
+        {"type": "user", "message": {"content": "api-request-blob"}},
+        {"type": "api-request-blob", "message": {}},
+        {"type": "assistant", "message": {"content": "api-request-blob"}},
+        {"type": "api-request-blob", "message": {"content": [{"type": "text", "text": "replay"}]}},
+    ])
+    assert [(o["type"], o["message"]["content"]) for o in _conversation(f)] == [
+        ("user", "api-request-blob"), ("assistant", "api-request-blob")]
+
+
 def test_import_claude_jsonl_ignores_replayed_tool_calls(auto_db, tmp_path):
     """api-request-blob entries replay earlier tool calls; they are not new calls."""
     from ww.analytics.auto_import import import_claude_jsonl
