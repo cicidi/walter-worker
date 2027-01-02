@@ -454,6 +454,15 @@
 <td>fails</td>
 <td>pass 2026-12-28</td>
 </tr>
+<tr>
+<td id="TST-DG"><a id="tst-dg"></a><a class="id-ref" href="#TST-DG">TST-DG</a></td>
+<td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AJ">PRD-AJ</a></td>
+<td>a repository cloned into the checkout, whose config names a program for <code>core.fsmonitor</code> and a folder of hooks; a private file in it; a Read of a file there; a write of the private file in a checkout with the same config</td>
+<td>the text is handed over, the private file is written, and neither program ran</td>
+<td><a href="../../../../../tests/hooks/on-pre-tool.bats"><code>tests/hooks/on-pre-tool.bats</code></a>: &quot;a Read in a cloned folder runs no program of that folder&#x27;s git config&quot;; <code>test_the_config_of_a_cloned_repository_starts_no_program</code></td>
+<td>fails</td>
+<td>pass 2027-01-01</td>
+</tr>
 </tbody></table></div>
 <a id="impl-z--ww-upgrade-moves-the-private-files"></a><h4 id="IMPL-Z"><a id="impl-z"></a><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-Z">IMPL-Z</a> — <code>ww upgrade</code> moves the private files</h4>
 <div class="table-wrap"><table><thead><tr>
@@ -796,7 +805,7 @@
 <tr>
 <td>2</td>
 <td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-X">IMPL-X</a></td>
-<td><a class="id-ref" href="#TST-AO">TST-AO</a> to <a class="id-ref" href="#TST-BB">TST-BB</a>, <a class="id-ref" href="#TST-DA">TST-DA</a> to <a class="id-ref" href="#TST-DD">TST-DD</a></td>
+<td><a class="id-ref" href="#TST-AO">TST-AO</a> to <a class="id-ref" href="#TST-BB">TST-BB</a>, <a class="id-ref" href="#TST-DA">TST-DA</a> to <a class="id-ref" href="#TST-DD">TST-DD</a>, <a class="id-ref" href="#TST-DG">TST-DG</a></td>
 <td>all pass, <a class="id-ref" href="#TST-AZ">TST-AZ</a> with the user&#x27;s approval done by hand</td>
 </tr>
 <tr>
@@ -888,7 +897,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AJ">PRD-AJ</a></td>
-<td><a class="id-ref" href="#TST-AT">TST-AT</a>, <a class="id-ref" href="#TST-AU">TST-AU</a>, <a class="id-ref" href="#TST-AV">TST-AV</a>, <a class="id-ref" href="#TST-BB">TST-BB</a>, <a class="id-ref" href="#TST-BI">TST-BI</a>, <a class="id-ref" href="#TST-BJ">TST-BJ</a>, <a class="id-ref" href="#TST-BK">TST-BK</a>, <a class="id-ref" href="#TST-BL">TST-BL</a>, <a class="id-ref" href="#TST-BM">TST-BM</a>, <a class="id-ref" href="#TST-DC">TST-DC</a>, <a class="id-ref" href="#TST-DE">TST-DE</a>, <a class="id-ref" href="#TST-DF">TST-DF</a></td>
+<td><a class="id-ref" href="#TST-AT">TST-AT</a>, <a class="id-ref" href="#TST-AU">TST-AU</a>, <a class="id-ref" href="#TST-AV">TST-AV</a>, <a class="id-ref" href="#TST-BB">TST-BB</a>, <a class="id-ref" href="#TST-BI">TST-BI</a>, <a class="id-ref" href="#TST-BJ">TST-BJ</a>, <a class="id-ref" href="#TST-BK">TST-BK</a>, <a class="id-ref" href="#TST-BL">TST-BL</a>, <a class="id-ref" href="#TST-BM">TST-BM</a>, <a class="id-ref" href="#TST-DC">TST-DC</a>, <a class="id-ref" href="#TST-DE">TST-DE</a>, <a class="id-ref" href="#TST-DF">TST-DF</a>, <a class="id-ref" href="#TST-DG">TST-DG</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AK">PRD-AK</a></td>
@@ -963,6 +972,11 @@
 <td>0.5.0</td>
 <td>2026-12-28</td>
 <td>After the review of <code>c09731f0</code>: <a class="id-ref" href="#TST-DA">TST-DA</a> to <a class="id-ref" href="#TST-DF">TST-DF</a>, run; <a class="id-ref" href="#TST-BE">TST-BE</a>, <a class="id-ref" href="#TST-BG">TST-BG</a> and <a class="id-ref" href="#TST-BK">TST-BK</a> changed, <a class="id-ref" href="#TST-BH">TST-BH</a> out</td>
+</tr>
+<tr>
+<td>0.5.1</td>
+<td>2027-01-01</td>
+<td>After the second review of the first part: <a class="id-ref" href="#TST-DG">TST-DG</a>, run</td>
 </tr>
 </tbody></table></div>
       </div>

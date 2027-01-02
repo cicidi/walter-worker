@@ -318,6 +318,7 @@
 </ul>
 <p>Files in <code>.claude/rules/</code> are not looked at. So what is said at the start is what the names and settings make likely. What a session did load Claude Code writes into its transcript, before the first tool runs. The edit gate looks there once (<a class="id-ref" href="#DSGN-W">DSGN-W</a>).</p>
 <p><strong>Reading.</strong> Each thing is looked for by itself: the feature, the <code>tracker:</code> line, the tracker issue. The new file counts, and the old one counts for what the new one does not say. The tracker issue goes with its feature: the old file&#x27;s counts only when it names the same feature. The skills of the-super-lab follow the same rule (its <code>CONVENTIONS.md</code>, &quot;Project Files&quot;), so <code>ww tracker resolve</code> and the skills give one answer.</p>
+<p><strong>Git in a folder of somebody else.</strong> A private file can lie in a repository that was cloned into the checkout, and a hook asks git about it at a Read there. Such a repository&#x27;s config can name programs, and git 2.45.2 starts <code>core.fsmonitor</code> for <code>ls-files</code> and <code>check-ignore</code>. So the module and <code>ww check</code> call git with <code>--no-optional-locks -c core.fsmonitor=false -c core.hooksPath=/dev/null</code>, and no program of the repository runs.</p>
 <p>The reading of old names has no end date: <code>ww upgrade</code> moves catalog projects only, and a project outside the catalog keeps its <code>CLAUDE.local.md</code> until somebody renames it.</p>
 <p><strong>Writing.</strong> A writer never moves a file. It writes to the new private file when there is one, otherwise to the old one when there is one. When there is neither it makes one, after git was told to ignore it (<a class="id-ref" href="#DSGN-T">DSGN-T</a>). That one gets the old name for now (<a href="../decision-history/walter-worker-decision-history-02-project-files.html#ard-ak">ARD-AK</a>): the edit gate of a session that was opened before the update knows no other name, would find no feature in a new worktree and would refuse every edit there. When this machine has been moved (<a class="id-ref" href="#DSGN-V">DSGN-V</a>), new files get the new name. A new worktree gets the notes of the checkout it is made from under the name they have there. So before <code>ww upgrade</code> a checkout goes on as it was, and no text ends up in a second file. When both names are there, the rules are renewed in both, and a feature that ends is taken out of both; otherwise the old file would bring back what the new one no longer says.</p>
 <p>Every write goes to a temporary file first and then takes the place of the old text in one step (<code>config.write_whole</code>). Before, the file was emptied first, so a full disk lost the user&#x27;s notes. A write that is killed can leave the temporary file, so git is told to ignore its name too, <code>.AGENTS.local.md.*.tmp</code>. That is also done for an old file that git does not track. When there is a file under the new name, git is told to ignore the old name as well: an older walter-worker does not see the new file and makes one under the old name, and <code>git status</code> showed that one in a trial.</p>
@@ -847,6 +848,11 @@
 <td>0.6.0</td>
 <td>2026-12-28</td>
 <td>After the review of the first part (<code>c09731f0</code>): new private files keep the old name until the machine is moved (<a class="id-ref" href="../decision-history/walter-worker-decision-history-02-project-files.html#ARD-AK">ARD-AK</a>), files below the start folder, no text twice, imports as Claude Code reads them and the transcript, git that gives no answer, the limit with emoji and many folders, files that cannot be written</td>
+</tr>
+<tr>
+<td>0.6.1</td>
+<td>2027-01-01</td>
+<td>After the second review of the first part: git in a cloned folder starts no program of that folder&#x27;s config</td>
 </tr>
 </tbody></table></div>
       </div>
