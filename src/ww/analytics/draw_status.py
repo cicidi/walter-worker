@@ -217,15 +217,18 @@ def on_remote(folder: str, branch: str, state: dict[str, str], held: dict[str, s
         remote = push if push == follows or push in copies or push not in names else ""
     elif copies:
         remote = min(copies, key=lambda one: (one != push, one != "origin", one))
-        both = git(folder, "rev-list", "--left-right", "--count", f"HEAD...{copies[remote]}", "--")
-        upstream, counts = remote, "+{} -{}".format(*both.split()) if both else "?"
     elif not merges:
         return paint("not pushed", "yellow"), "", ""
     else:
         remote, name = "", upstream
+    commit = copies.get(remote, "")
+    if remote and (not own or remote != follows):
+        # Porcelain's branch.ab describes only the configured upstream.
+        both = git(folder, "rev-list", "--left-right", "--count", f"HEAD...{commit}", "--") if commit else None
+        pair = re.fullmatch(r"(\d+)\s+(\d+)", both or "")
+        counts = f"+{pair[1]} -{pair[2]}" if pair else "?"
     if upstream and not counts:
         return paint("gone", "silver"), remote, state.get("branch.oid", "")
-    commit = copies.get(remote, "")
     if not (ahead_behind := re.fullmatch(r"\+(\d+) -(\d+)", counts)):
         return paint("-", "gray"), remote, commit
     ahead, behind = map(int, ahead_behind.groups())

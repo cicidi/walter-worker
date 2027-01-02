@@ -146,6 +146,51 @@ def test_with_several_remotes_the_one_it_is_pushed_to_counts(shop, tmp_path):
     assert item(shop, "remote") == "in sync"
 
 
+def test_same_name_upstream_and_push_remote_use_the_selected_copy(shop, tmp_path, monkeypatch):
+    git(tmp_path, "init", "-q", "--bare", "fork.git")
+    git(shop, "remote", "add", "fork", str(tmp_path / "fork.git"))
+    git(shop, "push", "-q", "fork", "cart")
+    earlier = git(shop, "rev-parse", "HEAD")
+    commit(shop, "two")
+    latest = git(shop, "rev-parse", "HEAD")
+    git(shop, "push", "-q", "origin", "cart")
+    git(shop, "config", "branch.cart.pushRemote", "fork")
+
+    selected = []
+    monkeypatch.setattr(branch_state, "question", lambda held, remote, branch: remote)
+
+    def github(remote, folder, commit):
+        selected.append((remote, commit))
+        return ""
+
+    monkeypatch.setattr(draw_status, "github", github)
+
+    def check(expected, remote, tip):
+        assert item(shop, "remote") == expected
+        rows = draw_status.status_rows({"client": "codex", "cwd": str(shop)}, Path.home(), None, None)
+        assert f"📡 remote: {expected}" in [bare(field) for field in rows[2]]
+        assert selected[-2:] == [(remote, tip), (remote, tip)]
+
+    check("↑1", "fork", earlier)
+    git(shop, "update-ref", "refs/remotes/origin/cart", earlier)
+    git(shop, "push", "-q", "fork", "cart")
+    check("in sync", "fork", latest)
+    git(shop, "reset", "-q", "--hard", earlier)
+    check("↓1", "fork", latest)
+
+    real_git = draw_status.git
+
+    def unavailable(folder, *args, **kwargs):
+        if args[0] == "rev-list":
+            return None
+        return real_git(folder, *args, **kwargs)
+
+    monkeypatch.setattr(draw_status, "git", unavailable)
+    check("-", "fork", latest)
+    git(shop, "config", "branch.cart.pushRemote", "origin")
+    check("in sync", "origin", earlier)
+
+
 def test_a_remote_whose_name_has_a_slash(shop, tmp_path):
     git(shop, "remote", "rename", "origin", "team/a")
     git(shop, "switch", "-q", "-c", "fix/b", "--no-track")
