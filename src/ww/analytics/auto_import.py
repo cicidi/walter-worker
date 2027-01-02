@@ -151,7 +151,7 @@ def _entry(line: str) -> dict:
         obj = json.loads(line)
         if "\\ud" in line or "\\uD" in line:
             obj = json.loads(json.dumps(obj, ensure_ascii=False).encode("utf-8", "replace"))
-    except ValueError:
+    except (ValueError, RecursionError):
         return {}
     return obj if isinstance(obj, dict) else {}
 
