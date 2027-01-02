@@ -89,6 +89,9 @@ def hub(monkeypatch, tmp_path):
         monkeypatch.setenv(name, str(tmp_path / "home" / folder))
     monkeypatch.setattr(tasks, "LOOK_S", 0.05)
     monkeypatch.setenv("CLAUDECODE", "1")
+    transcript = tmp_path / "home/claude/projects/-shop/3ebbef04-f3c8.jsonl"
+    transcript.parent.mkdir(parents=True)
+    transcript.write_text('{"type":"assistant","message":{"id":"m1","model":"claude-opus-5-6","content":[]}}\n')
     return hub
 
 
@@ -313,7 +316,7 @@ def test_each_comment_has_the_line_after_the_words_that_programs_read(hub, shop)
     claude = {"CLAUDE_CODE_SESSION_ID": "3ebbef04-f3c8"}
     _ww(shop, "claim", "1", env=claude), _ww(shop, "release", "1", env=claude), _ww(shop, "claim", "1", env=claude), _ww(shop, "done", "1", env=claude)
     assert [s.split(":")[0] for s in hub.said(1)] == ["claimed-by", "handed-off", "claimed-by", "done"]
-    assert {s.splitlines()[1] for s in hub.said(1)} == {"Issue worker · claude · session 3ebbef04-f3c8 · model unknown"}
+    assert {s.splitlines()[1] for s in hub.said(1)} == {"Issue worker · claude · session 3ebbef04-f3c8 · model claude-opus-5-6"}
     assert not any("replaces:" in s for s in hub.said(1)) and str(shop) not in "".join(hub.said(1))
 
 
@@ -430,13 +433,23 @@ def test_the_lead_starts_codex_for_one_task(hub, shop, codex, monkeypatch):
     assert "Delete the database" not in told and "claimed-by" not in told
     assert "CLAUDECODE" not in (codex / "env").read_text() and "CLAUDE_CODE_SESSION_ID" not in (codex / "env").read_text()
     claimed, worker, result = hub.said(1)[2:]
-    assert claimed.splitlines()[1] == "Issue lead · claude · session 3ebbef04-f3c8 · model unknown"
+    assert claimed.splitlines()[1] == "Issue lead · claude · session 3ebbef04-f3c8 · model claude-opus-5-6"
     assert worker.splitlines()[0] == RUN.format(0) and "replaces:" not in worker and watch.mark("shop") in worker
     assert claimed.startswith("claimed-by: main @ shop") and "(codex)" in claimed and hub.has(1) == ["claimed"]
     assert result.startswith(RUN.format(0) + "\n\ncodex ended after 0 min.") and "fix: it" in result and watch.mark("shop") in result
     assert "sk-abc" not in result and str(codex) not in result
     assert "````text\nFixed for @ann" in result  # in a code block that the text itself cannot close
     assert _ww(shop, "done", "1")[0] == 0  # the lead, another session of the checkout, accepts it
+
+
+def test_a_run_by_a_session_that_is_unknown_replaces_no_worker_itself(hub, shop, codex):
+    hub.add(1)
+    hub.comment(1, "Issue worker · codex · session 01a2-old · model gpt")
+    (codex / "home/claude/projects/-shop/3ebbef04-f3c8.jsonl").unlink()
+    _ww(shop, "run", "1", "--with", "codex")
+    claimed, worker = hub.said(1)[1:3]
+    assert "· session unknown ·" in claimed and "replaces:" not in claimed and "Issue lead" not in claimed
+    assert "replaces: 01a2-old, a new run" in worker
 
 
 def test_the_watch_takes_the_line_for_no_answer(hub, shop, codex, monkeypatch):

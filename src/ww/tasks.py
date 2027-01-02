@@ -228,7 +228,7 @@ def claim(repo: str, number: int, checkout: Path, who: tuple[str, str], role: st
     name = " ".join(part for part in who if part)
     caller = identity.current()
     line = identity.line(role, caller)
-    if line.startswith(identity.ROLES["worker"]):
+    if not role and line.startswith(identity.ROLES["worker"]):  # with a role it claims for another, who is named later
         line += _replaces(issue, caller, "its claim ran out or was given back")
     say(repo, number, f"claimed-by: {_place(checkout)} {_now()} ({name})", checkout, line)
     first = next(iter(claims(one(repo, number))), mine)

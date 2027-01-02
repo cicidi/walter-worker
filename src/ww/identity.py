@@ -5,6 +5,7 @@ using the hidden marks. What cannot be found is `unknown`. The line is public, s
 """
 from __future__ import annotations
 
+import functools
 import json
 import os
 import re
@@ -22,7 +23,7 @@ UNKNOWN = "unknown"
 START = time.time()  # of this command, nearly
 SETTLE_S, WAIT_S = 0.5, 1.5  # after START: how long an agent may take to write down the call that runs this command
 NEAR_S = 5  # a call in the background began this close to START, or it is another one
-RUNS_S = 11 * 60  # a helper's file that is older holds no running command: Claude Code stops one after 10 minutes
+RUNS_S = 11 * 60  # a helper whose file is older waits for no command: Claude Code stops one after 10 minutes
 _OURS = re.compile(r"\b(?:ww|coworker)(?:\.cli)?\s+task\s+(?:claim|done|release|run|whoami)\b")
 # A plain name only, because the line is public: a model can also be called by a path or by an address with an account in it.
 _NAME = r"[A-Za-z0-9][A-Za-z0-9._-]{0,59}(?::[A-Za-z0-9._-]{1,20})?(?:@\d{8})?(?:\[1m\])?"
@@ -83,11 +84,11 @@ def _of_family(agent: str, sid: str, read) -> Who:
     while True:
         family, age = read(), time.time() - START
         ours = [n for n, member in enumerate(family) if any(map(_OURS.search, member.commands))]
-        if len(family) < 2 or ours and age >= SETTLE_S or age >= WAIT_S:
+        if len(family) == 1 or ours and age >= SETTLE_S or age >= WAIT_S:
             break
         time.sleep(0.05)
     if not family:
-        return Who(agent, sid)
+        return Who(agent, helper=None)
     session, *helpers = family
     if not ours and (not helpers or session.commands and not any(h.commands or h.behind for h in helpers)):  # a script of the session
         ours = [0]
@@ -102,10 +103,23 @@ def _claude(sid: str) -> list[Member]:
 
     try:
         found = sorted((claude_dir(Path.home()) / "projects").glob(f"*/{sid}.jsonl"), key=lambda p: p.stat().st_mtime)
-        helpers = [(p, time.time() - p.stat().st_mtime < RUNS_S) for p in found[-1].with_suffix("").glob("subagents/**/*.jsonl")]
-    except (OSError, IndexError):  # one went away meanwhile, or there is none
-        return []
-    return [_member(found[-1]), *(_member(p, helper=True) if runs else Member() for p, runs in helpers)]
+    except OSError:  # it went away meanwhile
+        found = []
+    return [_member(found[-1]), *map(_helper, found[-1].with_suffix("").glob("subagents/**/*.jsonl"))] if found else []
+
+
+def _helper(transcript: Path) -> Member:
+    try:
+        changed = transcript.stat().st_mtime
+    except OSError:  # it went away meanwhile
+        return Member()
+    return _member(transcript, helper=True) if time.time() - changed < RUNS_S else _quiet(transcript, changed)
+
+
+@functools.cache  # there can be hundreds of them
+def _quiet(transcript: Path, _changed: float) -> Member:
+    """A helper that wrote nothing for long: no call of it runs, but for one that it left in the background."""
+    return Member(behind=_member(transcript, helper=True).behind)
 
 
 def _began_now(at: object) -> bool:

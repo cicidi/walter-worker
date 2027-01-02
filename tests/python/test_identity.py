@@ -117,12 +117,12 @@ def test_opencode_is_named_with_the_session_its_plugin_gives(home, monkeypatch):
 
 
 @pytest.mark.parametrize("env, line", [
-    (CLAUDE_ENV, f"claude · session {SID} · model unknown"),
+    (CLAUDE_ENV, f"claude · {NOBODY}"),  # without the files it can be a helper, which sees the same id
     ({"CLAUDECODE": "1"}, "claude · session unknown · model unknown"),
     (CODEX_ENV, f"codex · session {CODEX} · model unknown"),
     ({"CODEX_TOOL_CALL_ID": "c1"}, "codex · session unknown · model unknown"),
     ({"CODEX_SESSION_ID": "../../etc"}, "codex · session unknown · model unknown"),
-    (OPENCODE_ENV, "opencode · session ses_main · model unknown"),
+    (OPENCODE_ENV, f"opencode · {NOBODY}"),
     ({"OPENCODE": "1"}, "opencode · session unknown · model unknown"),
 ])
 def test_what_cannot_be_found_is_unknown(monkeypatch, env, line):
@@ -162,7 +162,9 @@ def test_a_session_with_the_skill_of_a_lead_is_the_lead_and_a_reviewer_says_so(h
     lead.parent.mkdir(parents=True)
     lead.touch()
     (home / ".ww/.walter-worker").touch()
-    assert whoami(monkeypatch, CLAUDE_ENV).startswith("Issue lead · claude")
+    assert whoami(monkeypatch, CLAUDE_ENV, "--as", "lead") == f"Issue worker · claude · {NOBODY}"
+    transcript(home, reply("big"))
+    assert whoami(monkeypatch, CLAUDE_ENV) == f"Issue lead · claude · session {SID} · model big"
     assert whoami(monkeypatch, {}, "--as", "reviewer").startswith("PR reviewer · claude")
     transcript(home, reply("big"))
     transcript(home, reply("small", WHOAMI, isSidechain=True), helper="a1")
@@ -227,12 +229,29 @@ def test_a_helper_that_was_killed_long_ago_runs_nothing(home, monkeypatch):
     assert whoami(monkeypatch, CLAUDE_ENV).endswith(f"session {SID} · model big")
 
 
-def test_a_file_that_goes_away_meanwhile_stops_nothing(home, monkeypatch):
-    transcript(home, reply("big", WHOAMI))
-    folder = home / "claude/projects/-shop" / SID / "subagents"
-    folder.mkdir(parents=True)
-    (folder / "agent-gone.jsonl").symlink_to("nowhere")
-    assert whoami(monkeypatch, CLAUDE_ENV).endswith(f"session {SID} · model unknown")
+@pytest.mark.parametrize("own, helper, line", [
+    ([WHOAMI], [], f"session {SID} · model big"), ([], [WHOAMI], f"subagent of {SID} · model small"), ([], [], NOBODY),
+], ids=["the lead", "the helper", "nobody is seen to run it"])
+def test_a_file_that_goes_away_meanwhile_hides_no_other(home, monkeypatch, own, helper, line):
+    transcript(home, reply("big", *own))
+    (transcript(home, reply("small", *helper), helper="a1").parent / "agent-gone.jsonl").symlink_to("nowhere")
+    assert whoami(monkeypatch, CLAUDE_ENV) == f"Issue worker · claude · {line}"
+
+
+def test_a_helper_that_was_quiet_for_long_can_have_left_something_in_the_background(home, monkeypatch):
+    transcript(home, reply("big", "ls"))
+    old = transcript(home, *behind("small", "make test && ww task done 5", ago=720), helper="a1")
+    os.utime(old, (time.time() - 720,) * 2)
+    assert whoami(monkeypatch, CLAUDE_ENV) == f"Issue worker · claude · {NOBODY}"
+    transcript(home, reply("small", "ls"), helper="a1")
+    os.utime(old, (time.time() - 800,) * 2)
+    assert whoami(monkeypatch, {}) == f"Issue worker · claude · session {SID} · model big"
+
+
+def test_a_transcript_that_appears_late_is_waited_for(home, monkeypatch):
+    monkeypatch.setattr(identity, "WAIT_S", 30)
+    monkeypatch.setattr(identity.time, "sleep", lambda _s: transcript(home, reply("big", WHOAMI)))
+    assert whoami(monkeypatch, CLAUDE_ENV).endswith(f"session {SID} · model big")
 
 
 @pytest.mark.parametrize("env", [{"CODEX_SESSION_ID": CODEX, "CODEX_THREAD_ID": HELPER}, {"CODEX_THREAD_ID": HELPER}])
