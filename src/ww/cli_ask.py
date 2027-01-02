@@ -43,16 +43,16 @@ def _read(file: str) -> str:
     """The text of --input. Raises Refused."""
     from . import ask, never_sent
 
-    if file == "-":
-        if never_sent.holds_input():
-            raise Refused(f"the standard input: {never_sent.WHY}")
-        return ask.text_of(sys.stdin.buffer.read(), "the standard input")
-    if never_sent.holds(Path(file)):
-        raise Refused(f"{file}: {never_sent.WHY}")
+    name = "the standard input" if file == "-" else file
+    if never_sent.holds_input() if file == "-" else never_sent.holds(Path(file)):
+        raise Refused(f"{name}: {never_sent.WHY}")
     try:
-        return ask.text_of(Path(file).read_bytes(), file)
+        data = sys.stdin.buffer.read() if file == "-" else Path(file).read_bytes()
     except OSError as exc:
         raise Refused(f"{file} cannot be read: {exc.strerror or exc}") from exc
+    if never_sent.tells_writers(data):
+        raise Refused(f"{name}: {never_sent.OF_A_SET}")
+    return ask.text_of(data, name)
 
 
 def _own_program() -> str:

@@ -5,14 +5,12 @@ and here is also what must be true of this machine, when the user is asked and a
 """
 from __future__ import annotations
 
-import fcntl
 import json
 import os
 import re
 import shutil
 import stat
 import subprocess
-import sys
 import tempfile
 import tomllib
 import time
@@ -297,13 +295,6 @@ def shown_target(to: dict) -> str:
     return f"{to.get('tool')}:{to.get('provider')}/{to.get('model')}" + (f"@{to['level']}" if to.get("level") else "")
 
 
-def _place_of(file: int) -> Path:
-    """Where an opened file lies, with every link followed."""
-    if sys.platform == "darwin":
-        return Path(os.fsdecode(fcntl.fcntl(file, fcntl.F_GETPATH, bytes(1024)).rstrip(b"\0")))
-    return Path(os.readlink(f"/proc/self/fd/{file}"))
-
-
 def text_of_input(name: str, tops: list[Path]) -> bytes:
     """The text of --input. Everything is judged by the file that was opened, so exchanging it meanwhile changes nothing."""
     if name == "-":
@@ -312,7 +303,7 @@ def text_of_input(name: str, tops: list[Path]) -> bytes:
         file = os.open(name, os.O_RDONLY | os.O_NONBLOCK | os.O_NOCTTY | os.O_CLOEXEC)
         try:
             before = os.fstat(file)
-            if not any(ask_places.below(place := _place_of(file), top) for top in tops):  # before it says what the file is
+            if not any(ask_places.below(place := never_sent.place_of(file), top) for top in tops):  # before it says what the file is
                 raise Refused(f"{name} is {place}, which is not in {' or '.join(map(str, tops))}")
             if not stat.S_ISREG(before.st_mode):
                 raise Refused(f"{name} is not an ordinary file")
@@ -323,11 +314,13 @@ def text_of_input(name: str, tops: list[Path]) -> bytes:
             # A second name that is being taken away: for a moment the system says that there is one name, and still finds the file
             # under the other. That moment is over after the pause, and a name that came or went since then changed the time.
             time.sleep(PAUSE)
-            place, now = _place_of(file), os.fstat(file)
+            place, now = never_sent.place_of(file), os.fstat(file)
             if not any(ask_places.below(place, top) for top in tops):
                 raise Refused(f"{name} is {place}, which is not in {' or '.join(map(str, tops))}")
             if never_sent.holds(place):
                 raise Refused(f"{name}: {never_sent.WHY}")
+            if never_sent.tells_writers(raw):
+                raise Refused(f"{name}: {never_sent.OF_A_SET}")
             there = os.lstat(place)
             if now.st_nlink != 1 or (there.st_dev, there.st_ino, there.st_ctime_ns) != (now.st_dev, now.st_ino, before.st_ctime_ns):
                 raise Refused(f"{name} has a second name (a hard link), or was changed while it was read")

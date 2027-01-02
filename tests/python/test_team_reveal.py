@@ -56,7 +56,9 @@ def test_no_name_before_a_choice(three):
         assert said.code == 2 and "no set" in said.err
         no_name(said)
     kept = key.read_bytes()
-    for broken in (b"", b"{", json.dumps({"copies": {"a": {}}}).encode()):
+    without = json.loads(kept)
+    del without["copies"]["A"]["model_answered"]
+    for broken in (b"", b"{", json.dumps({"copies": {"a": {}}}).encode(), json.dumps(without).encode()):
         key.write_bytes(broken)
         said = three.reveal("A", good=False)
         assert said.code == 2
@@ -113,6 +115,8 @@ def test_two_sets_with_one_answer_have_one_choice(three):
     said = three.reveal("A", "blind-3", good=False)
     assert said.code == 2 and "names are known" in said.err
     no_name(said)
+    said = three.blind("02-test-plan", "03-test-plan", good=False)  # the set that is there already is not given out again
+    assert said.code == 2 and "names are known" in said.err and "blind-3" not in said.out
     for n in range(10):
         run = f"r{n}"
         three.begin("--team", "three", run=run)
@@ -141,6 +145,9 @@ def test_the_choice_goes_into_the_record(three):
     line = next(line.strip() for line in said.out.splitlines() if f" {other} --chosen" in line).split("   ")[0]
     assert three.world.ww(*line.split()[1:]).code == 0
     assert asked(three)[other] is True and json.loads((three.run / "blind-1.chosen.json").read_text())["chosen"] == "B"
+    assert three.world.ww("session", "asked-note", three.key()["copies"]["B"]["call"], chosen, "--not-chosen").code == 0
+    three.reveal("B")  # the same choice again: the owner's corrections stay
+    assert asked(three) == {seat: seat == other for seat in WRITERS}
     written(three, file="t.md", **{seat: (f"Again {seat}", None) for seat in WRITERS})
     three.blind("02-test-plan")
     three.reveal("none", "blind-2")
@@ -199,6 +206,16 @@ def test_a_choice_that_holds_no_choice_names_nobody(three):
         said = three.reveal("A", good=False)
         assert said.code == 2 and "holds no choice" in said.err and "Traceback" not in said.err, said.out + said.err
         no_name(said)
+
+
+def test_a_run_that_was_moved_keeps_its_set(three):
+    three.reveal("A")
+    shutil.move(three.run, three.work / "moved")
+    said = three.blind("01-test-plan", run="moved")
+    assert "blind-1" in said.out and "made before" in said.out and not (three.work / "moved/blind-2").exists()
+    said = three.reveal("A", run="moved")
+    assert str(three.work / "moved/01-test-plan") in said.out and f"{three.work}/run/" not in said.out
+    assert three.reveal("B", run="moved", good=False).code == 2
 
 
 def test_a_folder_without_a_key_names_nobody(three):

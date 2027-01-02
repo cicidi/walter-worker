@@ -503,14 +503,18 @@ def rows(conn: sqlite3.Connection, session: str = "") -> list[dict]:
     return [{**row, "chosen": None if row["chosen"] is None else bool(row["chosen"])} for row in map(dict, found)]
 
 
-def note(conn: sqlite3.Connection, call: str, seat: str, points: int | None = None, accepted: int | None = None, chosen: bool | None = None) -> None:
-    """Add to a seat what came of its answer. What is None stays as it was. Raises Refused, and then nothing is stored."""
+def note(conn: sqlite3.Connection, call: str, seat: str, points: int | None = None, accepted: int | None = None, chosen: bool | None = None,
+         keep: bool = False) -> None:
+    """Add to a seat what came of its answer. What is None stays as it was, and with `keep` also what is stored already.
+    Raises Refused, and then nothing is stored."""
     given = {name: value for name, value in (("points", points), ("accepted", accepted), ("chosen", chosen)) if value is not None}
     row = conn.execute("SELECT * FROM asks WHERE call = ? AND seat = ?", (call, seat)).fetchone()
     if not given:
         raise Refused("nothing is given to add")
     if not row:
         raise Refused(f"no call {call} with a seat {seat} is known")
+    if keep and not (given := {name: value for name, value in given.items() if row[name] is None}):
+        return
     if row["state"] != "done" and row["reason"] != BROKEN_OFF:
         raise Refused(f"{seat} has no answer: it " + ("still runs" if row["state"] == "running" else f"failed, {row['reason']}"))
     points, accepted = given.get("points", row["points"]), given.get("accepted", row["accepted"])

@@ -35,6 +35,7 @@ def key_of(folder: Path) -> dict | None:
             return None
         key = json.loads(file.read_bytes())
         if not key["copies"] or not all(len(letter) == 1 and letter in string.ascii_uppercase and all(isinstance(copy[name], str) for name in ("step", "seat", "file", "call"))
+                                        and all(isinstance(copy[name], str | None) for name in ("model_asked", "model_answered"))
                                         for letter, copy in key["copies"].items()):
             return None
         return key
@@ -59,8 +60,14 @@ def _sets(run: Path) -> Iterator[tuple[Path, dict]]:
             yield entry, key
 
 
+def _in_run(file: str) -> str:
+    """An answer by its place in the run, STEP/FILE, so that a run that was moved keeps its sets; a key of an earlier
+    version has the whole path."""
+    return "/".join(Path(file).parts[-2:])
+
+
 def _files(key: dict) -> set[str]:
-    return {copy["file"] for copy in key["copies"].values()}
+    return {_in_run(copy["file"]) for copy in key["copies"].values()}
 
 
 def _known_elsewhere(run: Path, folder: Path | None, files: set[str]) -> None:
@@ -131,7 +138,7 @@ def _answers(given: tuple[str, ...]) -> tuple[Path, list[dict]]:
             if file.is_file() and not file.is_symlink():
                 if any(answer["seat"] == seat["seat"] for answer in answers):
                     raise Refused(f"{seat['seat']} has an answer in two of these steps; name one of them")
-                answers.append({"step": step.name, "seat": seat["seat"], "file": str(file), "call": facts["call"],
+                answers.append({"step": step.name, "seat": seat["seat"], "file": _in_run(str(file)), "call": facts["call"],
                                 "model_asked": seat.get("model_asked"), "model_answered": None if seat.get("model_answered") == "unknown" else seat.get("model_answered")})
     if not 2 <= len(answers) <= MOST:
         raise Refused(f"there {'is 1 answer' if len(answers) == 1 else f'are {len(answers)} answers'}; a set has 2 to {MOST}, so there is nothing to choose from")
@@ -144,7 +151,7 @@ def _make(run: Path, table: dict, answers: list[dict], session: dict) -> Path:
                                                  [answer["model_answered"] for answer in answers]))
     random.SystemRandom().shuffle(answers)
     try:
-        texts = [Path(answer["file"]).read_bytes().decode("utf-8", "replace") for answer in answers]
+        texts = [(run / answer["file"]).read_bytes().decode("utf-8", "replace") for answer in answers]
     except OSError as exc:
         raise Refused(f"an answer cannot be read: {exc}") from exc
     names.number(texts)
@@ -174,8 +181,7 @@ def blind(given: tuple[str, ...], named: str | None, began: float, out: Say) -> 
     files = {answer["file"] for answer in answers}
     with _alone(run):
         there = [(folder, key) for folder, key in _sets(run) if _files(key) == files]
-        if not there:
-            _known_elsewhere(run, None, files)
+        _known_elsewhere(run, there[0][0] if there else None, files)
         try:
             folder = there[0][0] if there else _make(run, table, answers, session)
         except OSError as exc:
@@ -192,8 +198,9 @@ def blind(given: tuple[str, ...], named: str | None, began: float, out: Say) -> 
 # ── ww team reveal ──────────────────────────────────────────────────────────
 
 
-def _record(answers: dict[str, dict], chosen: str) -> list[str]:
-    """Store the choice with each seat; what could not be stored."""
+def _record(answers: dict[str, dict], chosen: str, again: bool) -> list[str]:
+    """Store the choice with each seat; what could not be stored. `again`: the choice was kept before, so only a seat without
+    one gets it, and what the owner corrected with `ww session asked-note` stays."""
     from .analytics.db import get_db
 
     missing = []
@@ -202,7 +209,7 @@ def _record(answers: dict[str, dict], chosen: str) -> list[str]:
             asks.take_in(conn)
             for letter, answer in answers.items():
                 try:
-                    asks.note(conn, answer["call"], answer["seat"], chosen=letter == chosen)
+                    asks.note(conn, answer["call"], answer["seat"], chosen=letter == chosen, keep=again)
                 except Refused as exc:
                     missing.append(f"{answer['seat']}: {exc}")
     except (sqlite3.Error, OSError) as exc:
@@ -238,8 +245,8 @@ def reveal(given: str, chosen: str | None, named: str | None, began: float, out:
                 return 1
     out(f"Chosen: {chosen}. The choice is final.")
     for letter, answer in key["copies"].items():
-        out(f"{letter}: {answer['seat']}, asked {answer['model_asked']}, answered by {answer['model_answered'] or 'unknown'}, {answer['file']}")
-    missing = _record(key["copies"], chosen)
+        out(f"{letter}: {answer['seat']}, asked {answer['model_asked']}, answered by {answer['model_answered'] or 'unknown'}, {run / _in_run(answer['file'])}")
+    missing = _record(key["copies"], chosen, again=bool(was))
     for line in missing:
         err(f"not stored: {line}")
     out("A choice that was typed wrong, or that the owner does not share, is corrected in the record with:")

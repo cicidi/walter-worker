@@ -467,10 +467,12 @@ def test_a_copy_is_named_by_its_set(judged):
 def test_the_key_and_the_choice_are_never_sent(judged):
     key, chosen = judged.run / "blind-1.json", judged.run / "blind-1.chosen.json"
     question = put(judged, "j.md", "Which plan is best?")
+    judged.world.forget()
 
     def never_sent(file, **more):
         for said in (judged.step("judge", "--with", str(file), "--seat", "fable", file=question, **more),
-                     judged.step("judge", "--seat", "fable", file=str(file), **more)):
+                     judged.step("judge", "--seat", "fable", file=str(file), **more),
+                     judged.world.ww("ask", "fable", "--input", str(file), "--out", "out")):
             assert said.code == 2 and "never sent" in said.err and "The plan of" not in said.out + said.err, said.err
 
     for when in ("before", "after"):
@@ -487,3 +489,10 @@ def test_the_key_and_the_choice_are_never_sent(judged):
         draft = ask._draft(judged.run, file.name)
         draft.write_bytes(file.read_bytes())
         never_sent(draft)
+        copy = judged.work / f"copy-{file.name}.md"  # a copy under another name is known by what it holds
+        copy.write_bytes(file.read_bytes())
+        never_sent(copy.name)
+        for said in (judged.step("judge", "--seat", "fable", file="-", input=file.read_bytes()),
+                     judged.world.ww("ask", "fable", "--input", "-", "--out", "out", input=file.read_bytes())):
+            assert said.code == 2 and "never sent" in said.err, said.err
+    assert judged.record() == []

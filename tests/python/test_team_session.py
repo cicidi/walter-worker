@@ -352,11 +352,25 @@ def test_an_unknown_model_stops_a_step(team, tool):
     assert critic in team.step("critic", "--session-model", critic, env=session.env).err
     assert team.step("critic", "--session-model", author, env=session.env).code == 0
     assert of_step(team, "01-critic") == {"tool": tool, "model": author, "model_from": "named"}
+    said = team.step("critic", "--session-model", author, file=team.write("n.md", "Another"), env=session.env)
+    assert said.code == 0 and "named by the session, not found" in said.out.splitlines()[2], said.out
+
+
+@pytest.mark.parametrize("tool", ["codex", "opencode"])
+def test_the_newest_turn_without_a_model_is_not_known(team, tool):
+    """The newest turn counts alone: one that names no model does not take the model of the turn before."""
+    team.own(tool)
+    session = Session(team, tool, OWN[tool][0])
+    team.begin(env=session.env)
+    session.says(None)
+    said = team.step("critic", env=session.env)
+    assert said.code == 2 and "not known" in said.err and "--session-model" in said.err and team.steps() == [], said.out + said.err
 
 
 def test_a_step_from_a_plain_terminal(team):
     team.begin()
-    assert team.step("critic", env=NO_CLAUDE).code == 0
+    said = team.step("critic", env=NO_CLAUDE)
+    assert said.code == 0 and "no session was compared" in said.out.splitlines()[2], said.out
     assert of_step(team, "01-critic") == {"tool": None, "model": None, "model_from": None}
 
 

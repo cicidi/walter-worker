@@ -65,6 +65,13 @@ def _input_is_never_sent(run: Path) -> bool:
     return stat.S_ISREG(found.st_mode) and _of_a_set(found, run)
 
 
+def _text(data: bytes, shown: str) -> str:
+    """The text of a part. Raises Refused for the key or the choice of a set under another name, or through a pipe."""
+    if never_sent.tells_writers(data):
+        raise Refused(f"{shown}: {NEVER}")
+    return text_of(data, shown)
+
+
 def _open(given: str, run: Path) -> tuple[Path, str]:
     """The real path of a file and its text. Raises Refused when it is none that may be sent (DSGN-AM)."""
     shown, here = asks.plain(given), _here()
@@ -81,7 +88,7 @@ def _open(given: str, run: Path) -> tuple[Path, str]:
         with open(os.open(real, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as file:
             if not stat.S_ISREG(os.fstat(file.fileno()).st_mode):
                 raise Refused(f"{shown} is no ordinary file")
-            return real, text_of(file.read(), shown)
+            return real, _text(file.read(), shown)
     except IsADirectoryError as exc:
         raise Refused(f"{shown} is no ordinary file") from exc
     except OSError as exc:
@@ -106,7 +113,7 @@ def read(run: Path, file: str, given: tuple[str, ...]) -> list[Part]:
     if file == "-":
         if _input_is_never_sent(run):
             raise Refused(f"the standard input: {NEVER}")
-        parts = [Part("the standard input", "text", text_of(sys.stdin.buffer.read(), "the standard input"))]
+        parts = [Part("the standard input", "text", _text(sys.stdin.buffer.read(), "the standard input"))]
     else:
         real, text = _open(file, run)
         parts = [Part(file, "text", text, real)]

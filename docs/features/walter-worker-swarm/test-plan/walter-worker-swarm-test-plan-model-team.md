@@ -123,7 +123,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Covers:** PRD-BN
 - **Action.** For each tool, at the start, and at a step only the first of these with each name: no session file; a file that cannot be read; a file without a model; marks of the tool without the id of a session, for OpenCode as it is without walter-worker's plugin; for OpenCode also a locked database and one of random bytes. Each once without `--session-model`, once with the author's model and once with the critic's. The author's model is named as `claude-opus-5-6`, as `claude-opus-5-6-20261101` and by the seat `opus`, the critic's as `claude-fable-5-2` and by the seat `fable`. Also `claude-fable-5-2[1m]`, `claude-opus-5-6[1m]`, `nobody` and an empty name. Then, in a session of Opus whose model is found, `--session-model` with `claude-fable-5-2`, with `claude-opus-5-6` and with `claude-opus-5-6-20261101`.
 - **Check.** Without the option: refused after at most twelve seconds, with the reason and `--session-model` in the message. With the author's: it goes on, `model_from` is `named` and `model` the full name `claude-opus-5-6`, however it was named, in the table or in `session.json`, and the output says "named by the session, not found". With the critic's: refused. A name that neither the list of models nor a seat has is refused, and the message says so. What was found counts more than what is named: `claude-fable-5-2` is refused with both models in the message; the other two go on, and `model_from` is `found`.
-- **Runs:** automated, `tests/python/test_team_session.py`: `test_an_unknown_model_stops_the_command`, `test_a_named_model_is_compared_and_marked`, `test_a_found_model_beats_a_named_one`, `test_what_a_model_can_be_named`
+- **Runs:** automated, `tests/python/test_team_session.py`: `test_an_unknown_model_stops_the_command`, `test_a_named_model_is_compared_and_marked`, `test_a_found_model_beats_a_named_one`, `test_what_a_model_can_be_named` Also (PR #522): a step with `--session-model` says "named by the session, not found" in its third line, and `test_the_newest_turn_without_a_model_is_not_known` for Codex and OpenCode.
 - **Before the code:** fails: no command.
 - **Result:** pass 2026-12-28
 
@@ -142,7 +142,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Covers:** PRD-BN
 - **Action.** A start and a step without the marks of any tool; the same with the marks of a session of Claude Code and of OpenCode whose process has ended, with a session file of the critic's model. Then a start with `--session-model claude-opus-5-6`, and one with a team without `main`.
 - **Check.** All but the last two go on. Those two are refused: there is no session to name, and every team needs a `main`. `tool`, `model` and `model_from` are `null` in the table and in `session.json`. The output says that no session was compared.
-- **Runs:** automated, `tests/python/test_team_session.py`: `test_a_plain_terminal_is_not_compared`
+- **Runs:** automated, `tests/python/test_team_session.py`: `test_a_plain_terminal_is_not_compared` Also (PR #522): a step from a plain terminal says in its third line that no session was compared (`test_a_step_from_a_plain_terminal`).
 - **Before the code:** fails: no command.
 - **Result:** pass 2026-12-28
 
@@ -256,7 +256,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Covers:** PRD-BM
 - **Action.** After the start, the seat `astra` of the asked role gets in the settings, one after the other: another tool; another model; another level; another provider with the same model; no entry at all. A step follows each. Then the settings are as before, and a step follows. Then the project names another team, and a step follows. Then the seat `opus`, which is `main`, gets another model in the settings, and a step follows.
 - **Check.** The first five steps are refused; the message names the seat as it is in the table and as it is now, and says that a new run is needed. A change of the provider alone is enough, because the text would go to another service. The three later steps go on with the table: the session is compared with the author that stands there.
-- **Runs:** automated, `tests/python/test_team_table.py`: `test_a_changed_seat_stops_a_step`, `test_another_team_does_not_reach_a_run`
+- **Runs:** automated, `tests/python/test_team_table.py`: `test_a_changed_seat_stops_a_step`, `test_another_team_does_not_reach_a_run` Also (PR #522): `test_a_seat_that_changes_while_the_text_is_read`: the settings change while `--input -` is read, and the seat of the table gets the text.
 - **Before the code:** fails: no command.
 - **Result:** pass 2026-12-28
 
@@ -572,7 +572,7 @@ These cases start with a run of `three` whose writers have answered as the case 
 - **Covers:** PRD-BS
 - **Action.** For a set of three: `ww team reveal` without `--chosen`; with `--chosen D`, `--chosen b`, `--chosen AB`, `--chosen ""`; with a folder that is no set, with a step, and with a set whose key is missing or damaged; with a run in which the choice cannot be written. Then `--chosen B`. For a second set `--chosen none`.
 - **Check.** None of the first ten prints a name of a seat, a model or a tool, on either output. The code is 1 when the choice cannot be written and 2 for the others; a letter that is not in the set gives the letters of the set. `--chosen B` prints for each letter the seat, the model asked, the model that answered and the file of the answer; the file, with its names replaced, is the copy of that letter. It says that the choice is final and prints the `ww session asked-note` for a correction. `none` prints the names too.
-- **Runs:** automated, `tests/python/test_team_reveal.py`: `test_no_name_before_a_choice`, `test_the_names_come_back_right`, and `test_a_choice_that_holds_no_choice_names_nobody` (a choice file that holds a list, a string, `{}` or a number: code 2, no name, no traceback)
+- **Runs:** automated, `tests/python/test_team_reveal.py`: `test_no_name_before_a_choice`, `test_the_names_come_back_right`, and `test_a_choice_that_holds_no_choice_names_nobody` (a choice file that holds a list, a string, `{}` or a number: code 2, no name, no traceback) Also (PR #522): a key whose copy lacks `model_answered` is no key; and `test_a_run_that_was_moved_keeps_its_set`: after a choice the run is moved, `blind` on the same step gives the same set, `reveal` prints the paths in the new place, and another letter is refused.
 - **Before the code:** fails: no command.
 - **Result:** pass 2027-01-02
 
@@ -582,7 +582,7 @@ These cases start with a run of `three` whose writers have answered as the case 
 - **Start.** Two sets that share an answer, both made before a choice.
 - **Action.** For the first set `--chosen A`, then `A` again, `B`, and `none`. Then `--chosen A` for the second set. Ten times, for new sets, `A` and `B` at the same moment.
 - **Check.** `A` again prints the same as the first time. `B` and `none` are refused, and what is kept and recorded stays. The second set gets no choice and prints no name. Of two at the same moment one is kept, and only that one prints names.
-- **Runs:** automated, `tests/python/test_team_reveal.py`: `test_a_choice_is_final`, `test_two_sets_with_one_answer_have_one_choice`
+- **Runs:** automated, `tests/python/test_team_reveal.py`: `test_a_choice_is_final`, `test_two_sets_with_one_answer_have_one_choice` Also (PR #522): the set of two steps is asked for again after the overlapping set got its choice, and is refused because the names are known.
 - **Before the code:** fails: no command.
 - **Result:** pass 2027-01-02
 
@@ -591,7 +591,7 @@ These cases start with a run of `three` whose writers have answered as the case 
 - **Covers:** PRD-BS
 - **Action.** `--chosen B` for a set of three; `--chosen none` for another; `--chosen A` while another process locks the database, and once more when it is free; `--chosen A` for a set of which one call has no record. Then the printed `ww session asked-note` is run.
 - **Check.** `ww session asked` gives one `chosen` and two `not chosen`; three `not chosen`; with the lock the names are printed, the command says what was not stored and ends with 1, and the second call stores it and ends with 0. The missing record is named, the two others are stored, and the code is 1. The correction changes the record and not the kept choice.
-- **Runs:** automated, `tests/python/test_team_reveal.py`: `test_the_choice_goes_into_the_record`, `test_a_locked_database_costs_only_the_record`, `test_a_call_without_a_record`
+- **Runs:** automated, `tests/python/test_team_reveal.py`: `test_the_choice_goes_into_the_record`, `test_a_locked_database_costs_only_the_record`, `test_a_call_without_a_record` Also (PR #522): the owner corrects two seats with `asked-note`, and `reveal` with the same letter again leaves both corrections.
 - **Before the code:** fails: no command.
 - **Result:** pass 2027-01-02
 
@@ -773,3 +773,4 @@ What no program can test:
 | 0.6.0 | 2027-01-02 | TST-LI: pass, read by a Fable agent that did not write the code. TST-LQ: logins, `coworker.yaml`, `mcp-managed.json`, `.bak` copies, drafts by their real names, the standard input (PRD-BQ 0.7.0). TST-JP takes the draft names from `ask._draft`; TST-LC: a choice file that holds no choice |
 | 0.6.1 | 2027-01-02 | TST-LQ: two more cases (PRD-BQ 0.7.1). TST-JP: one KILL in fifty comes surely before the start runs, and one surely after it ended |
 | 0.6.2 | 2027-01-02 | ARD-BD is called ARD-BJ, because master has an ARD-BD of its own |
+| 0.7.0 | 2027-01-02 | After the review of e513cb34 (cicidi/walter-worker#522), new tests: TST-JX `test_a_seat_that_changes_while_the_text_is_read`; TST-JJ and TST-JL the third line at a step and `test_the_newest_turn_without_a_model_is_not_known`; TST-LE a repeated choice after `asked-note`; TST-LC a key without `model_answered` and `test_a_run_that_was_moved_keeps_its_set`; TST-LD a set given out again; TST-LQ the key and the choice by `ww ask`, as a copy and through a pipe, and `tests/python/test_never_sent.py` |

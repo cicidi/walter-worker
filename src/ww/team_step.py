@@ -80,8 +80,9 @@ def _named(seat: dict) -> str:
     return f"{seat['tool']}:{seat['provider']}/{seat['model']}" + (f"@{seat['level']}" if seat["level"] else "")
 
 
-def _seats(table: dict, role: str, only: Iterable[str]) -> list[str]:
-    """The seats to ask. Raises Refused when the role has none of this name, or when the settings have another seat under it."""
+def _seats(table: dict, role: str, only: Iterable[str]) -> tuple[list[str], dict]:
+    """The seats to ask, and the settings of the seats that they were compared with. Raises Refused when the role has none of this
+    name, or when the settings have another seat under it."""
     if role == "main":
         raise Refused("main is the session itself, so no text is sent to it")
     if role not in table["roles"]:
@@ -95,14 +96,14 @@ def _seats(table: dict, role: str, only: Iterable[str]) -> list[str]:
             if not now or at == role and teams.facts(now) != {key: was[key] for key in teams.facts(now)}:
                 raise Refused(f"the seat {was['seat']} is {_named(was)} in this run and {_named(teams.facts(now)) if now else 'no seat'} in the settings now. "
                               "A new run is needed: `ww team start`")
-    return [name for name in names if name in only] if only else names
+    return ([name for name in names if name in only] if only else names), configured
 
 
 def ask_role(run: Path, role: str, file: str, given: tuple[str, ...], only: tuple[str, ...], about: str, named: str | None, began: float,
              out: Say, err: Say) -> tuple[int, Call]:
     """Send the text and the materials to the seats of the role. The exit code and the call. Raises Refused, and then nothing was sent."""
     table = read_table(run)
-    names = _seats(table, role, only)
+    names, configured = _seats(table, role, only)  # the seats as they were compared, also when the settings change meanwhile
     parts = team_material.read(run, file, given)
     _check_judges(run, table["roles"][role], names, parts)
     session = team_session.session_now(began, named)
@@ -117,6 +118,10 @@ def ask_role(run: Path, role: str, file: str, given: tuple[str, ...], only: tupl
     def begin() -> None:
         out(str(step))
         out(MATERIAL)
+        if not session["tool"]:
+            out("This is a plain terminal, so no session was compared.")
+        elif session["model_from"] == "named":
+            out(f"Session: {team_session.TOOLS[session['tool']].title}, {session['model']}, named by the session, not found")
         for name, data in ((SESSION, as_json(session)), (SENT, as_text(text))):  # the last one says that the text goes out
             try:
                 save_answer(step, name, data)
@@ -125,7 +130,7 @@ def ask_role(run: Path, role: str, file: str, given: tuple[str, ...], only: tupl
         for line in team_material.said(text, parts, [seat["provider"] for seat in call.facts["seats"] if seat["ok"] is None]):
             err(line)
 
-    call = Call(names, out, err)
+    call = Call(names, out, err, configured=configured)
     code = call.ask(text, step, table["minutes"], role, table["team"], about, replaced, begin)
     answered = [seat for seat in call.facts["seats"] if seat["ok"]]
     for seat in answered:

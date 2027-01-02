@@ -71,15 +71,19 @@ def _is_result(content: object) -> bool:
 def _of_codex(session: str) -> str:
     for entry in _backwards(codex.file_of(session)):
         payload = entry.get("payload")
-        if entry.get("type") == "turn_context" and isinstance(payload, dict) and (model := _name(payload.get("model"))):
-            return model
-    raise Unknown("the file of the session names no model")
+        if entry.get("type") == "turn_context":  # the newest counts alone: one without a model does not take the one before
+            if isinstance(payload, dict) and (model := _name(payload.get("model"))):
+                return model
+            break
+    raise Unknown("the file of the session names no model for its newest turn")
 
 
 def _of_opencode(session: str) -> str:
     with contextlib.closing(sqlite3.connect(f"{opencode_db().absolute().as_uri()}?mode=ro", uri=True)) as db:
         for (data,) in db.execute("SELECT data FROM message WHERE session_id = ? ORDER BY time_created DESC, id DESC", (session,)):
             message = _entry(str(data))
-            if message.get("role") == "assistant" and (model := _name(message.get("modelID"))):
-                return model
-    raise Unknown("OpenCode's database has no answer of this session")
+            if message.get("role") == "assistant":  # the newest answer counts alone
+                if model := _name(message.get("modelID")):
+                    return model
+                break
+    raise Unknown("OpenCode's database has no answer of this session that names its model")

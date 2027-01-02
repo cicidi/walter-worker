@@ -1,6 +1,7 @@
 """A table that no longer fits the settings, or that somebody else wrote (walter-worker-swarm PRD-BM; TST-JX, TST-JY)."""
 from __future__ import annotations
 
+import io
 import json
 import os
 
@@ -22,6 +23,19 @@ def test_a_changed_seat_stops_a_step(three, now):
     said = three.step("extra")
     assert said.code == 2 and "extra" in said.err and "openai/gpt-6.3-astra@high" in said.err and "new run" in said.err, said.err
     assert (now or "no seat").partition(":")[2].partition("/")[2] in said.err and three.record() == [] and three.steps() == []
+
+
+def test_a_seat_that_changes_while_the_text_is_read(three):
+    """The seats that were compared with the table are asked, also when the settings change while `--input -` is read."""
+    class Changing(io.BytesIO):
+        def read(self, size=-1):
+            if size:  # click looks with read(0) whether the stream gives bytes
+                three.settings({"ask": {"seats": {"extra": "claude:claude-fable-5-2@high"}, "teams": {"three": {**THREE, "extra": "extra"}}}})
+            return super().read(size)
+
+    said = three.step("extra", file="-", input=Changing(b"What is a good name for a boat?"))
+    assert said.code == 0, said.err
+    assert [start["tool"] for start in three.record()] == ["codex"]
 
 
 def test_only_the_provider_changed(team):

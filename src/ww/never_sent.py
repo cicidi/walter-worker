@@ -6,7 +6,9 @@ mcp-managed.json, the tools' own logins, and the backups, drafts and .bak copies
 """
 from __future__ import annotations
 
+import fcntl
 import glob
+import json
 import os
 import stat
 import sys
@@ -16,6 +18,7 @@ from . import places, settings
 from .analytics import codex
 
 WHY = "this file is never sent, because it can hold keys"
+OF_A_SET = "this file is never sent, because it says who wrote a blind copy"
 #: walter-worker's own files beside its settings that can hold keys: the servers of coworker.yaml have `env`.
 OWN = (settings.FILE_NAME, "coworker.yaml", "mcp-managed.json")
 
@@ -86,8 +89,16 @@ def holds(path: Path) -> bool:
     return _is_one(real, found)
 
 
+def place_of(fd: int) -> Path:
+    """Where an opened file lies, with every link followed. Raises OSError."""
+    if sys.platform == "darwin":
+        return Path(os.fsdecode(fcntl.fcntl(fd, fcntl.F_GETPATH, bytes(1024)).rstrip(b"\0")))
+    return Path(os.readlink(f"/proc/self/fd/{fd}"))
+
+
 def holds_input() -> bool:
-    """Whether the standard input is a file that is never sent. A pipe cannot be judged, and is not."""
+    """Whether the standard input is a file that is never sent: judged like a named one, and never sent when its place cannot
+    be read. A pipe cannot be judged, and is not."""
     try:
         fd = sys.stdin.fileno()
         found = os.fstat(fd)
@@ -96,9 +107,22 @@ def holds_input() -> bool:
     if not stat.S_ISREG(found.st_mode):
         return False
     try:
-        real = Path(os.readlink(f"/proc/self/fd/{fd}"))
-    except OSError:  # no /proc, as on a Mac
-        real = None
-    if real and _is_env(real.name):
+        real = place_of(fd)
+    except OSError:
         return True
-    return _is_one(real, found)
+    return _is_env(real.name) or _is_one(real, found)
+
+
+def tells_writers(data: bytes) -> bool:
+    """Whether a text is the key of a set of blind copies or the file with its choice, under whatever name (PRD-BQ)."""
+    if not data.lstrip().startswith(b"{"):
+        return False
+    try:
+        held = json.loads(data)
+    except (ValueError, RecursionError):
+        return False
+    if not isinstance(held, dict):
+        return False
+    copies = held.get("copies")
+    return (isinstance(copies, dict) and any(isinstance(copy, dict) and {"seat", "file"} <= copy.keys() for copy in copies.values())
+            or {"chosen", "session"} <= held.keys())
