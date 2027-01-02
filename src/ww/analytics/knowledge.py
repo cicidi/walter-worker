@@ -1,8 +1,9 @@
 """Knowledge extraction and storage with LLM-powered semantic deduplication."""
 from __future__ import annotations
 
-import json
 import hashlib
+import json
+import re
 from datetime import date, datetime, timedelta
 
 from .. import language
@@ -11,17 +12,42 @@ from .db import get_db
 from .normalize import utc_iso
 
 
+_NUMBER_PART = r"[+−-]?(?:\d+(?:[.,]\d+)*|[.,]\d+)(?:e[+-]?\d+)?"
+_NUMBER = re.compile(rf"[~≈]?{_NUMBER_PART}(?:[-–—]{_NUMBER_PART})?")
+
+
+def _key_words(text: str) -> list[str]:
+    words = text.lower().split()
+    return [
+        word.lstrip("'`\"([{").rstrip("'`\")]}.,:;!?") if any(char.isdecimal() for char in word) else word
+        for word in words
+    ]
+
+
+def _numeric_words(words: list[str]) -> list[tuple[str, str]]:
+    facts = []
+    for i, word in enumerate(words):
+        if any(char.isdecimal() for char in word):
+            unit = words[i + 1].strip("'\"()[]{}.,:;!?") if i + 1 < len(words) else ""
+            facts.append((word, unit if _NUMBER.fullmatch(word) and unit.isalpha() else ""))
+    return facts
+
+
 def _semantic_key(card: dict) -> str:
     title = card.get("title") or ""
     summary = card.get("summary") or ""
     kind = card.get("type") or ""
-    words = {word for word in f"{title} {summary}".lower().split() if len(word) > 3}
+    title_words = _key_words(title)
+    summary_words = _key_words(summary)
+    words = {word for word in title_words + summary_words if len(word) > 3}
     if not words:
         # A shared card type gives no evidence that two short insights match.
         key = json.dumps([title, summary, kind])
     else:
         words.update(word for word in kind.lower().split() if len(word) > 3)
-        key = " ".join(sorted(words)[:20])
+        # Counts and measurements must survive the length filter and word limit.
+        numeric_words = [_numeric_words(field) for field in (title_words, summary_words)]
+        key = json.dumps([sorted(words)[:20], numeric_words])
     return hashlib.md5(key.encode()).hexdigest()[:12]
 
 
