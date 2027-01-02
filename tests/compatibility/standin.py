@@ -2,6 +2,7 @@
 
     standin.py play <steps.json>     runs the steps of one session
     standin.py row <file.json>       one message in the database of OpenCode, which its driver cannot write
+    standin.py watch                 clears up when the run that started it has ended, in whatever way
 
 It fires the hooks as the client does: every command the plugin registers for the event, side by side, as children of
 this process, with the payload on stdin. It draws the recorded approval on its screen and waits for a real key. What it
@@ -14,6 +15,7 @@ import os
 import re
 import resource
 import select
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -46,10 +48,13 @@ def registered(client: str, event: str, payload) -> list[dict]:
     return found
 
 
-def meet(folder: str, name: str, sid: str) -> None:
+def meet(plan: dict, name: str) -> None:
     """Waits until the test lets everybody go on who came to this point."""
-    Path(folder, f"{name}.{sid}").touch()
-    while not Path(folder, f"{name}.go").exists():
+    Path(plan["meet"], f"{name}.{plan['sid']}").touch()
+    end = time.monotonic() + plan["patience"]
+    while not Path(plan["meet"], f"{name}.go").exists():
+        if time.monotonic() > end:
+            raise SystemExit(f"nobody said go at {name}")
         time.sleep(0.01)
 
 
@@ -68,7 +73,7 @@ def fire(plan: dict, event: str, text: str, held: str | None) -> None:
         if held:
             child.stdin.write(data[:len(data) // 2])
             child.stdin.flush()
-            meet(plan["meet"], held, plan["sid"])
+            meet(plan, held)
             data = data[len(data) // 2:]
         out, err = child.communicate(data)
         script = re.findall(r"/([\w-]+\.(?:sh|py))\"", hook["command"])[-1]
@@ -123,6 +128,8 @@ def play(plan: dict) -> None:
             sys.stdout.write("\x1b[H\x1b[2J\x1b[3J" + args[0].replace("\n", "\r\n"))
             sys.stdout.flush()
         elif what == "key":
+            if not select.select([0], [], [], plan["patience"])[0]:
+                raise SystemExit("nobody answered")
             key = os.read(0, 64).decode()
             log(plan["log"], key=key)
             if key not in args:
@@ -130,7 +137,7 @@ def play(plan: dict) -> None:
         elif what == "status":
             status(plan, *args)
         elif what == "meet":
-            meet(plan["meet"], args[0], plan["sid"])
+            meet(plan, args[0])
     # A key that came when nothing was asked reached the wrong session.
     late = os.read(0, 64).decode() if select.select([0], [], [], 0.05)[0] else ""
     used = resource.getrusage(resource.RUSAGE_CHILDREN)
@@ -157,7 +164,24 @@ def row(plan: dict) -> None:
     db.close()
 
 
+def watch() -> None:
+    """The run holds the other end of the input open and writes nothing after the first two lines, so it has ended when
+    the input does: as it should, or killed. Everything it started names its folder, and nothing else does; this program
+    is told the folder and does not name it."""
+    root, *keep = sys.stdin.read().splitlines()
+    # By its socket: without the folder tmux would take /tmp, where the server of the user is.
+    subprocess.run(["tmux", "-S", f"{root}/tmux-{os.getuid()}/default", "kill-server"], capture_output=True, check=False)
+    for _ in range(50):
+        if subprocess.run(["pkill", "-KILL", "-f", root], check=False).returncode == 1:
+            break
+        time.sleep(0.05)
+    if not keep:
+        shutil.rmtree(root, ignore_errors=True)
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["watch"]:
+        sys.exit(watch())
     mode, file = sys.argv[1:]
     plan = json.loads(Path(file).read_text(encoding="utf-8"))
     if mode == "row":

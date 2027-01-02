@@ -13,6 +13,7 @@ import os
 import re
 import shlex
 import shutil
+import signal
 import socket
 import sqlite3
 import subprocess
@@ -37,6 +38,7 @@ LAYOUTS = ("same checkout", "worktrees", "projects")
 OUTSIDE = ("memory capture", "memory close", "memory fetch-model", "analytics summarize-session", "handoff auto",
            "handoff show", "handoff sweep", "llm-queue retry", "tracker resolve")
 LIMIT = int(os.environ.get("WW_TEST_CLIENT_LIMIT", "120"))  # seconds the sessions have for a part of the scenario; no test says anything about time
+PATIENCE = 8 * LIMIT  # seconds a stand-in waits for the test, which has several such parts; then it ends by itself
 
 
 def missing() -> list[str]:
@@ -85,6 +87,10 @@ class World:
         self.sessions: list[Session] = []
         self.dashboard = None
         self._programs()
+        # It ends everything when this process has closed the pipe or is gone, and is in no group that a signal ends with it.
+        self.keeper = subprocess.Popen([sys.executable, str(STANDIN), "watch"], env=self.env, stdin=subprocess.PIPE, text=True, start_new_session=True)
+        self.keeper.stdin.write(f"{root}\n" + "keep\n" * bool(os.environ.get("WW_TEST_KEEP_WORLD")))
+        self.keeper.stdin.flush()
         (self.home / ".gitconfig").write_text("[user]\n\tname = fixture\n\temail = fixture@example.invalid\n")
         (self.home / ".codex").mkdir()
         (self.home / ".codex/config.toml").write_text('[tui]\nterminal_title = ["thread-id"]\n')
@@ -173,8 +179,19 @@ exit $code
     def start(self) -> None:
         """Every session in a pane of its own tmux session, all at once."""
         for one in self.sessions:
-            width, height = FIXTURE[one.client].get("size", (120, 40))
-            self.tmux("new-session", "-d", "-s", one.name, "-x", width, "-y", height, "-c", one.folder, one.command())
+            self.open(one)
+
+    def open(self, one: Session) -> None:
+        width, height = FIXTURE[one.client].get("size", (120, 40))
+        self.tmux("new-session", "-d", "-s", one.name, "-x", width, "-y", height, "-c", one.folder, one.command())
+
+    def crash(self, one: Session) -> None:
+        """The client is gone from one moment to the next, and nobody is told."""
+        os.killpg(int(self.tmux("display-message", "-p", "-t", f"={one.name}:", "#{pane_pid}")), signal.SIGKILL)
+        wait_for(lambda: one.name not in self.tmux("list-sessions", "-F", "#{session_name}").split(), f"the end of {one.name}")
+        if one.client == "claude-code":  # the client lists no process that is gone
+            self.agents.write_text(json.dumps([row for row in json.loads(self.agents.read_text()) if row["sessionId"] != one.sid]))
+        one.life += 1
 
     def meet(self, name: str) -> None:
         """Waits until every session that comes to this point is there. They stand still until `go`."""
@@ -201,8 +218,9 @@ exit $code
             free.bind(("127.0.0.1", 0))
             self.port = free.getsockname()[1]
         out = (self.root / "log/dashboard").open("w")
-        self.dashboard = subprocess.Popen([str(self.ww / "bin/python"), "-c", "from ww.cli import main; main()", "analytics", "dashboard",
-                                           "--port", str(self.port)], env={**self.env, "PYTHONPATH": str(ROOT / "src")},
+        # The cache is where the environment puts it anyway; named here, the folder is in the command line, and the keeper finds it.
+        self.dashboard = subprocess.Popen([str(self.ww / "bin/python"), "-X", f"pycache_prefix={self.root}/pycache", "-c",
+                                           "from ww.cli import main; main()", "analytics", "dashboard", "--port", str(self.port)], env={**self.env, "PYTHONPATH": str(ROOT / "src")},
                                           cwd=self.home, stdout=out, stderr=out)
         wait_for(self._serves, "the dashboard")
 
@@ -250,17 +268,19 @@ exit $code
         if self.dashboard:
             self.dashboard.terminate()
             self.dashboard.wait(timeout=20)
-        subprocess.run(["tmux", "kill-server"], env=self.env, capture_output=True)
-        # Everything started here names this folder, and nothing else does.
-        for _ in range(50):
-            if subprocess.run(["pkill", "-KILL", "-f", str(self.root)], check=False).returncode == 1:
-                break
-            time.sleep(0.05)
+        self.keeper.stdin.close()
+        self.keeper.wait(timeout=60)
 
 
 @contextmanager
 def world():
-    root = Path(tempfile.mkdtemp(prefix="ww-c-")).resolve()  # short: the path of a socket has at most 107 bytes
+    root = Path(tempfile.mkdtemp(prefix="ww-c-")).resolve()
+    # The longest of its sockets is the door of OpenCode (.opencode/coworker-analytics/door.ts): <process>-<12 signs>.sock.
+    most = (103 if sys.platform == "darwin" else 107) - len("/home/.ww/opencode/1234567-123456789012.sock")
+    if len(os.fsencode(root)) > most:
+        root.rmdir()
+        raise RuntimeError(f"The folder for temporary files is too long for the path of a socket: {root} has {len(os.fsencode(root))} bytes, "
+                           f"and {most} are possible. Set TMPDIR to a folder of at most {most - len('/ww-c-12345678')} bytes.")
     here = World(root)
     try:
         yield here
@@ -268,8 +288,6 @@ def world():
         here.close()
         if os.environ.get("WW_TEST_KEEP_WORLD"):
             print("kept:", root)
-        else:
-            shutil.rmtree(root, ignore_errors=True)
 
 
 class Session:
@@ -285,9 +303,11 @@ class Session:
         self.called: dict[str, str] = {}  # the id of each call, and a word of what it did
         self.fired = Counter()  # the events that go to the log of the hooks
         self.gates: list[str] = []  # what the gates have to say: "", ask or deny
+        self.edited: list[Path] = []  # the checkouts in which it was let change a file
         self.ends = False
         self.turn = self.request = ""
         self.asked = ""  # the command it waits with
+        self.lives, self.life = [0], 0  # where in the steps the client is started, and how often it was
 
     def new_id(self) -> str:
         return str(uuid.uuid4())
@@ -300,6 +320,13 @@ class Session:
         self.meets.add(name)
         self.add_meet(name)
 
+    def resume(self) -> None:
+        """What follows is done by a new process, which World.open starts after a crash."""
+        self.lives.append(len(self.steps))
+
+    def life_steps(self) -> list:
+        return self.steps[self.lives[self.life]:(self.lives + [None])[self.life + 1]]
+
     def rows(self) -> list[dict]:
         if not self.log.exists():
             return []
@@ -307,6 +334,7 @@ class Session:
 
     def edit(self, folder: Path, allowed: bool) -> None:
         """A change to a file of this session in a checkout."""
+        self.edited += [folder] * allowed
         self.gate(self.edit_call(folder / f"{self.name}.txt"), "" if allowed else "deny")
 
     def pull_request(self, allowed: bool) -> None:
@@ -331,7 +359,7 @@ class Claude(Session):
     def command(self) -> str:
         plan = self.world.root / f"{self.name}.json"
         plan.write_text(json.dumps({"client": self.client, "sid": self.sid, "cwd": str(self.folder), "name": self.name, "log": str(self.log),
-                                    "meet": str(self.world.meets), "agents": str(self.world.agents), "steps": self.steps}))
+                                    "meet": str(self.world.meets), "agents": str(self.world.agents), "patience": PATIENCE, "steps": self.life_steps()}))
         return f"exec {self.world.root}/client/{self.client} {STANDIN} play {plan}"
 
     def add_meet(self, name):
@@ -380,11 +408,19 @@ class Claude(Session):
         self.status("idle")
         self.hook("SessionStart")
 
-    def prompt(self, text: str) -> None:
+    def resume(self) -> None:
+        super().resume()
+        self.status("idle")
+        self.hook("SessionStart")
+        self.last[2] = json.dumps({**json.loads(self.last[2]), "source": "resume"})
+
+    def prompt(self, text: str, twice: bool = False) -> None:
         self.turn = str(uuid.uuid4())
         self.write("prompt", PROMPT=text)
         self.status("busy")
         self.hook("UserPromptSubmit", PROMPT=text)
+        if twice:
+            self.again()
         self.said.append(("user", text))
         self.text = text
 
@@ -457,12 +493,12 @@ class Claude(Session):
             self.write("result", **self._stored(call))
             self.hook("PostToolUse", **call)
         else:
-            self._stop(call)
+            self._stop(call, "rest", "refused" if "refused" in self.fixture["transcript"] else "stopped")
 
-    def _stop(self, call: dict) -> None:
+    def _stop(self, call: dict, screen: str, lines: str) -> None:
         """Claude Code sends no event for it; its list of sessions says that the turn is over."""
-        self.steps.append(["screen", fill(self.fixture["screens"]["rest"], self.known(PROMPT=self.text, **call))])
-        self.write("stopped", **self._stored(call))
+        self.steps.append(["screen", fill(self.fixture["screens"][screen], self.known(PROMPT=self.text, **call))])
+        self.write(lines, **self._stored(call))
         self.status("idle")
         if "Interrupt" in self.fixture["hooks"]:
             self.hook("Interrupt")
@@ -470,7 +506,12 @@ class Claude(Session):
             self.said.append(("user", self.fixture["transcript"]["stopped"][-1]["message"]["content"][0]["text"]))
 
     def interrupt(self, command: str) -> None:
-        self._stop(self._begin(self.shell, self.input(command, f"Long work of {self.name}"), command))
+        """The user stops a command that runs."""
+        self._stop(self._begin(self.shell, self.input(command, f"Long work of {self.name}"), command), "stopped", "stopped")
+
+    def begin(self, command: str) -> None:
+        """A call of which nothing more is heard."""
+        self._begin(self.shell, self.input(command, f"Run a part of {self.name}"), command)
 
     def reply(self, text: str, twice: bool = False) -> None:
         self.write("reply", REPLY=text)
@@ -546,9 +587,9 @@ class OpenCode(Session):
         return "ses_" + uuid.uuid4().hex[:26]
 
     def command(self) -> str:
-        steps = shlex.quote(json.dumps(self.steps))
+        steps = shlex.quote(json.dumps(self.life_steps()))
         plan = self.world.root / f"{self.name}.sh"
-        plan.write_text(f"START=window TIMES=1 bun {DRIVER} {ROOT}/.opencode/coworker-analytics {self.folder} {steps} > {self.log} 2>&1\n"
+        plan.write_text(f"START=window TIMES=1 bun {DRIVER} {ROOT}/.opencode/coworker-analytics {self.folder} {steps} >> {self.log} 2>&1\n"
                         f"echo \"ended: $?\" >> {self.log}\n")
         return f"exec sh {plan}"
 
@@ -564,7 +605,11 @@ class OpenCode(Session):
 
     def add_meet(self, name):
         at = self.world.meets / name
-        self._do(f"touch {at}.{self.sid}; until [ -e {at}.go ]; do sleep 0.01; done")
+        self._wait(f"[ -e {at}.go ]", f"touch {at}.{self.sid}; ")
+
+    def _wait(self, condition: str, first: str = "") -> None:
+        """In bash, as a child of the driver, which ends with it when nobody comes."""
+        self._do(f"{first}until {condition}; do [ $SECONDS -lt {PATIENCE} ] || kill $PPID; sleep 0.01; done")
 
     def send(self, name: str, **more) -> None:
         self.last = fill(self.fixture[name], self.known(REQUEST=self.request, **more))
@@ -593,9 +638,11 @@ class OpenCode(Session):
     def start(self) -> None:
         self.send("created")
 
-    def prompt(self, text: str) -> None:
+    def prompt(self, text: str, twice: bool = False) -> None:
         self.write("prompt", PROMPT=text)
         self.send("prompt", PROMPT=text)
+        if twice:
+            self.again()
         self.send("busy")
         self.said.append(("user", text))
 
@@ -649,7 +696,7 @@ class OpenCode(Session):
         self.asked, self.answer, self.request = command, answer, "per_" + uuid.uuid4().hex[:24]
         call = self._begin(self.shell, self.input(command, f"Ask for {self.name}"), command)
         self.send("asked", **call)
-        self._do(f"until grep -q '^reply: .* {self.request} ' {self.log}; do sleep 0.01; done")
+        self._wait(f"grep -q '^reply: .* {self.request} ' {self.log}")
         self.send("replied", ANSWER=self.answers[answer])
         if answer == "yes":
             self.send("after", **call)
@@ -670,6 +717,10 @@ class OpenCode(Session):
         self._rest()
         self.write("stopped", **call)
 
+    def begin(self, command) -> None:
+        """What OpenCode stores of a call that runs was not recorded, so nothing is, and nothing of it is expected."""
+        del self.called[self._begin(self.shell, self.input(command, f"Run a part of {self.name}"), command)["CALL"]]
+
     def reply(self, text, twice=False) -> None:
         self.write("reply", REPLY=text)
         self.steps.append(["say", text])
@@ -683,7 +734,7 @@ class OpenCode(Session):
         self.ends = True
 
     def ended(self) -> bool:
-        said = self.lines("ended: ")
+        said = self.lines("ended: ")  # a crash takes the shell that writes this along
         assert said in ([], ["0"]), self.log.read_text()
         return bool(said)
 

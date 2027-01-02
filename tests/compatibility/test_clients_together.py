@@ -6,11 +6,18 @@ side. clients.py has the parts; what comes from the real clients and what is a s
 """
 import json
 import os
+import re
+import signal
 import sqlite3
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 
-from clients import CLIENTS, LAYOUTS, missing, wait_for, world
+from clients import CLIENTS, LAYOUTS, ROOT, missing, wait_for, world
+
+PROMPT_HOOK = ROOT / "src/ww/analytics/hooks/on-user-prompt.sh"
 
 
 @pytest.fixture
@@ -28,7 +35,7 @@ def scenario(one, number: int) -> None:
     w = one.name
     one.start()
     one.meet("started")
-    one.prompt(f"first of {w}")
+    one.prompt(f"first of {w}", twice=True)
     one.call(f"echo one-{w}", twice=True)
     one.pull_request(allowed=False)
     one.edit(one.folder, allowed=True)
@@ -93,6 +100,14 @@ def check_cards(here, state: str) -> None:
         assert record["agent"] == one.client and record["cwd"] == str(one.folder)
 
 
+def only_the_alarm(script: str, said: str) -> bool:
+    """Found for #335: the prompt's check leaves its alarm of two seconds on. When the check ends just then, bash tells
+    so and prints the two commands of that line; the hook itself goes well. Anything more is an error of its own."""
+    told = re.fullmatch(r"\S+/on-user-prompt\.sh: line \d+: *\d+ (?:Done|Broken pipe) +(printf .*)\n *\d+ Alarm clock +\| (.*)\n", said, re.S)
+    text = "".join(PROMPT_HOOK.read_text(encoding="utf-8").split())
+    return script == PROMPT_HOOK.name and bool(told) and all("".join(part.split()) in text for part in told.groups())
+
+
 def check_all(here, errors: str = "") -> None:
     """What is left when everything has ended: the database, the logs of the hooks, the cards and the gates.
 
@@ -115,8 +130,9 @@ def check_all(here, errors: str = "") -> None:
         assert here.record(one.sid)["state"] == "ended"
         folder = here.ww / "analytics/sessions" / one.sid
         edits = [json.loads(line) for line in (folder / "edits.jsonl").read_text().splitlines()] if (folder / "edits.jsonl").exists() else []
-        assert {(row["feature"], row["checkout"]) for row in edits} <= {(f"feature-of-{one.folder.name}", str(one.folder))}
-        if one.client == "codex":  # the feature it was started for; those of the others follow from their edits
+        # The feature of a session of Claude Code and OpenCode is read from here (ww.dashboard.live, ww.handoff).
+        assert [(row["feature"], row["checkout"]) for row in edits] == [(f"feature-of-{at.name}", str(at)) for at in one.edited]
+        if one.client == "codex":  # this one is stored with the feature it was started for too
             assert here.query("SELECT feature FROM sessions WHERE id = ?", one.sid) == [(f"feature-of-{one.folder.name}",)]
         if one.client == "opencode":
             continue  # its hooks keep no log: what it said and did comes from its own database
@@ -125,10 +141,8 @@ def check_all(here, errors: str = "") -> None:
         assert sorted(row["seq"] for rows in logged.values() for row in rows) == list(range(1, one.fired.total() + 1))
         assert {row["call_id"] for row in logged["tools"]} == set(one.called)
         hooks = [row for row in one.rows() if "hook" in row]
-        # Found for #335: the prompt's check leaves its alarm of two seconds on. When it ends just then, bash tells so,
-        # with the text of the script; the hook itself goes well. Nothing else may be said there.
-        assert not [(row["script"], row["ms"], row["code"], row["err"]) for row in hooks if row["code"] or row["err"]
-                    and not (row["script"] == "on-user-prompt.sh" and "Alarm clock" in row["err"])]
+        assert not [(row["script"], row["ms"], row["code"], row["err"]) for row in hooks
+                    if row["code"] or row["err"] and not only_the_alarm(row["script"], row["err"])]
         told = next(json.loads(row["out"]) for row in hooks if row["script"] == "session-start.sh")["hookSpecificOutput"]["additionalContext"]
         assert f"Session {one.sid}. Feature: feature-of-{one.folder.name} " in told
     index = [json.loads(line)["session_id"] for line in (here.ww / "analytics/index.jsonl").read_text().splitlines()] if any(
@@ -217,6 +231,109 @@ def test_a_slow_client_holds_up_nobody_and_loses_nothing(here, slow):
     here.go("ahead")
     here.done()
     check_all(here)
+
+
+def test_a_client_that_crashes_holds_up_nobody_and_goes_on_when_it_is_back(here):
+    """One session of each client is killed in the middle of a call; the other one works on. Then the first is started again."""
+    sessions = [here.add(client, folder) for client, folder in zip(CLIENTS * 2, here.checkouts("same checkout", 2 * len(CLIENTS)))]
+    crashing, others = sessions[:len(CLIENTS)], sessions[len(CLIENTS):]
+    for one in sessions:
+        one.start()
+        turn(one, "first")
+        one.prompt(f"second of {one.name}")
+        if one in crashing:
+            one.begin(f"echo second-{one.name}")
+        one.meet("working")
+        if one in crashing:
+            one.resume()
+            one.meet("back")
+        one.reply(f"Done with second of {one.name}.")
+        if one in crashing:
+            turn(one, "third")
+        else:
+            one.meet("ahead")
+        one.end()
+    here.serve()
+    here.start()
+    here.meet("working")
+    for one in crashing:
+        here.crash(one)
+    here.go("working")
+    here.meet("ahead")
+
+    def told():
+        cards = here.cards()
+        return [cards[one.sid]["state"] if one.sid in cards else "" for one in crashing] == ["ended"] * len(crashing)
+
+    wait_for(told, lambda: f"the end of the three on the Live page: {[(card['tmux'], card['state']) for card in here.cards().values()]}")
+    assert {here.cards()[one.sid]["state"] for one in others} == {"idle"}
+    here.import_all().wait(timeout=120)
+    for one in sessions:  # what they had said before the crash is there
+        said = one.said[:3 if one in crashing else 4]
+        assert here.query("SELECT type, content FROM messages WHERE session_id = ? ORDER BY seq", one.sid) == said
+    for one in crashing:
+        here.open(one)
+    here.meet("back")
+    here.go("back")
+    here.go("ahead")
+    here.done()
+    check_all(here)
+
+
+class CountedTwice(AssertionError):
+    """The defect that is known, so that no other failure hides behind it."""
+
+
+@pytest.mark.parametrize("client", [pytest.param(name, marks=[] if name == "opencode" else pytest.mark.xfail(
+    strict=True, raises=CountedTwice, reason="record_state of hooks/common.sh adds one for each event, until the reply (found for #335)")) for name in CLIENTS])
+def test_an_event_that_comes_twice_counts_once_while_the_session_works(here, client):
+    one = here.add(client, here.checkouts("same checkout", 1)[0])
+    one.start()
+    one.prompt(f"first of {one.name}", twice=True)
+    one.call(f"echo first-{one.name}", twice=True)
+    one.meet("working")
+    one.reply(f"Done with first of {one.name}.")
+    one.end()
+    here.serve()
+    here.start()
+    here.meet("working")
+    check_cards(here, "working")
+    card = here.cards()[one.sid]
+    here.go("working")
+    here.done()
+    check_all(here)  # in the database each of them is there once
+    if (card["prompts"], card["tool_count"]) == (2, 2):
+        raise CountedTwice(card)
+    assert (card["prompts"], card["tool_count"]) == (1, 1)
+
+
+@pytest.mark.parametrize("how", [signal.SIGTERM, signal.SIGKILL])
+def test_a_run_that_is_killed_leaves_nothing_behind(here, how):
+    """`here` only asks for the programs. The run is a process of its own, with its sessions at work."""
+    run = subprocess.Popen([sys.executable, "-c", """
+import time
+from clients import CLIENTS, world
+with world() as here:
+    for client, folder in zip(CLIENTS, here.checkouts("same checkout", 3)):
+        one = here.add(client, folder)
+        one.start()
+        one.meet("started")
+    here.serve()
+    here.start()
+    here.meet("started")
+    print(here.root, flush=True)
+    time.sleep(600)
+"""], env={**os.environ, "PYTHONPATH": str(Path(__file__).parent)}, stdout=subprocess.PIPE, text=True)
+
+    def left():
+        return subprocess.run(["pgrep", "-af", root], capture_output=True, text=True).stdout
+
+    root = run.stdout.readline().strip()
+    assert root and Path(root).is_dir() and all(name in left() for name in ("standin.py play", "opencode-drive.ts", "analytics dashboard", "tmux"))
+    run.send_signal(how)
+    run.wait(timeout=60)
+    run.stdout.close()
+    wait_for(lambda: not left() and not Path(root).exists(), lambda: f"the end of {left()}")
 
 
 def test_a_bad_event_is_nobodys_and_the_next_one_counts(here):

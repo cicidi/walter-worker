@@ -6,7 +6,7 @@
   "codex": "0.180.0",
   "opencode": "1.19.5"
  },
- "by_hand": "The calls Edit, apply_patch and edit follow tests/hooks/on-pre-tool.bats and src/ww/analytics/hooks/feature_gate.py; the clients were not made to send them.",
+ "by_hand": "The calls Edit, apply_patch and edit follow tests/hooks/on-pre-tool.bats and src/ww/analytics/hooks/feature_gate.py; the clients were not made to send them. `refused` is an approval that was declined, `stopped` a command that was running; Codex writes the same lines for both. The source `resume` of a session that starts again was not recorded.",
  "claude-code": {
   "size": [
    120,
@@ -296,6 +296,61 @@
      "gitBranch": "@BRANCH@"
     }
    ],
+   "refused": [
+    {
+     "parentUuid": "@PARENT@",
+     "isSidechain": false,
+     "promptId": "@TURN@",
+     "type": "user",
+     "message": {
+      "role": "user",
+      "content": [
+       {
+        "type": "tool_result",
+        "content": "The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written to the file). STOP what you are doing and wait for the user to tell you how to proceed.",
+        "is_error": true,
+        "tool_use_id": "@CALL@"
+       }
+      ]
+     },
+     "uuid": "@UUID@",
+     "timestamp": "@AT@",
+     "toolUseResult": "User rejected tool use",
+     "toolDenialKind": "user-rejected",
+     "toolDenialBeforeRun": true,
+     "sourceToolAssistantUUID": "@PARENT@",
+     "userType": "external",
+     "entrypoint": "cli",
+     "cwd": "@CWD@",
+     "sessionId": "@SID@",
+     "version": "2.1.349",
+     "gitBranch": "@BRANCH@"
+    },
+    {
+     "parentUuid": "@PARENT@",
+     "isSidechain": false,
+     "promptId": "@TURN@",
+     "type": "user",
+     "message": {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "[Request interrupted by user for tool use]"
+       }
+      ]
+     },
+     "rowSource": "harness",
+     "uuid": "@UUID@",
+     "timestamp": "@AT@",
+     "userType": "external",
+     "entrypoint": "cli",
+     "cwd": "@CWD@",
+     "sessionId": "@SID@",
+     "version": "2.1.349",
+     "gitBranch": "@BRANCH@"
+    }
+   ],
    "stopped": [
     {
      "parentUuid": "@PARENT@",
@@ -316,6 +371,8 @@
      "uuid": "@UUID@",
      "timestamp": "@AT@",
      "toolUseResult": "User rejected tool use",
+     "toolDenialKind": "user-rejected",
+     "toolCallEnded": "stopped_during_run",
      "sourceToolAssistantUUID": "@PARENT@",
      "userType": "external",
      "entrypoint": "cli",
@@ -352,6 +409,7 @@
    ]
   },
   "screens": {
+   "stopped": "\n\u001b[38;5;174m ▐\u001b[48;5;16m▛███▛█\u001b[39m\u001b[49m   \u001b[1mClaude Code\u001b[0m \u001b[38;5;248mv2.1.349\u001b[39m\n\u001b[38;5;174m▝▜\u001b[48;5;16m█████\u001b[49m█▀\u001b[39m  \u001b[38;5;248mOpus 5.5 · API Usage Billing\u001b[39m\n\u001b[38;5;174m ▝▝   ▝▝ \u001b[39m  \u001b[38;5;248m@CWD@\u001b[39m\n\n\n\u001b[38;5;248m\u001b[48;5;236m❯ \u001b[38;5;231m@PROMPT@\u001b[39m\n\n\u001b[49m  \u001b[38;5;248mNo result recorded for \u001b[1m1\u001b[0m\u001b[38;5;248m call \u001b[39m\n\u001b[38;5;248m  ⎿  $ @COMMAND@\u001b[39m\n\u001b[38;5;248m  ⎿  Interrupted · What should Claude do instead?\u001b[39m\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u001b[38;5;244m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n\u001b[39m❯ \u001b[7m \u001b[0m\n\u001b[38;5;244m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n\u001b[39m  \u001b[38;5;220m⏵⏵ auto mode on\u001b[38;5;248m (shift+tab to cycle)\u001b[39m",
    "ask": "\n\u001b[38;5;174m ▐\u001b[48;5;16m▛███▛█\u001b[39m\u001b[49m   \u001b[1mClaude Code\u001b[0m \u001b[38;5;248mv2.1.349\u001b[39m\n\u001b[38;5;174m▝▜\u001b[48;5;16m█████\u001b[49m█▀\u001b[39m  \u001b[38;5;248mOpus 5.5 · API Usage Billing\u001b[39m\n\u001b[38;5;174m ▝▝   ▝▝ \u001b[39m  \u001b[38;5;248m@CWD@\u001b[39m\n\n\n\u001b[38;5;248m\u001b[48;5;236m❯ \u001b[38;5;231m@PROMPT@\u001b[39m\n\n\u001b[38;5;248m\u001b[49m \u001b[39m @PURPOSE@\n\u001b[38;5;248m  ⎿  $ @COMMAND@\u001b[39m\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u001b[38;5;153m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n\u001b[39m \u001b[1m\u001b[38;5;153mBash command\u001b[0m\n \u001b[38;5;248m@PURPOSE@\u001b[39m\n\n\u001b[38;5;239m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌\n\u001b[39m @COMMAND@\n\u001b[38;5;239m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌\n\n\u001b[39m Do you want to proceed?\n \u001b[38;5;153m❯\u001b[39m \u001b[38;5;248m1. \u001b[38;5;153mYes\u001b[39m\n   \u001b[38;5;248m2. \u001b[39mYes, and always allow access to \u001b[1m@CWD@\u001b[0m from this project\n   \u001b[38;5;248m3. \u001b[39mYes, and switch to auto mode\u001b[38;5;248m · auto mode handles these prompts for you\u001b[39m\n   \u001b[38;5;248m4. \u001b[39mNo\n\n \u001b[38;5;248mtab to amend · esc to cancel\u001b[39m",
    "rest": "\n\u001b[38;5;174m ▐\u001b[48;5;16m▛███▛█\u001b[39m\u001b[49m   \u001b[1mClaude Code\u001b[0m \u001b[38;5;248mv2.1.349\u001b[39m\n\u001b[38;5;174m▝▜\u001b[48;5;16m█████\u001b[49m█▀\u001b[39m  \u001b[38;5;248mOpus 5.5 · API Usage Billing\u001b[39m\n\u001b[38;5;174m ▝▝   ▝▝ \u001b[39m  \u001b[38;5;248m@CWD@\u001b[39m\n\n\n\u001b[38;5;248m\u001b[48;5;236m❯ \u001b[38;5;231m@PROMPT@\u001b[39m\n\n\u001b[49m  \u001b[38;5;248mDid not run \u001b[1m1\u001b[0m\u001b[38;5;248m call \u001b[39m\n\u001b[38;5;248m  ⎿  $ @COMMAND@\u001b[39m\n\u001b[38;5;248m  ⎿  Interrupted · What should Claude do instead?\u001b[39m\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u001b[38;5;244m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n\u001b[39m❯ \u001b[7m \u001b[0m\n\u001b[38;5;244m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n\u001b[39m  \u001b[38;5;248m⏸ manual mode on · ? for shortcuts\u001b[39m"
   }
@@ -796,6 +854,7 @@
    ]
   },
   "screens": {
+   "stopped": "\n  \u001b[38;2;99;168;248m>_ \u001b[1m\u001b[39mOpenAI Codex\u001b[0;2m (v0.180.0)\u001b[0m\n     \u001b[2m@CWD@\u001b[0m\n\n\u001b[38;2;238;238;238m\u001b[48;2;68;68;68m\n\u001b[1;2m› \u001b[0m\u001b[38;2;238;238;238m\u001b[48;2;68;68;68m@PROMPT@\n\n\u001b[2m\u001b[39m\u001b[49m    ▸ Running @COMMAND@\n\u001b[0m\n■ Conversation interrupted - use /feedback if something went wrong\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u001b[2m  1 background terminal running · /ps to view · /stop to close\u001b[0m\n\n\u001b[38;2;128;128;128m──────────────────────────────────────────────────────────────────────────────────────────────────────────────\n\u001b[1m\u001b[39m›\u001b[0m \u001b[2mAsk Codex to do anything\u001b[0m\n\u001b[38;2;128;128;128m──────────────────────────────────────────────────────────────────────────────────────────────────────────────\n\u001b[39m  \u001b[38;2;246;226;183mfixture-model default\u001b[39m · \u001b[38;2;171;223;167m@CWD@\u001b[39m · \u001b[38;2;245;194;231m@PROMPT@\u001b[39m\n  \u001b[1m←\u001b[0m for agents · \u001b[1m?\u001b[0m for shortcuts                                                     ⚠ \u001b[38;2;196;167;103m1 warning\u001b[39m · \u001b[1mf2\u001b[0m to view",
    "ask": "\n  \u001b[38;2;99;168;248m>_ \u001b[1m\u001b[39mOpenAI Codex\u001b[0;2m (v0.180.0)\u001b[0m\n     \u001b[2m@CWD@\u001b[0m\n\n\u001b[38;2;238;238;238m\u001b[48;2;68;68;68m\n\u001b[1;2m› \u001b[0m\u001b[38;2;238;238;238m\u001b[48;2;68;68;68m@PROMPT@\n\n\u001b[39m\u001b[49m\n\u001b[2m    ▸ Running @COMMAND@\n\u001b[0m\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  \u001b[1mWould you like to run the following command?\u001b[0m\n\n  Environment: \u001b[1mlocal\u001b[0m\n\n  Reason: \u001b[3m@PURPOSE@\u001b[0m\n\n  $ \u001b[38;2;137;180;250m@COMMAND@\u001b[39m\n\n\n\u001b[1;7m› 1. Yes, proceed (y)\n\u001b[0m  2. Yes, and don't ask again for commands that start with `@COMMAND@` (\u001b[1mp\u001b[0m)\n  3. No, and tell Codex what to do differently (\u001b[1mesc\u001b[0m)\n\n  \u001b[2mPress \u001b[0;1menter\u001b[0;2m to confirm or \u001b[0;1mesc\u001b[0;2m to cancel",
    "rest": "\n  \u001b[38;2;99;168;248m>_ \u001b[1m\u001b[39mOpenAI Codex\u001b[0;2m (v0.180.0)\u001b[0m\n     \u001b[2m@CWD@\u001b[0m\n\n\u001b[38;2;238;238;238m\u001b[48;2;68;68;68m\n\u001b[1;2m› \u001b[0m\u001b[38;2;238;238;238m\u001b[48;2;68;68;68m@PROMPT@\n\n\u001b[39m\u001b[49m\n\u001b[38;5;1m✗ \u001b[39mYou \u001b[1mcanceled\u001b[0m the request to run \u001b[2m@COMMAND@\u001b[0m\n\u001b[2m    ▸ Ran @COMMAND@ (exit 1)\n\u001b[0m\n■ Conversation interrupted - use /feedback if something went wrong\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u001b[38;2;128;128;128m──────────────────────────────────────────────────────────────────────────────────────────────────────────────\n\u001b[1m\u001b[39m›\u001b[0m \u001b[2mAsk Codex to do anything\u001b[0m\n\u001b[38;2;128;128;128m──────────────────────────────────────────────────────────────────────────────────────────────────────────────\n\u001b[39m  \u001b[38;2;246;226;183mfixture-model default\u001b[39m · \u001b[38;2;171;223;167m@CWD@\u001b[39m · \u001b[38;2;116;199;236m@PROMPT@\u001b[39m\n  \u001b[1m←\u001b[0m for agents · \u001b[1m?\u001b[0m for shortcuts                                                    ⚠ \u001b[38;2;196;167;103m2 warnings\u001b[39m · \u001b[1mf2\u001b[0m to view"
   }
