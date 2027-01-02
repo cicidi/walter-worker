@@ -166,6 +166,10 @@ failure and native duration. The poll's timing measures the poll itself and
 does not supply the shell duration. Ambiguous or reused handles remain
 unattributed (#464).
 
+A completion for a recorded running handle stays with that handle while
+terminal evidence is pending. An overlapping wrapper running the same
+command cannot take that completion on the strength of timing alone.
+
 A sub-agent has a file of its own, whose first line names the session it works for. Its calls and tokens count there, as PRD-O asks. A file of a review or another task that Codex starts for itself names no session and is left out.
 
 The Stop hook and `once` import a Codex session as they do a transcript: again when a file changed, and only new lines are added. A session has no price, because Codex writes none. The files are read without a switch, as those of Claude Code are.

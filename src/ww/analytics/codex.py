@@ -253,7 +253,8 @@ def _poll_handle(arguments):
     return None
 
 
-def _polled_commands(calls, outputs, unmatched, results, wrapper_outputs):
+def _polled_commands(calls, outputs, unmatched, results, wrapper_outputs) -> set[int]:
+    """Attribute confirmed polls and reserve completions for recorded running handles."""
     launches, polls, children = defaultdict(list), defaultdict(list), defaultdict(list)
     for call, (payload, turn, start) in calls.items():
         if not turn or payload.get("type") != "custom_tool_call" or payload.get("name") != "exec":
@@ -276,8 +277,11 @@ def _polled_commands(calls, outputs, unmatched, results, wrapper_outputs):
             if isinstance(handle, str):
                 children[turn, handle].append((line, item))
 
+    reserved = set()
     for key, driving_calls in launches.items():
         continuations, completed_here = polls.get(key), children.get(key, ())
+        first_launch = min(call[1] for call in driving_calls)
+        reserved.update(line for line, _ in completed_here if line > first_launch)
         if len(driving_calls) != 1 or not continuations or len(completed_here) != 1:
             continue
         (launch, launched_at, previous, command, initial_output), = driving_calls
@@ -305,9 +309,10 @@ def _polled_commands(calls, outputs, unmatched, results, wrapper_outputs):
                     and isinstance(argv, list) and len(argv) == 3 and argv[1] in ("-c", "-lc") and argv[2] == command
                     and (duration := _duration(child)) is not None):
                 results[launch].update(error=int(bool(exit_code)), ms=duration)
+    return reserved
 
 
-def _command_results(calls, outputs, completed, results):
+def _command_results(calls, outputs, completed, results, wrapper_outputs):
     """Resolve native completion IDs within one rollout; skip ambiguous child executions."""
     aliases: dict[str, set[str]] = defaultdict(set)
     for key, (payload, _, _) in calls.items():
@@ -325,6 +330,7 @@ def _command_results(calls, outputs, completed, results):
         elif not matched and item.get("source") == "unified_exec_startup":
             inferred[turn].append((line, item))
 
+    reserved = _polled_commands(calls, outputs, inferred, results, wrapper_outputs)
     wrappers: dict[str, list] = defaultdict(list)
     for key, (payload, turn, start) in calls.items():
         if turn and payload.get("type") == "custom_tool_call" and payload.get("name") == "exec":
@@ -336,6 +342,8 @@ def _command_results(calls, outputs, completed, results):
         if len(children) != 1:
             continue
         (when, child), = children
+        if when in reserved or "ms" in results.get(call, {}):
+            continue
         overlapping = sum(began < when < outputs.get(other, float("inf")) for other, _, began in wrappers[turn])
         command = child.get("command")
         if (overlapping != 1 or child.get("status") not in {"completed", "failed"}
@@ -345,7 +353,6 @@ def _command_results(calls, outputs, completed, results):
             continue
         if (duration := _duration(child)) is not None:
             results.setdefault(call, {}).update(error=int(bool(child.get("exit_code"))), ms=duration)
-    return inferred
 
 
 def import_session(sid: str, found: list[Path], conn) -> bool:
@@ -418,8 +425,7 @@ def import_session(sid: str, found: list[Path], conn) -> bool:
                 known = results.setdefault(key, {})
                 known.setdefault("error", int(bool(_FAILED.search(text))))
                 known["text"] = text[:RESULT_LIMIT]
-        unmatched = _command_results(native_calls, outputs, completed, results)
-        _polled_commands(native_calls, outputs, unmatched, results, wrapper_outputs)
+        _command_results(native_calls, outputs, completed, results, wrapper_outputs)
         result_groups.append(results)
     counts = Counter(call[1] for call in calls)
     results = {key: value for group in result_groups for key, value in group.items() if counts[key] == 1}
