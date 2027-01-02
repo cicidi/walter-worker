@@ -113,6 +113,14 @@ A question that a session waits on does not come to the lead as a message. The b
 
 **A text with it (ARD-BJ).** With `--say "<text>"`, `--run` gives the session its first message as it opens. No message from another session reaches Codex or OpenCode, so this is the only way to tell them what to do. Without `--say` such a session waits at its prompt, and the command says so. What the session does and asks is seen in its window; a question there is the owner's to answer. The commands were read from the help of Codex 0.180.0 and OpenCode 1.19.5, and were run in a real tmux with stand-ins for the three programs. A real model was not tried.
 
+The text is one argument of the program. It passes no shell, and a dash at its start makes no option of it.
+
+**No second one beside it (ARD-BJ).** A session without an event for 48 hours is not in the Live records, so its process is asked for too.
+
+- Claude Code lists its running sessions. When it cannot be asked, nobody can tell.
+- A process of Codex or OpenCode can serve several sessions. Only one that has gone shows that the session ended.
+- When nobody can tell, `--run` refuses. The command without `--run` still prints what the owner can run.
+
 ### DSGN-G — The roster
 
 Three columns are added to the `sessions` table: `team` (the team's name), `agent_name` (the session's name in the team) and `lead_session` (the id of the lead's session). They are empty for a session that is not in a team. The importer that already reads each session's transcript fills them: a teammate's transcript carries its name and its team's name on its lines, and a team's name is the word `session-` followed by the first eight characters of the lead's session id (<https://code.claude.com/docs/en/agent-teams.md>; seen on this machine in the test runs). The folder a session started in is already recorded. Its checkout and its feature are not stored: the brief works them out from that folder when it is made, so they are those of today, not of the day the session ran. This covers PRD-L.
@@ -352,6 +360,8 @@ A lead watches only while its session is open. Two leads that watch one reposito
 - a session of Cursor, until cicidi/walter-worker#341.
 
 **The last worker (PRD-BY).** The last comment with an `Issue worker` line names it. Only comments of accounts whose claims count are read, and a claim that was taken back names nobody. `worker` then looks for that session on this machine. It names a session only when that ran in a checkout of this repository, tells whether it runs now, and prints the command that opens it again when it has ended. A subagent, an unknown session and one of another machine cannot be opened, and it says so.
+
+When nobody can tell whether the session still runs (DSGN-F), `worker` says that and offers neither to open it nor to start a new one. The lead then asks the owner.
 
 **Starting the other agent.** `run` gives `codex exec` or `claude -p` the text of the issue and the owner's own comments on it, never those of anybody else, and refuses an issue that another account wrote. The agent works in the checkout, commits, and pushes nothing. After `--minutes` it is stopped, with every program it started. The report goes into the issue in a code block, without keys and without the path of the home folder, together with the commits that were made. The task stays claimed. The claim is signed by the session that gave the order. A comment names the started session and its model as soon as both are known, at the latest after a minute, and the worker it replaces with the reason given in `--why`. The session of Codex is found by a random mark at the end of its prompt, and Claude Code is given its id. The prompt asks for the report in English.
 

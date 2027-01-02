@@ -98,6 +98,7 @@ The details:
 8. Both rules, the line and English, stand in the repository's `AGENTS.md` too, because a reviewer that uses no skill of walter-worker learns them only there.
 9. Sessions of Cursor are left out for now (the owner, 2027-01-02); they are `unknown` until cicidi/walter-worker#341.
 10. A handoff keeps its own form. Its first line names the branch and the checkout, its last one the session, and its language is the owner's.
+11. When nobody can tell whether a session still runs, no second one starts. Two sessions would change the same files, and a question to the owner costs less.
 
 <a id="ard-bd"></a>
 
