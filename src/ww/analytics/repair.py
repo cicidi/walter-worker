@@ -102,7 +102,10 @@ def _opencode_hook_duplicates(conn) -> list[str]:
                 continue
             if candidate_project != n["project"] or candidate_cwd != n["cwd"]:
                 continue
-            if calls & n["calls"] or messages & n["messages"]:
+            shared_calls = calls & n["calls"]
+            if calls and n["calls"] and not shared_calls:
+                continue
+            if shared_calls or (messages & n["messages"] and (not calls or not n["calls"])):
                 dups.append(sid)
                 break
     for (sid,) in conn.execute("""SELECT s.id FROM sessions s WHERE s.ide = '' AND EXISTS (SELECT 1 FROM tool_calls WHERE session_id = s.id)

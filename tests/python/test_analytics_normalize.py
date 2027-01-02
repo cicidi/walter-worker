@@ -273,3 +273,63 @@ def test_repair_moves_local_hook_times_to_utc(monkeypatch, tmp_path):
         "c1": "2026-07-01T17:00:01.000Z", "c2": "2026-07-01T17:00:02.000Z"}
     assert c.execute("SELECT ts FROM file_ops").fetchall() == [("2026-07-01T17:00:01.000Z",)]
     assert c.execute("SELECT first_invoked FROM skills").fetchall() == [("2026-07-01T17:00:01.000Z",)]
+
+
+def test_opencode_hook_duplicates_keep_conflicting_calls_with_same_message(monkeypatch, tmp_path):
+    from ww.analytics import auto_import, repair as rep
+    from ww.analytics.db import init_db
+
+    base_ms = 1783027804208
+    _opencode_native_db(tmp_path / "opencode.db", base_ms)
+    oc = sqlite3.connect(tmp_path / "opencode.db")
+    oc.execute("UPDATE part SET data = ? WHERE id = 'p2'", ('{"type":"text","text":"继续"}',))
+    oc.commit()
+    oc.close()
+    monkeypatch.setattr(auto_import, "OPCODE_DB", tmp_path / "opencode.db")
+    conn = init_db(tmp_path / "analytics.db")
+    created = utc_iso(base_ms + 30000)
+    conn.execute("INSERT INTO sessions (id, ide, project, cwd, created_at) VALUES "
+                 "('hook-other', 'opencode', 'repo', '/work/proj/repo', ?)", (created,))
+    conn.execute("INSERT INTO tool_calls (session_id, call_id, tool, args, ts) VALUES "
+                 "('hook-other', 'call-other', 'Bash', '{}', ?)", (created,))
+    conn.execute("INSERT INTO messages (session_id, seq, type, content, ts) VALUES "
+                 "('hook-other', 0, 'user', '继续', ?)", (created,))
+    conn.commit()
+
+    assert rep._opencode_hook_duplicates(conn) == []
+    conn.close()
+
+
+def test_repair_keeps_conflicting_concurrent_session_rows(monkeypatch, tmp_path):
+    from ww.analytics import auto_import, repair as rep
+    from ww.analytics.db import init_db
+
+    base_ms = 1783027804208
+    _opencode_native_db(tmp_path / "opencode.db", base_ms)
+    oc = sqlite3.connect(tmp_path / "opencode.db")
+    oc.execute("UPDATE part SET data = ? WHERE id = 'p2'", ('{"type":"text","text":"继续"}',))
+    oc.commit()
+    oc.close()
+    monkeypatch.setattr(auto_import, "OPCODE_DB", tmp_path / "opencode.db")
+    monkeypatch.setattr("ww.config.opencode_enabled", lambda: True)
+    monkeypatch.setattr(auto_import, "CLAUDE_PROJECTS", tmp_path / "none")
+    monkeypatch.setattr(auto_import, "SESSIONS", tmp_path / "none")
+    db = tmp_path / "analytics.db"
+    conn = init_db(db)
+    created = utc_iso(base_ms + 30000)
+    conn.execute("INSERT INTO sessions (id, ide, project, cwd, created_at) VALUES "
+                 "('hook-other', 'opencode', 'repo', '/work/proj/repo', ?)", (created,))
+    conn.execute("INSERT INTO tool_calls (session_id, call_id, tool, args, ts) VALUES "
+                 "('hook-other', 'call-other', 'Bash', '{}', ?)", (created,))
+    conn.execute("INSERT INTO messages (session_id, seq, type, content, ts) VALUES "
+                 "('hook-other', 0, 'user', '继续', ?)", (created,))
+    conn.commit()
+    conn.close()
+
+    rep.repair(db, verbose=False)
+
+    c = sqlite3.connect(db)
+    assert c.execute("SELECT 1 FROM sessions WHERE id = 'hook-other'").fetchone() == (1,)
+    assert c.execute("SELECT content FROM messages WHERE session_id = 'hook-other'").fetchall() == [("继续",)]
+    assert c.execute("SELECT call_id FROM tool_calls WHERE session_id = 'hook-other'").fetchall() == [("call-other",)]
+    c.close()
