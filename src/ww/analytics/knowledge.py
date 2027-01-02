@@ -85,12 +85,14 @@ def _is_duplicate(new_card: dict, existing_for_session: list[dict]) -> bool:
         if e.get("title") == new_card.get("title"):
             return True
 
-    # Very similar titles (within edit distance 3)
+    title = str(new_card.get("title") or "")
     for e in candidates:
-        if (
-            e.get("type") == new_card.get("type")
-            and _levenshtein(str(e.get("title") or ""), str(new_card.get("title") or "")) <= 3
-        ):
+        if e.get("type") != new_card.get("type"):
+            continue
+        other_title = str(e.get("title") or "")
+        # Three edits can replace a short title in full.
+        limit = min(3, min(len(title), len(other_title)) // 4)
+        if limit and _levenshtein(title, other_title) <= limit:
             return True
 
     # LLM semantic check

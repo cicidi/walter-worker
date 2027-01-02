@@ -417,9 +417,13 @@ def test_write_knowledge_skips_duplicate(knowledge_db, monkeypatch):
     (("DNS", "TTL"), ("CPU", "RAM")),
     (("网络", "缓存"), ("磁盘", "读写")),
     (("DNS", "TTL"), ("DNS", "TCP")),
-], ids=["acronyms", "chinese", "same-title"])
-def test_codex_knowledge_keeps_distinct_short_cards(knowledge_db, kind, first, second):
-    from ww.analytics.knowledge import write_knowledge
+    (("DNS", "Check TTL"), ("CPU", "Check RAM")),
+    (("缓存", "用 Redis 存"), ("队列", "用 Redis 排")),
+], ids=["acronyms", "chinese", "same-title", "shared-word", "shared-word-chinese"])
+def test_codex_knowledge_keeps_distinct_short_cards(knowledge_db, monkeypatch, kind, first, second):
+    from ww.analytics import knowledge
+
+    monkeypatch.setattr(knowledge, "_ask_llm_is_duplicate", lambda *_: False)
 
     knowledge_db.execute(
         "INSERT INTO sessions (id, ide, created_at) VALUES ('codex-short', 'codex', '2027-01-02')"
@@ -430,8 +434,8 @@ def test_codex_knowledge_keeps_distinct_short_cards(knowledge_db, kind, first, s
         for title, summary in (first, second)
     ]
 
-    assert write_knowledge(cards) == 2
-    assert write_knowledge(cards) == 0
+    assert knowledge.write_knowledge(cards) == 2
+    assert knowledge.write_knowledge(cards) == 0
     rows = knowledge_db.execute(
         "SELECT title, summary FROM knowledge WHERE session_id = 'codex-short' ORDER BY id"
     )

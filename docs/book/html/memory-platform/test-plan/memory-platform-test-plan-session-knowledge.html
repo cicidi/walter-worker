@@ -80,7 +80,7 @@
 <tr>
 <td><strong id="TST-AF"><a id="tst-af"></a><a class="id-ref" href="#TST-AF">TST-AF</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-P">PRD-P</a></td>
-<td>A card is stored with its fields. One without a title or type is left out. Cards that share a word key follow the title and model checks in <a class="id-ref" href="../design/memory-platform-design-session-knowledge.html#DSGN-N">DSGN-N</a>. Distinct short cards from the same Codex session are stored, including acronyms and Chinese text. Exact repeats are skipped.</td>
+<td>A card is stored with its fields. One without a title or type is left out. Cards that share a word key follow the title and model checks in <a class="id-ref" href="../design/memory-platform-design-session-knowledge.html#DSGN-N">DSGN-N</a>. Distinct short cards from the same Codex session are stored, including acronyms and Chinese text with shared summary words. Exact repeats are skipped.</td>
 <td><code>test_write_knowledge_basic</code>, <code>test_write_knowledge_empty_list</code>, <code>test_write_knowledge_skips_duplicate</code>, <code>test_summarize_session_writes_knowledge_cards</code>, <code>test_is_duplicate_exact_title_match</code>, <code>test_is_duplicate_close_title_same_type</code>, <code>test_is_duplicate_llm_fallback_yes</code>, <code>test_is_duplicate_llm_fallback_no</code>, <code>test_ask_llm_exception_returns_false</code>, <code>test_codex_knowledge_keeps_distinct_short_cards</code>; the card without a title or type by hand</td>
 <td>short-card regression passed 2027-01-02. Earlier cases passed 2026-12-25.</td>
 </tr>
@@ -191,6 +191,11 @@
 <td>0.3.1</td>
 <td>2026-12-27</td>
 <td>Wording made plainer with humanizer; no change of meaning</td>
+</tr>
+<tr>
+<td>0.3.2</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#TST-AF">TST-AF</a> covers distinct and repeated short cards, including summaries that share a word (<a href="https://github.com/cicidi/walter-worker/issues/494">#494</a>).</td>
 </tr>
 </tbody></table></div>
       </div>
