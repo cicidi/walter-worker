@@ -100,7 +100,7 @@ WW_TEST_CLIENTS=required python -m pytest -q tests/compatibility/test_clients_to
 python tests/compatibility/measure.py --json results.json                                  # 约 4 分钟，只打印数字，不判通过
 ```
 
-套件在 CI 的 `compatibility` 作业里运行，那里装了 tmux 和 bun，缺一个就失败。`test` 作业没有 bun，在那里跳过。`TMPDIR` 最长 49 字节，更长时 OpenCode 的 socket 路径超过系统上限，套件会立即报错。
+套件在 CI 的 `compatibility` 作业里运行，那里装了 tmux 和 bun，缺一个就失败。`test` 作业没有 bun，在那里跳过。Linux 上 `TMPDIR` 最长 49 字节，更长时 OpenCode 的 socket 路径超过系统上限，套件会立即报错。macOS 默认的 `TMPDIR` 已经太长，套件在那里固定用 `/tmp`，尚未在 macOS 上跑过。
 
 ### 各端结果
 

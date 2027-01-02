@@ -274,7 +274,8 @@ exit $code
 
 @contextmanager
 def world():
-    root = Path(tempfile.mkdtemp(prefix="ww-c-")).resolve()
+    # The usual TMPDIR of macOS, /var/folders/…, is longer than what is possible there.
+    root = Path(tempfile.mkdtemp(prefix="ww-c-", dir="/tmp" if sys.platform == "darwin" else None)).resolve()
     # The longest of its sockets is the door of OpenCode (.opencode/coworker-analytics/door.ts): <process>-<12 signs>.sock.
     most = (103 if sys.platform == "darwin" else 107) - len("/home/.ww/opencode/1234567-123456789012.sock")
     if len(os.fsencode(root)) > most:

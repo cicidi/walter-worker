@@ -4,6 +4,7 @@ Every session says and does things that carry its own name, so that a record, a 
 ends up with another one is seen. The sessions meet at some points of the scenario and run freely in between, side by
 side. clients.py has the parts; what comes from the real clients and what is a stand-in stands there too.
 """
+import io
 import json
 import os
 import re
@@ -15,6 +16,7 @@ from pathlib import Path
 
 import pytest
 
+import standin
 from clients import CLIENTS, LAYOUTS, ROOT, missing, wait_for, world
 
 PROMPT_HOOK = ROOT / "src/ww/analytics/hooks/on-user-prompt.sh"
@@ -334,6 +336,32 @@ with world() as here:
     run.wait(timeout=60)
     run.stdout.close()
     wait_for(lambda: not left() and not Path(root).exists(), lambda: f"the end of {left()}")
+
+
+@pytest.mark.parametrize("line", ["", "/", "ww-c-12345678", "{tmp}/other", "{tmp}/ww-c-", "{tmp}/ww-c-12345678/..", "{tmp}/ww-c-notthere", "{tmp}/a+b/ww-c-12345678"])
+def test_the_keeper_stops_and_deletes_only_what_a_run_has_made(tmp_path, monkeypatch, line):
+    """Only the last of these is the folder of a run. Here nothing can be stopped or deleted, also when the check is broken."""
+    for folder in ("other", "ww-c-", "ww-c-12345678", "a+b/ww-c-12345678", "bin"):
+        (tmp_path / folder).mkdir(parents=True)
+    called = tmp_path / "called"
+    for name in ("pkill", "tmux"):
+        (tmp_path / "bin" / name).write_text(f"#!/bin/sh\nprintf '%s\\n' \"{name} $*\" >> '{called}'\nexit 1\n")
+        (tmp_path / "bin" / name).chmod(0o755)
+    monkeypatch.setenv("PATH", str(tmp_path / "bin"))  # these two and no other program
+    deleted = []
+    monkeypatch.setattr(standin.shutil, "rmtree", lambda path, **_: deleted.append(path))
+    monkeypatch.chdir(tmp_path)
+    root = line.format(tmp=tmp_path)
+    monkeypatch.setattr(sys, "stdin", io.StringIO(f"{root}\n"))
+    if "a+b" in line:
+        standin.watch()
+        stopped = called.read_text().splitlines()
+        assert stopped[0].startswith(f"tmux -S {root}/tmux-") and len(stopped) == 2 and deleted == [root]
+        assert re.fullmatch(stopped[1].removeprefix("pkill -KILL -f "), root)  # pkill reads a pattern, in which + is no plus
+    else:
+        with pytest.raises(SystemExit, match="not the folder of a run"):
+            standin.watch()
+        assert not called.exists() and not deleted
 
 
 def test_a_bad_event_is_nobodys_and_the_next_one_counts(here):

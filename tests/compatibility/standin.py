@@ -168,11 +168,15 @@ def watch() -> None:
     """The run holds the other end of the input open and writes nothing after the first two lines, so it has ended when
     the input does: as it should, or killed. Everything it started names its folder, and nothing else does; this program
     is told the folder and does not name it."""
-    root, *keep = sys.stdin.read().splitlines()
+    root = sys.stdin.readline().rstrip("\n")
+    # An empty text or a short path is in the command line of every process there is, and what it names is deleted.
+    if not re.fullmatch(r"/(.*/)?ww-c-\w{8}", root) or not Path(root).is_dir():
+        raise SystemExit(f"not the folder of a run: {root!r}")
+    keep = sys.stdin.read()
     # By its socket: without the folder tmux would take /tmp, where the server of the user is.
     subprocess.run(["tmux", "-S", f"{root}/tmux-{os.getuid()}/default", "kill-server"], capture_output=True, check=False)
     for _ in range(50):
-        if subprocess.run(["pkill", "-KILL", "-f", root], check=False).returncode == 1:
+        if subprocess.run(["pkill", "-KILL", "-f", re.escape(root)], check=False).returncode == 1:  # it reads a pattern
             break
         time.sleep(0.05)
     if not keep:
