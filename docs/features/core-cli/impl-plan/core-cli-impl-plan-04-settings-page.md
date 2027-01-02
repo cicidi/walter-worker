@@ -154,12 +154,13 @@ Status: in progress: built and tested on feat/302-secrets-as-text; a review come
 `llm.auth` is read as `{"text": "<key>"}` and as `{"path": "<file>"}` (ARD-AC). Nothing writes either yet: `ww config set` refuses both, and the user writes them by hand.
 Text counts only from the user's file while it is mode 600 and in no git checkout. A path's file holds the key alone, with the same two limits; a relative path counts from the settings file's folder.
 A key that is set and leads to no value is not replaced by the service's variable ([DSGN-Z](../design/core-cli-design-secrets.md#dsgn-z)). A copy before a change holds `[secret removed]`.
-`ww restore` of such a copy keeps the key that is there now. Split from IMPL-AA on 2027-01-01: it needs neither the move nor #286. The path and the hash of the password stay in IMPL-AA.
+`ww restore` of such a copy keeps the key that is there now. The hooks' record of tool calls leaves the key out, mode 600.
+Split from IMPL-AA on 2027-01-01: it needs neither the move nor #286. The path and the hash of the password stay in IMPL-AA.
 
 **Depends on:** IMPL-U
 **Blocks:** IMPL-AF
 
-Verify: the cases TST-CD to TST-CH of the [test plan](../test-plan/core-cli-test-plan-settings-page.md).
+Verify: the cases TST-CD to TST-CL of the [test plan](../test-plan/core-cli-test-plan-settings-page.md).
 
 ## IMPL-AC The folder of the secrets is forbidden
 
@@ -228,3 +229,4 @@ Verify: a new installation has no `flags.json`; an update from the version befor
 | 0.4.0 | 2026-12-28 | IMPL-X is done |
 | 0.4.1 | 2027-01-01 | IMPL-V, IMPL-W and IMPL-X name the commit that did them |
 | 0.5.0 | 2027-01-01 | IMPL-AH split from IMPL-AA: the text and path forms of llm.auth |
+| 0.5.1 | 2027-01-01 | IMPL-AH: the record of tool calls; TST-CI to TST-CL |

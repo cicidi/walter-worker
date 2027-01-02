@@ -42,6 +42,9 @@ The lead added on the same day: the file that holds a key as text is readable on
 
 **Rejected.** Text refused for another release.
 
+**Not covered.** The lead decided that walter-worker's record of tool calls leaves the key out and is mode 600.
+Still open: a session can read the file, its model sees what a tool read, and the tools' own session files keep it.
+
 **Depends on:** ARD-Q
 
 ### ARD-AB
@@ -127,3 +130,4 @@ The owner on 2026-12-28 in cicidi/walter-worker#302; the words stand in the [PRD
 | 0.2.0 | 2026-12-28 | After a review: ARD-Z, ARD-AA and ARD-AB added (the lead's); ARD-T to ARD-W rewritten, never published |
 | 0.2.1 | 2026-12-28 | ARD-V: a file from another machine can have the list |
 | 0.3.0 | 2027-01-01 | ARD-AC: the owner's answer to QUES-AK; it changes a sentence of ARD-W |
+| 0.3.1 | 2027-01-01 | ARD-AC says what is not covered |

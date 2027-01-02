@@ -28,6 +28,7 @@ import json
 import os
 import re
 import shlex
+import stat
 import subprocess
 import sys
 from contextlib import contextmanager
@@ -604,8 +605,6 @@ def chosen_path(name: str) -> Path | None:
 
 #: How long the command of a secret may take.
 SECRET_SECONDS = 10
-#: Forms of a secret that only the user writes, by hand, until a later release writes them (DSGN-Z).
-HAND_WRITTEN = {"text", "path"}
 
 
 def secret(name: str) -> str:
@@ -627,7 +626,7 @@ def secret_or_why(name: str) -> tuple[str, str]:
         return found, "" if found else f"the environment variable {ref['env']} is not set"
     if "text" in ref:
         why = _exposed(target())
-        return ("", f"its key is not used: {why}") if why else (ref["text"], "")
+        return ("", f"its key is not used: {why}") if why else _a_key(ref["text"].strip(), "its text")
     if "path" in ref:
         return _key_file(Path(os.path.expanduser(ref["path"])))
     try:
@@ -663,22 +662,46 @@ def _is_checkout(folder: Path) -> bool:
         return False
 
 
+#: Of a key as text or in a file: the fewest characters, fewer can be a word that the cleaning would replace
+#: everywhere (DSGN-Z); and the most bytes of a key file.
+KEY_LEAST, KEY_FILE_MOST = 16, 4096
+
+
+def _a_key(found: str, where: str) -> tuple[str, str]:
+    """`found` when it can be a key; else why not, without it."""
+    if found == REMOVED:
+        return "", f"{where} is {REMOVED}, which a copy of the settings holds in place of a key; write the key again"
+    if len(found) < KEY_LEAST or any(c.isspace() for c in found):
+        return "", f"{where} is no key: that is one word of at least {KEY_LEAST} characters" if found else f"{where} is empty"
+    return found, ""
+
+
 def _key_file(path: Path) -> tuple[str, str]:
-    """The key alone in its own file, one line end left out; a relative path counts from the settings file's folder."""
+    """The key alone in a plain file of its own, spaces and line ends around it left out. A relative path counts from
+    the settings file's folder. The path is named only once a file is there: a path that leads nowhere may be the key."""
     if not path.is_absolute():
         path = user_file().parent / path
     try:
         path = path.resolve(strict=True)
+        fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK)  # a pipe would wait for a writer
     except (OSError, RuntimeError):
-        return "", f"its file {path} is not there"
-    if why := _exposed(path):
-        return "", f"its key is not used: {why}"
+        return "", "the file that it names is not there, or cannot be opened"
     try:
-        text = path.read_text(encoding="utf-8")
-    except (OSError, ValueError):
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            return "", f"its file {path} is no plain file"
+        if why := _exposed(path):
+            return "", f"its key is not used: {why}"
+        data = os.read(fd, KEY_FILE_MOST + 1)
+    except OSError:
+        return "", f"its file {path} cannot be read"
+    finally:
+        os.close(fd)
+    if len(data) > KEY_FILE_MOST:
+        return "", f"its file {path} holds more than {KEY_FILE_MOST} bytes, more than a key"
+    try:
+        return _a_key(data.decode("utf-8").strip(), f"what its file {path} holds")
+    except ValueError:
         return "", f"its file {path} cannot be read as text"
-    found = text[:-2] if text.endswith("\r\n") else text[:-1] if text.endswith("\n") else text
-    return found, "" if found else f"its file {path} is empty"
 
 
 def _why_unusable(name: str, problems: list[str]) -> str:
@@ -720,40 +743,45 @@ def _spots(data: dict, name: str) -> list[tuple[dict, str]]:
 REMOVED = "[secret removed]"
 
 
-def _removed(raw: Any) -> Any:
-    """`raw` with the text of a secret replaced, or None when it holds none."""
-    if isinstance(raw, str):
-        return REMOVED
-    if isinstance(raw, dict) and isinstance(raw.get("text"), str):
-        return {**raw, "text": REMOVED}
-    return None
+def _a_reference(raw: Any) -> bool:
+    """Whether a secret's value only points at the secret: a variable's name or a command. Any other can hold it."""
+    kind, held = next(iter(raw.items())) if isinstance(raw, dict) and len(raw) == 1 else ("", None)
+    return isinstance(held, str) and (kind == "command" or kind == "env" and bool(re.fullmatch(r"\w+", held)))
 
 
 def without_keys(data: dict) -> dict:
-    """The file's data for a copy: every secret that stands as text, allowed or not, is replaced."""
+    """The file's data for a copy: a secret in any form but a reference, allowed or not, is replaced."""
     data = json.loads(json.dumps(data))
     for key in (k for k in KEYS if k.secret):
         for at, name in _spots(data, key.name):
-            if (gone := _removed(at[name])) is not None:
-                at[name] = gone
+            if not _a_reference(at[name]):
+                at[name] = REMOVED
     return data
 
 
-def keeping_keys(copy: dict, now: dict) -> dict:
-    """What going back to `copy` writes: a secret that the copy had removed is the one the file holds now, or none."""
-    copy = json.loads(json.dumps(copy))
+def keeping_keys(copy: dict, now: dict) -> tuple[dict, list[str]]:
+    """What going back to `copy` writes, and the secrets whose value is the one there now in place of the copy's.
+
+    A secret that the copy had removed is the one the file holds now, or none. One that only the file holds now, and
+    that is no reference, stays too: it is in no copy, and going back would lose it.
+    """
+    copy, kept = json.loads(json.dumps(copy)), []
     for key in (k for k in KEYS if k.secret):
-        removed = [(at, name) for at, name in _spots(copy, key.name) if at[name] in (REMOVED, {"text": REMOVED})]
-        for at, name in removed:
-            del at[name]
+        spots = _spots(copy, key.name)
+        removed = [(at, name) for at, name in spots if at[name] == REMOVED]
         held = [at[name] for at, name in _spots(now, key.name)]
-        if removed and held:
+        alone = bool(held) and not _a_reference(held[0]) and not removed
+        for at, name in removed + (spots if alone else []):
+            del at[name]
+        if held and (removed or alone):
             at = copy
             *sections, last = key.name.split(".")
             for section in sections:
                 at = at.setdefault(section, {}) if isinstance(at.get(section, {}), dict) else {}
             at[last] = held[0]
-    return copy
+        if alone and [at[name] for at, name in spots] != held[:1]:
+            kept.append(key.name)
+    return copy, kept
 
 
 #: Seconds a page waits for another program that holds the file. A command waits config.LOCK_PATIENCE and says so.
@@ -895,9 +923,12 @@ def set_user(name: str, raw: Any, *, was: Any = _NOT_SAID, patience: float | Non
     something, until the caller has the user's yes and says `confirmed`.
     """
     value = _checked(BY_NAME[name], raw)
-    if BY_NAME[name].secret and isinstance(value, dict) and value.keys() & HAND_WRITTEN:
-        raise Refused(f"a key as text or in a file is written into {user_file()} by hand for now: "
-                      "on the command line it would stand in the shell's history")
+    if BY_NAME[name].secret and isinstance(value, dict) and "text" in value:
+        raise Refused(f"a key as text is written into {user_file()} by hand: on the command line it would stand in "
+                      "the shell's history")
+    if BY_NAME[name].secret and isinstance(value, dict) and "path" in value:
+        raise Refused(f"a key file is named in {user_file()} by hand for now: a form is written only one release "
+                      "after the first one that reads it, since an older dashboard may still run")
     if _deeper(value, DEEP) or not _can_be_written(json.dumps(value, ensure_ascii=False)):
         raise Refused("the value holds half a character, or objects in objects without end")
     if BY_NAME[name].inside:
@@ -934,8 +965,8 @@ def shown(value: Value) -> Any:
         return f"env {name} ({'set' if os.environ.get(name) else 'not set'})"
     if "text" in value.value:
         return f"text in the file ({'used' if secret(value.key) else 'not used'})"
-    if "path" in value.value:
-        return f"file {value.value['path']} ({'used' if secret(value.key) else 'not used'})"
+    if "path" in value.value:  # the path is not shown: one that leads nowhere may be the key
+        return f"a file of its own ({'used' if secret(value.key) else 'not used'})"
     return "command (not run)"
 
 

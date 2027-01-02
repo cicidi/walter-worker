@@ -96,6 +96,12 @@ def _command(key: settings.Key, kind: str) -> str:
     return f"ww config set {key.name} {value}"
 
 
+#: What is still open about a key as text or in a file (core-cli ARD-AC).
+NOT_COVERED = ("Every session on this machine can read this key if it opens the file. walter-worker's record of tool "
+               "calls leaves it out, but a session's model still sees what a tool read, and Claude Code, Codex and "
+               "OpenCode keep that in their own session files, from which the analytics are imported.")
+
+
 def _secret(key: settings.Key, row: dict) -> dict:
     """How a secret is kept and whether it leads to a value; in place of the value. No command runs for it."""
     held = settings.layers((key.name,), Path.home())[0][key.name]
@@ -111,12 +117,13 @@ def _secret(key: settings.Key, row: dict) -> dict:
     there = None if kept == "command" else bool(value)
     ways = {"variable": "set, in a variable", "command": "set, a command prints it",
             "text": "set, as text in the file" if usable.value else "not set: it stands in the file as text, which is not used",
-            "path": f"set, in the file {usable.value.get('path') if isinstance(usable.value, dict) else ''}",
-            "none": f"not set: {key.empty}" if key.empty != "none" else "not set"}
+            "path": "set, in a file of its own",  # not its path: one that leads nowhere may be the key
+            "none": ("not set: it stands in the file in a form that is not used, and nothing stands in for it"
+                     if held else f"not set: {key.empty}" if key.empty != "none" else "not set")}
     says = ways[kept] + (", but it leads to no value" if kept == "variable" and not there else "")
     if kept in ("text", "path") and usable.value and not there:
         says += f", but {why.removeprefix('its key is not used: ')}" if why else ", but it leads to no value"
-    note = "Every session on this machine that opens the settings file can read a key written there." if kept == "text" and usable.value else row["note"]
+    note = NOT_COVERED if kept in ("text", "path") and usable.value else row["note"]
     return {k: v for k, v in row.items() if k != "value"} | {
         "kept": kept, "there": there, "says": says, "default": None, "default_says": "not set", "differs": kept != "none", "note": note}
 

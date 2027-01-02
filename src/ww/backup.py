@@ -13,6 +13,7 @@ import shutil
 import tempfile
 import time
 import uuid
+from contextlib import suppress
 from pathlib import Path
 
 from . import places
@@ -94,10 +95,10 @@ def snapshot(paths, label: str, *, trim: bool = True, quiet: bool = False) -> Pa
             places.mkdir(target.parent)
             if p.is_dir():
                 shutil.copytree(p, target, dirs_exist_ok=True)
+            elif p.resolve() == own:
+                _copy_settings(p, target)
             else:
                 shutil.copy2(p, target)
-                if p.resolve() == own:
-                    _remove_keys(target)
         places.mkdir(dest)
         for made in sorted(making.rglob("*")):
             target = dest / made.relative_to(making)
@@ -127,16 +128,18 @@ def snapshot(paths, label: str, *, trim: bool = True, quiet: bool = False) -> Pa
     return dest
 
 
-def _remove_keys(copy: Path) -> None:
-    """A key that stands as text in the settings file is not copied (core-cli DSGN-AB). A file that is no JSON stays as it is."""
+def _copy_settings(file: Path, copy: Path) -> None:
+    """The copy of the settings file holds no key that the file holds (core-cli DSGN-AB): it is written without one
+    from the start, mode 600. A file that is no JSON is copied as it is, also mode 600."""
     from . import settings
 
-    try:
-        data = json.loads(copy.read_text(encoding="utf-8"))
-    except (OSError, ValueError, RecursionError):
-        return
-    if isinstance(data, dict) and (clean := settings.without_keys(data)) != data:
-        copy.write_text(json.dumps(clean, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    data = file.read_bytes()
+    with suppress(ValueError, RecursionError):
+        held = json.loads(data)
+        if isinstance(held, dict) and (clean := settings.without_keys(held)) != held:
+            data = (json.dumps(clean, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    with open(os.open(copy, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as out:
+        out.write(data)
 
 
 #: Timestamped backups kept per label. Only labels that exceed this are
@@ -292,18 +295,22 @@ def _is_settings(file: Path) -> bool:
         return False
 
 
-def _keep_keys(whole: Path, now: Path) -> None:
-    """A key that the copy had removed is the one the file holds now (core-cli DSGN-AB)."""
-    from . import settings
+def _settings_back(copy: Path, now: Path) -> None:
+    """Put the copy of the settings file back in one step, with the keys that the file holds now (core-cli DSGN-AB).
+    The file keeps its mode; a new one is mode 600."""
+    from . import config, settings
 
-    copy = json.loads(whole.read_text(encoding="utf-8"))  # _put_back checked that it is a whole settings file
+    text = copy.read_text(encoding="utf-8")  # _put_back checked that it is a whole settings file
     try:
         held = json.loads(now.read_text(encoding="utf-8"))
     except (OSError, ValueError, RecursionError):
         held = {}
-    back = settings.keeping_keys(copy, held if isinstance(held, dict) else {})
-    if back != copy:
-        whole.write_text(json.dumps(back, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    back, kept = settings.keeping_keys(json.loads(text), held if isinstance(held, dict) else {})
+    if back != json.loads(text):
+        text = json.dumps(back, indent=2, ensure_ascii=False) + "\n"
+    config.write_whole(now, text, new_mode=0o600)
+    for name in kept:
+        print(f"restore: {name} stays as {now} holds it now: no copy holds its key")
 
 
 def _put_back(bd: Path, own: Path) -> list[Path]:
@@ -322,13 +329,7 @@ def _put_back(bd: Path, own: Path) -> list[Path]:
             continue
         places.mkdir(orig.parent)
         if orig == own:  # in one step: a hook that reads half a file would take every default
-            whole = orig.with_name(f".{orig.name}.{uuid.uuid4().hex[:8]}.tmp")
-            try:
-                shutil.copy2(f, whole)
-                _keep_keys(whole, orig)
-                os.replace(whole, orig)
-            finally:
-                whole.unlink(missing_ok=True)
+            _settings_back(f, orig)
         else:
             shutil.copy2(f, orig)
         restored.append(orig)

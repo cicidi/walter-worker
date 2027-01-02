@@ -37,11 +37,15 @@ The owner's order allows the last form ("or config in the json") and in the same
 
 The owner said yes on 2027-01-01. A key as text is used only while the user's file is mode 600 and in no git checkout; else the reason says why.
 
+A key as text or in a file is one word of at least 16 characters; spaces around it are left out. `ww config set` refuses both forms.
+
 A copy of the file before a change holds `[secret removed]` in place of such a key, and going back to it keeps the key there now (DSGN-AB).
 
-A relative path counts from the folder of `ww-config.json`. The file holds the value alone; a line end after it is left out. A file that others can read, or one in a git checkout, is refused, with the command that corrects it or the checkout it is in.
+A relative path counts from the folder of `ww-config.json`. The file holds the value alone. A file that others can read, or one in a git checkout, is refused, with the command that corrects it or the checkout it is in.
 
-**A secret that is set and leads to no value** is not replaced by another one. For the password, `settings.secret_or_why` gives the reason and the dashboard answers 503 (IMPL-U, [web-dashboard DSGN-A](../../ui/features/web-dashboard/design/web-dashboard-design.md)). For `llm.auth` the stand-in is not asked. Today the program then takes the key from the variable of the shell and sends it to `llm.base_url`, which may be another company's address (`memory/llm.py`, `cloud_key`).
+The key file is a plain file of at most 4096 bytes; a folder or a pipe is refused. Its path is named only once a file is there.
+
+**A secret that is set and leads to no value** is not replaced by another one. For the password, `settings.secret_or_why` gives the reason and the dashboard answers 503 (IMPL-U, [web-dashboard DSGN-A](../../ui/features/web-dashboard/design/web-dashboard-design.md)). For `llm.auth` the stand-in is not asked, also when the value has a form that is not used. The variable of the shell does not stand in (`memory/llm.py`, `cloud_key`): it may be meant for another address than `llm.base_url`.
 
 **A new form is written one release after the version that reads it.** A dashboard runs for weeks and reads the setting at each request. Tried: with the password as `hash` or `path`, the code of `9a14b2d1` and of `931e1dc2` lets a caller in the network in without a password when it names `localhost`. Since IMPL-U (`b9883133`) such a dashboard answers 503, but an older one may still run. So first a version comes out that reads the forms, and one release later `ww config secret` writes them. After it has written the password, it asks the dashboards that run on this machine for a page without a password. If one answers with anything but 401, it takes the change back and says that this dashboard has to be restarted (`ww service restart`).
 
@@ -106,8 +110,8 @@ The owner decides whether this is enough. If it is not, two ways are left, the s
 |---|---|---|
 | The page, `ww config show`, `get` | the reference, never the value (tried) | the same |
 | An error | a text in the file is refused without repeating it (tried) | `secret_or_why` names the setting and the exit code, never the command or what it wrote (IMPL-U) |
-| Copies before a change | the file, which would hold a text that somebody wrote into it by hand | the folder `secrets` is not copied, so a replaced key is gone. Where the file holds a value as text, allowed or not, the copy gets `[secret removed]`, and going back to that copy keeps the value that is there now |
-| walter-worker's own record of each tool call, `~/.ww/analytics/sessions/<id>/tools.jsonl` | the first 10,000 characters of every result, uncleaned, in a file that others can read (mode 664, tried) | the same hook cleans the result first and then records it, so the uncleaned text is never written; the arguments are cleaned too; mode 600 |
+| Copies before a change | the file, which would hold a text that somebody wrote into it by hand | the folder `secrets` is not copied, so a replaced key is gone. A value in any form but a reference (`env` with a name, `command`), allowed or not, is `[secret removed]` in the copy, written so from the start, mode 600. Going back keeps the value that is there now, and a key that no copy holds |
+| walter-worker's own record of each tool call, `~/.ww/analytics/sessions/<id>/tools.jsonl` | the first 10,000 characters of every result, uncleaned, in a file that others can read (mode 664, tried) | the same hook cleans the result first and then records it, so the uncleaned text is never written; the arguments are cleaned too; mode 600. Built for the key of `llm.auth` (IMPL-AH); the result the model sees is not cleaned |
 | Logs of the dashboard and the services | no value found in the code that writes them | a test runs through all of it with an invented word |
 | The analytics database, the memory, handoffs, search results | they are filled from the tools' session files. In a run without the hook these held the word, in all three tools. `redact.py` knows the forms of common keys and not this value | the import takes out the known values as well as the forms; `redact.py` gets them from one function |
 | What is in the database already | UNKNOWN for the owner's database, which was not opened | nothing at first ([DSGN-AC](core-cli-design-settings-page.md#dsgn-ac)). A key that was in use before this is to be replaced by a new one |
@@ -143,3 +147,4 @@ The feature has one table, in the [entry file](core-cli-design.md#open-questions
 | 0.1.0 | 2026-12-28 | First draft: DSGN-Z to DSGN-AB (cicidi/walter-worker#302) |
 | 0.2.0 | 2026-12-28 | After a review with 22 points: five forms and one line that allows them, a new form only one release later, `maxmem` (DSGN-Z); the rule on the folder tried, and before the cleaning (DSGN-AA); `tools.jsonl` and `@path` (DSGN-AB) |
 | 0.3.0 | 2027-01-01 | DSGN-Z: the key of the stand-in may be text (ARD-AC), only from a file of mode 600 outside git; copies remove it; IMPL-AH built text and path |
+| 0.4.0 | 2027-01-01 | After a review of IMPL-AH: limits of a key and its file, no variable for an unused form, copies of any shape, the record of tool calls |
