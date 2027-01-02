@@ -284,13 +284,15 @@ def tracked(path) -> bool | None:
 def is_ours(path) -> bool | None:
     """Whether it is the user's own file: it belongs to them, and git does not track it. Another may be somebody else's text.
 
-    A link is the user's only when it leads to the other private name beside it. What lies in a folder that git ignores,
+    A link is the user's only when it leads to a file under a private name, such as the other name beside it or one in the
+    folder above, and that file is the user's too; one to /proc/self/environ is not. What lies in a folder that git ignores,
     such as node_modules, is a package's. None when it belongs to them and git does not answer.
     """
     path = Path(path)
-    if path.is_symlink() and Path(os.path.realpath(path)) not in [Path(os.path.realpath(path.parent / name)) for name in PRIVATE_NAMES
-                                                                    if name != path.name]:
-        return False
+    if path.is_symlink():
+        real = Path(os.path.realpath(path))
+        if real.name not in PRIVATE_NAMES or _in_ignored_folder(real):
+            return False
     try:
         if os.stat(path).st_uid != os.getuid():
             return False
