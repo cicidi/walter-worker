@@ -9,6 +9,7 @@ from click.testing import CliRunner
 
 from ww.adapters import claude, codex
 from ww.cli import main
+from ww.cli_check import check_codex_parity
 from ww.models import CoworkerConfig, McpServer
 
 
@@ -99,8 +100,25 @@ def test_long_claude_commands_reach_codex_and_sync_again(profile):
     assert path.read_text() == "Local edits\n"
 
 
+@pytest.mark.parametrize("value", ['"invalid"', '["invalid"]', "false"])
+def test_parity_check_reports_a_non_table_mcp_setting(profile, value):
+    original = f"mcp_servers = {value}\n"
+    profile.write_text(original)
+    assert check_codex_parity(Path.home()) == (False, f"mcp_servers in {profile} must be a table")
+    assert profile.read_text() == original
+
+
+def test_parity_check_treats_a_missing_mcp_table_as_empty(profile):
+    profile.write_text('model = "fixture"\n')
+    (Path.home() / ".claude.json").write_text('{"mcpServers": {"claude-only": {"command": "fixture"}}}')
+    assert check_codex_parity(Path.home()) == (
+        False, "MCP missing in Codex: claude-only (ww sync --tool codex --from claude)",
+    )
+
+
 def test_parity_check_reports_both_directions_and_missing_skills(profile):
-    profile.write_text('[mcp_servers.codex-only]\ncommand = "fixture"\n')
+    profile.write_text('[mcp_servers.codex-only]\ncommand = "fixture"\n'
+                       '[mcp_servers.disabled]\ncommand = "fixture"\nenabled = false\n')
     (Path.home() / ".claude.json").write_text('{"mcpServers": {"claude-only": {"command": "fixture"}}}')
     command = Path.home() / ".claude" / "commands" / "fixture.md"
     command.parent.mkdir(parents=True)
@@ -111,7 +129,7 @@ def test_parity_check_reports_both_directions_and_missing_skills(profile):
     gaps = codex.parity_gaps(Path.home())
     assert gaps is not None
     assert "MCP missing in Codex: claude-only" in gaps[0]
-    assert "MCP missing in Claude Code: codex-only" in gaps[1]
+    assert gaps[1] == "MCP missing in Claude Code: codex-only (configure with claude mcp add)"
     assert "Claude skills missing in Codex: source-command-fixture" in gaps[2]
     assert "Codex skills missing in Claude Code: codex-fixture" in gaps[3]
 
