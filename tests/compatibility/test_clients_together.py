@@ -129,7 +129,7 @@ def check_all(here, errors: str = "") -> None:
         # with the text of the script; the hook itself goes well. Nothing else may be said there.
         assert not [(row["script"], row["ms"], row["code"], row["err"]) for row in hooks if row["code"] or row["err"]
                     and not (row["script"] == "on-user-prompt.sh" and "Alarm clock" in row["err"])]
-        told = next(json.loads(row["out"]) for row in hooks if row["hook"] == "SessionStart")["hookSpecificOutput"]["additionalContext"]
+        told = next(json.loads(row["out"]) for row in hooks if row["script"] == "session-start.sh")["hookSpecificOutput"]["additionalContext"]
         assert f"Session {one.sid}. Feature: feature-of-{one.folder.name} " in told
     index = [json.loads(line)["session_id"] for line in (here.ww / "analytics/index.jsonl").read_text().splitlines()] if any(
         one.client != "opencode" for one in here.sessions) else []

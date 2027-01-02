@@ -71,7 +71,7 @@ def fire(plan: dict, event: str, text: str, held: str | None) -> None:
             meet(plan["meet"], held, plan["sid"])
             data = data[len(data) // 2:]
         out, err = child.communicate(data)
-        script = re.search(r"([\w-]+\.(?:sh|py))\"$", hook["command"])[1]
+        script = re.findall(r"/([\w-]+\.(?:sh|py))\"", hook["command"])[-1]
         log(plan["log"], hook=event, sent=text, script=script, ms=(time.monotonic() - start) * 1000, code=child.returncode,
             out=out.decode(errors="replace"), err=err.decode(errors="replace"), limit=hook.get("timeout"))
 
