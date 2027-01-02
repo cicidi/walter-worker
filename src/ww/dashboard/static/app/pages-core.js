@@ -597,7 +597,6 @@ function suggest(button, text) {
 
 // What a waiting session asks, with its answers: buttons on this machine, text elsewhere (DSGN-DG).
 const ASK_KIND = { choice: "choice", permission: "permission", text: "question" };
-const AGENT_CHIP = { codex: "Codex", opencode: "OpenCode" };
 const LOGOS = new Map([
   ["claude-code", ["Claude Code", "claude"]],
   ["codex", ["Codex", "openai"]],
@@ -952,7 +951,8 @@ export function watchLive(root, ask = () => api("v2/sessions/live")) {
       el.textContent = s.prompt ? "you: " + s.prompt : "";
       el.title = s.prompt || ""; // the whole of what is kept shows on hover
     } else if (field === "reply") {
-      el.textContent = s.reply ? (AGENT_CHIP[s.agent] || "Claude").toLowerCase() + ": " + plain(s.reply) : "";
+      const speaker = !s.agent || s.agent === "claude-code" ? "claude" : s.agent.toLowerCase();
+      el.textContent = s.reply ? speaker + ": " + plain(s.reply) : "";
       el.title = plain(s.reply || "");
       // A question is read whole, with its answers; another reply keeps to a few lines.
       el.parentNode.classList.toggle("is-question", !!s.question);

@@ -105,5 +105,7 @@ def test_unknown_agent_and_missing_logo_show_text(page, board, monkeypatch):
     monkeypatch.setitem(look_sample.SESSIONS[0], "agent", "custom")
     page.route("**/agents/openai.svg", lambda r: r.fulfill(content_type="image/svg+xml", body="invalid"))
     page.goto(f"{board.url}/dashboard/look")
-    expect(page.locator('[data-live=agent]', has_text="custom").first).to_be_visible()
+    lead = page.locator('[data-sid="sample-invoices-lead"]')
+    expect(lead.locator('[data-live=agent]')).to_have_text("custom")
+    expect(lead.locator('[data-live=reply]')).to_contain_text("custom: The export")
     expect(page.locator('[data-live=agent]', has_text="Codex").first).to_be_visible()
