@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
+import sys
 import threading
 import time
 from datetime import datetime
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -255,6 +258,47 @@ def test_summary_retry_stays_queued_when_codex_messages_arrive_during_generation
     assert outcome.read("s1")["outcome"] == "Checked refunds."
     assert not outcome.due("s1", transcript)
     assert not job.exists()
+
+
+def test_a_late_summary_cannot_overwrite_a_newer_snapshot_saved_by_another_process(db, tmp_path, monkeypatch):
+    transcript = tmp_path / "rollout.jsonl"
+    transcript.touch()
+    queue = tmp_path / "queue"
+    monkeypatch.setattr(llm_queue, "queue_dir", lambda: queue)
+    job = llm_queue.put("summary", "s1", {"session_id": "s1", "transcript": str(transcript)})
+
+    retry = """
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+from ww import llm_queue
+from ww.memory import llm
+
+llm_queue.queue_dir = lambda: Path(sys.argv[1])
+llm.model_available = lambda: True
+def chat(messages, **kwargs):
+    assert "Check refunds" in messages[-1]["content"]
+    return SimpleNamespace(content='{"outcome": "Checked refunds."}', model="fixture")
+llm.LLMClient = lambda **kwargs: SimpleNamespace(chat=chat)
+assert [line.split()[2:] for line in llm_queue.retry()] == [["done", "summary-s1"]]
+"""
+
+    class FinishAfterRetry(Model):
+        def chat(self, messages, **kwargs):
+            assert "Check refunds" not in messages[-1]["content"]
+            conn = get_db()
+            conn.execute("INSERT INTO messages (session_id, seq, type, content, ts) "
+                         "VALUES ('s1', 8, 'user', 'Check refunds', '2026-12-01')")
+            conn.commit()
+            conn.close()
+            env = {**os.environ, "PYTHONPATH": str(Path(__file__).resolve().parents[2] / "src")}
+            subprocess.run([sys.executable, "-c", retry, str(queue)], env=env, timeout=20, check=True)
+            assert not job.exists()
+            return super().chat(messages, **kwargs)
+
+    assert outcome.generate("s1", FinishAfterRetry(GOOD))["outcome"] == "Checked refunds."
+    assert outcome.read("s1")["outcome"] == "Checked refunds."
+    assert not outcome.due("s1", transcript)
 
 
 def test_legacy_summary_keeps_its_time_check_until_regenerated(ended):

@@ -147,6 +147,11 @@ def _input_hash(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()
 
 
+def _saved_hash(conn, session_id: str) -> str | None:
+    row = conn.execute("SELECT outcome_input_hash FROM session_summaries WHERE session_id = ?", (session_id,)).fetchone()
+    return row["outcome_input_hash"] if row else None
+
+
 def due(session_id: str, transcript: Path) -> bool:
     """Whether a session that ended has something new to summarise."""
     if not transcript.is_file():
@@ -238,7 +243,9 @@ def generate(session_id: str, llm=None, at_most: int | None = None) -> dict:
 def _generate(session_id: str, llm, at_most: int | None) -> dict:
     conn = get_db()
     try:
+        conn.execute("BEGIN")  # Read the input and the previous summary from the same database snapshot.
         text = _input(conn, session_id)
+        previous = _saved_hash(conn, session_id)
     finally:
         conn.close()
     if not text:
@@ -263,15 +270,21 @@ def _generate(session_id: str, llm, at_most: int | None) -> dict:
     if not isinstance(outcome, str) or not outcome.strip():
         raise Failed("the answer holds no summary")
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    covered = _input_hash(text)
     conn = get_db()
     try:
-        conn.execute("""INSERT INTO session_summaries (session_id, outcome, offers, outcome_model, outcome_at, generated_at, outcome_input_hash)
-                        VALUES (?, ?, ?, ?, ?, ?, ?)
-                        ON CONFLICT(session_id) DO UPDATE SET outcome = excluded.outcome, offers = excluded.offers,
-                            outcome_model = excluded.outcome_model, outcome_at = excluded.outcome_at,
-                            outcome_input_hash = excluded.outcome_input_hash""",
-                     (session_id, outcome.strip(), json.dumps(_offers(result.get("offers")), ensure_ascii=False),
-                      answer.model, now, now, _input_hash(text)))
+        conn.execute("BEGIN IMMEDIATE")
+        saved = _saved_hash(conn, session_id)
+        # A different process may have written a summary while this model ran.
+        # In that case only replace it if the inputs agree or this answer covers the current input.
+        if saved in (previous, covered) or _input_hash(_input(conn, session_id)) == covered:
+            conn.execute("""INSERT INTO session_summaries (session_id, outcome, offers, outcome_model, outcome_at, generated_at, outcome_input_hash)
+                            VALUES (?, ?, ?, ?, ?, ?, ?)
+                            ON CONFLICT(session_id) DO UPDATE SET outcome = excluded.outcome, offers = excluded.offers,
+                                outcome_model = excluded.outcome_model, outcome_at = excluded.outcome_at,
+                                outcome_input_hash = excluded.outcome_input_hash""",
+                         (session_id, outcome.strip(), json.dumps(_offers(result.get("offers")), ensure_ascii=False),
+                          answer.model, now, now, covered))
         conn.commit()
     finally:
         conn.close()
