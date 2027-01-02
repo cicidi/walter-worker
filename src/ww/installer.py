@@ -51,9 +51,12 @@ import shlex
 import shutil
 import subprocess
 import sys
+import tempfile
+from collections.abc import Callable
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from functools import cache
 from pathlib import Path
 
 try:
@@ -172,10 +175,13 @@ def git_head(source: Path) -> str | None:
     return r.stdout.strip() if r.returncode == 0 else None
 
 
+def _commit_id(value: str | None) -> bool:
+    return isinstance(value, str) and bool(re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", value))
+
+
 def is_older(new: str | None, old: str | None, repos: list[Path | None]) -> bool:
     """True when commit `new` is a strict ancestor of `old` in one of the repos."""
-    if not all(isinstance(sha, str) and re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", sha)
-               for sha in (new, old)) or new == old:
+    if not _commit_id(new) or not _commit_id(old) or new == old:
         return False
     for repo in repos:
         if not repo or not (repo / ".git").exists():
@@ -188,6 +194,33 @@ def is_older(new: str | None, old: str | None, repos: list[Path | None]) -> bool
         if r.returncode == 0:
             return True
     return False
+
+
+def _fetch_ancestry(marketplace: Path, previous: str, candidate: str) -> bool:
+    """Check a shallow marketplace update in a disposable Git repository."""
+    env = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
+    env["GIT_TERMINAL_PROMPT"] = "0"
+    try:
+        origin = subprocess.run(
+            ["git", "-C", str(marketplace), "remote", "get-url", "origin"],
+            check=True, capture_output=True, text=True, timeout=3, env=env,
+        ).stdout.strip()
+        with tempfile.TemporaryDirectory(prefix="ww-upgrade-") as directory:
+            git = ["git", "-C", directory]
+            object_format = "sha256" if len(candidate) == 64 else "sha1"
+            subprocess.run([*git, "init", "-q", "--template=", f"--object-format={object_format}"],
+                           check=True, capture_output=True, timeout=3, env=env)
+            subprocess.run(
+                [*git, "-c", "protocol.allow=never", "-c", "protocol.https.allow=always",
+                 "-c", "protocol.ssh.allow=always", "-c", "protocol.file.allow=always",
+                 "fetch", "--no-tags", "--no-recurse-submodules", "--", origin, candidate],
+                check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                stdin=subprocess.DEVNULL, timeout=15, env=env,
+            )
+            return subprocess.run([*git, "merge-base", "--is-ancestor", previous, candidate],
+                                  capture_output=True, timeout=3, env=env).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
 
 
 # Legacy startup hooks only honor a truthy "editable" as a veto on replacement.
@@ -217,7 +250,8 @@ def works(home: Path) -> bool:
 
 
 def needs_build(mode: str, home: Path, build: dict, key: str,
-                commit: str | None, source: Path) -> bool:
+                commit: str | None, source: Path,
+                verify_export: Callable[[str | None], bool] | None = None) -> bool:
     if mode in ("editable", "install"):
         return True
     if not works(home):
@@ -230,7 +264,10 @@ def needs_build(mode: str, home: Path, build: dict, key: str,
             return True  # Finish recording an interrupted switch to this exact build.
         # Claude's installed copy can lack .git while its marketplace still has the update's history.
         marketplace = _claude_plugins_dir(home) / "marketplaces" / PLUGIN
-        return is_older(build.get("commit"), commit, [source, old_source, marketplace])
+        previous = build.get("commit")
+        return is_older(previous, commit, [source, old_source, marketplace]) or (
+            verify_export is not None and verify_export(previous)
+        )
     return not is_older(commit, build.get("commit"), [source, old_source])
 
 
@@ -497,6 +534,7 @@ def run(mode: str, home: Path, source: Path | None = None, commit: str | None = 
 
 def _run(mode: str, home: Path, source: Path | None, commit: str | None,
          session_source: str | None, self_root: Path | None) -> Result:
+    installed_source = None
     if mode == "plugin":
         if session_source != "startup":
             return Result("unchanged")
@@ -513,16 +551,32 @@ def _run(mode: str, home: Path, source: Path | None, commit: str | None,
         commit = git_head(source)
     key = build_key(source)
     editable = mode == "editable"
+    marketplace = _claude_plugins_dir(home) / "marketplaces" / PLUGIN
+    ancestry_unverified = False
+
+    @cache
+    def verify_export(previous: str | None) -> bool:
+        nonlocal ancestry_unverified
+        if (installed_source is None or (source / ".git").exists()
+                or not _commit_id(previous) or not _commit_id(commit) or previous == commit
+                or not (marketplace / ".git" / "shallow").is_file() or git_head(marketplace) != commit):
+            return False
+        ancestry_unverified = not _fetch_ancestry(marketplace, previous, commit)
+        return not ancestry_unverified
+
     result = Result("unchanged")
-    if needs_build(mode, home, read_build(home), key, commit, source):
+    if needs_build(mode, home, read_build(home), key, commit, source, verify_export):
         uv = find_uv(home)
         if uv is None:
             return Result("no-uv", no_uv_message())
         with install_lock(home):
-            if needs_build(mode, home, read_build(home), key, commit, source):
+            if needs_build(mode, home, read_build(home), key, commit, source, verify_export):
                 result = build(home, uv, source, key, commit, editable)
     elif mode == "script" and read_build(home).get("editable"):
         result = Result("unchanged", "walter-worker is an editable install; it was not rebuilt.")
+    elif ancestry_unverified:
+        result = Result("unchanged", "Could not verify the walter-worker plugin upgrade. "
+                        "Run `ww self-install /path/to/current/walter-worker` from a trusted checkout.")
     note = ensure_local_link(home)
     if result.status == "built":
         restart_services(home)

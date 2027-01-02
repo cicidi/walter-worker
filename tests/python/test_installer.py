@@ -609,13 +609,17 @@ def _commit(repo, text):
     return _git(repo, "rev-parse", "HEAD")
 
 
-def test_plugin_update_uses_marketplace_history_with_a_stale_build_checkout(env, clone):
+@pytest.mark.parametrize("shallow", [False, True])
+def test_plugin_update_uses_marketplace_history_with_a_stale_build_checkout(env, clone, shallow):
     repo, c1 = clone
     assert installer.run("script", env.home, source=repo).status == "built"
+    upstream = env.tmp / "upstream"
+    _git(env.tmp, "clone", "-q", str(repo), str(upstream))
+    c2 = _commit(upstream, "c2")
     marketplace = env.home / ".claude" / "plugins" / "marketplaces" / "walter-worker"
     marketplace.parent.mkdir(parents=True)
-    _git(env.tmp, "clone", "-q", str(repo), str(marketplace))
-    c2 = _commit(marketplace, "c2")
+    depth = ["--depth=1"] if shallow else []
+    _git(env.tmp, "clone", "-q", *depth, upstream.as_uri(), str(marketplace))
     exported = make_source(env.tmp / "export", "c2")
     set_installed(env.home, exported, c2)
 
@@ -624,6 +628,30 @@ def test_plugin_update_uses_marketplace_history_with_a_stale_build_checkout(env,
     assert startup(env, exported).status == "unchanged"
     assert len(env.installs()) == 2
     assert _git(repo, "rev-parse", "HEAD") == c1
+    assert _git(marketplace, "rev-parse", "HEAD") == c2
+    assert _git(marketplace, "rev-parse", "--is-shallow-repository") == str(shallow).lower()
+
+
+def test_shallow_marketplace_with_unreachable_upstream_keeps_the_build(env, clone):
+    repo, c1 = clone
+    assert installer.run("script", env.home, source=repo).status == "built"
+    upstream = env.tmp / "upstream"
+    _git(env.tmp, "clone", "-q", str(repo), str(upstream))
+    c2 = _commit(upstream, "c2")
+    marketplace = env.home / ".claude" / "plugins" / "marketplaces" / "walter-worker"
+    marketplace.parent.mkdir(parents=True)
+    _git(env.tmp, "clone", "-q", "--depth=1", upstream.as_uri(), str(marketplace))
+    _git(marketplace, "remote", "set-url", "origin", (env.tmp / "missing").as_uri())
+    exported = make_source(env.tmp / "export", "c2")
+    set_installed(env.home, exported, c2)
+    before = (env.cw / "build.json").read_bytes()
+
+    result = startup(env, exported)
+    assert result.status == "unchanged"
+    assert "ww self-install" in result.message
+    assert (env.cw / "build.json").read_bytes() == before
+    assert installer.read_build(env.home)["commit"] == c1
+    assert len(env.installs()) == 1
 
 
 def test_codex_plugin_starts_from_its_own_cache(env, clone, monkeypatch):
