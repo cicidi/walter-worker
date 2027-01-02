@@ -127,6 +127,11 @@ def run(e, *args):
                           capture_output=True, text=True, start_new_session=True, timeout=120)
 
 
+def run_with(shell, e, *args):
+    return subprocess.run([*shell, "-s", "--", *args], input=SCRIPT.read_text(), env=e.env,
+                          capture_output=True, text=True, start_new_session=True, timeout=120)
+
+
 def links(folder: Path) -> dict:
     return {p.name: os.readlink(p) for p in folder.iterdir() if p.is_symlink()} if folder.is_dir() else {}
 
@@ -640,6 +645,46 @@ def test_refresh_reports_failed_removal_of_old_links(env):
         assert str(e.oc_skills / "delta") in failed
         assert subprocess.run(["git", "-C", str(e.tsl), "status", "--porcelain"],
                               capture_output=True, text=True, check=True).stdout == ""
+    finally:
+        e.oc_skills.chmod(0o700)
+
+
+def test_refresh_reports_skipped_count_when_nothing_is_linked_and_links_failed(env):
+    e = env
+    shutil.rmtree(e.ww / "skills", ignore_errors=True)
+    shutil.rmtree(e.tsl / "skills")
+    write(e.tsl / "skills" / "alpha" / "SKILL.md", "---\nname: alpha\n---\n")
+    write(e.tsl / "skills" / "delta" / "SKILL.md", "---\nname: delta\n---\n")
+    shutil.rmtree(e.tsl / "import-skills", ignore_errors=True)
+    shutil.rmtree(e.tsl / "personal-skills", ignore_errors=True)
+    commit_and_push(e.ww, "no skills")
+    commit_and_push(e.tsl, "two skills")
+    write(e.oc_skills / "alpha" / "mine.txt", "mine\n")
+    e.oc_skills.chmod(0o500)
+    try:
+        r = run(e, "install", "--cloud-llm", "off")
+        assert r.returncode == 0, r.stdout + r.stderr
+        assert "Skills linked into" not in r.stdout
+        assert "0 new links, 1 failed, 1 left alone" in r.stdout
+    finally:
+        e.oc_skills.chmod(0o700)
+
+
+@pytest.mark.parametrize("shell", [["sh"], ["bash", "--posix"]])
+def test_uninstall_reports_a_skills_folder_it_cannot_clean(env, shell):
+    e = env
+    assert run(e, "install", "--cloud-llm", "off").returncode == 0
+    assert "alpha" in links(e.oc_skills)
+    e.oc_skills.chmod(0o500)
+    try:
+        r = run_with(shell, e, "uninstall")
+        assert r.returncode == 0, r.stdout + r.stderr
+        assert str(e.oc_skills / "alpha") in r.stdout
+        assert "Skill links removed from opencode and cursor." not in r.stdout
+        assert "Some skill links were not removed" in r.stdout
+        assert json.loads(e.oc_config.read_text()).get("plugin", []) == []
+        assert not e.src.exists()
+        assert yaml_of(e)["opencode"] == {"enabled": False}
     finally:
         e.oc_skills.chmod(0o700)
 

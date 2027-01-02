@@ -60,6 +60,10 @@ OPENCODE_CONFIG="$OPENCODE_DIR/config.json"
 CURSOR_SKILLS="$HOME/.cursor/skills"
 SKIPPED=""
 FAILED=""
+LINKED=""
+LINKS_MADE=0
+LINKS_SKIPPED=0
+LINKS_FAILED=0
 unset ARG_TRACKER ARG_CLOUD
 
 # A new machine gets ~/.ww with its marker, and ~/.coworker as a link to it, before anything is
@@ -297,8 +301,10 @@ refresh_links() {
       linked="$linked
   $dest ($detail)"
     elif [ "$LINKS_FAILED" -gt 0 ]; then
+      detail="0 new links, $LINKS_FAILED failed"
+      if [ "$LINKS_SKIPPED" -gt 0 ]; then detail="$detail, $LINKS_SKIPPED left alone"; fi
       no_links="$no_links
-  $dest (0 new links, $LINKS_FAILED failed)"
+  $dest ($detail)"
     elif [ "$LINKS_SKIPPED" -gt 0 ]; then
       no_links="$no_links
   $dest (0 new links, $LINKS_SKIPPED left alone)"
@@ -451,7 +457,11 @@ remove_clone() {
 do_uninstall() {
   unlink_ours "$OPENCODE_SKILLS"
   unlink_ours "$CURSOR_SKILLS"
-  log "Skill links removed from opencode and cursor."
+  if [ -n "$FAILED" ]; then
+    log "Some skill links were not removed, because rm failed:$FAILED"
+  else
+    log "Skill links removed from opencode and cursor."
+  fi
   if [ -f "$OPENCODE_CONFIG" ]; then
     py plugin-remove "$OPENCODE_CONFIG" "$PLUGIN_PATH" \
       "$HOME/.ww/src/walter-worker/.opencode/coworker-analytics" \
