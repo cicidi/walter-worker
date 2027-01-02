@@ -50,7 +50,7 @@ The two checks before a change, for a feature and for the pull request mode, hol
 
 ## Resources Needed
 
-- **Limits:** Codex draws only its own items in its status bar, and it cannot be a member of a Claude Code agent team; both were seen in Codex 0.154.0.
+- **Limits:** Codex 0.154.0 showed only its own status items and could not join a Claude Code agent team. Recheck the target version against [PRD-Q](../../ui/features/claude-status-bar/prd/claude-status-bar-prd.md#codex-status-bar-parity-prd-q) before claiming a footer limitation.
 - **Preferences:** the rules stand under the file name that most agents read.
 - **Time:** not apply; the owner set no date.
 - **Resources:** not apply.

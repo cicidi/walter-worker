@@ -2,6 +2,10 @@
 
 
 
+## Status bar work
+
+When starting or resuming a status bar task, including after compaction, read [docs/features/ui/features/claude-status-bar/prd/claude-status-bar-prd.md](docs/features/ui/features/claude-status-bar/prd/claude-status-bar-prd.md) and [docs/features/ui/features/claude-status-bar/test-plan/claude-status-bar-test-plan.md](docs/features/ui/features/claude-status-bar/test-plan/claude-status-bar-test-plan.md) before proposing, editing or verifying changes. For Codex, identify PRD-Q and TST-N through TST-P in the work report. Record any gaps before claiming parity.
+
 <!-- PROTECTED:CRITICAL-RULES -->
 
 ## Local Override

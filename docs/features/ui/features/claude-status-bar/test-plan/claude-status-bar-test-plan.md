@@ -26,14 +26,17 @@ last_verified: 2026-12-26
 | **TST-K** | PRD-P | With the setting off `gh` is never started and the item is not there; the same when the setting cannot be read; the Flags page has the switch | `tests/python/test_branch_state.py`, `tests/python/test_switches.py` | pass 2026-12-28 |
 | **TST-L** | PRD-O | With a git that never answers, the bar is drawn within the limit and the items show `-`; while the bar is drawn in a loop, commits in the same repository do not fail | `tests/python/test_branch_state.py` | pass 2026-12-28 |
 | **TST-M** | PRD-I, PRD-J, PRD-B | In a real session of Claude Code, on a branch with an open pull request, the items are read by eye in a wide and in a narrow terminal | By hand | not run |
+| **TST-N** | PRD-Q | Compare field order, presence, labels, icons, units, values, bold weight and colors for identical fixtures in Claude output and the Codex UI tree. Cover lead, tmux, nested folders, clean and dirty repositories, missing Git, stale checks, cost and context color transitions. | Automated comparison required in CI. Add a regression case for each omission. | not run |
+| **TST-O** | PRD-Q | Restart both real clients with the same WW revision. Capture the default footer at 80, 120, 153 and 200 columns in color and with NO_COLOR. Include a long multilingual session name. Check every visible field, wrapping and clipping. Open the full view for overflow. | Terminal captures with versions and dimensions | not run |
+| **TST-P** | PRD-Q | Start, resume and switch threads. Check identity, time, prompts, API calls, edits and cost against events. Include duplicate responses, mixed models, cache hits, long requests, host USD, zero, missing rates and unknown usage. | Fixture replay and live session comparison | not run |
 
 ## Test Execution Order
 
-TST-A, TST-C, TST-E to TST-L, then TST-B, TST-D and TST-M by hand.
+TST-A, TST-C, TST-E to TST-L, then TST-B, TST-D and TST-M by hand. For Codex run TST-N, TST-O and TST-P.
 
 ## Expected Pass Threshold
 
-Every case passes.
+Every case passes. For PRD-Q attach one record per field and scenario to the PR. Include source, expected and observed value and style, default visibility, fallback, evidence and verdict. Use verified match, demonstrated host limitation, missing implementation or unverified. Only verified matches count toward full parity. A successful provider startup or a passing text-only test cannot establish a visual match. Block a parity claim while any difference remains.
 
 ## Traceability
 
@@ -55,6 +58,7 @@ Every case passes.
 | PRD-N | TST-H |
 | PRD-O | TST-L |
 | PRD-P | TST-K |
+| PRD-Q | TST-N, TST-O, TST-P |
 
 
 ## Change Log
@@ -69,3 +73,4 @@ Every case passes.
 | 0.4.0 | 2026-12-28 | TST-F to TST-M added |
 | 0.4.1 | 2026-12-28 | TST-F to TST-L pass; TST-M is still to be done by hand |
 | 0.5.0 | 2026-12-28 | TST-F, TST-I, TST-J and TST-K: the cases of a review |
+| 0.6.0 | 2027-01-01 | TST-N through TST-P specify Codex verification. |
