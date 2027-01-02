@@ -181,6 +181,19 @@ failure and native duration. The poll's timing measures the poll itself and
 does not supply the shell duration. Ambiguous or reused handles remain
 unattributed (#464).
 
+An exec launch or poll can yield a cell before returning its shell result.
+A sequence of `functions.wait` calls in the same turn follows that cell
+until one returns the structured shell result. Each wait starts after the
+preceding reply. Cell IDs can contain a colon, and a wait can omit its namespace. A cell that is reused or has conflicting wait records
+provides no shell result. The original launch still owns the confirmed
+failure and duration (#527).
+
+The literal command first tries to match a unique completion before the first
+yield. A wait that returns the final shell result directly can then match a
+later completion by literal command, status, exit code and output. An exec
+that runs a different literal command can still match its own completion.
+Overlapping calls that could own the same completion leave it unattributed.
+
 The first line of an exec wrapper's native output header can report
 `Script failed` even when no shell command completed. This marks the wrapper
 call as failed. Shell duration comes only from an attributed shell completion
@@ -351,3 +364,4 @@ Removing the hook entries from `~/.claude/settings.json`, or running the uninsta
 | 0.29.1 | 2027-01-02 | DSGN-G: count explicit exec wrapper failures (#509) |
 | 0.29.2 | 2027-01-02 | DSGN-C: each import replaces its gap timer; a late timer does nothing (cicidi/walter-worker#520) |
 | 0.30.0 | 2027-01-02 | DSGN-C: the import after a turn states PRD-V, a failure to start it never leaves the plugin and the next turn tries again at once (cicidi/walter-worker#518) |
+| 0.30.1 | 2027-01-02 | DSGN-G: follow yielded exec cells through wait to preserve shell results (#527). |
