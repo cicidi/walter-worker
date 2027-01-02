@@ -11,10 +11,10 @@ from typing import TYPE_CHECKING
 
 import click
 
-from ..config import leaves_folder
+from ..config import leaves_folder, write_whole
 from ..models import CoworkerConfig, ProjectCatalog, FeatureConfig
 from ..templates.local_claude_md import MARKER_DIALECT, active_feature
-from .. import backup, places
+from .. import backup, places, project_files
 
 if TYPE_CHECKING:
     from ..rules import Rule
@@ -36,9 +36,47 @@ FEATURE_MARKER_RE = re.compile(
 
 
 def _resolve_local_md(project_dir: Path | None) -> Path:
-    if project_dir:
-        return project_dir / "CLAUDE.local.md"
-    return Path.cwd() / "CLAUDE.local.md"
+    try:
+        return project_files.private_file_for_writing(project_dir or Path.cwd())
+    except project_files.NotWritten as error:
+        raise click.ClickException(str(error)) from None
+
+
+def private_texts_to_change(folder: Path) -> dict[Path, str]:
+    """The private files of the folder with their texts, for a command that changes them."""
+    try:
+        for file in (files := project_files.private_files(folder)):
+            project_files.may_be_written(file)
+    except project_files.NotWritten as error:
+        raise click.ClickException(str(error)) from None
+    return {file: file.read_text(encoding="utf-8") for file in files}
+
+
+#: The blocks that walter-worker writes into a private file. The feature blocks are of one kind: one feature is active.
+_BLOCK = re.compile(r"<!--\s*((?:WW-FEATURE|FEATURE|INITIATIVE):\S+|MEMORY:[^\n]+?|COWORKER:STATIC|COWORKER:RULES|WRONG-HISTORY)\s+START\s*-->")
+
+
+def _kind(name: str) -> str:
+    return "feature" if re.match(r"(?:WW-FEATURE|FEATURE|INITIATIVE):", name) else name
+
+
+def take_out_of_others(target: Path) -> list[Path]:
+    """Take the kinds of block that the written file holds out of the other private files beside it, so that each stands once.
+
+    An older session reads only one name, and Claude Code would get a block twice from both. A block without its end stays.
+    """
+    kinds = {_kind(name) for name in _BLOCK.findall(Path(target).read_text(encoding="utf-8"))}
+    changed = []
+    for other in project_files.others(Path(target)):
+        text = before = other.read_text(encoding="utf-8")
+        for name in dict.fromkeys(_BLOCK.findall(before)):
+            if _kind(name) in kinds:
+                text = re.sub(rf"<!--\s*{re.escape(name)}\s+START\s*-->.*?<!--\s*{re.escape(name)}\s+END\s*-->\n*", "", text,
+                              flags=re.DOTALL)
+        if text != before:
+            write_whole(other, re.sub(r"\n{3,}", "\n\n", text).rstrip() + "\n" if text.strip() else "")
+            changed.append(other)
+    return changed
 
 
 class OpenBlock(click.ClickException):
@@ -504,7 +542,7 @@ def sync(config: CoworkerConfig, project_dir: Path | None = None) -> list[str]:
 def inject_static_context(
     catalog: ProjectCatalog, project_dir: Path | None = None
 ) -> list[str]:
-    """Write the STATIC block into the project's CLAUDE.local.md.
+    """Write the STATIC block into the project's private file.
 
     walter-worker writes no CLAUDE.md (DSGN-F). The file is created when it is
     missing; only the block between the STATIC markers is ever replaced. A
@@ -514,7 +552,7 @@ def inject_static_context(
     block = _build_static_block(catalog)
     target = _resolve_local_md(project_dir)
 
-    content = target.read_text() if target.exists() else ""
+    content = target.read_text(encoding="utf-8") if target.exists() else ""
     had_block = _had_block(content, STATIC_START)
     if content:
         try:
@@ -525,7 +563,8 @@ def inject_static_context(
         content = block
 
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(content, encoding="utf-8")
+    write_whole(target, content)
+    take_out_of_others(target)
 
     verb = "updated" if had_block else "injected"
     actions.append(f"{verb} static context in {target.name}")
@@ -543,7 +582,7 @@ def inject_feature(
     target = _resolve_local_md(project_dir)
 
     if target.exists():
-        content = target.read_text()
+        content = target.read_text(encoding="utf-8")
     else:
         from ..templates.local_claude_md import generate_local_claude_md
         content = generate_local_claude_md()
@@ -557,7 +596,9 @@ def inject_feature(
         rule_count = 0
         actions.append(f"standing rules not written into {target}: {error}")
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(updated)
+    write_whole(target, updated)
+    for other in take_out_of_others(target):
+        actions.append(f"took the blocks of {target.name} out of {other.name}, so that each stands once")
     actions.append(f"injected feature '{config.name}' into {target.name}")
     if rule_count:
         actions.append(f"injected {rule_count} standing rule(s) into {target.name}")
@@ -587,10 +628,10 @@ _FEATURE_MARK = re.compile(r"<!-- (?:WW-FEATURE|FEATURE):\S+ START -->")
 
 
 def rules_blocks(rules: list[Rule]) -> tuple[dict[Path, str], list[str]]:
-    """The new text of every folder's CLAUDE.local.md that these rules change. Writes nothing.
+    """The new text of every private file that these rules change. Writes nothing.
 
-    A folder takes the rules when its CLAUDE.local.md has an active feature or
-    a rules block. The folders looked at are each catalog project's checkout
+    A private file, under either name, takes the rules when it has an active
+    feature or a rules block. The folders looked at are each catalog project's checkout
     and that repo's worktrees. Returns the new texts, and the files to leave
     as they are because the end marker of the rules block is missing.
     """
@@ -600,19 +641,23 @@ def rules_blocks(rules: list[Rule]) -> tuple[dict[Path, str], list[str]]:
 
     changed: dict[Path, str] = {}
     skipped: list[str] = []
-    targets = [folder / "CLAUDE.local.md" for project in load_project_catalog().projects
-               for folder in checkouts(Path(project.local_path).expanduser())]
+    targets = [file for project in load_project_catalog().projects
+               for folder in checkouts(Path(project.local_path).expanduser()) for file in project_files.private_files(folder)]
+    texts: dict[Path, str] = {}
     for target in dict.fromkeys(targets):
-        if not target.is_file():
-            continue
         try:
-            content = target.read_text(encoding="utf-8")
+            texts[target] = target.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError) as error:
             raise RulesError(f"Nothing was changed, because {target} cannot be read as UTF-8 text: {error}") from None
-        if RULES_START not in content and not _FEATURE_MARK.search(content):
+    blocks = {target for target, content in texts.items() if RULES_START in content or _FEATURE_MARK.search(content)}
+    for target, content in texts.items():
+        if target not in blocks:
             continue
+        # With both names in one folder the rules stand once, in the file that every open session reads (ARD-AK). They leave
+        # the other only when that one takes them: it has blocks of walter-worker. Otherwise they stay where they are.
+        beside = target.with_name(project_files.FOR_NEW)
         try:
-            updated, _ = _apply_rules_block(content, rules)
+            updated, _ = _apply_rules_block(content, [] if beside != target and beside in blocks else rules)
         except OpenBlock:
             skipped.append(str(target))
             continue
@@ -622,26 +667,22 @@ def rules_blocks(rules: list[Rule]) -> tuple[dict[Path, str], list[str]]:
 
 
 def remove_feature(project_dir: Path | None = None) -> list[str]:
-    actions = []
-    target = _resolve_local_md(project_dir)
-    if not target.exists():
-        actions.append("no CLAUDE.local.md found, nothing to remove")
-        return actions
+    """Take the active feature out of the private file; when both names are there, out of both, or the old one would count."""
+    from ..templates.local_claude_md import remove_feature_from_local_md
 
-    content = target.read_text()
-    _refuse_open_feature(content, target)
-    name = active_feature(content)
-    if name:
-        from ..templates.local_claude_md import remove_feature_from_local_md
-        updated = remove_feature_from_local_md(content, name)
+    texts = private_texts_to_change(project_dir or Path.cwd())
+    if not texts:
+        return ["no private file found, nothing to remove"]
+    for target, content in texts.items():
+        _refuse_open_feature(content, target)
+    actions = []
+    for target, content in texts.items():
+        name = active_feature(content)
+        updated = remove_feature_from_local_md(content, name) if name else content
         if updated != content:
-            target.write_text(updated)
+            write_whole(target, updated)
             actions.append(f"removed feature '{name}' from {target.name}")
-        else:
-            actions.append(f"no feature in {target.name}")
-    else:
-        actions.append(f"no feature in {target.name}")
-    return actions
+    return actions or [f"no feature in {next(iter(texts)).name}"]
 
 
 def _remove_all_feature_blocks(content: str) -> str:

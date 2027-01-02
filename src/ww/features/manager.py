@@ -2,6 +2,7 @@ from __future__ import annotations
 from datetime import datetime
 from pathlib import Path
 
+from .. import project_files
 from ..config import (
     FEATURES_DIR,
     load_feature,
@@ -15,10 +16,6 @@ from ..models import (
 from ..adapters.claude import inject_feature, remove_feature
 from ..templates.local_claude_md import active_feature
 from ..config import _validate_feature_name
-
-def _local_md_path(project_dir: Path) -> Path:
-    return project_dir / "CLAUDE.local.md"
-
 
 def _extract_active_name(content: str) -> str | None:
     return active_feature(content)
@@ -105,7 +102,7 @@ class FeatureManager:
         copy_notes(self.project_dir)
         self.deactivate()
 
-        # Claude injects into CLAUDE.local.md; OpenCode reads the same file.
+        # The block goes into the project's private file, which every agent is given.
         actions += inject_feature(config, project_dir=self.project_dir)
         actions.append(f"Activated feature '{name}'")
         return actions
@@ -127,12 +124,9 @@ class FeatureManager:
         return actions
 
     def active_name(self) -> str | None:
-        """Derive the active feature from the project's CLAUDE.local.md
-        FEATURE block.  No global .active marker — single source of truth."""
-        local_md = _local_md_path(self.project_dir)
-        if not local_md.exists():
-            return None
-        return _extract_active_name(local_md.read_text(encoding="utf-8"))
+        """Derive the active feature from the FEATURE block in the project's
+        private file.  No global .active marker — single source of truth."""
+        return _extract_active_name(project_files.feature_text(self.project_dir))
 
     def archive(self, name: str) -> FeatureConfig:
         return self.edit(name, status="archived")

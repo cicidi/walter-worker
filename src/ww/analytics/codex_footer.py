@@ -184,7 +184,7 @@ def layout(rows, quotas, details, width):
         session[0] = draw.item("🪪 session name", draw.paint(name + "…", "silver"), "blue")
 
     # Destructure all fields so a new WW field requires an explicit placement.
-    path, feature, lead, pane, user, start = workspace
+    path, feature, loaded, lead, pane, user, start = workspace
     model, effort, context, cost, turns, elapsed, average = usage
     branch, upstream, github, mode, edits, changes, tree, commit, last = repo
     title, sid, folder, version = session
@@ -192,7 +192,7 @@ def layout(rows, quotas, details, width):
 
     # Priority decides what survives overflow. Repack in display order on
     # each insertion so no later field can fill a gap above an earlier one.
-    priority = (title, sid, cost, context, model, feature, branch, changes, *quotas,
+    priority = (title, sid, cost, context, model, feature, loaded, branch, changes, *quotas,
                 effort, turns, elapsed, path, start, pane, user, lead, github, mode,
                 upstream, last, folder, version, edits, tree, commit, average, *details)
     chosen = set()

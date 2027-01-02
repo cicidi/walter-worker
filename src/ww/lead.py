@@ -19,6 +19,7 @@ import unicodedata
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from . import project_files
 from .cli_tmux import literal, session_name
 
 DAYS = 10  # the window of the brief (ARD-J)
@@ -39,7 +40,8 @@ PASTED = re.compile(r"\[Pastedtext#\d+(?:\+\d+lines?)?\]")  # how Claude Code sh
 
 def _git(folder: str | Path, *args: str) -> str:
     try:
-        done = subprocess.run(["git", "-C", str(folder), *args], capture_output=True, text=True, timeout=10)
+        done = subprocess.run(["git", "-c", "safe.bareRepository=explicit", "-C", str(folder), *args],
+                              capture_output=True, text=True, timeout=10)
     except (OSError, subprocess.TimeoutExpired):
         return ""
     return done.stdout if done.returncode == 0 else ""
@@ -89,11 +91,14 @@ def project_at(folder: str | Path, catalog: list[dict]) -> str:
 
 
 def feature_of(checkout: str | Path) -> dict:
-    """The feature a checkout works on and its main tracker issue, from the block in its CLAUDE.local.md."""
-    try:
-        text = (Path(checkout) / "CLAUDE.local.md").read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        return {"feature": "", "tracker_issue": ""}
+    """The feature a checkout works on and its main tracker issue, from the block in its private file."""
+    said = [_feature_in(text) for _, text in project_files.feature_texts(checkout)] or [{"feature": "", "tracker_issue": ""}]
+    # The old file can name the issue when the new one does not: both name the same feature.
+    issue = next((one["tracker_issue"] for one in said if one["tracker_issue"]), "") if said[0]["feature"] else said[0]["tracker_issue"]
+    return {**said[0], "tracker_issue": issue}
+
+
+def _feature_in(text: str) -> dict:
     names = OWN_MARK.findall(text) or FEATURE_MARK.findall(text)
     # Only inside the chosen block: another block can name an issue of its own.
     if len(names) == 1:
@@ -218,7 +223,7 @@ def render(data: dict) -> str:
     title = f"the feature {c['feature']}" if c["feature"] else "a checkout with no feature"
     out = [f"# Brief of {title} at {at}", "",
            f"- checkout `{c['path']}`, branch {c['branch'] or '(none)'}{', locked' if c['locked'] else ''}",
-           f"- tracker issue: {c['tracker_issue'] or 'none is named in CLAUDE.local.md'}"]
+           f"- tracker issue: {c['tracker_issue'] or 'none is named in the private file'}"]
     out += _handoff_lines(c["handoff"]) if c["handoff"] else []
     out += [f"- open: {_cell(line, 150)}" for line in c["todos"][:TODO_LINES]]
     if len(c["todos"]) > TODO_LINES:
@@ -511,7 +516,7 @@ def missing(checkout: str | Path) -> list[str]:
         return [f"{folder} is not the top folder of a git checkout"]
     name = feature_of(folder)["feature"]
     if not name:
-        return [f"no feature context: {folder / 'CLAUDE.local.md'} is not there or does not name one feature "
+        return [f"no feature context: {project_files.named(folder)} is not there or does not name one feature "
                 f"(ww feature activate <name> -p {folder})"]
     lacks = []
     try:
