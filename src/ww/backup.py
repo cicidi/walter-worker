@@ -59,34 +59,28 @@ def _runs(pid: str) -> bool:
 
 
 def _publish(making: Path, mirrors: list[Path], label: str, now: float, trim: bool) -> tuple[Path, list[Path]]:
-    # Stage copies concurrently, then choose and publish the destination under the same lock.
-    # All processes open the backup directory itself, so no lock file needs to be kept in the snapshots.
-    fd = os.open(BACKUP_ROOT, os.O_RDONLY | os.O_DIRECTORY)
-    try:
-        fcntl.flock(fd, fcntl.LOCK_EX)
-        newest = max((_NAME.fullmatch(d.name)[1] for d in _labelled(label)), default="")
-        last, at = _made.get(label, ("", 0.0))
-        # Disjoint paths from one run share a folder even when the second changes.
-        same_run = newest and newest == last and now - at < RUN_S
-        stamp = newest if same_run else max(time.strftime(_STAMP, time.localtime(now)), newest)
+    newest = max((_NAME.fullmatch(d.name)[1] for d in _labelled(label)), default="")
+    last, at = _made.get(label, ("", 0.0))
+    second = time.strftime(_STAMP, time.localtime(now))
+    # Disjoint paths from one run share a folder even when the second changes.
+    same_run = newest and newest == last and 0 <= now - at < RUN_S
+    stamp = newest if same_run or newest.partition(".")[0] == second else second
+    dest = BACKUP_ROOT / f"{stamp}-{label}"
+    while any(os.path.lexists(dest / mirror) for mirror in mirrors):
+        second, _, number = stamp.partition(".")
+        stamp = f"{second}.{int(number or 0) + 1:03}"
         dest = BACKUP_ROOT / f"{stamp}-{label}"
-        while any(os.path.lexists(dest / mirror) for mirror in mirrors):
-            second, _, number = stamp.partition(".")
-            stamp = f"{second}.{int(number or 0) + 1:03}"
-            dest = BACKUP_ROOT / f"{stamp}-{label}"
-        if not os.path.lexists(dest):
-            making.rename(dest)
-        else:
-            for made in sorted(making.rglob("*")):
-                target = dest / made.relative_to(making)
-                if made.is_dir() and not made.is_symlink():
-                    target.mkdir(exist_ok=True)
-                else:
-                    os.replace(made, target)
-        _made[label] = stamp, now
-        return dest, prune() if trim else []
-    finally:
-        os.close(fd)
+    if not os.path.lexists(dest):
+        making.rename(dest)
+    else:
+        for made in sorted(making.rglob("*")):
+            target = dest / made.relative_to(making)
+            if made.is_dir() and not made.is_symlink():
+                target.mkdir(exist_ok=True)
+            else:
+                os.replace(made, target)
+    _made[label] = stamp, now
+    return dest, prune() if trim else []
 
 
 def snapshot(paths, label: str, *, trim: bool = True, quiet: bool = False) -> Path:
@@ -99,31 +93,36 @@ def snapshot(paths, label: str, *, trim: bool = True, quiet: bool = False) -> Pa
     nothing, for a caller whose output a program reads.
     """
     label = _safe_label(label or "snapshot")
-    found = [p for p in (Path(p).expanduser() for p in paths) if p.exists()]
-    mirrors = [_mirror(p) for p in found]
-    now = time.time()
-    # Copied under another name first: a copy that a full disk cuts off would be the newest of its label.
-    for left in BACKUP_ROOT.glob(".*.tmp"):  # by a program that was killed while it copied
-        if not _runs(left.name.split(".")[1]):
-            shutil.rmtree(left, ignore_errors=True)
-    making = BACKUP_ROOT / f".{os.getpid()}.{uuid.uuid4().hex[:8]}.tmp"
     from . import settings
 
     own = settings.target()
-    try:
-        places.mkdir(making)
-        for p, mirror in zip(found, mirrors, strict=True):
-            target = making / mirror
-            places.mkdir(target.parent)
-            if p.is_dir():
-                shutil.copytree(p, target, dirs_exist_ok=True)
-            elif p.resolve() == own:
-                _copy_settings(p, target)
-            else:
-                shutil.copy2(p, target)
-        dest, dropped = _publish(making, mirrors, label, now, trim)
-    finally:
-        shutil.rmtree(making, ignore_errors=True)
+    places.mkdir(BACKUP_ROOT)
+    # Take the timestamp and the copy under the same lock so that a delayed
+    # writer cannot displace a newer copy in the order used by restore and prune.
+    with BACKUP_ROOT.with_name(f".{BACKUP_ROOT.name}.lock").open("ab") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        now = time.time()
+        found = [p for p in (Path(p).expanduser() for p in paths) if p.exists()]
+        mirrors = [_mirror(p) for p in found]
+        # Stage copies so an interrupted write does not become a backup.
+        for left in BACKUP_ROOT.glob(".*.tmp"):
+            if not _runs(left.name.split(".")[1]):
+                shutil.rmtree(left, ignore_errors=True)
+        making = BACKUP_ROOT / f".{os.getpid()}.{uuid.uuid4().hex[:8]}.tmp"
+        try:
+            places.mkdir(making)
+            for p, mirror in zip(found, mirrors, strict=True):
+                target = making / mirror
+                places.mkdir(target.parent)
+                if p.is_dir():
+                    shutil.copytree(p, target, dirs_exist_ok=True)
+                elif p.resolve() == own:
+                    _copy_settings(p, target)
+                else:
+                    shutil.copy2(p, target)
+            dest, dropped = _publish(making, mirrors, label, now, trim)
+        finally:
+            shutil.rmtree(making, ignore_errors=True)
     n = len(found)
 
     # A runnable command, not an internal function name. The old hint told
