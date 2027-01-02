@@ -292,7 +292,14 @@
 <tr>
 <td><strong id="TST-FC"><a id="tst-fc"></a><a class="id-ref" href="#TST-FC">TST-FC</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AG">PRD-AG</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AH">PRD-AH</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AI">PRD-AI</a></td>
-<td>The skill <code>lead-watch</code> states the review before every merge, that the owner&#x27;s reviewer is the one needed and may merge by itself, how the lead learns of it, the answers with evidence, when a line thread is resolved, the two rounds, how a review of the owner&#x27;s account is read, and who fixes, the checkout first. Its merge command, run with a stand-in for <code>gh</code> that applies the command&#x27;s own jq expression, merges only when the last comment of the owner&#x27;s account with the review agent&#x27;s mark approves the head commit: not without a review, after a change request, for an older head, from another account or without the mark, nor when a change request comes while the checks run, nor on a GitHub review that asks for changes: also after a plain comment of the same person, beside another person&#x27;s approval, from a deleted account, also two with an empty login, or only at the second read; a change request its author replaced by an approval does not stop it, whatever the order of the list; the verdict is read before the checks and again before the merge. The mark of the reviewer filled in as <code>&lt;reviewer&gt;</code> is taken; an approval with another reviewer&#x27;s mark, one that quotes the mark, one whose mark is not at the end, is quoted in the last line or stands behind a word there, and one whose verdict is not the first line are refused; a marked note after an approval is no verdict. The skill also says what the lead does when a resumed session gives no answer (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BD">ARD-BD</a>)</td>
+<td>The skill <code>lead-watch</code> states the review before every merge, that the owner&#x27;s reviewer is the one needed and may merge by itself, how the lead learns of it, the answers with evidence, when a line thread is resolved, the rounds, how a review of the owner&#x27;s account is read, and who fixes, the checkout first. Its merge command, run with a stand-in for <code>gh</code> that applies the command&#x27;s own jq expression, merges only when the last comment of the owner&#x27;s account with the review agent&#x27;s mark approves the head commit: not without a review, after a change request, for an older head, from another account or without the mark, nor when a change request comes while the checks run, nor on a GitHub review that asks for changes: also after a plain comment of the same person, beside another person&#x27;s approval, from a deleted account, also two with an empty login, or only at the second read; a change request its author replaced by an approval does not stop it, whatever the order of the list; the verdict is read before the checks and again before the merge. The mark of the reviewer filled in as <code>&lt;reviewer&gt;</code> is taken; an approval with another reviewer&#x27;s mark, one that quotes the mark, one whose mark is not at the end, is quoted in the last line or stands behind a word there, and one whose verdict is not the first line are refused; a marked note after an approval is no verdict. The skill also says what the lead does when a resumed session gives no answer (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BD">ARD-BD</a>)</td>
+<td><a href="../../../../../tests/python/test_lead_watch_skill.py"><code>tests/python/test_lead_watch_skill.py</code></a></td>
+<td>pass 2027-01-02</td>
+</tr>
+<tr>
+<td><strong id="TST-LS"><a id="tst-ls"></a><a class="id-ref" href="#TST-LS">TST-LS</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-BW">PRD-BW</a></td>
+<td>The skill <code>lead-watch</code> states the part of the review lead: the three state labels and who sets each, the label of the model, who reviews whom and with which model and effort, a new reviewer each time, the checkout and the spec, the numbered points, and the three rounds. Its watch command, run in bash and zsh with a stand-in for <code>gh</code>, prints a pull request when it is new or changed, also by a comment between two readings that show the same label, no draft, and nothing twice. Its two reviewer commands name options that the tools have and leave the reviewer no tool that writes. Its clean-up command, run in bash and zsh in real repositories with stand-ins for <code>gh</code> and <code>lsof</code>, deletes the checkout and both branches after the merge, also when the checkout is only behind, with its ignored files kept elsewhere, and nothing when <code>lsof</code> fails, the pull request is not merged, a file or a commit is not in it, a program runs in the checkout, or another pull request builds on it; the branch on GitHub stays when it moved on (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BI">ARD-BI</a>)</td>
 <td><a href="../../../../../tests/python/test_lead_watch_skill.py"><code>tests/python/test_lead_watch_skill.py</code></a></td>
 <td>pass 2027-01-02</td>
 </tr>
@@ -627,6 +634,10 @@
 <td><a class="id-ref" href="#TST-AV">TST-AV</a></td>
 </tr>
 <tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-BW">PRD-BW</a></td>
+<td><a class="id-ref" href="#TST-LS">TST-LS</a></td>
+</tr>
+<tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AJ">PRD-AJ</a></td>
 <td><a class="id-ref" href="#TST-AY">TST-AY</a></td>
 </tr>
@@ -842,6 +853,11 @@
 <td>1.26.0</td>
 <td>2027-01-02</td>
 <td><a class="id-ref" href="#TST-FA">TST-FA</a>, <a class="id-ref" href="#TST-FB">TST-FB</a> and <a class="id-ref" href="#TST-FC">TST-FC</a>: whole lists, sent times, whole marks, a name of another checkout (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BD">ARD-BD</a>)</td>
+</tr>
+<tr>
+<td>1.27.0</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#TST-LS">TST-LS</a>: the review lead (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BI">ARD-BI</a>) (one edit over the limit, agreed by the user: SDD ARD-ED)</td>
 </tr>
 </tbody></table></div>
       </div>

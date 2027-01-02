@@ -41,6 +41,11 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-BI">ARD-BI</a></td>
+<td>2027-01-02</td>
+<td>A session of its own, the review lead, reviews the pull requests of a repository. Each review is made by a new agent of the other provider, in the pull request&#x27;s checkout, with a model and an effort that fit its size. Labels carry the state, and after three rounds on one point a person decides. What is approved is merged, and its branch and checkout are deleted. The owner. It changes points 1 and 2 of <a class="id-ref" href="#ARD-BD">ARD-BD</a>.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-BD">ARD-BD</a></td>
 <td>2027-01-01</td>
 <td>Every pull request of a lead that watches a source is reviewed by another agent before it is merged. The lead also watches its pull requests that are not merged for new reviews, and what a review asks for is fixed or argued against with evidence. The fix goes to the session that did the issue, resumed if need be, else to a new one in the same checkout, else in a new checkout with the earlier context. The owner. It changes one point of <a class="id-ref" href="#ARD-AW">ARD-AW</a>.</td>
@@ -317,6 +322,23 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<a id="ard-bi"></a>
+<a id="ard-bi--a-review-lead-labels-for-the-state-three-rounds"></a><h4 id="ARD-BI"><a class="id-ref" href="#ARD-BI">ARD-BI</a> — A review lead, labels for the state, three rounds</h4>
+<p><strong>Status.</strong> The owner, 2027-01-02, in a session and by two answers there. The details marked as the session&#x27;s were proposed by it.</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-BD">ARD-BD</a>, <a class="id-ref" href="#ARD-AW">ARD-AW</a></p>
+<p><strong>Reason.</strong> The owner wants every review made by a new agent with Opus 5.6, or Codex with Astra, that goes to the pull request&#x27;s checkout and can read its spec; at most three rounds when a point is argued against, then a label that asks for a person; labels for the state and for the model; and a simple model for a small task, a strong one with more effort for a complex one. The details:</p>
+<ol>
+<li>The reviewer is sent by a session of its own, not by the lead that fixed the issue (the owner&#x27;s choice). So whoever writes does not choose who judges, and pull requests of every agent are covered.</li>
+<li>The timer <code>ww-pr-review</code> on the owner&#x27;s machine is turned off once this is in use (the owner&#x27;s choice), because two reviewers would repeat each other. It also merged, so the review lead merges what is approved (the session&#x27;s).</li>
+<li>The reviewer comes from the other provider than the author (the session&#x27;s): models of one family tend to miss the same things. This is an inference. In one trial on 2027-01-02, with cicidi/walter-worker#444 at <code>5257a226</code>, <code>gpt-6.2-sol</code> reported a blocking point that <code>claude-sonnet-5-6</code> did not.</li>
+<li>Exactly one state label at a time. <code>review complete</code> says that a review was posted, not that it approves: the verdict stays bound to a commit in the comment, which a label cannot do (the session&#x27;s).</li>
+<li>Rounds are counted for each point, from the numbered comments (the session&#x27;s). A count for the whole pull request would end a discussion because of other points.</li>
+<li>The reviewer has no tool that writes, and the review lead posts for it (the session&#x27;s). In the trial, a Claude reviewer with Bash ran the tests although only <code>git show</code> and <code>git log</code> were allowed in the call, because the owner&#x27;s settings allow every command.</li>
+<li>An approved pull request is merged without a question in the PR mode <code>auto</code>, and then its branch, here and on GitHub, and its checkout are deleted (the owner). The command refuses where work would be lost or a session still runs (the session&#x27;s).</li>
+<li>After a merge the main checkout is pulled, each new checkout starts from the newest default branch, and a merge in walter-worker or the-super-lab also updates the plugins on this machine (the owner). On 2027-01-02 the two main checkouts here were 370 and 48 commits behind <code>origin/master</code>.</li>
+<li>After the first day of use, with more than 20 merges (the session&#x27;s): an approved pull request gets no more pushes, an approval can be taken back, a checkout that is only behind may go, its ignored notes are kept, and one of another lead&#x27;s teammate is left to that lead.</li>
+</ol>
+<p><strong>Rejected:</strong> each lead sends reviewers for its own pull requests only (the owner: pull requests of other agents would have none); two rounds, as in <a class="id-ref" href="#ARD-BD">ARD-BD</a> (the owner); a part of <code>ww lead watch</code> for pull requests, because one <code>gh</code> command does it (the session).</p>
 <a id="ard-bd"></a>
 <a id="ard-bd--a-review-before-every-merge-and-the-same-session-fixes"></a><h4 id="ARD-BD"><a class="id-ref" href="#ARD-BD">ARD-BD</a> — A review before every merge, and the same session fixes</h4>
 <p><strong>Status.</strong> The owner, 2027-01-01, three rules given to the issue lead of the-super-lab. The details below were decided by that lead session, not by the owner. Points 1, 3 and 4 were changed by it on the same day, after it found that the owner already runs an agent that reviews pull requests.</p>
@@ -338,6 +360,7 @@
 <li>After the fifth review of #435: each list of a pull request or an issue that has more than was read is read whole; a review counts from when it was sent; a mark counts only as the whole last line, any reviewer&#x27;s as a review, and in the merge only that of the reviewer filled in; <code>--run</code> starts a session by a name only in its own checkout.</li>
 </ol>
 <p><strong>Rejected:</strong> a merge after the lead&#x27;s own look at the diff (the owner, rule 1); a new teammate for every fix after the first one ended, as <a class="id-ref" href="#ARD-AW">ARD-AW</a> had it (the owner, rule 3).</p>
+<p><strong>Later changed.</strong> Since 2027-01-02 a review lead is the usual reviewer, three rounds count instead of two, and labels carry the state (<a href="#ard-bi">ARD-BI</a>).</p>
 <a id="ard-bc"></a>
 <a id="ard-bc--what-the-test-plan-had-left-open"></a><h4 id="ARD-BC"><a class="id-ref" href="#ARD-BC">ARD-BC</a> — What the test plan had left open</h4>
 <p><strong>Status.</strong> Decided for the lead session of cicidi/walter-worker#277 on 2026-12-28, by its rule to take what is simplest and safest. The owner has not seen the points and can overturn each (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AG">QUES-AG</a>).</p>
@@ -890,6 +913,11 @@
 <td>0.27.0</td>
 <td>2027-01-02</td>
 <td><a class="id-ref" href="#ARD-BD">ARD-BD</a> point 7: whole lists, sent times, whole marks, names in one checkout</td>
+</tr>
+<tr>
+<td>0.28.0</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#ARD-BI">ARD-BI</a>: a review lead, labels for the state, three rounds, clean-up after the merge; a line in <a class="id-ref" href="#ARD-BD">ARD-BD</a> (one edit over the limit, agreed by the user: SDD ARD-ED)</td>
 </tr>
 </tbody></table></div>
       </div>

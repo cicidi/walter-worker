@@ -398,7 +398,7 @@ It gives Claude Code the session's id (`--session-id`); Codex prints its own at 
 
 - **Claude Code.** A subagent sees the session id of the session that started it. So the transcripts of both are read: the one whose running call is this `ww task` command is the one that writes, and a subagent signs `subagent of <id>`. A call in the background is known by the time it began. The model is that of the newest reply.
 - **Codex.** A helper of a session has a thread id of its own. The model is that of the last turn in the session's file.
-- **OpenCode.** The id comes from `WW_OPENCODE_SESSION`, which its plugin has to set (cicidi/walter-worker#277). On 2027-01-02 the plugin on master did not, so the session of OpenCode is `unknown` there. The model and the running call are read from OpenCode's database.
+- **OpenCode.** The id comes from `WW_OPENCODE_SESSION`. Its plugin sets it to the session at the top, also for a command of a subagent. So the sessions below that one are looked at too. The model and the running call are read from OpenCode's database.
 
 **Known limits of the line.** One case is read wrongly: a subagent whose command in the background waits more than 5 seconds before it calls `ww task`, while the lead runs a `ww task` of its own, signs as the lead. Four cases give `unknown` although a session wrote:
 
