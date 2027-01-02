@@ -162,51 +162,67 @@ def available_width():
     return max(40, draw.columns() - 6) if "COLUMNS" in os.environ else 74
 
 
+def fit_row(fields, priority, width):
+    """Choose whole fields by priority and emit them in display order."""
+    chosen = set()
+    remaining = width + 2  # Every field after the first needs two separating spaces.
+    for index in priority:
+        if fields[index] and (cells := draw.seen(fields[index]) + 2) <= remaining:
+            chosen.add(index)
+            remaining -= cells
+    return "  ".join(field for index, field in enumerate(fields) if index in chosen)
+
+
+def shorten_name(field, width, label, color, label_color, *, bold=False):
+    limit = width - draw.seen(label + ": …")
+    if limit < 1 or draw.seen(field) <= width:
+        return field
+    name = _STYLE.sub("", field).partition(": ")[2][:limit]
+    while draw.seen(name) > limit:
+        name = name[:-1]
+    return draw.item(label, draw.paint(name + "…", color, bold), label_color)
+
+
 def layout(rows, quotas, details, width):
-    """Reserve space for identity and cost before filling spare columns in source order."""
+    """Keep workspace, usage, repository and session fields on four fixed lines."""
     workspace, usage, repo, session = (list(row) for row in rows)
     if draw.seen("  ".join(filter(None, workspace))) > width:
-        workspace[2] = workspace[2].replace("unsupported in Codex", "n/a")
+        workspace[3] = workspace[3].replace("unsupported in Codex", "n/a")
     if draw.seen(workspace[0]) > width // 3 and draw.seen("  ".join(filter(None, workspace))) > width:
         path = _STYLE.sub("", workspace[0]).partition(": ")[2]
         short = Path(path).name or path
         limit = max(10, width // 3 - 17)
-        short = short[-limit:]
+        if workspace[2]:
+            reserved = draw.seen("  ".join((workspace[1], workspace[2], "📁 project path: …")))
+            if width - reserved >= draw.seen(short[-1:]):
+                limit = min(limit, width - reserved)
+        short = short[-limit:] if limit else ""
         while draw.seen(short) > limit:
             short = short[1:]
         workspace[0] = draw.item("📁 project path", draw.paint("…" + short, "teal", True), "green")
     if width < 110:
         usage[2] = re.sub("[█░]{20}", lambda m: m[0][::4], usage[2])
+    model_width = width - draw.seen(usage[2]) - draw.seen(usage[3]) - 4
+    usage[0] = shorten_name(usage[0], model_width, "🤖 model", "peach", "yellow", bold=True)
+    min_branch_width = min(draw.seen(repo[0]), draw.seen("🌿 branch: ") + 8)
+    branch_width = width - (draw.seen(repo[2]) + 2 if repo[2] else 0)
+    if repo[5] and branch_width - draw.seen(repo[5]) - 2 >= min_branch_width:
+        branch_width -= draw.seen(repo[5]) + 2
+    branch_width = max(min_branch_width, branch_width)
+    repo[0] = shorten_name(repo[0], branch_width, "🌿 branch", "mint", "green")
     if draw.seen(session[0]) > width // 2:
         name = _STYLE.sub("", session[0]).partition(": ")[2][:width // 2]
         while name and draw.seen(name) > max(6, width // 2 - 19):
             name = name[:-1]
         session[0] = draw.item("🪪 session name", draw.paint(name + "…", "silver"), "blue")
 
-    # Destructure all fields so a new WW field requires an explicit placement.
-    path, feature, loaded, lead, pane, user, start = workspace
-    model, effort, context, cost, turns, elapsed, average = usage
-    branch, upstream, github, mode, edits, changes, tree, commit, last = repo
-    title, sid, folder, version = session
-    order = workspace + usage + repo + session + quotas + details
-
-    # Priority decides what survives overflow. Repack in display order on
-    # each insertion so no later field can fill a gap above an earlier one.
-    priority = (title, sid, cost, context, model, feature, loaded, branch, changes, *quotas,
-                effort, turns, elapsed, path, start, pane, user, lead, github, mode,
-                upstream, last, folder, version, edits, tree, commit, average, *details)
-    chosen = set()
-    lines = []
-    for field in priority:
-        if not field or draw.seen(field) > width:
-            continue
-        chosen.add(field)
-        candidate = draw.fold([item for item in order if item in chosen], width)
-        if len(candidate) <= 3:
-            lines = candidate
-        else:
-            chosen.remove(field)
-    return lines
+    usage.extend(quotas + details)
+    return [
+        fit_row(workspace, (2, 0, 1, *range(3, len(workspace))), width),
+        fit_row(usage, (0, 2, 3, 1, *range(4, len(usage))), width),
+        fit_row(repo, (0, 2, 5, 1, 3, 8, 4, 6, 7), width),
+        fit_row(session, (1, 0, 2, 3), width),
+    ]
 
 
 _meter = None
@@ -219,7 +235,7 @@ def render(state):
     if _meter is None or _meter.sid != sid:
         _meter = Meter(sid)
     data, price = snapshot(thread, _meter)
-    rows = draw.status_rows(data, Path.home(), price, None)
+    rows = draw.status_rows(data, Path.home(), price, None, codex_footer=True)
     quotas = [draw.paint(q, "yellow") for q in quota_items(state.get("account") or {})]
     lines = layout(rows, quotas, extras(thread, _meter), available_width())
     children = [styled_line(line) for line in lines]

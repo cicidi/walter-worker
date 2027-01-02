@@ -6,6 +6,7 @@ Modeled on the intuit port's setup/lib/backup.py; stdlib only.
 """
 from __future__ import annotations
 
+import fcntl
 import json
 import os
 import re
@@ -35,16 +36,22 @@ def _mirror(p: Path) -> Path:
 
 _STAMP = "%Y%m%d-%H%M%S"
 #: What snapshot() names its folders: <date>-<time>-<label>, and <date>-<time>.<number>-<label> for a further copy of the same
-#: file in one second. In the order of the names they are in the order of time. Only those hold files at their mirrored
-#: absolute paths.
+#: file in one second or after a clock rollback. The timestamp and numeric suffix give the order of publication.
+#: Only these folders hold files at their mirrored absolute paths.
 _NAME = re.compile(r"(\d{8}-\d{6}(?:\.\d{3,})?)-(.+)")
 RUN_S = 5  # copies of one label that this program makes this close together belong to one run
 _made: dict[str, tuple[str, float]] = {}  # label -> the stamp of the folder this program used last, and when
 
 
+def _snapshot_order(folder: Path) -> tuple[str, int]:
+    second, _, number = _NAME.fullmatch(folder.name)[1].partition(".")
+    return second, int(number or 0)
+
+
 def _labelled(label: str) -> list[Path]:
     """The snapshot folders with exactly this label, the newest last."""
-    return sorted(d for d in BACKUP_ROOT.glob("*") if (m := _NAME.fullmatch(d.name)) and m[2] == label and d.is_dir())
+    matches = (d for d in BACKUP_ROOT.glob("*") if (m := _NAME.fullmatch(d.name)) and m[2] == label and d.is_dir())
+    return sorted(matches, key=_snapshot_order)
 
 
 def _runs(pid: str) -> bool:
@@ -57,6 +64,38 @@ def _runs(pid: str) -> bool:
     return True
 
 
+def _publish(making: Path, mirrors: list[Path], label: str, now: float, trim: bool) -> tuple[Path, list[Path]]:
+    labelled = _labelled(label)
+    newest = _NAME.fullmatch(labelled[-1].name)[1] if labelled else ""
+    newest_second, _, newest_number = newest.partition(".")
+    last, at = _made.get(label, ("", 0.0))
+    second = time.strftime(_STAMP, time.localtime(now))
+    # Disjoint paths from one run share a folder even when the second changes.
+    same_run = newest and newest == last and 0 <= now - at < RUN_S
+    if same_run or second == newest_second:
+        stamp = newest
+    elif second < newest_second:
+        stamp = f"{newest_second}.{int(newest_number or 0) + 1:03}"
+    else:
+        stamp = second
+    dest = BACKUP_ROOT / f"{stamp}-{label}"
+    while any(os.path.lexists(dest / mirror) for mirror in mirrors):
+        second, _, number = stamp.partition(".")
+        stamp = f"{second}.{int(number or 0) + 1:03}"
+        dest = BACKUP_ROOT / f"{stamp}-{label}"
+    if not os.path.lexists(dest):
+        making.rename(dest)
+    else:
+        for made in sorted(making.rglob("*")):
+            target = dest / made.relative_to(making)
+            if made.is_dir() and not made.is_symlink():
+                target.mkdir(exist_ok=True)
+            else:
+                os.replace(made, target)
+    _made[label] = stamp, now
+    return dest, prune() if trim else []
+
+
 def snapshot(paths, label: str, *, trim: bool = True, quiet: bool = False) -> Path:
     """Copy each existing path into a fresh timestamped backup dir.
 
@@ -67,48 +106,36 @@ def snapshot(paths, label: str, *, trim: bool = True, quiet: bool = False) -> Pa
     nothing, for a caller whose output a program reads.
     """
     label = _safe_label(label or "snapshot")
-    found = [p for p in (Path(p).expanduser() for p in paths) if p.exists()]
-    # Snapshots of one label and run share a folder, so a run that changes several files
-    # is restored as one, also when the second changes under it. A copy already there is the older state, the one the
-    # user wants back: it is never written over, a folder with the next number is made.
-    # Never one before the label's newest: prune() would take it for the oldest.
-    now = time.time()
-    newest = max((_NAME.fullmatch(d.name)[1] for d in _labelled(label)), default="")
-    last, at = _made.get(label, ("", 0.0))
-    stamp = newest if newest and newest == last and now - at < RUN_S else max(time.strftime(_STAMP, time.localtime(now)), newest)
-    dest = BACKUP_ROOT / f"{stamp}-{label}"
-    if any(os.path.lexists(dest / _mirror(p)) for p in found):
-        second, _, number = stamp.partition(".")
-        stamp = f"{second}.{int(number or 0) + 1:03}"
-        dest = BACKUP_ROOT / f"{stamp}-{label}"
-    # Copied under another name first: a copy that a full disk cuts off would be the newest of its label.
-    for left in BACKUP_ROOT.glob(".*.tmp"):  # by a program that was killed while it copied
-        if not _runs(left.name.split(".")[1]):
-            shutil.rmtree(left, ignore_errors=True)
-    making = BACKUP_ROOT / f".{os.getpid()}.{uuid.uuid4().hex[:8]}.tmp"
     from . import settings
 
     own = settings.target()
-    try:
-        for p in found:
-            target = making / _mirror(p)
-            places.mkdir(target.parent)
-            if p.is_dir():
-                shutil.copytree(p, target, dirs_exist_ok=True)
-            elif p.resolve() == own:
-                _copy_settings(p, target)
-            else:
-                shutil.copy2(p, target)
-        places.mkdir(dest)
-        for made in sorted(making.rglob("*")):
-            target = dest / made.relative_to(making)
-            if made.is_dir() and not made.is_symlink():
-                target.mkdir(exist_ok=True)
-            else:
-                os.replace(made, target)
-    finally:
-        shutil.rmtree(making, ignore_errors=True)
-    _made[label] = stamp, now
+    places.mkdir(BACKUP_ROOT)
+    # Take the timestamp and the copy under the same lock so that a delayed
+    # writer cannot displace a newer copy in the order used by restore and prune.
+    with BACKUP_ROOT.with_name(f".{BACKUP_ROOT.name}.lock").open("ab") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        now = time.time()
+        found = [p for p in (Path(p).expanduser() for p in paths) if p.exists()]
+        mirrors = [_mirror(p) for p in found]
+        # Stage copies so an interrupted write does not become a backup.
+        for left in BACKUP_ROOT.glob(".*.tmp"):
+            if not _runs(left.name.split(".")[1]):
+                shutil.rmtree(left, ignore_errors=True)
+        making = BACKUP_ROOT / f".{os.getpid()}.{uuid.uuid4().hex[:8]}.tmp"
+        try:
+            places.mkdir(making)
+            for p, mirror in zip(found, mirrors, strict=True):
+                target = making / mirror
+                places.mkdir(target.parent)
+                if p.is_dir():
+                    shutil.copytree(p, target, dirs_exist_ok=True)
+                elif p.resolve() == own:
+                    _copy_settings(p, target)
+                else:
+                    shutil.copy2(p, target)
+            dest, dropped = _publish(making, mirrors, label, now, trim)
+        finally:
+            shutil.rmtree(making, ignore_errors=True)
     n = len(found)
 
     # A runnable command, not an internal function name. The old hint told
@@ -118,10 +145,6 @@ def snapshot(paths, label: str, *, trim: bool = True, quiet: bool = False) -> Pa
     if not quiet:
         print(hint)
 
-    # Self-maintaining: every snapshot trims what has accumulated, so the
-    # directory stays bounded without anyone remembering to run a cleanup.
-    # The directory just written is the newest of its label and is kept.
-    dropped = prune() if trim else []
     if dropped and not quiet:
         print(f"  pruned {len(dropped)} older backup(s)")
 
@@ -175,7 +198,7 @@ def prune(keep_per_label: int = KEEP_PER_LABEL) -> list[Path]:
     for label, dirs in by_label.items():
         if label in KEEP_ALL or len(dirs) <= keep_per_label:
             continue
-        for old in sorted(dirs, key=lambda p: p.name)[:-keep_per_label]:
+        for old in sorted(dirs, key=_snapshot_order)[:-keep_per_label]:
             try:
                 shutil.rmtree(old)
                 removed.append(old)

@@ -73,7 +73,7 @@
 <td><strong id="TST-FN"><a id="tst-fn"></a><a class="id-ref" href="#TST-FN">TST-FN</a></strong></td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-session-search.html#PRD-DP">PRD-DP</a>, <a class="id-ref" href="../prd/web-dashboard-prd-session-search.html#PRD-DT">PRD-DT</a></td>
 <td>Each session listed has its date, project, tool, number of messages found, and a piece of text of at most 160 characters that holds the term in square brackets and no new line; a Claude Code session with a transcript shows the command <a class="id-ref" href="../design/web-dashboard-design-session-page.html#DSGN-I">DSGN-I</a> gives for it, one without shows <a class="id-ref" href="../design/web-dashboard-design-session-page.html#DSGN-I">DSGN-I</a>&#x27;s reason; an OpenCode session that OpenCode still holds and whose folder is gone shows its command and the note; a message that holds an API key is listed with the key replaced, as text and as JSON, and so is a key in the session&#x27;s name; control characters are printed as spaces; no process is started</td>
-<td><a href="../../../../../../../tests/python/test_session_search.py"><code>tests/python/test_session_search.py</code></a>, new</td>
+<td><a href="../../../../../../../tests/python/test_session_search.py"><code>tests/python/test_session_search.py</code></a></td>
 <td>pass 2026-12-25</td>
 </tr>
 <tr>
@@ -134,6 +134,7 @@
 </tr>
 </tbody></table></div>
 <h3 id="test-execution-order">Test Execution Order</h3>
+<p>The concurrent-write case of <a class="id-ref" href="#TST-FN">TST-FN</a> passed on 2027-01-02. It commits a deletion or insertion on a second SQLite connection between the count and excerpt queries for a Codex session. The result reports its count, time and excerpt from the original snapshot. The read connection closes after success and after a failed excerpt query. The case is covered by <code>test_codex_search_reads_counts_and_snippets_from_one_snapshot</code> in <a href="../../../../../../../tests/python/test_session_search.py"><code>tests/python/test_session_search.py</code></a>.</p>
 <p>The automated cases run with the rest: <code>python -m pytest tests/python tests/analytics tests/browser</code>. <a class="id-ref" href="#TST-FW">TST-FW</a> runs with <code>bats tests/hooks/</code>. <a class="id-ref" href="#TST-FQ">TST-FQ</a> runs last, on the branch before the merge.</p>
 <h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
 <p>Every case passes. A case that fails stops the delivery of its task.</p>
@@ -266,6 +267,11 @@
 <td>0.12.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#TST-FO">TST-FO</a>: a cut list says that there are more</td>
+</tr>
+<tr>
+<td>0.12.1</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#TST-FN">TST-FN</a> records the concurrent-write search regression (#465)</td>
 </tr>
 </tbody></table></div>
       </div>
