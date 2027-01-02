@@ -218,7 +218,7 @@ def _helper_matches(parts, child: dict) -> bool:
         isinstance(p, dict) and p.get("type") == "input_text" and isinstance(p.get("text"), str) for p in parts
     ):
         return False
-    if not re.fullmatch(r"Script completed(?: in [0-9.]+s)?(?:\nWall time: [0-9.]+ seconds)?\nOutput:", parts[0]["text"].strip()):
+    if not re.fullmatch(r"Script completed(?: in [0-9.]+s)?(?:\nWall time:? [0-9.]+ seconds)?\nOutput:", parts[0]["text"].strip()):
         return False
     try:
         result = json.loads(parts[1]["text"], object_pairs_hook=_unique_fields)
@@ -227,7 +227,8 @@ def _helper_matches(parts, child: dict) -> bool:
     if not isinstance(result, dict) or set(result) != {"chunk_id", "wall_time_seconds", "exit_code", "original_token_count", "output"}:
         return False
     code, wall = result["exit_code"], result["wall_time_seconds"]
-    # Compare before rounding to milliseconds. The wrapper reports seconds to microsecond precision.
+    # Compare the two clocks before rounding to milliseconds. Codex 0.180 records
+    # differences of tens of microseconds even when the output and exit code agree.
     took = child["duration"]
     seconds = took.get("secs", 0) + took.get("nanos", 0) / 1e9
     return (isinstance(result["chunk_id"], str) and bool(result["chunk_id"])
@@ -235,7 +236,8 @@ def _helper_matches(parts, child: dict) -> bool:
             and type(code) is int and type(child.get("exit_code")) is int and code == child["exit_code"]
             and child["status"] == ("failed" if code else "completed")
             and isinstance(result["output"], str) and result["output"] == child.get("aggregated_output")
-            and type(wall) in (float, int) and wall >= 0 and seconds - 5e-7 <= wall <= seconds + 5e-7)
+            and type(wall) in (float, int) and wall >= 0 and (wall > 0 or seconds == 0)
+            and seconds - 0.00005 <= wall <= seconds + 0.00005)
 
 
 def _command_results(calls, outputs, completed, results, helper_outputs):

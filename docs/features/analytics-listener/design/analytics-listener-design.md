@@ -155,7 +155,9 @@ completion in the same turn and has a recorded output. When the script has a
 absent, the call must have no overlapping exec call and exactly one output
 with a script header and a separate structured result. The result must
 corroborate the native status, exit code, output and duration before conversion
-to milliseconds, within the wrapper's microsecond precision. JSON appearing
+to milliseconds. The two times may differ by up to 50 microseconds to allow
+for the observed difference between wrapper and native timings. A zero wrapper
+time only corroborates a zero native duration. JSON appearing
 in stdout is never searched for a result (#441). Concurrent, interrupted and
 multi-command results without a proven match leave duration unknown. Replaying
 a rollout fills confirmed durations on existing rows (#339).

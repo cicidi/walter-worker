@@ -435,7 +435,7 @@ def test_memory_sql_counts_only_literal_tool_prefixes(home, conn):
 
 
 @pytest.mark.parametrize("case", [
-    "failed", "success", "exit", "output", "time", "overlap", "multiple", "stdout", "missing",
+    "failed", "success", "timer-skew", "zero-wrapper-time", "exit", "output", "time", "overlap", "multiple", "stdout", "missing",
     "no-child", "wrong-turn", "nested", "duplicate", "duplicate-key", "header", "literal", "dynamic", "malformed", "bool", "no-duration",
 ])
 def test_exec_helper_needs_one_matching_native_result(home, conn, case):
@@ -451,19 +451,20 @@ def test_exec_helper_needs_one_matching_native_result(home, conn, case):
     if case != "no-child":
         trace.item("CommandExecution", id="native", source="unified_exec_startup", status="failed" if code else "completed",
                    command=["/bin/sh", "-lc", f"exit {code}"], exit_code=code, aggregated_output="",
-                   duration=None if case == "no-duration" else {"secs": 0, "nanos": 4000})
+                   duration=None if case == "no-duration" else {"secs": 0, "nanos": 10064913 if case == "zero-wrapper-time" else 4000})
     if case == "multiple":
         _child(trace, name="extra")
     if case == "wrong-turn":
         trace.line("turn_context", {"turn_id": "t2"})
     result = {"chunk_id": "abc123", "wall_time_seconds": 0.000004, "exit_code": code, "original_token_count": 0, "output": ""}
     result.update({"exit": {"exit_code": 2}, "output": {"output": "conflict"}, "time": {"wall_time_seconds": 0.0002},
+                   "timer-skew": {"wall_time_seconds": 0.000024519}, "zero-wrapper-time": {"wall_time_seconds": 0},
                    "bool": {"exit_code": True}}.get(case, {}))
     if case == "missing":
         del result["output"]
     if case == "duplicate":
         _wrapper_output(trace)
-    header = "ordinary stdout" if case == "header" else "Script completed in 0.1s\nOutput:\n"
+    header = "ordinary stdout" if case == "header" else "Script completed\nWall time 0.0 seconds\nOutput:\n"
     parts = [{"type": "input_text", "text": header},
              {"type": "input_text", "text": "{" if case == "malformed" else json.dumps(result)}]
     if case == "duplicate-key":
@@ -472,5 +473,5 @@ def test_exec_helper_needs_one_matching_native_result(home, conn, case):
                                  "output": json.dumps(result) if case == "stdout" else parts})
     for _ in range(2):
         assert codex.import_file(trace.path, conn)
-        expected = (code, 0) if case in ("failed", "success") else (0, None)
+        expected = (code, 0) if case in ("failed", "success", "timer-skew") else (0, None)
         assert rows(conn, "SELECT is_error, duration_ms FROM tool_calls WHERE call_id = 'wrapper'") == [expected]
