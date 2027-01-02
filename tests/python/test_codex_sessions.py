@@ -209,7 +209,7 @@ def test_a_confirmed_failed_wrapper_keeps_the_native_duration(home, conn):
 
 
 @pytest.mark.parametrize("case,code", [
-    ("match", 0), ("match", 1), ("between-polls", 1), ("single-poll", 1), ("chunked", 1),
+    ("match", 0), ("match", 1), ("colon-header", 1), ("between-polls", 1), ("single-poll", 1), ("chunked", 1),
     ("wrong-handle", 1), ("reused-handle", 1), ("duplicate-native", 1), ("wrong-command", 1), ("dynamic-command", 1),
     ("wrong-turn", 1), ("wrong-output", 1), ("wrong-exit", 1), ("plain-stdout", 1), ("overlapping-command", 1),
     ("wrong-intermediate", 1), ("duplicate-result", 1), ("dynamic-handle", 1), ("other-rollout", 1),
@@ -228,8 +228,9 @@ def test_exec_polling_attributes_the_native_completion_once(home, conn, case, co
 
     def output(key, **result):
         structured = json.dumps({"chunk_id": "fixture", "output": "", **result})
+        separator = ":" if case == "colon-header" else ""
         parts = [
-            {"type": "input_text", "text": "Script completed\nWall time 0.1 seconds\nOutput:\n"},
+            {"type": "input_text", "text": f"Script completed\nWall time{separator} 0.1 seconds\nOutput:\n"},
             {"type": "input_text", "text": structured},
         ]
         trace.line("response_item", {"type": "custom_tool_call_output", "call_id": key,
@@ -281,7 +282,7 @@ def test_exec_polling_attributes_the_native_completion_once(home, conn, case, co
     if case == "duplicate-result":
         output("terminal", exit_code=code, wall_time_seconds=2.5, original_token_count=0)
 
-    matched = {"match", "between-polls", "single-poll", "chunked", "overlapping-command",
+    matched = {"match", "colon-header", "between-polls", "single-poll", "chunked", "overlapping-command",
                "independent-completion", "independent-helper"}
     expected = [("launch", code, 3000)] if case in matched else [("launch", 0, None)]
     if case == "reused-handle":

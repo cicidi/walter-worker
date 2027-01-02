@@ -211,7 +211,7 @@ _STDIN_POLL = re.compile(
     r"""\s*text\(\s*await\s+tools\.write_stdin\(\{([^{}]*)\}\)\s*\)\s*;?\s*""", re.S,
 )
 _POLL_ARG = re.compile(r"""\s*(["']?)(session_id|chars|yield_time_ms|max_output_tokens)\1\s*:\s*([0-9]{1,10}|""|'')\s*""")
-_POLL_HEADER = re.compile(r"Script completed\nWall time [0-9.]+ seconds\nOutput:")
+_POLL_HEADER = re.compile(r"Script completed\nWall time:? [0-9.]+ seconds\nOutput:")
 
 
 def _poll_output(parts):
