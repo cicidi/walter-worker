@@ -38,6 +38,9 @@ LAYOUTS = ("same checkout", "worktrees", "projects")
 # What `ww` does over the network or with a model is only written down; every other command of it runs.
 OUTSIDE = ("memory capture", "memory close", "memory fetch-model", "analytics summarize-session", "handoff auto",
            "handoff show", "handoff sweep", "llm-queue retry", "tracker resolve")
+# All that `ww analytics once` prints when it leaves nothing out. Whatever else it prints is a failure.
+WENT_WELL = re.compile(r"\[claude-(?:jsonl|hooks)\] \S+|(?:Imported:)?(?: ?\w+=\d+)+|Imported:")
+PROMPT_HOOK = ROOT / "src/ww/analytics/hooks/on-user-prompt.sh"
 LIMIT = int(os.environ.get("WW_TEST_CLIENT_LIMIT", "120"))  # seconds the sessions have for a part of the scenario; no test says anything about time
 PATIENCE = 8 * LIMIT  # seconds a stand-in waits for the test, which has several such parts; then it ends by itself
 
@@ -68,6 +71,14 @@ def wait_for(condition, what, timeout=LIMIT):
             raise AssertionError(f"waited {timeout} seconds for {what() if callable(what) else what}")
         time.sleep(0.02)
     return found
+
+
+def only_the_alarm(script: str, said: str) -> bool:
+    """Found for #335: the prompt's check leaves its alarm of two seconds on. When the check ends just then, bash tells
+    so and prints the two commands of that line; the hook itself goes well. Anything more is an error of its own."""
+    told = re.fullmatch(r"\S+/on-user-prompt\.sh: line \d+: *\d+ (?:Done|Broken pipe) +(printf .*)\n *\d+ Alarm clock +\| (.*)\n", said, re.S)
+    text = "".join(PROMPT_HOOK.read_text(encoding="utf-8").split())
+    return script == PROMPT_HOOK.name and bool(told) and all("".join(part.split()) in text for part in told.groups())
 
 
 def fill(value, known: dict):
@@ -125,6 +136,7 @@ class World:
         self.agents, self.calls, self.errors = self.root / "agents.json", self.root / "log/ww", self.root / "log/errors"
         self.imports = self.root / "log/imports"
         self.errors.mkdir()
+        self.imports.mkdir()
         self.agents.write_text("[]")
         script(self.bin / "claude", f'[ "$1" = agents ] && exec cat {self.agents}\nexit 1\n')
         script(self.bin / "notify-send", f'printf "%s\\n" "$*" >> {self.root}/log/alerts\n')
@@ -264,17 +276,22 @@ exit $code
         return {card["id"]: card for card in body["sessions"]}
 
     def import_all(self) -> subprocess.Popen:
-        """What the import daemon does every half hour; OpenCode reaches the database only this way."""
-        with self.imports.open("a") as out:
+        """What the import daemon does every half hour."""
+        with (self.imports / f"{len(list(self.imports.iterdir())):04}").open("w") as out:
             return subprocess.Popen([str(self.ww / "bin/ww"), "analytics", "once"], env=self.env, cwd=self.home, stdout=out)
 
     def failed_imports(self) -> list[str]:
-        """The sessions that an import could not bring in. It says so on its standard output and ends with 0."""
-        return [line.strip() for line in (self.imports.read_text().splitlines() if self.imports.exists() else []) if "] fail " in line]
+        """What `analytics once` said beside what it says when all goes well. It tells of a failure only here, and ends with 0."""
+        said = [line.strip() for file in sorted(self.imports.iterdir()) for line in file.read_text().splitlines()]
+        return [line for line in said if line and not WENT_WELL.fullmatch(line)]
 
     def troubles(self) -> list[str]:
-        """What each command of `ww` said on its standard error, how it failed, and the sessions that an import passed over."""
+        """What each command of `ww` said on its standard error, how it failed, and what an import could not bring in."""
         return [text for file in sorted(self.errors.iterdir()) if (text := file.read_text())] + self.failed_imports()
+
+    def importing(self) -> bool:
+        """Whether an import that a hook or the plugin of OpenCode has started still runs. The plugin waits for none of its own."""
+        return self.run("pgrep", "-f", f"{re.escape(str(self.home))}/.*/ww analytics import-session", check=False).returncode == 0
 
     @contextmanager
     def browser(self):
@@ -310,6 +327,7 @@ exit $code
         for what, whose in (("memory close", self.sessions), ("handoff auto", [one for one in self.sessions if one.client != "opencode"])):
             count = sum(one.ends for one in whose)
             wait_for(lambda: self.calls.read_text().splitlines().count(what) >= count, lambda: f"{what} after the end: {self.trouble()}")
+        wait_for(lambda: not self.importing(), lambda: f"the end of the last import: {self.trouble()}")
 
     def close(self) -> None:
         if self.dashboard:
@@ -589,6 +607,11 @@ class Claude(Session):
         """Every key that reached it."""
         return [row["key"] for row in self.rows() if "key" in row] + [row["late"] for row in self.rows() if row.get("late")]
 
+    def faults(self) -> list:
+        """The hooks that failed or said something on their standard error."""
+        return [(row["script"], row["ms"], row["code"], row["err"]) for row in self.rows()
+                if "hook" in row and (row["code"] or row["err"] and not only_the_alarm(row["script"], row["err"]))]
+
     def judged(self) -> list[str]:
         """What the gates said to each call that they judge, in order."""
         said = []
@@ -642,9 +665,10 @@ class OpenCode(Session):
         return "ses_" + uuid.uuid4().hex[:26]
 
     def command(self) -> str:
-        steps = shlex.quote(json.dumps(self.life_steps()))
+        steps = self.world.root / f"{self.name}-steps.json"  # Linux takes no argument of more than 128 KB
+        steps.write_text(json.dumps(self.life_steps()))
         plan = self.world.root / f"{self.name}.sh"
-        plan.write_text(f"START=window TIMES=1 bun {DRIVER} {ROOT}/.opencode/coworker-analytics {self.folder} {steps} >> {self.log} 2>&1\n"
+        plan.write_text(f"START=window TIMES=1 bun {DRIVER} {ROOT}/.opencode/coworker-analytics {self.folder} @{steps} >>{self.log} 2>&1\n"
                         f"echo \"ended: $?\" >> {self.log}\n")
         return f"exec sh {plan}"
 
@@ -808,6 +832,17 @@ class OpenCode(Session):
 
     def keys(self) -> list[str]:
         return [line for line in self.lines("reply: ")]
+
+    def faults(self) -> list:
+        """What the plugin did not catch, each hook that stopped without a gate or a word of the user, and a message that the stand-in lost."""
+        stopped = self.lines("stopped: ") + self.lines("stopped late: ")
+        meant = self.gates.count("deny") + sum(step[0] == "command.execute.before" for step in self.steps)
+        return self.lines("not caught: ") + self.lines("not stored: ") + (stopped if len(stopped) != meant else [])
+
+    def turns_ended(self) -> list[float]:
+        """When OpenCode told the plugin that a turn is over, which starts its import."""
+        events = [step[1]["event"]["type"] for step in self.steps if step[0] == "event"]
+        return [(float(end) - float(ms)) / 1000 for kind, (ms, end) in zip(events, map(str.split, self.lines("took: event "))) if kind == "session.idle"]
 
     def judged(self) -> list[str]:
         """The driver prints for every hook whether it went on; those of the calls stand in the order of the steps."""

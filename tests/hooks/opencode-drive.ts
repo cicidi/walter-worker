@@ -9,7 +9,7 @@
 //
 // START says how OpenCode was started: "window", or the words behind `opencode`. Without it the plugin sees the driver's
 // own command, which is none of them. VERSION is the version it gives; "none" gives no answer. GETUID is who runs it.
-// TIMES=1 prints behind each hook that is waited for how many milliseconds OpenCode would have waited, and when it ended.
+// <steps> is JSON, or @ and the file it stands in. TIMES=1 prints behind each hook that is waited for how many milliseconds OpenCode would have waited, and when it ended.
 import { execSync, spawnSync } from "child_process"
 import { readFileSync } from "fs"
 import { join } from "path"
@@ -68,7 +68,7 @@ if (start) {
   await Promise.race([import(plugin + "/live.ts").catch(() => {}), new Promise((done) => wait(done, 1000))])
   await new Promise((done) => wait(done, 20))
 }
-for (const [name, input, output, ...more] of JSON.parse(steps)) {
+for (const [name, input, output, ...more] of JSON.parse(steps.startsWith("@") ? readFileSync(steps.slice(1), "utf8") : steps)) {
   if (name === "sh") {
     execSync(input, { stdio: "inherit" })
     continue

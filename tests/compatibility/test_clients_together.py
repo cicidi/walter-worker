@@ -19,9 +19,7 @@ from pathlib import Path
 import pytest
 
 import standin
-from clients import CLIENTS, LAYOUTS, ROOT, missing, missing_browser, wait_for, world
-
-PROMPT_HOOK = ROOT / "src/ww/analytics/hooks/on-user-prompt.sh"
+from clients import CLIENTS, LAYOUTS, missing, missing_browser, wait_for, world
 
 
 def need(absent: list[str]) -> None:
@@ -112,14 +110,6 @@ def check_cards(here, state: str) -> None:
         assert record["agent"] == one.client and record["cwd"] == str(one.folder)
 
 
-def only_the_alarm(script: str, said: str) -> bool:
-    """Found for #335: the prompt's check leaves its alarm of two seconds on. When the check ends just then, bash tells
-    so and prints the two commands of that line; the hook itself goes well. Anything more is an error of its own."""
-    told = re.fullmatch(r"\S+/on-user-prompt\.sh: line \d+: *\d+ (?:Done|Broken pipe) +(printf .*)\n *\d+ Alarm clock +\| (.*)\n", said, re.S)
-    text = "".join(PROMPT_HOOK.read_text(encoding="utf-8").split())
-    return script == PROMPT_HOOK.name and bool(told) and all("".join(part.split()) in text for part in told.groups())
-
-
 def check_all(here, errors: str = "") -> None:
     """What is left when everything has ended: the database, the logs of the hooks, the cards and the gates.
 
@@ -130,8 +120,7 @@ def check_all(here, errors: str = "") -> None:
     ids, cards = sorted(one.sid for one in here.sessions), here.cards()
     assert sorted(row[0] for row in here.query("SELECT id FROM sessions")) == ids
     for one in here.sessions:
-        if one.client == "opencode":
-            assert not one.lines("not stored: "), "the stand-in, and not walter-worker, lost a message"
+        assert not one.faults()
         project = one.folder.name.split("-")[0]
         assert here.query("SELECT ide, cwd, project FROM sessions WHERE id = ?", one.sid) == [(one.client, str(one.folder), project)]
         assert here.query("SELECT type, content FROM messages WHERE session_id = ? ORDER BY seq", one.sid) == one.said
@@ -155,10 +144,7 @@ def check_all(here, errors: str = "") -> None:
         assert Counter([("prompt", row["content"]) for row in logged["messages"]] + [(row["phase"], row["call_id"]) for row in logged["tools"]]) == one.fired
         assert sorted(row["seq"] for rows in logged.values() for row in rows) == list(range(1, one.fired.total() + 1))
         assert not [row for row in logged["tools"] if json.dumps(one.called[row["call_id"]])[1:-1] not in json.dumps(row["args"] if row["phase"] == "before" else row["result"])]
-        hooks = [row for row in one.rows() if "hook" in row]
-        assert not [(row["script"], row["ms"], row["code"], row["err"]) for row in hooks
-                    if row["code"] or row["err"] and not only_the_alarm(row["script"], row["err"])]
-        told = next(json.loads(row["out"]) for row in hooks if row["script"] == "session-start.sh")["hookSpecificOutput"]["additionalContext"]
+        told = next(json.loads(row["out"]) for row in one.rows() if row.get("script") == "session-start.sh")["hookSpecificOutput"]["additionalContext"]
         assert f"Session {one.sid}. Feature: feature-of-{one.folder.name} " in told
     index = [json.loads(line)["session_id"] for line in (here.ww / "analytics/index.jsonl").read_text().splitlines()] if any(
         one.client != "opencode" for one in here.sessions) else []
@@ -172,7 +158,6 @@ def check_all(here, errors: str = "") -> None:
     calls = Counter((here.calls.read_text() if here.calls.exists() else "").splitlines())
     assert calls["memory close"] == sum(one.ends for one in here.sessions)
     assert calls["handoff auto"] == sum(one.ends for one in here.sessions if one.client != "opencode")
-    assert not [one.name for one in here.sessions if one.client == "opencode" and one.lines("not caught: ")]
     assert "Traceback" not in (here.root / "log/dashboard").read_text()
 
 
@@ -199,9 +184,11 @@ def test_nothing_is_lost_doubled_mixed_up_or_let_through(here, clients, layout):
     assert [one.wait(timeout=120) for one in importing] == [0] * len(importing)
     here.go("interrupted")
     here.meet("last")
-    for one in here.sessions:
-        if one.client != "opencode":  # each reply is in the database when its hook has ended, and not only at the end
-            assert here.query("SELECT type, content FROM messages WHERE session_id = ? ORDER BY seq", one.sid) == one.said
+    for one in here.sessions:  # each reply is in the database before the end: of these two when the hook has ended,
+        if one.client != "opencode":
+            assert kept(here, one) == one.said
+        else:  # and here when the import that the plugin starts has, which can wait for its gap
+            wait_for(lambda: kept(here, one) == one.said, lambda: f"the import of {one.name} after its turn: {kept(here, one)}")
     here.go("last")
     here.done()
     check_all(here)
@@ -215,6 +202,13 @@ def test_nothing_is_lost_doubled_mixed_up_or_let_through(here, clients, layout):
     # One alert for each question, and it names the session that asks.
     alerts = (here.root / "log/alerts").read_text().splitlines() if clients[0] != "opencode" else []
     assert sorted(line.split("(")[1].split(")")[0] for line in alerts) == sorted(one.name for one in here.sessions if one.client != "opencode")
+
+
+def kept(here, one) -> list[tuple[str, str]]:
+    """The messages of a session in the database, in order."""
+    if not here.query("SELECT 1 FROM sqlite_master WHERE name = 'messages'"):  # the first import is making it
+        return []
+    return here.query("SELECT type, content FROM messages WHERE session_id = ? ORDER BY seq", one.sid)
 
 
 def turn(one, word: str, **call) -> None:
@@ -352,8 +346,7 @@ def test_an_event_that_comes_twice_counts_once_on_the_live_page(here, chromium, 
         time.sleep(1)  # the plugin of OpenCode does not wait for what it writes
         working = [counted(here, one), drawn(browser, one)]
         here.go("working")
-        here.meet("replied")
-        assert here.import_all().wait(timeout=120) == 0
+        here.meet("replied")  # the client's own import, and no other, brings the answer of the server back
         wait_for(lambda: counted(here, one) == (1, 1), lambda: f"one of each after the reply: {counted(here, one)}")
         left = drawn(browser, one)
         browser("reload")
@@ -367,28 +360,47 @@ def test_an_event_that_comes_twice_counts_once_on_the_live_page(here, chromium, 
 
 
 @pytest.mark.xfail(strict=True, raises=CountedTwice, reason="live.py adds what the database has of a turn to what the record has of it (found for #335)")
-@pytest.mark.parametrize("client", CLIENTS)
-def test_an_import_in_the_middle_of_a_turn_counts_nothing_twice(here, client):
-    """The daemon does it every half hour, and the end of a session for the others of Claude Code and Codex that the database knows."""
-    one = here.add(client, here.checkouts("same checkout", 1)[0])
+@pytest.mark.parametrize("client, by", [*[(name, "once") for name in CLIENTS], ("opencode", "another session")])
+def test_an_import_in_the_middle_of_a_turn_counts_nothing_twice(here, chromium, client, by):
+    """`ww analytics once`, which the daemon does every half hour, or OpenCode's plugin, which imports every session when one has ended a turn."""
+    one, other = [here.add(client, folder) for folder in here.checkouts("same checkout", 2)]
     one.start()
     one.prompt(f"first of {one.name}")
     one.call(f"echo first-{one.name}")
     one.meet("working")
     one.reply(f"Done with first of {one.name}.")
+    one.meet("replied")
     one.end()
+    other.start()
+    other.meet("other")
+    turn(other, "first")
+    other.meet("replied")
+    other.end()
     here.serve()
     here.start()
     here.meet("working")
     wait_for(lambda: one.sid in here.cards() and counted(here, one) == (1, 1), "the prompt and the call")
-    assert here.import_all().wait(timeout=120) == 0
-    found = counted(here, one)
-    here.go("working")
+    with here.browser() as browser:
+        assert drawn(browser, one) == (1, 1)
+        if by == "once":
+            assert here.import_all().wait(timeout=120) == 0
+        else:
+            here.go("other")
+        wait_for(lambda: kept(here, one) == one.said[:1], lambda: f"the import in the middle of the turn: {kept(here, one)}")
+        working = [counted(here, one), drawn(browser, one)]
+        here.go("working")
+        here.go("other")
+        here.meet("replied")
+        wait_for(lambda: counted(here, one) == (1, 1), lambda: f"one of each after the reply: {counted(here, one)}")
+        left = drawn(browser, one)
+        browser("reload")
+        assert drawn(browser, one) == (1, 1)
+    here.go("replied")
     here.done()
     check_all(here)
-    if found == (2, 2):
-        raise CountedTwice(found)
-    assert found == (1, 1)
+    if working == [(2, 2), (2, 2)] and left == (2, 2):
+        raise CountedTwice(working, left)
+    assert (working, left) == ([(1, 1), (1, 1)], (1, 1))
 
 
 @pytest.mark.parametrize("how", [signal.SIGTERM, signal.SIGKILL])
@@ -483,6 +495,36 @@ def test_a_prompt_that_is_no_object_fails_no_hook(here):
     assert not [row for row in one.rows() if row.get("code") or row.get("err")]
 
 
+def test_an_opencode_database_that_cannot_be_read_is_told_and_read_later(here):
+    """OpenCode's own database is locked. The import tells so on its standard output alone, and ends with 0."""
+    one = here.add("opencode", here.checkouts("same checkout", 1)[0])
+    one.start()
+    turn(one, "first")
+    one.meet("replied")
+    one.prompt(f"second of {one.name}")  # no turn has ended since, so only `ww analytics once` can bring it in
+    one.meet("asked")
+    one.reply(f"Done with second of {one.name}.")
+    one.end()
+    here.start()
+    here.meet("replied")
+    wait_for(lambda: kept(here, one) == one.said[:2] and not here.importing(), here.trouble)
+    here.go("replied")
+    here.meet("asked")
+    lock = sqlite3.connect(one.database, isolation_level=None)
+    lock.execute("PRAGMA locking_mode = EXCLUSIVE")  # in WAL mode a reader is held up by nothing less
+    lock.execute("BEGIN EXCLUSIVE")
+    assert here.import_all().wait(timeout=120) == 0
+    during = here.troubles()
+    assert during == [f"[opencode] cannot read {one.database}: database is locked"] and kept(here, one) == one.said[:2]
+    lock.execute("ROLLBACK")
+    lock.close()
+    assert here.import_all().wait(timeout=120) == 0 and here.troubles() == during and kept(here, one) == one.said[:3]
+    here.go("asked")
+    here.serve()
+    here.done()
+    check_all(here, errors="cannot read")
+
+
 def test_a_database_that_is_locked_gets_everything_later(here):
     """Another program writes for longer than anyone waits. No hook fails, and the next one brings in what was missed."""
     for one in one_of_each(here):
@@ -499,9 +541,10 @@ def test_a_database_that_is_locked_gets_everything_later(here):
     lock.execute("BEGIN IMMEDIATE")
     here.go("started")
     here.meet("replied")
-    # The hook's import of Claude Code and Codex ends with an error; the daemon's ends with 0 and names each session it left out.
-    wait_for(lambda: len(here.troubles()) == 2, lambda: f"the two imports that fail: {here.troubles()}")
-    assert all("database is locked" in one and "ww analytics import-session ended with 1" in one for one in here.troubles())
+    # The hook's import of Claude Code and Codex ends with an error, that of OpenCode's plugin says nothing (found for #335).
+    # The daemon's ends with 0 and names each session it left out.
+    wait_for(lambda: here.calls.read_text().count("analytics import-session") == 3 and not here.importing(), here.trouble)
+    assert len(here.troubles()) == 2 and all("database is locked" in one and "ww analytics import-session ended with 1" in one for one in here.troubles())
     assert here.import_all().wait(timeout=120) == 0
     during = here.troubles()
     assert sorted(line.split(" fail ")[1] for line in during[2:]) == sorted(f"{one.sid}: database is locked" for one in here.sessions)
