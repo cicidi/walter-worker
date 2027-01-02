@@ -74,7 +74,7 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Runs:** automated, `tests/python/test_ask_call.py`: `test_an_answer_never_goes_over_a_file_and_is_never_seen_half`, `test_an_answer_that_cannot_be_saved_fails_its_seat_only`, `test_facts_that_cannot_be_saved_at_the_end`
 - **Result:** pass 2026-12-28
 
-TST-BC also checks that publishing a complete draft without hard links preserves an existing file or symlink, and that an unavailable exclusive rename leaves no answer or draft for the failed seat. In `tests/python/test_ask_facts.py`, the cases are `test_answer_name_is_created_only_by_atomic_publication`, `test_atomic_fallback_keeps_a_destination_created_during_publication`, `test_atomic_fallback_failure_reports_the_codex_seat_and_removes_the_draft`.
+TST-BC also checks that publishing a complete draft without hard links preserves an existing file or symlink, and that an unavailable exclusive rename leaves no answer or draft for the failed seat. The initial facts file also uses exclusive rename, and if that operation is unavailable the command refuses the call before sending text. In `tests/python/test_ask_facts.py`, the cases are `test_answer_name_is_created_only_by_atomic_publication`, `test_atomic_fallback_keeps_a_destination_created_during_publication`, `test_atomic_fallback_failure_reports_the_codex_seat_and_removes_the_draft`, and `test_ask_claims_output_folder_atomically_without_hard_links`.
 
 #### TST-BD — Of two calls with one folder at once, exactly one is carried out
 

@@ -114,7 +114,7 @@ def _put(folder: Path, name: str, data: bytes) -> None:
         # When a session has put a link in the place of the draft, this gives the link another name and not what it leads to.
         os.link(draft, folder / name, follow_symlinks=False)
     except OSError as exc:
-        if exc.errno not in (errno.EPERM, errno.EOPNOTSUPP, errno.ENOSYS, errno.EMLINK):
+        if exc.errno not in (errno.EPERM, errno.ENOTSUP, errno.EOPNOTSUPP, errno.ENOSYS, errno.EMLINK):
             raise
         rename_noreplace(draft, folder / name)
     finally:

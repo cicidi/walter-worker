@@ -69,6 +69,36 @@ def test_atomic_fallback_keeps_a_destination_created_during_publication(tmp_path
         assert answer.read_bytes() == b"earlier answer"
 
 
+@pytest.mark.parametrize("rename_available", [True, False])
+def test_ask_claims_output_folder_atomically_without_hard_links(world, monkeypatch, rename_available):
+    # Darwin distinguishes ENOTSUP from EOPNOTSUPP, unlike the Linux test host.
+    monkeypatch.setattr(ask.errno, "ENOTSUP", 45)
+    real_link = os.link
+    folder = world.work / "out"
+
+    def no_output_link(source, target, **kwargs):
+        if target.parent == folder or target.parent == folder.relative_to(world.work):
+            raise OSError(errno.ENOTSUP, "hard links unavailable")
+        real_link(source, target, **kwargs)
+
+    def no_rename(*_):
+        raise OSError(errno.EINVAL, "unsupported rename flags")
+
+    monkeypatch.setattr(ask.os, "link", no_output_link)
+    if not rename_available:
+        monkeypatch.setattr(folder_move, "_rename_with_flags", no_rename)
+    world.plan("codex", reply={"model": "gpt-6.3-astra"})
+    said = world.ask("astra")
+    if rename_available:
+        assert said.code == 0
+        assert world.facts()["seats"][0]["ok"]
+        assert sorted(p.name for p in folder.iterdir()) == ["astra.md", "facts.json"]
+    else:
+        assert said.code == 2 and "cannot publish atomically" in said.err
+        assert not world.record("codex", asked=True)
+        assert not list(folder.iterdir())
+
+
 def test_atomic_fallback_failure_reports_the_codex_seat_and_removes_the_draft(world, monkeypatch):
     real_link = os.link
 
