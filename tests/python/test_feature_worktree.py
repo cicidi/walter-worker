@@ -374,3 +374,25 @@ def test_remove_names_a_worktree_of_another_branch_that_worked_on_the_feature(st
     assert (aside / "CLAUDE.local.md").read_text() == "# notes\n"
     assert f"git -C {repo} worktree remove {aside}" in said and "fix/one" in said
     assert "branch -d fix/one" not in said      # that branch is not the feature's
+
+
+def test_a_new_private_file_keeps_the_old_name_for_now(repo, temp_features_dir):
+    """walter-worker TST-BE: in the checkout and in the worktree, and git shows neither."""
+    for more in ([], ["--no-worktree"]):
+        result = CliRunner().invoke(main, ["feature", "start", "demo", "-p", str(repo), *more])
+        assert result.exit_code == 0, result.output
+    for folder in (repo, repo.parent / "app-worktrees" / "demo"):
+        assert (folder / "CLAUDE.local.md").is_file() and not (folder / "AGENTS.local.md").exists()
+        assert git(folder, "status", "--porcelain", "--untracked-files=all") == ""
+
+
+@pytest.mark.parametrize("names", [["AGENTS.local.md"], ["CLAUDE.local.md"], ["AGENTS.local.md", "CLAUDE.local.md"]])
+def test_the_notes_keep_the_name_they_have(repo, names):
+    """walter-worker TST-BF."""
+    for name in names:
+        (repo / name).write_text(f"# notes of {name}\n")
+    (repo / names[0]).chmod(0o600)
+    path, _ = ensure_worktree(repo, "demo")
+    assert sorted(p.name for p in path.glob("*.local.md")) == names
+    assert all((path / name).read_text() == f"# notes of {name}\n" for name in names)
+    assert (path / names[0]).stat().st_mode & 0o777 == 0o600
