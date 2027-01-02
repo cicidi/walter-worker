@@ -91,6 +91,7 @@ def test_all_terms_must_stand_in_one_message(words):
     assert _ids("search", "whale") == []          # one in the prompt, one in the reply of the same session
 
 
+# TST-FN — concurrent writes between the session and excerpt queries.
 @pytest.mark.parametrize("change", ["delete", "insert", "read failure"])
 def test_codex_search_reads_counts_and_snippets_from_one_snapshot(monkeypatch, change):
     old = "2026-12-20T10:00:00.000Z"
