@@ -47,7 +47,7 @@ memory = [
 
 [project.scripts]
 coworker = "ww.cli:old_name"
-ww = "ww.cli:main"
+ww = "ww.start:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

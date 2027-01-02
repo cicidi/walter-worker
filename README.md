@@ -134,6 +134,7 @@ there and everything it would do, and asks before it does it:
 | claude-tmux | Installs it when `cargo` is there. It is optional |
 | status bar | Switches on the status line of Claude Code |
 | Codex | Where Codex is used: asks whether to add the line that lets the Live page answer its sessions |
+| Codex rule | Where Codex is used with the plugin: asks whether its sessions may run `ww ask` without a question ([what that means](#asking-another-model-from-codex)) |
 
 It asks again before it uses `sudo` and before it changes something you made. `~/.tmux.conf` is backed
 up first. You can run it again at any time: what is in place is left alone.
@@ -326,8 +327,30 @@ ww config set ask.off "openai, deepseek"
 ```
 
 A session can call `ww ask` too; `ww ask --help` tells it how. Codex runs commands in a sandbox
-without a network, so it asks you at each call whether it may run outside of it. `ww models` fetches
+without a network, so it asks you at each call whether it may run outside of it, unless you allowed it
+for good (below). `ww models` fetches
 the list of models from models.dev when it is older than seven days, and sends nothing with it.
+
+<a id="asking-another-model-from-codex"></a>
+
+**From Codex without a question.** `ww setup` asks whether to allow it. With your yes it writes the file
+`~/.codex/rules/walter-worker.rules`, which lets every session of Codex that starts after this run one
+form outside the sandbox, by this full path only:
+
+```
+~/.ww/bin/ww-codex ask --from-codex SEAT... --input FILE     # in the command the path is written out, without ~
+```
+
+It takes seats and no models, at most five, sends one file of a project of your catalog or of the folder
+for temporary files, and puts the answers into a new folder that it prints. That is no limit on what can
+be sent: a session can copy a file there first, so anything the session can read can be sent to these
+models without asking you, and each call costs what it costs there. Do not start Codex in your home folder
+then, and not from a shell whose PATH names a folder of a project, such as an active venv: such a session
+could run anything outside the sandbox. The rule is refused where a session could change
+what stands behind it, as with `ww self-install --editable`. Such a call uses the proxy and the other
+variables of the shell that `ww setup` ran in, and no login that is kept in a variable. `LD_PRELOAD` and
+`LD_LIBRARY_PATH` it cannot shut out: never let them name a folder in which a session of Codex can write.
+`ww setup --remove` takes it out; run it before you uninstall.
 
 `ww search --help` lists the options. The program was called `coworker` before; that name still works and will be taken out.
 
