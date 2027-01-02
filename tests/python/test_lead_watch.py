@@ -158,19 +158,30 @@ def _pull(body=f"The fix\n\n{watch.mark(ME)}", comments=(), reviews=(), threads=
             "reviewThreads": {"totalCount": len(threads), "nodes": [{"comments": {"nodes": list(t)}} for t in threads]}}
 
 
-def _later(monkeypatch, pulls=(), closed=(), done=(), pages=None, threads=None, asked=None):
-    """The lines for pull requests and closed issues, as GitHub gives them: the open pull requests in `pages`, one page each,
-    the merged and closed ones in `done`, and all line threads of a pull request in `threads`, in pages too."""
+def _later(monkeypatch, pulls=(), closed=(), done=(), pages=None, threads=None, asked=None, lists=None):
+    """The lines for pull requests and closed issues, as GitHub gives them: the pull requests that are not merged in
+    `pages`, one page each, the merged ones in `done`. `lists` holds the whole lists that are read when a pull request or
+    an issue says it has more: "comments", "reviews", "reviewThreads" (also `threads`), "thread" and "issue", in pages."""
     answer = {"data": {"repository": {"pullRequests": {"nodes": list(done)}, "issues": {"nodes": list(closed)}}}}
     open_ = [{"data": {"repository": {"pullRequests": {"nodes": list(page)}}}} for page in (pages or [pulls])]
-    every = [{"data": {"repository": {"pullRequest": {"reviewThreads": {"nodes": [{"comments": {"nodes": list(c)}} for c in page]}}}}}
-             for page in (threads or [])]
+    lists = {**({"reviewThreads": threads} if threads else {}), **(lists or {})}
+
+    def whole(field, page):
+        if field == "reviewThreads":
+            page = [{"id": f"t{n}", "comments": {"totalCount": len(c), "nodes": list(c)}} for n, c in enumerate(page)]
+        if field == "thread":
+            return {"data": {"node": {"comments": {"nodes": page}}}}
+        if field == "issue":
+            return {"data": {"repository": {"issue": {"comments": {"nodes": page}}}}}
+        return {"data": {"repository": {"pullRequest": {field: {"nodes": page}}}}}
 
     def run(argv, **_):
         query = next(a for a in argv if a.startswith("query="))
         if asked is not None:
             asked.append(argv)
-        said = open_ if "states:[OPEN,CLOSED]" in query else every if "pullRequest(number" in query else answer
+        field = ("thread" if "PullRequestReviewThread" in query else "issue" if "issue(number" in query
+                 else next((f for f in ("reviewThreads", "reviews", "comments") if f"pullRequest(number:$number){{{f}(" in query), None))
+        said = open_ if "states:[OPEN,CLOSED]" in query else [whole(field, page) for page in lists[field]] if field else answer
         return subprocess.CompletedProcess(argv, 0, json.dumps(said), "")
     monkeypatch.setattr(watch.subprocess, "run", run)
     return _lines(*watch.finished("o/r"), labels=("bug",))
@@ -286,7 +297,7 @@ def _bot(said):
 
 
 def test_github_is_asked_for_the_state_of_a_review():
-    assert "reviews(last:30){nodes{id body state " in " ".join(watch.FINISHED.split())
+    assert "reviews(last:30){totalCount nodes{id body state " in " ".join(watch.FINISHED.split())
 
 
 def test_a_change_request_without_words_waits(monkeypatch):
@@ -371,3 +382,73 @@ def test_a_reply_in_an_old_line_thread_is_found_beyond_the_last_ones(monkeypatch
     assert _later(monkeypatch, [shown], threads=[[[old[0], reply]], [[c] for c in old[1:]]]) == [
         "answer on pull request #12 by bob (NOT THE OWNER): fix: it breaks https://github.com/o/r/issues/12"]
     assert _later(monkeypatch, [shown], threads=[[[old[0]]], [[c] for c in old[1:]]]) == [], "nothing after the lead's answer"
+
+
+# The review of cicidi/walter-worker#435 at 7737712a (ARD-BD): whole lists, the time a remark was sent, whole marks.
+def _bots(n, at="11:"):
+    return [_bot(_said(f"Coverage {k}", f"{at}{10 + k}", f"b{k}", "codecov")) for k in range(n)]
+
+
+def test_a_cut_list_of_comments_is_read_whole(monkeypatch):
+    answered = _said(f"Mended\n{watch.mark(ME)}", "10:30", "c0")
+    reply = _said("Not in Safari", "10:40", "c1", "bob")
+    shown = {**_pull(comments=_bots(2)), "comments": {"totalCount": 4, "nodes": _bots(2)}}
+    assert _later(monkeypatch, [shown], lists={"comments": [[answered, reply, *_bots(2)]]}) == [
+        "answer on pull request #12 by bob (NOT THE OWNER): fix: it breaks https://github.com/o/r/issues/12"]
+
+
+def test_a_cut_list_of_reviews_is_read_whole(monkeypatch):
+    review = {**_said("1. Wrong", "11:00", "r1", "bob"), "state": "COMMENTED", "submittedAt": "2026-12-27T11:00:00Z"}
+    shown = {**_pull(), "reviews": {"totalCount": 1, "nodes": []}}
+    assert _later(monkeypatch, [shown], lists={"reviews": [[review]]})[0].startswith("answer on pull request #12 by bob")
+
+
+def test_a_cut_line_thread_is_read_whole(monkeypatch):
+    remark = _said("Still wrong", "10:40", "l0", "bob")
+    sessions = [_said(f"note {k}\n<!-- session:s{k} -->", f"11:{10 + k}", f"s{k}") for k in range(10)]
+    shown = {**_pull(), "reviewThreads": {"totalCount": 1, "nodes": [{"id": "t0", "comments": {"totalCount": 11, "nodes": sessions}}]}}
+    assert _later(monkeypatch, [shown], lists={"thread": [[remark, *sessions]]})[0].startswith("answer on pull request #12 by bob")
+
+
+@pytest.mark.parametrize("state", [None, "CLOSED"])
+def test_a_cut_list_of_an_issue_is_read_whole(monkeypatch, state):
+    """Bots' comments pushed the person's answer, and the lead's question, out of the last ones read."""
+    full = [ASKED, _comment("Firefox", "a", "ann"), *_bots(2)]
+    issue = {**_issue(comments=_bots(2)), "comments": {"totalCount": 4, "nodes": _bots(2)}}
+    if state:
+        assert _later(monkeypatch, closed=[issue], lists={"issue": [full]}) == [
+            "answer on closed #7 by ann (NOT THE OWNER): It breaks https://github.com/o/r/issues/7"]
+        return
+    pages = [{"data": {"repository": {"issue": {"comments": {"nodes": full}}}}}]
+    monkeypatch.setattr(watch, "_ask", lambda repo, query, *o: pages)
+    assert _lines(watch.whole("o/r", issue)) == ["answer on #7 by ann (NOT THE OWNER): It breaks https://github.com/o/r/issues/7"]
+
+
+def test_all_labels_are_read():
+    assert all("labels(first:100)" in q and "labels(first:50)" not in q for q in (watch.QUERY, watch.FINISHED, watch.PULL))
+
+
+def test_a_review_counts_from_when_it_was_sent(monkeypatch):
+    """Drafted at 10:00 and sent at 11:00, after the lead's answer of 10:30: it waits."""
+    answered = _said(f"Mended\n{watch.mark(ME)}", "10:30", "c0")
+    review = {**_said("1. Wrong", "10:00", "r1", "bob"), "state": "COMMENTED", "submittedAt": "2026-12-27T11:00:00Z"}
+    line = {**_said("Here", "10:00", "l1", "bob"), "publishedAt": "2026-12-27T11:00:00Z"}
+    assert _later(monkeypatch, [_pull(comments=[answered], reviews=[review])])[0].startswith("answer on pull request #12 by bob")
+    assert _later(monkeypatch, [_pull(comments=[answered], threads=[[line]])])[0].startswith("answer on pull request #12 by bob")
+
+
+def test_what_is_not_sent_yet_is_not_shown(monkeypatch):
+    pending = {**_said("1. Draft", "11:00", "r1"), "state": "PENDING", "submittedAt": None}
+    draft = {**_said("Draft remark", "11:00", "l1"), "publishedAt": None}
+    assert _later(monkeypatch, [_pull(reviews=[pending], threads=[[draft]])]) == []
+
+
+def test_a_mark_counts_only_at_the_end(monkeypatch):
+    quoted = _said(f"You wrote {watch.mark(ME)} and then nothing.", "11:00", "c1")
+    assert _later(monkeypatch, [_pull(comments=[quoted])])[0].startswith("answer on pull request #12 by cicidi (owner)")
+    session = _said("It says <!-- session:1 --> in the middle.", "11:00", "c2")
+    assert _later(monkeypatch, [_pull(comments=[session])])[0].startswith("answer on pull request #12 by cicidi (owner)")
+    other = {**_said(f"review: changes {'a' * 40}\n\n1. X\n\n{watch.review_mark('another')}", "11:00", "r1"), "state": "COMMENTED"}
+    assert _later(monkeypatch, [_pull(reviews=[other])])[0].startswith("review on pull request #12 from the owner's account")
+    inside = _said(f"It quotes {watch.review_mark(ME)} here.", "11:00", "c3")
+    assert _later(monkeypatch, [_pull(comments=[inside])])[0].startswith("answer on pull request #12 by cicidi (owner)")

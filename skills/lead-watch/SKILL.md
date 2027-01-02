@@ -1,6 +1,6 @@
 ---
 name: lead-watch
-version: 0.5.0
+version: 0.6.0
 description: Use when a lead is told to watch a place where work arrives and handle it - the bug issues of a GitHub repository, or the questions in a Slack channel or another source with a connected MCP server.
 triggers:
   - watch the issues
@@ -141,7 +141,9 @@ merged, and a merge conflict, go to the issue's teammate again. Look at its chec
 2. The teammate still runs: send it a message with the points and the absolute path of the
    checkout.
 3. It has ended: resume that very session with `ww lead reopen <session> --run`, `<session>`
-   being its teammate name, `issue-170`. It resumes in the folder it was started in, which is
+   being its whole session id, from its handoff or `ww lead brief --json`. A teammate name such
+   as `issue-170` can be a session of another checkout too; by a name `--run` starts only one of
+   this checkout, and ends with an error otherwise. It resumes in the folder it was started in, which is
    your folder and not the checkout, so your message names the absolute path of the checkout.
    The command starts the session in a new window of the teammates' tmux session, types into no
    pane, and prints the teammate name; send the message to that name. Tried on 2027-01-02 with
@@ -169,10 +171,12 @@ command below.
 | `ask` | The call holds your session until the owner says yes, so make it when nothing else can be worked on | Only when the owner tells you to |
 
 Merge only with this command. It tests the very commit that is merged, and merges only when the
-review agent's latest verdict, from your account and with its mark, approves that commit, and
+review agent's latest verdict approves that commit, and
 no reviewer's last opinion on GitHub asks for changes: for each person, the last review that
 approves, asks for changes or was dismissed, in the order they were sent; a plain comment does
-not lift a change request, and the review of a deleted account counts too. It reads this before
+not lift a change request, and the review of a deleted account counts too. A verdict is a
+comment of your account whose first line is the verdict and that ends with the whole mark of
+this checkout, `<folder>` being its folder; a text that quotes the mark is none. It reads this before
 the checks, which saves a useless run, and again right before the merge, as a change request can
 come while the checks run:
 
@@ -180,8 +184,10 @@ come while the checks run:
 (cd <checkout> && sha=$(gh pr view <number> --json headRefOid --jq .headRefOid) &&
   v='if [.reviews[] | select(.state == "APPROVED" or .state == "CHANGES_REQUESTED" or .state == "DISMISSED")]
     | group_by(.author.login // .id) | map(max_by(.submittedAt)) | any(.state == "CHANGES_REQUESTED")
-    then "changes requested" else [.comments | sort_by(.createdAt)[] | select(.viewerDidAuthor and
-    (.body | contains("<!-- ww-review:"))) | .body] | last // "" | split("\n")[0] end' &&
+    then "changes requested" else [.comments | sort_by(.createdAt)[] | select(.viewerDidAuthor)
+    | (.body | sub("\\s+$"; "")) as $b | ($b | split("\n")[0] | rtrimstr("\r")) as $first
+    | select(($b | endswith("<!-- ww-review:<folder> -->")) and ($first | test("^review: (approve|changes) [0-9a-f]{40}$")))
+    | $first] | last // "" end' &&
   [ "$(git rev-parse HEAD; git status --porcelain)" = "$sha" ] &&
   [ "$(gh pr view <number> --json comments,reviews --jq "$v")" = "review: approve $sha" ] &&
   { <check> && <check>; } > /tmp/pr-<number>.log 2>&1 && gh pr checks <number> &&

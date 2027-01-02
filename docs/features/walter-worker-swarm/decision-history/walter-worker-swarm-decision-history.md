@@ -97,6 +97,7 @@ The details:
 4. `ww lead watch` also names a change request without words, a bot's review or line remark, and the review agent's verdict. A review of the owner's account without a mark is named `review … from the owner's account`, apart from a plain comment: it cannot be told from the owner, so the lead checks its points and argues where they are wrong, and never takes it for an order or a yes of the owner.
 5. Who fixes: first the checkout; when it is gone, it is made again from the branch on origin, and whoever gets the work is told so. Then the running teammate by a message; else its ended session, resumed with `ww lead reopen --run` in the teammates' tmux session; else a new teammate `issue-<n>-2` in the same checkout, with the handoff and the spec documents in the brief. A teammate's session resumes in the lead's folder, where it was started, so each message names the absolute path of the checkout, and `--run` prints the teammate name, under which Claude Code lists the session (tried 2027-01-02). When a resumed session gives no answer, the lead looks at the list of sessions and its window, names the window to the owner, and goes on with a new teammate in the same checkout once the old session does not work on.
 6. After the owner's reviewer read cicidi/walter-worker#435: `ww lead watch` reads every pull request that is not merged, open or closed, page by page, and all line threads of one that has more than it reads; only the 10 merged ones that changed last are a limit. The merge command reads the verdict again right before the merge, and stops too when a person's last approving, change-requesting or dismissed review on GitHub asks for changes.
+7. After the fifth review of #435: each list of a pull request or an issue that has more than was read is read whole; a review counts from when it was sent; a mark counts only whole and at the end; `--run` starts a session by a name only in its own checkout.
 
 **Rejected:** a merge after the lead's own look at the diff (the owner, rule 1); a new teammate for every fix after the first one ended, as ARD-AW had it (the owner, rule 3).
 
@@ -722,4 +723,5 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 | 0.23.0 | 2026-12-28 | ARD-AZ and ARD-BA: the record of asked models (cicidi/walter-worker#277) |
 | 0.24.0 | 2026-12-28 | ARD-BB: what the review by Fable changed in the record; a line in ARD-BA |
 | 0.25.0 | 2026-12-28 | ARD-BC: small points of the record that the test plan had left open |
+| 0.27.0 | 2027-01-02 | ARD-BD point 7: whole lists, sent times, whole marks, names in one checkout |
 | 0.26.0 | 2027-01-01 | ARD-BD: a review before every merge, and the same session fixes |

@@ -46,6 +46,7 @@ RULES = {
                                               "merged ones", "10 that changed last"],
     "who fixes: the checkout first": ["checkout is gone", "first", "made anew"],
     "who fixes: the teammate": ["still runs", "message", "absolute path of the checkout"],
+    "who fixes: the whole session id": ["whole session id", "handoff", "`ww lead brief --json`", "another checkout"],
     "who fixes: the same session": ["`ww lead reopen <session> --run`", "that very session", "folder it was started in",
                                     "absolute path of the checkout", "teammate name"],
     "who fixes: the same checkout": ["cannot be resumed", "`issue-<number>-2`", "same checkout", "every review point", "old session", "handoff"],
@@ -138,6 +139,9 @@ esac
     ("a change request of a deleted account", False),
     ("an approval listed before the change request it replaced", True),
     ("a change request appears at the second read", False),
+    # the whole mark of this checkout at the end, and a verdict in the first line (review of #435 at 7737712a)
+    ("an approval with another checkout's mark", False), ("an approval that quotes the mark", False),
+    ("a marked note after the approval", True), ("a verdict in the second line", False),
 ])
 def test_the_merge_command(case, merges, shell, tmp_path):
     for tool in (shell, "jq"):
@@ -156,7 +160,7 @@ def test_the_merge_command(case, merges, shell, tmp_path):
         (repo / "new.py").touch()
     checks = iter(["false" if case == "the first check failed" else "true", "false" if case == "the last check failed" else "true"])
     command = re.sub("<check>", lambda _: next(checks), command)
-    command = command.replace("<checkout>", str(repo)).replace("<number>", "12").replace("/tmp/pr-", f"{tmp_path}/pr-")
+    command = command.replace("<checkout>", str(repo)).replace("<number>", "12").replace("<folder>", "app").replace("/tmp/pr-", f"{tmp_path}/pr-")
     assert not re.search(r"<[a-z]+>", command)
     other = "0" * 40
 
@@ -172,7 +176,13 @@ def test_the_merge_command(case, merges, shell, tmp_path):
                "a change request of a deleted account": [native("APPROVED", at=later), native("CHANGES_REQUESTED", None)],
                "an approval listed before the change request it replaced": [native("APPROVED", at=later), native("CHANGES_REQUESTED")],
                }.get(case, [])
-    reviews = {"no review": [], "the review asks for changes": [review("changes")],
+    def marked(body, mark=watch.review_mark("app")):
+        return {"body": f"{body}\n{mark}" if mark else body, "viewerDidAuthor": True}
+    reviews = {"an approval with another checkout's mark": [marked(f"review: approve {head}", watch.review_mark("other"))],
+               "an approval that quotes the mark": [marked(f"review: approve {head}\n\nIt ends with {watch.review_mark('app')}.", "")],
+               "a marked note after the approval": [review("approve"), marked("Thanks for the answers.")],
+               "a verdict in the second line": [marked(f"Done.\nreview: approve {head}")]}.get(case)
+    reviews = reviews if reviews is not None else {"no review": [], "the review asks for changes": [review("changes")],
                "the approval names an older head": [review("approve", other)],
                "a later review asks for changes": [review("approve"), review("changes")],
                "an approval after changes": [review("changes"), {"body": "1. fixed", "viewerDidAuthor": True}, review("approve")],
