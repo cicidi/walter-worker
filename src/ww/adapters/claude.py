@@ -166,6 +166,8 @@ def _load_managed_mcp(mcp_path: Path) -> dict:
     """Entries we wrote to `mcp_path`, keyed by name, exactly as we wrote them."""
     try:
         doc = json.loads(_managed_mcp_path().read_text(encoding="utf-8"))
+        if not isinstance(doc, dict):
+            return {}
         entry = doc.get(str(mcp_path), {})
         return entry if isinstance(entry, dict) else {}
     except (OSError, json.JSONDecodeError):

@@ -7,7 +7,7 @@ import pytest
 import yaml
 from click.testing import CliRunner
 
-from ww.adapters import codex
+from ww.adapters import claude, codex
 from ww.cli import main
 from ww.models import CoworkerConfig, McpServer
 
@@ -20,6 +20,14 @@ def profile(tmp_path, monkeypatch):
     path = codex.config_path(tmp_path)
     path.parent.mkdir()
     return path
+
+
+def test_sync_keeps_user_server_when_managed_registry_is_not_an_object(profile):
+    original = '[mcp_servers.manual]\ncommand = "mine"\n'
+    profile.write_text(original)
+    claude._managed_mcp_path().write_text("null")
+    codex.sync(CoworkerConfig(mcp=[McpServer(name="manual", command="other")]))
+    assert profile.read_text() == original
 
 
 def test_sync_adds_updates_and_retires_only_unmodified_managed_servers(profile):
