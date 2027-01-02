@@ -201,7 +201,8 @@ def on_remote(folder: str, branch: str, state: dict[str, str], held: dict[str, s
     follows, merges = held.get(f"branch.{branch}.remote", ""), held.get(f"branch.{branch}.merge", "")
     push = held.get(f"branch.{branch}.pushremote") or held.get("remote.pushdefault") or follows
     counts, upstream, name = state.get("branch.ab", ""), state.get("branch.upstream", ""), ""
-    if state.get("branch.oid") == "(initial)":  # no commit yet
+    head = state.get("branch.oid", "")
+    if head == "(initial)":  # no commit yet
         return paint("not pushed", "yellow"), "", ""
     if follows == ".":  # a branch of this machine
         merges = upstream = ""
@@ -227,14 +228,15 @@ def on_remote(folder: str, branch: str, state: dict[str, str], held: dict[str, s
         commit = git(folder, "rev-parse", "--verify", "@{upstream}") or ""
         if not commit:
             counts = "?"
-    upstream_matches = upstream in (f"{remote}/{branch}", f"refs/remotes/{remote}/{branch}")
-    if remote and (not own or remote != follows or (commit and upstream and not upstream_matches)):
-        # A custom fetch refspec can give the upstream a different local name.
-        both = git(folder, "rev-list", "--left-right", "--count", f"HEAD...{commit}", "--") if commit else None
+    if commit and head == commit:
+        counts = "+0 -0"
+    elif commit or (remote and (not own or remote != follows)):
+        # Compare captured commits: the remote ref and HEAD can move after git status.
+        both = git(folder, "rev-list", "--left-right", "--count", f"{head}...{commit}", "--") if head and commit else None
         pair = re.fullmatch(r"(\d+)\s+(\d+)", both or "")
         counts = f"+{pair[1]} -{pair[2]}" if pair else "?"
     if upstream and not counts:
-        return paint("gone", "silver"), remote, state.get("branch.oid", "")
+        return paint("gone", "silver"), remote, head
     if not (ahead_behind := re.fullmatch(r"\+(\d+) -(\d+)", counts)):
         return paint("-", "gray"), remote, commit
     ahead, behind = map(int, ahead_behind.groups())

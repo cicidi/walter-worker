@@ -219,6 +219,30 @@ def test_a_remote_whose_name_has_a_slash(shop, tmp_path):
     assert item(shop, "remote") == "in sync"
 
 
+def test_tracking_ref_updated_after_status_uses_the_selected_tip(shop, monkeypatch):
+    old_tip = git(shop, "rev-parse", "HEAD")
+    commit(shop, "new local commit")
+    new_tip = git(shop, "rev-parse", "HEAD")
+    real_git = draw_status.git
+    compared = []
+    monkeypatch.setattr(branch_state, "question", lambda held, remote, branch: remote)
+    monkeypatch.setattr(draw_status, "github", lambda remote, folder, tip: compared.append((remote, tip)) or "")
+
+    def fetch_after_status(folder, *args, **kwargs):
+        result = real_git(folder, *args, **kwargs)
+        if args[0] == "status":
+            assert "# branch.ab +1 -0" in result
+            git(shop, "update-ref", "refs/remotes/origin/cart", new_tip)
+        return result
+
+    monkeypatch.setattr(draw_status, "git", fetch_after_status)
+    assert item(shop, "remote") == "in sync"
+    git(shop, "update-ref", "refs/remotes/origin/cart", old_tip)
+    rows = draw_status.status_rows({"client": "codex", "cwd": str(shop)}, Path.home(), None, None)
+    assert "📡 remote: in sync" in [bare(field) for field in rows[2]]
+    assert compared == [("origin", new_tip), ("origin", new_tip)]
+
+
 def test_a_worktree_and_a_folder_inside_show_their_branch(shop, tmp_path):
     git(shop, "worktree", "add", "-q", "-b", "side", "--no-track", str(tmp_path / "side"))
     assert (item(tmp_path / "side", "remote"), item(shop, "remote")) == ("not pushed", "in sync")
