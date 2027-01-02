@@ -387,6 +387,32 @@ def check_tmux(home: Path) -> Result:
     return True, f"tmux {version}, its plugins and the block are in place"
 
 
+#: safe.bareRepository came with git 2.38 (Documentation/RelNotes/2.38.0.adoc); an older git ignores it.
+GIT_NEEDED = (2, 38)
+
+
+def git_version() -> str | None:
+    """The number `git --version` says, such as 2.39.5; None when there is no git."""
+    try:
+        said = subprocess.run(["git", "--version"], capture_output=True, text=True, timeout=10, check=False).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    number = re.search(r"\d+\.\d+(?:\.\d+)?", said)
+    return number[0] if number else None
+
+
+def check_git(home: Path) -> Result:
+    """git is 2.38 or later, so it does not use a bare repository found in a cloned folder."""
+    version = git_version()
+    if not version:
+        return None
+    needed = ".".join(map(str, GIT_NEEDED))
+    if tuple(map(int, version.split(".")[:2])) < GIT_NEEDED:
+        return False, (f"git {version} is older than {needed}: it ignores safe.bareRepository, so a bare repository "
+                       f"inside a cloned folder can name a program that git runs. Install git {needed} or later")
+    return True, f"git {version}"
+
+
 #: The plugin in OpenCode renews its mark once a minute at most; the rest is for a slow start.
 MAX_UNMARKED_SECONDS = 600
 #: A session of OpenCode can be this old and still run the plugin of its start, which may leave no mark yet.
@@ -606,6 +632,7 @@ QUICK = {
     "claude state": check_claude_state,
     "codex parity": check_codex_parity,
     "tmux": check_tmux,
+    "git": check_git,
     "opencode plugin": check_opencode_plugin,
     "old names": check_old_names,
     "old data": check_old_data,

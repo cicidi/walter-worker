@@ -495,7 +495,7 @@ def _scan_feature_progress(feature_name: str, project_dir: Path, config) -> dict
     try:
         since_date = config.created or "2025-01-01"
         r = subprocess.run(
-            ["git", "log", "--oneline", "--grep", feature_name,
+            ["git", "-c", "safe.bareRepository=explicit", "log", "--oneline", "--grep", feature_name,
              f"--since={since_date}"],
             capture_output=True, text=True, cwd=str(project_dir), timeout=5,
         )

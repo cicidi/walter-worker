@@ -39,7 +39,8 @@ PASTED = re.compile(r"\[Pastedtext#\d+(?:\+\d+lines?)?\]")  # how Claude Code sh
 
 def _git(folder: str | Path, *args: str) -> str:
     try:
-        done = subprocess.run(["git", "-C", str(folder), *args], capture_output=True, text=True, timeout=10)
+        done = subprocess.run(["git", "-c", "safe.bareRepository=explicit", "-C", str(folder), *args],
+                              capture_output=True, text=True, timeout=10)
     except (OSError, subprocess.TimeoutExpired):
         return ""
     return done.stdout if done.returncode == 0 else ""

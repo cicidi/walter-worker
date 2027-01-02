@@ -50,6 +50,7 @@ This implements PRD-AC, PRD-AD, PRD-AE, PRD-AF, PRD-BC and PRD-BD. Each check is
 | `session data` | no finished reply is missing from the database | Claude Code has no transcripts (its record files of sessions) |
 | `claude state` | `.claude.json` holds a key besides `mcpServers` | the file does not exist |
 | `tmux` | the version, the plugins and the block are in place, and the sessions are saved ([DSGN-U](install-and-uninstall-design-setup.md#dsgn-u)) | `ww setup` never ran |
+| `git` | `git --version` is 2.38 or later, which knows `safe.bareRepository`: walter-worker's git calls in the user's folders pass `-c safe.bareRepository=explicit`, so a bare repository found inside a cloned folder, and the programs its config names, are not used | no `git` is on the search path |
 | `opencode plugin` | walter-worker's plugin was loaded when OpenCode was last used on its screen, and is of the version of `ww` | no `opencode` is on the search path, its support is off, it was never used, or it is not certain |
 | `old data` | never: it fails while files of the older install wait for `ww migrate` ([DSGN-Y](install-and-uninstall-design-old-data.md)) | there are none |
 
@@ -156,3 +157,4 @@ The feature has one table of open questions, in the [entry file](install-and-uni
 | 0.8.0 | 2026-12-28 | DSGN-O, DSGN-R: the check compares the clone of OpenCode with `ww` (cicidi/walter-worker#297) |
 | 0.9.0 | 2026-12-28 | DSGN-O: the quick check `old data` (cicidi/walter-worker#300) |
 | 0.9.1 | 2026-12-28 | Dashboard: a closed one fails, with its reason (from IMPL-U of cicidi/walter-worker#302) |
+| 0.10.0 | 2027-01-01 | DSGN-O: the quick check `git`, 2.38 or later (after walter-worker PR #413) |
