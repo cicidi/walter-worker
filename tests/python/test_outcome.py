@@ -6,6 +6,7 @@ import json
 import subprocess
 import threading
 import time
+from datetime import datetime
 from types import SimpleNamespace
 
 import pytest
@@ -54,12 +55,12 @@ def db(tmp_path, monkeypatch):
 def test_a_database_from_before_the_summary_gets_its_columns(tmp_path):
     get_db(tmp_path / "old.db").close()
     conn = get_db(tmp_path / "old.db")
-    for name in ("outcome", "offers", "outcome_model", "outcome_at"):
+    for name in ("outcome", "offers", "outcome_model", "outcome_at", "outcome_input_hash"):
         conn.execute(f"ALTER TABLE session_summaries DROP COLUMN {name}")
     conn.commit()
     conn.close()
     conn = get_db(tmp_path / "old.db")
-    assert conn.execute("SELECT outcome, offers, outcome_model, outcome_at FROM session_summaries").fetchall() == []
+    assert conn.execute("SELECT outcome, offers, outcome_model, outcome_at, outcome_input_hash FROM session_summaries").fetchall() == []
     conn.close()
 
 
@@ -173,6 +174,61 @@ def test_a_session_that_ends_gets_its_summary_once(ended):
     conn.commit()
     conn.close()
     assert outcome.after_end("s1", path, Model({"outcome": "More."})) == ["s1: summarised by deepseek-test"]
+
+
+@pytest.mark.parametrize("second", ["00", "01"])
+def test_codex_messages_added_during_summary_stay_due(db, tmp_path, monkeypatch, second):
+    path = tmp_path / "rollout.jsonl"
+    path.touch()
+    conn = get_db()
+    conn.execute("UPDATE sessions SET ide = 'codex' WHERE id = 's1'")
+    conn.execute("UPDATE messages SET ts = '2026-12-01T10:00:00.000Z' WHERE session_id = 's1'")
+    conn.commit()
+    conn.close()
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2026, 12, 1, 10, 0, 2, tzinfo=tz)
+
+    class AppendDuringChat(Model):
+        def chat(self, messages, **kwargs):
+            conn = get_db()
+            conn.execute("INSERT INTO messages (session_id, seq, type, content, ts) VALUES ('s1', 8, 'user', 'Check refunds', ?)",
+                         (f"2026-12-01T10:00:{second}.000Z",))
+            conn.commit()
+            conn.close()
+            return super().chat(messages, **kwargs)
+
+    monkeypatch.setattr(outcome, "datetime", Clock)
+    first = AppendDuringChat(GOOD)
+    before = outcome.generate("s1", first)
+    assert "Check refunds" not in first.asked[-1]["content"]
+    assert before["at"] == "2026-12-01T10:00:02.000Z"
+    assert outcome.due("s1", path)
+    with pytest.raises(outcome.Failed):
+        outcome.generate("s1", Model(RuntimeError()))
+    assert outcome.read("s1") == before
+    assert outcome.due("s1", path)
+    retry = Model({"outcome": "Checked refunds."})
+    outcome.generate("s1", retry)
+    assert "Check refunds" in retry.asked[-1]["content"]
+    assert not outcome.due("s1", path)
+
+
+def test_legacy_summary_keeps_its_time_check_until_regenerated(ended):
+    path = ended()
+    outcome.generate("s1", Model(GOOD))
+    conn = get_db()
+    conn.execute("UPDATE session_summaries SET outcome_input_hash = NULL, outcome_at = '2026-12-02'")
+    conn.commit()
+    assert not outcome.due("s1", path)
+    conn.execute("INSERT INTO messages (session_id, seq, type, content, ts) VALUES ('s1', 8, 'user', 'more', '2026-12-03')")
+    conn.commit()
+    conn.close()
+    assert outcome.due("s1", path)
+    outcome.generate("s1", Model(GOOD))
+    assert not outcome.due("s1", path)
 
 
 def test_a_session_a_script_ran_in_a_temporary_folder_gets_its_summary(ended):
