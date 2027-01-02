@@ -159,9 +159,9 @@
 <tr>
 <td><strong id="TST-X"><a id="tst-x"></a><a class="id-ref" href="#TST-X">TST-X</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-G">PRD-G</a></td>
-<td>What the session-start hook gives a session in a folder of checkouts names the checkouts, says that the session leads no feature and gives the command that starts a lead. It gives no feature&#x27;s facts or handoff when that folder&#x27;s own <code>CLAUDE.local.md</code> names a feature. A session in a checkout below that folder gets its own feature</td>
-<td><code>tests/python/test_facts.py::test_a_session_in_a_folder_of_checkouts_leads_nothing</code>, <code>::test_a_feature_named_in_the_folder_of_checkouts_is_not_the_sessions</code>, <code>::test_a_session_in_a_checkout_has_its_own_feature</code>, <code>::test_a_command_that_fails_or_is_missing_is_not_spoken_of</code></td>
-<td>pass 2026-12-26</td>
+<td>What the session-start hook gives a session in a folder of checkouts names the checkouts, says that the session leads no feature and gives the command that starts a lead. It gives no feature&#x27;s facts or handoff when that folder&#x27;s own <code>CLAUDE.local.md</code> names a feature. A session in a checkout below that folder gets its own feature. Codex records an empty startup feature for containers with either name, including registered containers with and without markers. The Codex startup message omits the container&#x27;s unfinished-work and legacy shared-rules hints. It retains the feature of a registered non-Git project with a single nested checkout</td>
+<td><code>tests/python/test_facts.py::test_a_session_in_a_folder_of_checkouts_leads_nothing</code>, <code>::test_a_feature_named_in_the_folder_of_checkouts_is_not_the_sessions</code>, <code>::test_a_session_in_a_checkout_has_its_own_feature</code>, <code>::test_a_command_that_fails_or_is_missing_is_not_spoken_of</code>; <a href="../../../../../tests/hooks/on-session-start.bats"><code>tests/hooks/on-session-start.bats</code></a></td>
+<td>pass 2026-12-26 (Python), pass 2027-01-02 (Codex hook cases)</td>
 </tr>
 <tr>
 <td><strong id="TST-Y"><a id="tst-y"></a><a class="id-ref" href="#TST-Y">TST-Y</a></strong></td>
@@ -806,6 +806,11 @@
 <td>1.24.0</td>
 <td>2026-12-28</td>
 <td>A part for the record of asked models is linked: <a class="id-ref" href="walter-worker-swarm-test-plan-call-record.html#TST-DE">TST-DE</a> to <a class="id-ref" href="walter-worker-swarm-test-plan-call-record.html#TST-EV">TST-EV</a>, for <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BD">PRD-BD</a> to <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BL">PRD-BL</a></td>
+</tr>
+<tr>
+<td>1.24.1</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#TST-X">TST-X</a> covers the Codex startup snapshot for checkout containers and registered non-Git projects (cicidi/walter-worker#478)</td>
 </tr>
 </tbody></table></div>
       </div>

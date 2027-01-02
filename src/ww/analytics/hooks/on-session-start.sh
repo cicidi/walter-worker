@@ -183,7 +183,7 @@ in_repo = r.returncode == 0 and bool(r.stdout.strip())
 project = r.stdout.strip() if in_repo else cwd
 sys.path.insert(0, os.environ["HOOKS"])
 import private_context
-from feature_gate import project_files
+from feature_gate import project_files, registered
 private_names = " or ".join(project_files.PRIVATE_NAMES)
 local_md, name = project_files.named(project), None
 for path, local_text in project_files.feature_texts(project)[:1]:
@@ -210,14 +210,18 @@ if not in_repo:
         entries = []
     held = [e.path for e in entries
             if e.is_dir() and os.path.exists(os.path.join(e.path, ".git"))]
-# A lead has one feature, and a folder of checkouts has none: a feature named there is not of the session.
-of_checkouts = bool(held) and os.path.basename(cwd.rstrip("/")).endswith("-worktrees")
+# A non-Git project may contain one vendored checkout. Require both an exact
+# catalog entry and an active feature, and keep the established worktrees folders.
+root = os.path.realpath(project)
+nested_checkout = (len(held) == 1 and name is not None and not root.endswith("-worktrees")
+                   and registered(root) == root)
+of_checkouts = bool(held) and not nested_checkout
 if of_checkouts:
     name = None
 if name:
     msg = (f"Session {sid}. Feature: {name} (from {local_md}). A feature named in a file "
            "of a parent folder belongs to other work.")
-elif held:
+elif of_checkouts:
     shown = ", ".join(held[:12]) + (", and more" if len(held) > 12 else "")
     msg = (
         f"Session {sid}. {cwd} is not a project: it is a folder that holds "
@@ -226,10 +230,9 @@ elif held:
         "read them before working in it. Editing a file in a checkout of a "
         "catalog project that has no feature is refused, and the refusal says what to do."
     )
-    if of_checkouts:
-        msg += (" This session leads no feature. A lead manages one feature and is started in its checkout: "
-                f"ww lead start --checkout <folder>. A feature named in {private_names} of this folder "
-                "does not belong to this session.")
+    msg += (" This session leads no feature. A lead manages one feature and is started in its checkout: "
+            f"ww lead start --checkout <folder>. A feature named in {private_names} of this folder "
+            "does not belong to this session.")
 else:
     msg = (
         f"Session {sid}. The project folder {project} has no feature: "
