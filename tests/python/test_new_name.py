@@ -970,7 +970,7 @@ def test_the_wheel_has_both_packages(tmp_path):
     assert python(["coworker.settings", "hooks.notify"], "-m", path=installed, cwd=tmp_path).stdout == "true\n"
     assert {p.name for p in installed.iterdir() if p.suffix != ".dist-info"} == {"ww", "coworker"}
     scripts = next(installed.glob("*.dist-info")).joinpath("entry_points.txt").read_text()
-    assert "ww = ww.cli:main" in scripts and "coworker = ww.cli:old_name" in scripts
+    assert "ww = ww.start:main" in scripts and "coworker = ww.cli:old_name" in scripts
     here = {p.relative_to(ROOT / "src/ww") for p in (ROOT / "src/ww").rglob("*") if p.suffix in (".html", ".js", ".css", ".tcss", ".conf")}
     assert here and not [p for p in here if not (installed / "ww" / p).is_file()]
 

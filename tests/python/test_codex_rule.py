@@ -8,7 +8,7 @@ import tempfile
 
 import pytest
 
-from ww import ask_places, cli_check, codex_rule, installer, places, setup_steps
+from ww import ask_places, cli_check, codex_rule, installer, places, seats, setup_steps
 
 FACTS = ("Anything the session can read can be sent to these models: it can copy a file into your project or into the temporary folder and have it sent.",
          "The text goes to the companies behind your seats: opus, fable, astra, glm.",
@@ -24,15 +24,18 @@ def no_rule(world, said, *why):
         assert words in said.out, said
 
 
-def refused(world, *why, cwd=None):
+def refused(world, *why, cwd=None, seat="opus"):
     world.forget()
-    said = world.from_codex("opus", "--input", "q.md", cwd=cwd)
+    said = world.from_codex(seat, "--input", "q.md", cwd=cwd)
     assert said.code == 2 and not world.record(asked=None), said
     for words in why:
         assert words in said.err, said
 
 
 # ── TST-CZ: the conditions ──────────────────────────────────────────────────
+
+
+NETWORK = '[sandbox_workspace_write]\nnetwork_access = true\n'
 
 
 def from_a_checkout(w):
@@ -96,6 +99,23 @@ CONDITIONS = {
     "Claude Code's folder in a project": (lambda w: linked(w, w.home / ".claude", w.project / "claude"), ".claude"),
     "OpenCode's login in a project": (lambda w: linked(w, w.home / ".local/share/opencode", w.project / "opencode"), "auth.json"),
     "Codex's login in a project": (lambda w: (w.home / ".codex/auth.json").symlink_to(w.project / "auth.json"), "auth.json"),
+    "Codex's sandbox with the network": (lambda w: (w.home / ".codex/config.toml").write_text(NETWORK), "network_access"),
+    "a profile of Codex whose sandbox has the network": (
+        lambda w: (w.home / ".codex/config.toml").write_text('model = "x"\n[profiles.mine.sandbox_workspace_write]\nnetwork_access = true\n'),
+        "network_access"),
+    "a set of permissions of Codex with the network": (
+        lambda w: (w.home / ".codex/config.toml").write_text('default_permissions = "mine"\n[permissions.mine.network]\nenabled = true\n'),
+        "permissions.mine.network"),
+    "a file of a profile of Codex with the network": (lambda w: (w.home / ".codex/mine.config.toml").write_text(NETWORK), "network_access"),
+    "Codex without its sandbox": (lambda w: (w.home / ".codex/config.toml").write_text('sandbox_mode = "danger-full-access"\n'),
+                                  "danger-full-access"),
+    "a profile of Codex without its sandbox": (
+        lambda w: (w.home / ".codex/config.toml").write_text('[profiles.mine]\ndefault_permissions = ":danger-full-access"\n'),
+        "danger-full-access"),
+    "a file of a profile of Codex in a project": (
+        lambda w: (w.home / ".codex/mine.config.toml").symlink_to(w.project / "mine.config.toml"), "the settings of Codex"),
+    "Codex's settings in a project": (lambda w: (w.home / ".codex/config.toml").symlink_to(w.project / "config.toml"), "the settings of Codex"),
+    "Codex's settings that cannot be read": (lambda w: (w.home / ".codex/config.toml").write_text("[broken"), "config.toml"),
 }
 
 
@@ -415,3 +435,87 @@ def test_check_and_setup_see_a_rule_that_should_not_stand(ruled, state):
 def test_check_when_codex_is_gone(ruled):
     shutil.rmtree(ruled.bin)
     assert not cli_check.check_codex_rule(ruled.home)[0]
+
+
+# ── the seats that the yes was for ──────────────────────────────────────────
+
+
+def agreed_with_deepseek_off(world):
+    world.for_a_rule()
+    world.settings({"ask": {"off": ["deepseek"]}})
+    assert world.setup(answers="y\n").code == 0
+    (world.project / "q.md").write_text("x")
+    world.forget()
+
+
+def test_the_record_keeps_the_seats_that_the_question_named(world):
+    agreed_with_deepseek_off(world)
+    assert codex_rule.record().seats == {name: codex_rule.target(seat) for name, seat in seats.configured().items() if name != "deepseek"}
+
+
+@pytest.mark.parametrize("change, name, shown", [
+    (lambda w: w.settings({"ask": {"off": ["deepseek"], "seats": {"mine": "claude:claude-opus-5-6@high"}}}), "mine",
+     ("not agreed to", "claude:anthropic/claude-opus-5-6@high")),
+    (lambda w: w.settings({"ask": {"off": ["deepseek"], "seats": {"opus": "claude:claude-fable-5-2@high"}}}), "opus",
+     ("claude:anthropic/claude-opus-5-6@high", "claude:anthropic/claude-fable-5-2@high")),
+    (lambda w: w.settings({}), "deepseek", ("not agreed to", "opencode:deepseek/deepseek-v4-pro@high"))],
+    ids=["a seat added", "a seat led elsewhere", "a provider switched on"])
+def test_a_seat_that_the_yes_was_not_for_is_refused(world, change, name, shown):
+    """What the dashboard lets a browser of this machine change, and so perhaps a session: the seats and ask.off."""
+    agreed_with_deepseek_off(world)
+    change(world)
+    refused(world, name, "ww setup", seat=name)
+    ok, said = cli_check.check_codex_rule(world.home)
+    assert not ok and name in said
+    assert world.from_codex("fable", "--input", "q.md").code == 0, "the others stay as they were"
+    said = world.setup(answers="y\n")
+    assert "Allow it?" in said.out, "setup asks again"
+    line = next(line for line in said.out.splitlines() if f"{name}:" in line)
+    assert all(words in line for words in shown), "setup shows the old and the new target"
+    assert codex_rule.record().seats[name] == codex_rule.target(seats.configured()[name])
+
+
+def test_a_record_from_before_the_seats_refuses_each_one(ruled):
+    file = ruled.home / ".ww/codex-rule.json"
+    held = json.loads(file.read_text())
+    del held["seats"]
+    file.write_text(json.dumps(held))
+    refused(ruled, "opus", "ww setup")
+    assert "Allow it?" in ruled.setup(answers="\n").out
+
+
+def test_a_record_whose_seats_are_not_an_object_counts_as_none(ruled):
+    file = ruled.home / ".ww/codex-rule.json"
+    file.write_text(json.dumps({**json.loads(file.read_text()), "seats": ["opus"]}))
+    refused(ruled, "needs your yes")
+
+
+def test_the_question_says_that_the_sandbox_is_without_the_network(world):
+    world.for_a_rule()
+    (world.home / ".codex/config.toml").write_text('[sandbox_workspace_write]\nnetwork_access = false\n')
+    said = world.setup(answers="y\n")
+    assert said.code == 0 and world.rule.is_file(), said
+    assert "network_access" in " ".join(said.out.split())
+
+
+def test_a_seat_that_was_agreed_to_is_answered_after_it_was_off_for_a_while(ruled):
+    """The yes was for it, so switching it off and on again widens nothing (PRD-BC)."""
+    ruled.settings({"ask": {"off": ["deepseek"]}})
+    ruled.settings({})
+    assert ruled.from_codex("deepseek", "--input", "q.md").code == 0
+
+
+def test_the_call_asks_the_seats_that_allow_compared(ruled, monkeypatch):
+    """The dashboard can change a seat between the look at the record and the call; the call keeps to what was looked at."""
+    real, reads = seats.configured, []
+
+    def flipping():
+        reads.append(1)
+        found = real()
+        return found if len(reads) == 1 else {**found, "opus": seats.read("claude:claude-fable-5-2@high", "opus")}
+
+    monkeypatch.setattr(seats, "configured", flipping)
+    said = ruled.from_codex("opus", "--input", "q.md")
+    assert said.code == 0, said
+    asked = json.dumps([start["args"] for start in ruled.record("claude")])
+    assert "claude-opus-5-6" in asked and "claude-fable-5-2" not in asked, asked
