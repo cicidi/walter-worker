@@ -10,6 +10,7 @@ import tempfile
 import threading
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextlib import suppress
 from pathlib import Path
 
 from . import asks, places, seats, teams
@@ -74,8 +75,34 @@ def check_folder(folder: Path, names: list[str]) -> None:
 
 def _make(file: Path, data: bytes) -> None:
     """Make a file that is not there yet. Sessions can write in the folder too: a link of this name is not followed."""
-    with open(os.open(file, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC, 0o666), "wb") as held:
-        held.write(data)
+    fd = os.open(file, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC, 0o666)
+    identity = None
+    pin = None
+    closing = False
+    try:
+        identity = os.fstat(fd)
+        with open(fd, "wb", closefd=False) as held:
+            held.write(data)
+        # Keep the inode alive without sharing the writable file description.
+        metadata_only = getattr(os, "O_PATH", getattr(os, "O_EVTONLY", os.O_RDONLY))
+        pin = os.open(file, metadata_only | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK)
+        if not os.path.samestat(identity, os.fstat(pin)):
+            raise OSError(errno.ESTALE, "file changed while it was written", file)
+        closing = True
+        os.close(fd)
+    except BaseException:
+        # Check the inode created by this call, even if the close reported an error.
+        with suppress(OSError):
+            if identity is not None and os.path.samestat(identity, file.lstat()):
+                file.unlink()
+        if not closing:
+            with suppress(OSError):
+                os.close(fd)
+        raise
+    finally:
+        if pin is not None:
+            with suppress(OSError):
+                os.close(pin)
 
 
 #: What `_draft` puts behind a name, as a pattern: a file that ends so is a draft of the file with that name.

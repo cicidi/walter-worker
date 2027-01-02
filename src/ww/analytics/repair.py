@@ -153,7 +153,7 @@ def repair(db_path: str | Path | None = None, verbose: bool = True) -> dict:
         row = conn.execute("SELECT read_count, write_count, bash_count, duration_min, tokens_input, "
                            "tokens_output, tokens_reasoning, tokens_cache_read, tokens_cache_write, cost "
                            "FROM session_stats WHERE session_id = ?", (sid,)).fetchone()
-        r = tuple(row) if row else (0,) * 10
+        r = tuple(row) if row else (None,) * 10
         created, closed = conn.execute(
             "SELECT created_at, closed_at FROM sessions WHERE id = ?", (sid,)).fetchone()
         dur = r[3] if r[3] is not None else auto_import.minutes_between(created or "", closed or "")
