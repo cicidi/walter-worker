@@ -310,6 +310,7 @@ def test_the_reviewers_cannot_write():
     assert '--tools "Read,Grep,Glob"' in claude and "--strict-mcp-config" in claude and "--permission-mode dontAsk" in claude
     assert "--sandbox read-only" in codex and "-a never" in codex
     assert '"disableAllHooks":true' in claude and "--disable hooks" in codex, "a hook may write into the checkout"
+    assert all(o in codex for o in ("--ignore-user-config", "--disable apps", "--disable plugins")), "an MCP server may write to GitHub"
     for one in (claude, codex):
         assert "<model>" in one and "<level>" in one and "<dir>/brief.md" in one and "<dir>/review.md" in one
 
@@ -327,7 +328,7 @@ def _pull_request(case, head):
     ("a program runs in the checkout", True, True), ("a program runs in a folder of it", True, True),
     ("a program runs beside it", False, False), ("another pull request builds on it", True, True),
     ("the branch on GitHub moved on", False, True), ("a commit comes meanwhile", False, True),
-    ("a fork has a branch of this name", True, True),
+    ("a fork has a branch of this name", True, True), ("the checkout is in a rebase", True, True),
 ])
 def test_the_clean_up(case, checkout_stays, github_stays, shell, tmp_path):
     for tool in (shell, "jq"):
@@ -355,6 +356,9 @@ def test_the_clean_up(case, checkout_stays, github_stays, shell, tmp_path):
         (piece / name).touch()
     if case == "the checkout is behind":
         git(piece, "reset", "-q", "--hard", "HEAD~1")
+    if case == "the checkout is in a rebase":  # stopped before the first pick: nothing changed, at a commit that is merged
+        subprocess.run(["git", "-C", str(piece), "-c", "user.name=t", "-c", "user.email=t@t",
+                        "-c", "sequence.editor=echo break >", "rebase", "-q", "-i", "HEAD~1"], check=True, capture_output=True)
     if case == "a file is not committed":
         (piece / "new.py").touch()
     if case == "a commit is not pushed":
