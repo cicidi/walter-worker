@@ -6,7 +6,7 @@ into "-". The folder recorded in the database is not always that one: a
 checkout moves, and its transcripts are moved along. So the folder is found
 from the place of the transcript. OpenCode keeps its sessions in one database,
 Codex keeps each in a file, and both open them from any folder. The page only shows the command; nothing here
-runs it.
+runs it. `ww lead reopen` asks here too.
 """
 
 from __future__ import annotations
@@ -19,6 +19,8 @@ from pathlib import Path
 
 from ..analytics import codex
 from ..migrate import claude_dir
+
+OPENS = {"claude-code": ["claude", "--resume"], "codex": ["codex", "resume"], "opencode": ["opencode", "-s"]}
 
 
 def _slug(path: str) -> str:
@@ -92,6 +94,27 @@ def place(sid: str, cwd: str, where: dict[str, str] | None = None, folders: dict
     return folders[name], "" if folders[name] else "The folder it ran in no longer exists, so it cannot be resumed there."
 
 
+def _in_codex() -> set[str]:
+    return {f.stem[-36:] for f in codex.files()}  # a file ends with the id of its session: rollout-<time>-<id>.jsonl
+
+
+def argv(ide: str, sid: str, say: str = "") -> list[str]:
+    """The program that opens a session again, with its first message when there is one."""
+    text = ([f"--prompt={say}"] if ide == "opencode" else ["--", say]) if say else []
+    return [*OPENS[ide], sid, *text]
+
+
+def opens_in(ide: str, sid: str, cwd: str) -> tuple[str | None, str]:
+    """The folder to open a session in with tmux, or None and the reason there is none. Without its folder tmux takes the home folder."""
+    if ide == "claude-code":
+        return place(sid, cwd)
+    name, held = ("OpenCode", _in_opencode()) if ide == "opencode" else ("Codex", _in_codex())
+    found = _by_id(name, "", sid, cwd, held)
+    if not found["command"]:
+        return None, found["reason"]
+    return (cwd, "") if os.path.isdir(cwd) else (None, "The folder it ran in no longer exists. Make it again first.")
+
+
 def commands(sessions: list[dict]) -> dict[str, dict]:
     """For each session of Claude Code, Codex and OpenCode its command, or the reason there is none.
 
@@ -99,8 +122,7 @@ def commands(sessions: list[dict]) -> dict[str, dict]:
     """
     where, folders, out = _transcripts(), {}, {}
     held = _in_opencode() if any(s["ide"] == "opencode" for s in sessions) else set()
-    # A file ends with the id of its session: rollout-<time>-<id>.jsonl.
-    files = {f.stem[-36:] for f in codex.files()} if any(s["ide"] == "codex" for s in sessions) else set()
+    files = _in_codex() if any(s["ide"] == "codex" for s in sessions) else set()
     for s in sessions:
         if s["ide"] == "opencode":
             out[s["id"]] = _by_id("OpenCode", "opencode -s", s["id"], s["cwd"] or "", held)

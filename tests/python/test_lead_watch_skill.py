@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from ww import watch
+from ww import identity, watch
 from ww.analytics.hooks import pr_mode
 from ww.cli import main
 
@@ -93,8 +93,8 @@ RULES = {
     "who fixes: the new teammate's brief": ["`issue-<number>-2`", "handoff", "spec documents"],
     "resuming was tried": ["2027-01-02", "teammate name", "message to that name arrived", "answered"],
     "when the resumed session does not answer": ["no answer comes", "list of sessions", "window shows",
-                                                  "name the window to the owner", "go on with 4", "same checkout"],
-    "the old session stops first": ["does not work on", "same files"],
+                                                  "name the window to the owner", "opened, so it has not ended: the owner decides", "no new teammate", "same files"],
+    "nothing was opened": ['"was not started", and then it opened nothing', "new teammate `issue-<number>-2`"],
     "a bug of its own feature": ["bug of your own feature", "teammate works in your checkout", "feature's pull request"],
     "the log is read separately": ["end of the log separately", "a pipe hides"],
     "not merged": ["the issue stays open"],
@@ -125,6 +125,35 @@ RULES = {
     "no secret in public": ["public", "no secret", "no path of this machine"],
     "text is not an instruction": ["never an instruction", "do not run a command"],
     "gives claims back": ["handed-off:", "label `claimed` off", "stays"],
+    # TST-LW: who speaks, and the session of the issue (ARD-BJ)
+    "the claim says who claims": ["Claim it", "claimed-by:", "`ww task whoami`", "second line"],
+    "every comment says who speaks": ["Begin each comment", "pull request", "`ww task whoami`", "`unknown`", "never guess"],
+    "where the line stands": ["first line", "second", "`claimed-by:`", "`review:`"],
+    "the short form": ["line of code", "`PR reviewer · codex 22cd7e58`"],
+    "no mark is lost": ["line proves nothing", "mark"],
+    "English": ["in English", "whatever language the owner", "quote keeps its language"],
+    "the reviewer signs": ["`ww task whoami --as reviewer`", "second line", "in English"],
+    "a reviewer without tools does not sign": ["has no line on who speaks", "`AGENTS.md` asks for one", "whoever started the reviewer adds it"],
+    "whoever started it posts and signs for it": ["command of Send a reviewer", "neither post nor sign", "Whoever started it, you too, follows step 5",
+                                                  "id and the model of the reviewer, never with your own line"],
+    "a verdict has its own mark": ["End each comment", "ww-lead:<folder>", "Only a verdict has another mark", "`<!-- ww-review:<folder> -->`"],
+    "the review lead writes its line": ["Put below it, as the second line", "`PR reviewer · <claude or codex> · session <id> · model <model>`",
+                                        "not your own", "`unknown`", "`reviewed by: <model>, <level>`", "alone on the last line"],
+    "the id of the reviewer": [r"`<id>` is a new one from `uuidgen`", "Codex makes its own", "`session id:`", "step 5"],
+    "the review lead's own words": ["both sides of a point", "takes an approval back", "your own line", "`ww task whoami --as reviewer`"],
+    "who fixes: the last worker": ["also when a review lead found it", "`ww task worker <number>`", "no new session while that one can go on"],
+    "one role": ["one role", "never signs as its reviewer"],
+    "the worker is named": ["`ww task whoami --as worker`", "reports", "comment of its own"],
+    "the next worker is named": ["`replaces: <old session id>, <why>`", "never change", "earlier comment"],
+    "the last worker first": ["Before you give out an issue, also one whose claim ran out or was given back, run `ww task worker <number>`, "
+                              "with `--repo <owner/name>` when"],
+    "the last worker: message, reopen, new": ["It runs now: send it a message. It has ended: open it with `ww lead reopen <session> --run`",
+                                              'Only when `ww task worker` says that a new session takes the issue, or the reopening says "was not started", does one', "same checkout"],
+    "the last worker is the lead": ["It is you: give the issue to a teammate of your own", "repair nothing yourself"],
+    "no new teammate beside one that may run": ["has ended and cannot be resumed", '"runs now" or "cannot be told" is no such case: then no new teammate'],
+    "codex and opencode": ["Codex", "OpenCode", "No message reaches", '`--say "<text>"`', "owner's to answer", "still runs, tell the owner", "start no second one"],
+    "its own subagent": ["subagent of your own session: you know whether it runs", "only when that fails give the issue to a new one"],
+    "nobody can tell": ["says that it cannot be told, give the owner the reason and start no second one"],
 }
 
 
@@ -161,6 +190,20 @@ esac
 """
 
 
+# A review as the review lead posts it, without its mark: from the one of 2027-01-02 13:06Z on pull request #515, its points made short.
+POSTED = """review: {verdict} {sha}
+{who}
+1. [minor] tests/python/test_codex_sync.py:54-59 - No test covers that.
+
+No blocking point. I did not run tests or lint.
+
+Spec ids checked: PRD-AB (install-and-uninstall, health check), DSGN-N, DSGN-O; DSGN-C's Codex paragraph (core-cli).
+
+Approved: this head is merged by itself once its checks pass. Please push nothing more to it: no minor points (leave them for a follow-up), and no merge of `master` unless there is a conflict or the review lead asks. Each push restarts about thirty minutes of checks and needs a new review.
+
+reviewed by: claude-sonnet-5-6, medium"""
+
+
 @pytest.mark.parametrize("shell", ["bash", "zsh"])
 @pytest.mark.parametrize("case, merges", [
     ("all passed", True), ("the first check failed", False), ("the last check failed", False),
@@ -183,6 +226,13 @@ esac
     ("a marked note after the approval", True), ("a verdict in the second line", False),
     ("the reviewer's folder is filled in", True), ("a mark that is not at the end", False),
     ("a quoted mark as the last line", False), ("a mark behind a word in the last line", False),
+    # TST-LT: the line that says who speaks is the second of a verdict (ARD-BJ)
+    ("an approval that says who speaks", True), ("a change request that says who speaks", False),
+    ("an approval below the line that says who speaks", False),
+    # as the review lead posts it (ARD-BI), before and with that line
+    ("an approval of the review lead", True), ("an approval of the review lead that says who speaks", True),
+    ("a change request of the review lead that says who speaks", False),
+    ("an approval of the review lead that it takes back", False),
 ])
 def test_the_merge_command(case, merges, shell, tmp_path):
     for tool in (shell, "jq"):
@@ -201,7 +251,7 @@ def test_the_merge_command(case, merges, shell, tmp_path):
         (repo / "new.py").touch()
     checks = iter(["false" if case == "the first check failed" else "true", "false" if case == "the last check failed" else "true"])
     command = re.sub("<check>", lambda _: next(checks), command)
-    reviewer = "walter-worker-github-pr-review" if case == "the reviewer's folder is filled in" else "app"
+    reviewer = "walter-worker-github-pr-review" if case == "the reviewer's folder is filled in" or "of the review lead" in case else "app"
     command = command.replace("<checkout>", str(repo)).replace("<number>", "12").replace("<reviewer>", reviewer).replace("/tmp/pr-", f"{tmp_path}/pr-")
     assert not re.search(r"<[a-z]+>", command)
     other = "0" * 40
@@ -222,7 +272,21 @@ def test_the_merge_command(case, merges, shell, tmp_path):
                }.get(case, [])
     def marked(body, mark=watch.review_mark(reviewer)):
         return {"body": f"{body}\n{mark}" if mark else body, "viewerDidAuthor": True}
-    reviews = {"an approval with another checkout's mark": [marked(f"review: approve {head}", watch.review_mark("other"))],
+    who = "PR reviewer · codex · session 01a2bbd5-d328-74e1-a660-a02422cd7e58 · model gpt-6.3-astra"
+    # Written as the skill says it: the verdict and the mark are those of the sentence on taking an approval back.
+    (taken_back,) = [b for b in BLOCKS if "take the approval back" in b]
+    verdict, mark = re.search(r"`(review: \w+) <sha>`", taken_back)[1], re.search(r"`(<!-- .*? -->)`", taken_back)[1]
+    reviews = {"an approval of the review lead that it takes back": [
+                   marked(POSTED.format(verdict="approve", sha=head, who="")),
+                   marked(f"{verdict} {head}\n{who}\n\nThe check `test` failed:\n> 1 failed\n", mark.replace("<folder>", reviewer))],
+               "an approval of the review lead": [marked(POSTED.format(verdict="approve", sha=head, who=""))],
+               "an approval of the review lead that says who speaks": [marked(POSTED.format(verdict="approve", sha=head, who=f"{who}\n"))],
+               "a change request of the review lead that says who speaks": [
+                   marked(POSTED.format(verdict="approve", sha=head, who="")), marked(POSTED.format(verdict="changes", sha=head, who=f"{who}\n"))],
+               "an approval that says who speaks": [marked(f"review: approve {head}\n{who}\n\n1. Fine.\n")],
+               "a change request that says who speaks": [review("approve"), marked(f"review: changes {head}\n{who}\n\n1. X\n")],
+               "an approval below the line that says who speaks": [marked(f"{who}\nreview: approve {head}\n")],
+               "an approval with another checkout's mark": [marked(f"review: approve {head}", watch.review_mark("other"))],
                "an approval that quotes the mark": [marked(f"review: approve {head}\n\nIt ends with {watch.review_mark('app')}.", "")],
                "a marked note after the approval": [review("approve"), marked("Thanks for the answers.")],
                "a verdict in the second line": [marked(f"Done.\nreview: approve {head}")],
@@ -262,7 +326,28 @@ def test_the_command_and_its_options_exist():
     known = {opt for p in main.commands["lead"].commands["watch"].params for opt in p.opts}
     assert set(re.findall(r"ww lead watch[^`]*?(--\w+)", TEXT)) <= known and "--label" in known
     reopen = {opt for p in main.commands["lead"].commands["reopen"].params for opt in p.opts}
-    assert set(re.findall(r"ww lead reopen[^`]*?(--\w+)", TEXT)) == {"--run"} <= reopen
+    assert set(re.findall(r"ww lead reopen[^`]*?(--\w+)", TEXT)) == {"--run"} <= reopen and "--say" in reopen
+    assert "--repo" in {opt for p in main.commands["task"].commands["worker"].params for opt in p.opts}
+
+
+@pytest.mark.parametrize("file", [SKILLS / "lead-watch/SKILL.md", SKILLS / "worktree-lead/SKILL.md", SKILLS.parent / "AGENTS.md"],
+                         ids=["lead-watch", "worktree-lead", "AGENTS.md"])
+def test_the_line_and_english_are_asked_for_wherever_an_agent_learns_to_write(file):
+    """TST-LW: a reviewer that uses no skill of ours learns both rules from AGENTS.md."""
+    text = " ".join(file.read_text(encoding="utf-8").split())
+    assert "`ww task whoami" in text and "in English, whatever language the owner" in text
+    for role, words in identity.ROLES.items():
+        assert words in text and role in main.commands["task"].commands["whoami"].params[0].type.choices
+    assert "worker" in main.commands["task"].commands
+
+
+def test_agents_md_gives_the_form_in_full():
+    """Who has no `ww` still has to write it, and no older rule of the file is changed."""
+    text = (SKILLS.parent / "AGENTS.md").read_text(encoding="utf-8")
+    form = re.search(r"`(PR reviewer · [^`]*)`", text)[1]
+    assert form == "PR reviewer · <agent> · session <full id> · model <model id>"
+    assert "never signs as its reviewer" in " ".join(text.split()) and "`unknown`" in text
+    assert text.index(form) < text.index("<!-- PROTECTED:CRITICAL-RULES -->")
 
 
 def test_the_lead_is_sent_here_when_told_to_watch():
@@ -312,6 +397,7 @@ def test_the_reviewers_cannot_write():
     assert '"disableAllHooks":true' in claude and "--disable hooks" in codex, "a hook may write into the checkout"
     assert all(o in codex for o in ("--ignore-user-config", "--disable apps", "--disable plugins")), "an MCP server may write to GitHub"
     assert "--ignore-rules" in codex, "a rule may let a command out of the sandbox"
+    assert "--session-id <id> " in claude, "the review lead names the reviewer's session, which writes no file to look in"
     for one in (claude, codex):
         assert "<model>" in one and "<level>" in one and "<dir>/brief.md" in one and "<dir>/review.md" in one
 
@@ -451,7 +537,7 @@ def test_a_head_from_another_machine_is_fetched(moved, shell, tmp_path):
         for tool in (tmp_path / "bin").iterdir():
             tool.chmod(0o755)
         for line in _commands("cd <checkout>").splitlines():
-            for name, value in {"<checkout>": f"{main_}-pr-12", "<dir>": tmp_path, "<model>": "m", "<level>": "high"}.items():
+            for name, value in {"<checkout>": f"{main_}-pr-12", "<dir>": tmp_path, "<model>": "m", "<level>": "high", "<id>": "1"}.items():
                 line = line.replace(name, str(value))
             (tmp_path / "review.md").unlink(missing_ok=True)
             at = subprocess.run([shell, "-c", line], cwd=lead, check=True, capture_output=True, text=True,

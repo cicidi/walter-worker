@@ -7,6 +7,7 @@ types one line into a running session's pane (DSGN-K).
 """
 from __future__ import annotations
 
+import fcntl
 import json
 import os
 import re
@@ -25,6 +26,7 @@ from .cli_tmux import literal, session_name
 DAYS = 10  # the window of the brief (ARD-J)
 TODO_LINES = 3  # unticked lines of a checkout's todo shown in the brief
 TABLE_ROWS = 40  # sessions listed in the Markdown brief; --json has them all
+OPENED_S = 300  # so long a session of Claude Code that was opened counts as one that may run, when its start hook has written nothing
 CONTAINER = "-worktrees"  # <repo>-worktrees holds the checkouts of <repo>
 FEATURE_MARK = re.compile(r"<!--\s*FEATURE:(\S+)\s+START\s*-->")
 OWN_MARK = re.compile(r"<!--\s*WW-FEATURE:(\S+)\s+START\s*-->")  # not written any more; counts first
@@ -271,10 +273,92 @@ def find_session(conn: sqlite3.Connection, wanted: str, here: str | Path = "") -
     return found
 
 
+def still_runs(session: dict, live: list[dict]) -> bool | None:
+    """Whether a session runs now, None when that cannot be told: a second one must not start beside it (ARD-BJ).
+
+    The Live records leave out a session without an event for 48 hours, and keep an idle one whose window is closed.
+    So Claude Code is asked for its sessions. A process of Codex or OpenCode can serve other sessions: one that has
+    gone shows the end, and only a window of Codex with the session's id as its title shows that it runs.
+    """
+    from .dashboard import live as page
+
+    sid, state = session["id"], next((s.get("state") for s in live if s["id"] == session["id"]), None)
+    folder = _opened(sid).parent
+    if session["ide"] == "claude-code":
+        alive = page.running(time.time())[0]
+        entry = (alive or {}).get(sid)
+        if entry is not None:
+            return None if entry.get("unsure") else True
+        if alive is not None and state not in (None, "ended", "unknown"):
+            return True  # so new that the list may not hold it
+        ended = state == "ended" or alive is not None and state is None
+        # The list holds the sessions of one CLAUDE_CONFIG_DIR only, and the Live page calls the others ended.
+        if os.path.exists(folder / "process") and page.process_runs(folder) is not False:
+            return None
+    else:
+        if session["ide"] == "codex" and (window := page._codex_panes([sid]).get(sid)) is not None:
+            return None if window.get("twice") else True
+        ended = state == "ended" or page.process_runs(folder) is False
+    return False if ended and not _unreadable(sid) and not _just_opened(sid, session["ide"]) else None
+
+
+def where(sid: str, live: list[dict]) -> str:
+    now = next((s for s in live if s["id"] == sid), {})
+    return f"({now.get('state') or 'not on the Live page'}, tmux {now.get('tmux') or 'unknown'})"
+
+
+def _opened(sid: str) -> Path:
+    """Touched when `reopen_in` opens the session: its start hook writes down the new process only later."""
+    from . import places
+    return places.folder() / "analytics" / "sessions" / sid / "opened"
+
+
+def _just_opened(sid: str, ide: str) -> bool:
+    """Whether `reopen_in` opened it and its start hook has not written since. Codex seems to run that hook at the first
+    prompt only, so its note and that of OpenCode have no end; Claude Code lists a session soon after its start."""
+    try:
+        at = _opened(sid).stat().st_mtime
+    except OSError:
+        return False
+    process = _opened(sid).with_name("process")
+    return (ide != "claude-code" or time.time() - at < OPENED_S) and not (process.exists() and process.stat().st_mtime > at)
+
+
+def _unreadable(sid: str) -> str:
+    """Why the notes of a session cannot be read, "" when they can or there are none."""
+    try:
+        (_opened(sid).with_name("process")).stat()
+    except (FileNotFoundError, NotADirectoryError):
+        pass
+    except OSError as why:
+        return f"{_opened(sid).parent} cannot be read ({why.strerror}). "
+    return ""
+
+
+def cannot_note(sid: str) -> str:
+    """Why `reopen_in` could not make its note, as far as that shows without trying, or ""."""
+    folder = _opened(sid).parent
+    there = next(f for f in (folder, *folder.parents) if os.path.lexists(f))
+    return "" if there.is_dir() and os.access(there, os.W_OK | os.X_OK) else f"{there} cannot be written."
+
+
+def doubt(sid: str, ide: str) -> str:
+    """Why it cannot be told whether a session runs, when its folder or the note of `reopen_in` is the reason, else ""."""
+    if why := _unreadable(sid):
+        return why
+    if not _just_opened(sid, ide):
+        return ""
+    at = datetime.fromtimestamp(_opened(sid).stat().st_mtime).astimezone().strftime("%Y-%m-%d %H:%M %Z")
+    return (f"It was opened by `ww lead reopen --run` at {at}, and has written nothing since. If its window is closed, the owner "
+            "can open it again with the printed command. ")
+
+
 def reopen_command(session: dict, live: list[dict]) -> str:
     """One command that resumes an ended session in a tmux pane of its checkout (DSGN-F). Runs nothing."""
+    from .dashboard.resume import argv
+
     cwd = session["cwd"] or str(Path.home())
-    resume = "claude --resume " + shlex.quote(session["id"])
+    resume = shlex.join(argv(session.get("ide", "claude-code"), session["id"]))
     here = [s["tmux"] for s in live
             if s.get("state") != "ended" and cwd in (s.get("checkout"), s.get("cwd")) and s.get("tmux")]
     if here:
@@ -292,18 +376,47 @@ def _tmux(*args: str, data: bytes | None = None) -> subprocess.CompletedProcess 
     return answers._tmux(*args, data=data)
 
 
-def reopen_in(session: dict, team: str) -> str:
+#: What `reopen_in` returns when a window may be there all the same. After any other answer of it nothing was opened.
+MAYBE_OPEN = ("another command opened it a moment ago", "tmux gave no answer in time, and may have opened its window")
+
+
+def reopen_in(session: dict, team: str, say: str = "") -> str:
     """Resume an ended session in a new window of the tmux session `team`, made when there is none (ARD-BD).
 
-    It types into no pane: the window is new, and the owner's current window stays. Returns why it did not start, or "".
+    It types into no pane: the window is new, and the owner's current window stays. `say` is the session's first message.
+    Returns why it did not start, or "".
     """
-    then = ["-c", literal(session["cwd"]), shlex.join(["claude", "--resume", session["id"]])]
+    from . import places
+    from .dashboard.resume import argv
+
+    note = _opened(session["id"])
+    try:
+        places.mkdir(note.parent)
+        lock = os.open(note.parent, os.O_RDONLY)
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            if _just_opened(session["id"], session["ide"]):
+                return MAYBE_OPEN[0]
+            note.touch()
+        finally:
+            os.close(lock)
+    except OSError as why:
+        return f"{note.parent} cannot be written ({why.strerror}), and without a note there a second one could start beside it"
+    # Each word is an argument of its own, which tmux hands to the program without a shell. It ends a command at a ";".
+    program = [f"{word[:-1]}\\;" if word.endswith(";") else word for word in argv(session["ide"], session["id"], say)]
+    then = ["-c", literal(session["cwd"]), *program]
     there = _tmux("has-session", "-t", f"={team}")
-    done = (_tmux("new-window", "-d", "-t", f"={team}:", *then) if there and there.returncode == 0
+    if there is None:
+        note.unlink(missing_ok=True)
+        return "tmux could not be started"
+    done = (_tmux("new-window", "-d", "-t", f"={team}:", *then) if there.returncode == 0
             else _tmux("new-session", "-d", "-s", literal(team), *then))
     if done is None:
-        return "tmux could not be started"
-    return "" if done.returncode == 0 else (done.stderr or b"").decode(errors="replace").strip() or f"tmux ended with {done.returncode}"
+        return MAYBE_OPEN[1]
+    if done.returncode == 0:
+        return ""
+    note.unlink(missing_ok=True)
+    return (done.stderr or b"").decode(errors="replace").strip() or f"tmux ended with {done.returncode}"
 
 
 def _named(s: dict) -> str:

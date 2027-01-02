@@ -107,9 +107,34 @@ A question that a session waits on does not come to the lead as a message. The b
 
 ### DSGN-F — Reopening a session
 
-`ww lead reopen <session>` prints one command and runs nothing. The command opens a new pane in the tmux session of the checkout, in the checkout's folder, and resumes the session there with its history. The command uses the tmux session in which a session of that checkout is running now. When there is none, it creates a detached tmux session named after the checkout's folder. When a tmux session of that name already exists, the printed command opens a new window in it instead. The folder is the one Claude Code keeps the session's transcript for, found as on the dashboard (analytics-dashboard DSGN-I), so a checkout that was moved is still found. A session whose transcript Claude Code has removed, or whose folder is gone, is refused with the reason, because the command would otherwise open a pane that ends at once, or the home folder. `<session>` is an id, the start of an id, a session's name or a teammate's name. When several match, the sessions of the checkout the command is run in come first, the newest of them is used, and the others are listed (DSGN-O). A session that is running now is refused, and the place where it runs is named. A session of a tool other than Claude Code is refused too. Every value taken from the database is quoted for the shell. This covers PRD-F and the last sentence of PRD-N.
+`ww lead reopen <session>` prints one command and runs nothing. The command opens a new pane in the tmux session of the checkout, in the checkout's folder, and resumes the session there with its history. The command uses the tmux session in which a session of that checkout is running now. When there is none, it creates a detached tmux session named after the checkout's folder. When a tmux session of that name already exists, the printed command opens a new window in it instead. The folder is the one Claude Code keeps the session's transcript for, found as on the dashboard (analytics-dashboard DSGN-I), so a checkout that was moved is still found. A session whose transcript Claude Code has removed, or whose folder is gone, is refused with the reason, because the command would otherwise open a pane that ends at once, or the home folder. `<session>` is an id, the start of an id, a session's name or a teammate's name. When several match, the sessions of the checkout the command is run in come first, the newest of them is used, and the others are listed (DSGN-O). A session that is running now is refused, and the place where it runs is named. A session of Codex or OpenCode is opened with that tool's own command (analytics-dashboard DSGN-I), and is refused when the tool no longer holds it or its folder is gone. A session of any other tool is refused. Every value taken from the database is quoted for the shell. This covers PRD-F and the last sentence of PRD-N.
 
 **Started by the lead (ARD-BD).** With `--run` the command starts the session itself instead of printing a command. It opens a new window, in the session's folder, in the tmux session of the checkout's teammates, `<project>-<folder>-swarm` (DSGN-H), and makes that tmux session when there is none. It types into no pane and does not switch the owner's window. By a name, which a session of another checkout can have too, it starts only the one session of this checkout that has it, and only when the folder its transcript is really in is of this checkout too, and ends with an error otherwise; a whole id works everywhere. It prints the name by which the lead sends it a message: a teammate's name in its team when it has one, else the session's title, and the same refusals hold. Tried on 2027-01-02 with Claude Code 2.1.349 on an ended teammate: the session is listed under its teammate name, not its title; a message to that name arrived, and the session answered it, still knowing its work (the right file and line). The session resumes in the folder it was started in, which for a teammate is the lead's folder. Only a lead that watches a source uses it (DSGN-P); otherwise the owner runs the printed command.
+
+**A text with it (ARD-BJ).** With `--say "<text>"`, `--run` gives the session its first message as it opens. No message from another session reaches Codex or OpenCode, so this is the only way to tell them what to do. Without `--say` such a session waits at its prompt, and the command says so. What the session does and asks is seen in its window; a question there is the owner's to answer. The commands were read from the help of Codex 0.180.0 and OpenCode 1.19.5, and were run in a real tmux with stand-ins for the three programs. A real model was not tried.
+
+The text is one argument of the program. It passes no shell, and a dash at its start makes no option of it. What `ww lead tell` refuses, such as `/clear`, is refused here too.
+
+**Whether it runs (ARD-BJ).** The Live records alone do not say it. They leave out a session without an event for 48 hours, and they keep an idle session of Codex whose window was closed.
+
+| Tool | It runs | It has ended | Else it cannot be told |
+|---|---|---|---|
+| Claude Code | It is in the list of running sessions, or had an event within seconds | The list does not have it, or its record says so, and its noted process is gone | The list cannot be asked or is not sure, or the process lives: the list is of one `CLAUDE_CONFIG_DIR` only |
+| Codex | One tmux window in which Codex runs has its id as title | Its process has gone, or its record says so | Its process lives: it can be a server for other windows. Or two windows have the title |
+| OpenCode | Never shown | As for Codex | Its process lives: it can serve other sessions |
+
+- After `--run` opened a session it cannot be told either, until its start hook has noted the new process. For Claude Code, which has a list, this ends after five minutes. The answer names the time it was opened.
+- When the folder of the session's notes cannot be read, it cannot be told. When it cannot be written, `--run` opens nothing and says so.
+- `--run` says "was not started" only when it surely opened nothing. When tmux gave no answer in time, it cannot be told.
+- Of two `--run` at once only one opens the session.
+- A process is known by its number and its start. A start that differs by a time zone cannot be told.
+- When it cannot be told, `--run` refuses and prints the command for the owner. Without `--run` the command is printed with a warning.
+
+**Known limits.**
+
+- Codex seems to run its start hook at the first prompt, not when a window opens. This is an inference. In about 26 sessions of one machine, 2027-01-02, the start in the session's file was compared with the time of its `process` note: at least 26 seconds in a window, 1 to 2 in `codex exec`, which has its prompt at once.
+- After `/clear`, Claude Code goes on in the same process with a new session. While it lives, the old one cannot be told.
+- A session of Codex whose window was closed goes on in Codex's server (web-dashboard [DSGN-EG](../../ui/features/web-dashboard/design/web-dashboard-design-live-answers.md#dsgn-eg)). As long as that server lives, only the owner opens it again.
 
 ### DSGN-G — The roster
 
@@ -335,7 +360,7 @@ flowchart TD
   F --> R
 ```
 
-**Who fixes (ARD-BD).** A change asked for on a pull request that is not merged, a failed check and a merge conflict go to the issue's teammate again. The lead looks at the checkout first. When it is gone, the lead makes it again from the branch on origin, with `git worktree add`, at the usual path, activates the feature there, and tells whoever gets the work that the checkout was made anew; a teammate's session resumes anyway, because it was started in the lead's folder, so the checkout has to be checked before. Then: when the teammate still runs, the lead sends it a message. When it has ended, the lead resumes that very session with `ww lead reopen <id> --run` (DSGN-F), by its whole id from its handoff or `ww lead brief --json`. Either message names the absolute path of the checkout. When the session cannot be resumed, a new teammate, `issue-170-2`, works in the same checkout, briefed with the issue, the pull request, every review point, the old session's id, its handoff and the feature's spec documents. So does it when a resumed session gives no answer: tmux only says that a window was made, so the lead looks whether the session is in the list of sessions and what its window shows, names the window to the owner, and makes sure first that the old session does not work on, as two sessions would change the same files.
+**Who fixes (ARD-BD).** A change asked for on a pull request that is not merged, a failed check and a merge conflict go to the issue's teammate again. The lead looks at the checkout first. When it is gone, the lead makes it again from the branch on origin, with `git worktree add`, at the usual path, activates the feature there, and tells whoever gets the work that the checkout was made anew; a teammate's session resumes anyway, because it was started in the lead's folder, so the checkout has to be checked before. Then: when the teammate still runs, the lead sends it a message. When it has ended, the lead resumes that very session with `ww lead reopen <id> --run` (DSGN-F), by its whole id from its handoff or `ww lead brief --json`. Either message names the absolute path of the checkout. When the session cannot be resumed (`ww task worker` says so, or `--run` says "was not started"), a new teammate, `issue-170-2`, works in the same checkout, briefed with the issue, the pull request, every review point, the old session's id, its handoff and the feature's spec documents. A resumed session that gives no answer has not ended: tmux only says that a window was made, so the lead looks whether the session is in the list of sessions and what its window shows, and names the window to the owner, who decides. It starts no new teammate, as two sessions would change the same files.
 
 **The merge.** The skill holds one command for it, and TST-AV runs that command. It asks GitHub for the head commit of the pull request and goes on only when the checkout stands on that commit and has no other change. It then reads the pull request's comments and goes on only when the last verdict is `review: approve` and the head commit (TST-FC). A verdict is a comment of the owner's account whose first line is one and whose last line is the whole mark `<!-- ww-review:<reviewer> -->`, `<reviewer>` being the checkout of whoever reviews, by default the lead's own; one that quotes the mark, or of another reviewer, is none. It also stops when a reviewer's last opinion on GitHub asks for changes: for each person the last review, by the time it was sent, that approves, asks for changes or was dismissed. A plain comment does not lift a change request, and a deleted account's review counts on its own. It does not use GitHub's `reviewDecision`, which is empty without branch protection, nor `latestReviews`, which was empty on every pull request of cicidi/walter-worker and cicidi/the-super-lab on 2027-01-02. Both are read in one call, and again after the checks, right before the merge, because a change request can come while they run. The lead merges only pull requests whose reviewer it started itself, so the gate holds for whatever it merges. Then it runs the project's checks into a log file, asks for the checks on GitHub, and merges with `--match-head-commit`, so a commit pushed meanwhile is not merged. Whatever fails, it says `not merged` and ends with an error. The end of the log is read separately, because a pipe into `tail` hides a failed check. A project without checks on GitHub leaves `gh pr checks` out.
 
@@ -347,9 +372,19 @@ A lead watches only while its session is open. Two leads that watch one reposito
 
 **A claim older than 24 hours.** The lead whose mark is on it is not offered the issue again. Another lead is, and looks first whether the work still moves. If so, it says in a signed comment that it leaves the issue alone. It is then not offered the issue for 24 hours, or until somebody gives the issue back. A lead whose work takes longer than 24 hours claims again.
 
+**Who speaks (PRD-BX, ARD-BJ).** Every comment and the text of a pull request carry the identity line of DSGN-Q, which `ww task whoami` prints: `Issue lead` for the lead, `PR reviewer` for the review agent. It is the first line, or the second in a claim, a give-back and a verdict, so `ww lead watch` and the merge command read them as before. A remark on a line of code has the short form `PR reviewer · codex 22cd7e58`. Who wrote the code never signs as its reviewer. All of it is in English; a quote keeps its language.
+
+The command cannot speak for a reviewer started with a command of the skill: Claude Code has no shell there, and Codex keeps no file of its session. So whoever started it, a review lead or the lead of the issue, posts the review and writes that line below the verdict, with the reviewer's session and model and not its own.
+
+Claude Code is given the session's id (`--session-id`); Codex prints its own at the start. Such an id says who judged and opens nothing. The line `reviewed by: <model>, <level>` stays at the end.
+
+What the review lead writes itself has its own line, as `PR reviewer`. A verdict that takes an approval back ends with the mark `ww-review` too, or the merge command would not see it.
+
+**The last worker first (PRD-BY, ARD-BJ).** Before the lead gives out an issue, also one whose claim ran out or was given back, it runs `ww task worker <number>` (DSGN-Q) and does what that says: a message to a session that runs, `ww lead reopen --run` for one that has ended, and a new teammate only when the command says that a new session takes the issue, or `--run` says "was not started". When the last worker is the lead itself, its own teammate gets the issue. As soon as a worker runs it prints its own identity line and reports it to the lead, because a teammate writes nothing on GitHub. The lead puts that line into a comment of its own. When the worker changes, the comment has a second line, `replaces: <old id>, <why>`. The teammate of "Who fixes" is this last worker, also when a review lead found the point.
+
 ### DSGN-Q — Tasks for more than one kind of agent
 
-`ww task` reads and writes the issues of the tracker through `gh`. This covers PRD-AJ and PRD-AK. Without `--repo` the repository is the checkout's tracker, and the tasks are the issues with the label of its feature.
+`ww task` reads and writes the issues of the tracker through `gh`. This covers PRD-AJ, PRD-AK, PRD-BX and PRD-BY. Without `--repo` the repository is the checkout's tracker, and the tasks are the issues with the label of its feature.
 
 | Command | What it does |
 |---|---|
@@ -358,10 +393,55 @@ A lead watches only while its session is open. Two leads that watch one reposito
 | `ww task done <number>` | Closes it with the commit and ticks its line. A title such as `[cart] IMPL-B — …` names a step of a plan, which must be marked done first |
 | `ww task release <number>` | Gives it back, with `--note` for the next one |
 | `ww task run <number> --with codex` | Claims it for the other agent, starts that one and writes its report into the issue |
+| `ww task worker <number>` | Names the last worker of an issue and says what to do: send it a message, open it again, or start a new one. Reads only |
+| `ww task whoami` | Prints the identity line of the session it runs in; `--as` names the role `lead`, `worker` or `reviewer`. Reads only |
 
 **The claim.** It is the comment `claimed-by: <branch> @ <folder> <time> (<agent> <session>)` with the label `claimed`. The agent is read from the names that Codex and Claude Code give their commands: `CODEX_THREAD_ID` and `CLAUDECODE`. A claim holds for 24 hours, until `handed-off:` or its own `released:` follows. It counts when the user's own account wrote it, or one that GitHub calls `OWNER`, `MEMBER` or `COLLABORATOR` of the repository (the field `authorAssociation`). On a public repository anybody can write these words, and a `CONTRIBUTOR` is anybody who once had a commit merged. An account gives back only its own claims. An edit does not renew a claim: the 24 hours begin when the comment was first written. The label without such a comment is no claim. When the label is on, all comments are read, so that nobody can push a claim out of view by writing many. `ww lead watch` uses the same rule. After claiming, the command reads the comments again; when another claim was first, it takes its own back. Any session of the checkout can finish or give back a task of that checkout, so a lead can close what Codex did.
 
+**The identity line (ARD-BJ).** Each comment of `ww task` says for whom it speaks, in the form `<role> · <agent> · session <full id> · model <model id>`. It is the second line after `claimed-by:`, `released:`, `handed-off:` and `done:`, and the first line elsewhere. The roles are `Issue lead`, `Issue worker` and `PR reviewer`. Without `--as`, a session that loaded a lead's skill is the lead and any other is a worker. A person gets no line. What is not found is `unknown`, and the claim holds all the same.
+
+- **Claude Code.** A subagent sees the session id of the session that started it. So the transcripts of both are read: the one whose running call is this `ww task` command is the one that writes, and a subagent signs `subagent of <id>`. A call in the background is known by the time it began. The model is that of the newest reply.
+- **Codex.** A helper of a session has a thread id of its own. The model is that of the last turn in the session's file.
+- **OpenCode.** The id comes from `WW_OPENCODE_SESSION`. Its plugin sets it to the session at the top, also for a command of a subagent. So the sessions below that one are looked at too. The model and the running call are read from OpenCode's database.
+
+**Known limits of the line.** One case is read wrongly: a subagent whose command in the background waits more than 5 seconds before it calls `ww task`, while the lead runs a `ww task` of its own, signs as the lead. Four cases give `unknown` although a session wrote:
+
+- a script of a lead that calls `ww task`, once any subagent of the session has left something in the background;
+- a session with subagents, when Claude Code writes the call down over 1.5 seconds after `ww` started, or `ww` starts over 5 seconds after a call in the background (not measured on a busy machine);
+- a model whose name has two slashes, because only plain names are published;
+- a session of Cursor, until cicidi/walter-worker#341.
+
+**The last worker (PRD-BY).** The last comment with an `Issue worker` line names it. Only comments of accounts whose claims count are read, and a claim that was taken back names nobody. `worker` then asks whether that session runs (DSGN-F), and only after that for its folder and repository.
+
+**The decision (ARD-BJ).** A new session is offered only when nobody works on the issue, or when the last worker is shown to have ended and cannot be opened. The first row that fits counts:
+
+| Case | Answer |
+|---|---|
+| A claim of another checkout holds, and the caller's session did not make it | **owner**: it cannot be told who works on it |
+| No worker is named | **new** session |
+| The session of the last worker is `unknown`, also when an earlier one is known | **owner** |
+| The caller is a subagent of the session that is, or whose subagent is, the worker | **parent**: that session has the issue, and the caller reports to it |
+| The worker is the caller's own session | **you**: go on; a lead gives it to its own teammate |
+| The worker is a subagent of the caller's own session | **yours**: the caller knows whether it runs, and waits for it, goes on with it by a message, or gives the issue to a new one when that fails |
+| This machine does not know the session, and it does not run here. It can be one of another machine | **owner** |
+| It cannot be told whether the session runs | **owner** |
+| The worker is a subagent of a session that runs | **owner** |
+| The worker is a subagent of a session that has ended | **new** session |
+| The session runs in a folder of another project. Clones of one repository share their first commit and are one project | **owner** |
+| The session runs, and is one of Claude Code, also when its folder is gone | **message** to its name |
+| The session runs, and is one of Codex | **window**: no message reaches it, so the lead tells the owner |
+| It has ended, and its folder or its transcript is gone | **new** session, after a try to make the folder again |
+| It has ended, and ran in no checkout of this repository | **owner** |
+| It has ended, and the folder of its notes cannot be written, so `--run` would open nothing | **new** session |
+| It has ended | **open** it again with the printed command. When that says "was not started", a new session takes the issue |
+
+For **owner** the command gives the reason, and the lead passes it on and starts no second session.
+
+Known limit: two projects with the same first commit, such as a fork or two copies of one template, count as one.
+
 **Starting the other agent.** `run` gives `codex exec` or `claude -p` the text of the issue and the owner's own comments on it, never those of anybody else, and refuses an issue that another account wrote. The agent works in the checkout, commits, and pushes nothing. After `--minutes` it is stopped, with every program it started. The report goes into the issue in a code block, without keys and without the path of the home folder, together with the commits that were made. The task stays claimed.
+
+**The worker of a run (ARD-BJ).** The claim is signed by the session that gave the order. A comment names the started session and its model as soon as both are known, at the latest after a minute, and the worker it replaces with the reason given in `--why`. The session of Codex is found by a random mark at the end of its prompt, and Claude Code is given its id. The prompt asks for the report in English.
 
 **Limits.** Only trackers on GitHub are supported; a local or a Jira one is still used as the skill spec-ticket says. Inside the sandbox of Codex a command has no network by default, so a Codex session asks its user before `ww task` reaches GitHub. A Linux that forbids programs to open a sandbox of their own makes every command of `codex exec` fail; the report then says so (seen on Ubuntu, 2026-12-28).
 
@@ -616,3 +696,4 @@ Everything here can be taken out without loss. `ww lead brief` reads and prints,
 | 3.3.0 | 2027-01-01 | DSGN-P: a review by another agent before every merge, the owner's reviewer first, who fixes, and four more kinds of reply a pull request waits on; DSGN-F: `--run` (ARD-BD) |
 | 3.4.0 | 2027-01-02 | DSGN-P: whole lists, the time a review was sent, whole marks, any reviewer's mark, `<reviewer>` in the merge; DSGN-F: `--run` by a name only in this checkout (ARD-BD) |
 | 3.5.0 | 2027-01-02 | DSGN-P: the review lead, its labels, its rounds, the clean-up and the update after the merge (ARD-BI) (one edit over the limit, agreed by the user: SDD ARD-ED) |
+| 3.6.0 | 2027-01-02 | DSGN-P, DSGN-Q: the identity line and the last worker; DSGN-F: sessions of Codex and OpenCode, and `--say` (ARD-BJ) (edits over the limit, agreed by the user: SDD ARD-ED) |

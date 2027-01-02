@@ -8,7 +8,7 @@ from pathlib import Path
 
 import click
 
-from . import tasks
+from . import identity, tasks
 from .watch import _repo
 
 
@@ -29,7 +29,7 @@ def _at_the_tracker(command):
 def register_task(main_group: click.Group) -> None:
     @main_group.group("task")
     def task_group():
-        """The tasks of the tracker, for whichever agent is free: Claude Code, Codex or a person."""
+        """The tasks of the tracker, for whichever agent is free: Claude Code, Codex, OpenCode or a person."""
 
     @task_group.command("list")
     @_at_the_tracker
@@ -81,13 +81,35 @@ def register_task(main_group: click.Group) -> None:
     @_at_the_tracker
     @click.option("--with", "agent", required=True, type=click.Choice(sorted(tasks.AGENTS)), help="The agent that does it")
     @click.option("--minutes", type=click.IntRange(min=1), default=60, show_default=True, help="Stop it after this long")
-    def run_cmd(number, options, repo, checkout, own, agent, minutes):
+    @click.option("--why", default="a new run", show_default=True, help="Why it replaces the worker that the issue names, when there is one")
+    def run_cmd(number, options, repo, checkout, own, agent, minutes, why):
         """Start another agent for one task that the owner wrote, wait for it, and write its result into the issue.
 
         It works in the checkout with your own settings of that agent. OPTIONS after -- go to its command, such as
         `-- --sandbox workspace-write`. The task stays claimed: check the work, then `ww task done` or `ww task release`.
         """
-        code, commits = tasks.run(repo, number, Path(checkout), agent, minutes, options)
+        code, commits = tasks.run(repo, number, Path(checkout), agent, minutes, options, why)
         click.echo(f"{agent} {'was stopped, its time was up' if code is None else f'ended with {code}'} and made {len(commits) or 'no'} commit{'s' * (len(commits) != 1)}. Its report is in {repo}#{number}. "
                    f"Check the work, then: ww task done {number}, or ww task release {number}.")
         sys.exit(1 if code is None else code)
+
+    @task_group.command("worker")
+    @click.argument("number", type=click.IntRange(min=1))
+    @_at_the_tracker
+    def worker_cmd(number, repo, checkout, own):
+        """Who worked on an issue last, and how the work goes back to that session. Reads only."""
+        from .cli_lead import _live
+
+        issue = tasks.one(repo, number)
+        if said := tasks.workers(issue):
+            click.echo(identity.line(identity.ROLES["worker"], said[-1][1]))
+        click.echo(tasks.go_back(issue, checkout, _live()))
+
+    @task_group.command("whoami")
+    @click.option("--as", "role", type=click.Choice(sorted(identity.ROLES)), help="The role (default: lead in a session with a lead's skill, else worker)")
+    def whoami_cmd(role):
+        """Print the line that a comment of this session on GitHub begins with: role, agent, session and model. Reads only."""
+        line = identity.line(identity.ROLES.get(role, ""))
+        if not line:
+            raise click.ClickException("This is no session of an agent. A comment without the line is the owner's own.")
+        click.echo(line)

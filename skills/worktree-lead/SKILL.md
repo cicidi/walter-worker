@@ -1,6 +1,6 @@
 ---
 name: worktree-lead
-version: 0.5.1
+version: 0.6.0
 description: Use when one session should lead one feature - know where it stands and which sessions work on it, and have its implementation plan worked by several Claude sessions at once, as a Claude Code agent team that shares the checkout's folder and branch and ends in one pull request. Started by `ww lead start`.
 triggers:
   - worktree lead
@@ -216,6 +216,18 @@ teammates', and every row of that table that still waits for the owner.
 Before you exit, take each teammate that is left through its handoff and shut it
 down, then write your own handoff with the same command, without a task's id.
 
+## What you write on GitHub
+
+This holds for each comment on an issue or a pull request and for the text of a pull request, yours
+and that of any session you ask for one:
+
+- Begin with the line that `ww task whoami` prints: who speaks, `Issue lead`, `Issue worker` or
+  `PR reviewer`, with the agent, the session and the model. Below a first line that a program
+  reads, such as `done:` or `review:`, it is the second. `ww task done` and its sister
+  commands write it by themselves. A handoff keeps its own form.
+- Write in English, whatever language the owner speaks with you. A quote keeps its language.
+- Who wrote the code never signs as its reviewer.
+
 ## Other sessions of this feature
 
 The owner may have sessions in this checkout that are not in your team; the brief
@@ -233,7 +245,7 @@ name:
 - Send nothing to a session of another feature.
 
 A session that is in neither list has ended and gets no message: `ww lead reopen <session>` prints the
-command that opens it again, and the owner runs it. Only for work from a watched source do you
+command that opens it again, also for a session of Codex or OpenCode, and the owner runs it. Only for work from a watched source do you
 start it yourself, with `--run` (skill `lead-watch`).
 
 ## When an earlier lead has ended
