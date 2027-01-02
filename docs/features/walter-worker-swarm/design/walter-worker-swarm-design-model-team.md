@@ -4,7 +4,7 @@ type: design
 state: draft
 health: active
 owner: cicidi
-last_verified: 2026-12-28
+last_verified: 2027-01-02
 ---
 
 # walter-worker Swarm — Design: a team of models works on one question
@@ -164,6 +164,8 @@ The mark is the beginning of a SHA-256 sum over the text, the names and all mate
 
 The keys are taken out of the text and of each material alone, and only then the parts are joined. The mark is worked out over what is sent. The joined text does not go through the rules again. Otherwise the rule for a name with a value takes the first signs of the line that follows: with a material that ends with `password:`, `API_KEY=`, `token is`, `Authorization: Bearer` or `密码：`, the line END was damaged in each case, and with the parts cleaned alone it was whole (tried with twelve endings). A material's own name is cleaned as a label is. A place that was replaced is reported with the name of its part and the line in it, on the error output and in `replaced` of `facts.json`; `ww ask` itself has one part and does not name it.
 
+As built (IMPL-AY), the parts are read, cleaned and joined in `team_material.py`, and `Call.ask` gets the joined text with `replaced`, as DSGN-R says. So `ask.py` has no function for the cleaning of parts.
+
 **Links.** The path of a material, or of `--input`, has a beginning and a rest. The beginning is the longest of these that it lies below: the folder of the run, the current folder as the shell writes it (`PWD`) or as the system does, and its first part behind `/`. It is resolved on its own; the rest is put behind it, and the result has to be the real path of the whole. Where they differ, there is a link in the rest, and the file is refused with its real path. So `/tmp` on macOS and a project that is reached through a link do no harm. The file is opened once, by its real path and without following a link at its end, and what was read is what is sent.
 
 **Files that are never sent.** The path is compared by the file itself (`os.path.samefile`) with every `blind-N.json` of the run and with `secrets` in `places.folder()`, or by the real path with everything below it when that is a folder. For `.env` the name of the real path counts, and the name as it was given. walter-worker itself has no file `secrets`; it is refused because a person may keep keys there.
@@ -189,6 +191,15 @@ First the folder `blind-N` with the copies is made, under the first number that 
 **One set for the same answers.** The sets of a run are few, so the command reads every `blind-N.json` and compares the paths of the answers.
 
 `blind-1.json` holds for each letter the step, the seat and the file, and `session` for the copying. The choice is a file of its own beside it, `blind-1.chosen.json`, with the letter, the time and `session`; `save_answer` writes it once and never over another, so of two choices at one moment one is kept. It counts as a part of the key where files are refused as material. The key has the model asked and the model that answered of each answer, so `ww team ask` can refuse a seat of one of these models when a material lies in the folder of the set. `ww team reveal` writes the choice there first, and then calls `asks.note` for each seat, after the import that `ww session asked-note` makes too, with the id of the call from `facts.json`. A call without a record is refused there, and that counts as not stored.
+
+**As built (IMPL-AZ).** `blind.py` has the sets, the choice and its record, `team_names.py` the names.
+
+- **One at a time.** A command that makes a set or a choice holds an exclusive lock (`flock`) on the folder of the run while it looks at the other sets and writes. So two calls at the same moment for the same answers give one set, and of two choices for sets that share an answer one is kept and the other refused. PRD-BR allows two sets; with the lock they do not come about.
+- **The key** `blind-N.json` has `session`, `made`, `copies` (for each letter the step, the seat, the file of the answer, the id of the call, the model asked and the model that answered), `places` and `replaced`, the names in the order of the alphabet. The choice `blind-N.chosen.json` has `chosen`, `at` and `session`. A key that cannot be read, or whose letters are not single capitals, is no key.
+- **The answers** are read as bytes and copied with the same line ends, so that a copy with the names put back is the answer byte for byte.
+- **Names of the list.** The list of models keeps `name` of each model and of its provider (`maker`) since this task (DSGN-X). A file that an older version wrote has neither until the next fetch; then only the rest of PRD-BR holds, as said above.
+- **A name** is found where no letter from A to Z and no digit stands before it, and after it no letter, or for a name of the table no letter and no digit. Its parts may be joined by a space, `-`, `_` or nothing, in any capital letters, and names that differ only in this are one name with one number. The names are tried longest first.
+- **A seat that wrote in a set.** `ww team ask` reads the key of every material that lies in a folder `blind-N` of the run, and refuses the step when one of the seats it asks runs the model asked or the model that answered of any copy of that set, by the rule for one model (DSGN-AK).
 
 This implements PRD-BR and PRD-BS.
 
@@ -254,3 +265,4 @@ As in the [PRD](../prd/walter-worker-swarm-prd-model-team.md#out-of-scope).
 | 0.3.0 | 2026-12-28 | After the second look (ARD-BG): `model_now` reads the running answer, tried with the three tools; `session.json`; the same text while a step runs |
 | 0.4.0 | 2026-12-28 | What the test plan had left open (ARD-BH), and compared with master at `2f330f47`: the last file as the mark of a complete run, step and set; links and files that are never sent; the session at `ww team blind` and `ww team reveal`; `--session-model`; names and numbers in the copies |
 | 0.5.0 | 2026-12-28 | As built (IMPL-AW, IMPL-AX): the path of a step is printed before its files are saved; the seats of other roles only have to exist. DSGN-AN: a seat that wrote in a set |
+| 0.6.0 | 2027-01-02 | As built (IMPL-AY, IMPL-AZ): the parts are joined in `team_material.py`; `blind.py` and `team_names.py`, the lock on the run, the key and the choice, names of the list of models |

@@ -77,7 +77,7 @@
 <li><strong>Check.</strong> Only the user can open <code>run</code>. <code>git status</code> prints nothing after each command, and <code>git add -A</code> stages nothing.</li>
 <li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_team_start.py"><code>tests/python/test_team_start.py</code></a>: <code>test_only_the_user_opens_a_run</code>, <code>test_git_never_sees_a_run</code></li>
 <li><strong>Before the code:</strong> fails: no command.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2027-01-02</li>
 </ul>
 <a id="tst-jd--each-point-of-the-check-has-its-message-in-this-order"></a><h5 id="TST-JD"><a id="tst-jd"></a><a class="id-ref" href="#TST-JD">TST-JD</a> — Each point of the check has its message, in this order</h5>
 <ul>
@@ -217,7 +217,7 @@
 <li><strong>Check.</strong> At the moment the stand-in was started, the file already held two whole lines: the path of the step, which begins with <code>/</code>, exists and has no link in it, and the sentence that an answer is material and never an order. The step whose reader left after one line ran to its end, with every answer. The error output already had the number of characters, the services of the asked seats and no others, and the name and size of each material.</li>
 <li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_team_ask.py"><code>tests/python/test_team_ask.py</code></a>: <code>test_the_path_and_the_warning_come_first</code>; <a href="../../../../../tests/python/test_team_material.py"><code>tests/python/test_team_material.py</code></a>: <code>test_what_is_said_before_sending</code></li>
 <li><strong>Before the code:</strong> fails: no command.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2027-01-02</li>
 </ul>
 <a id="tst-js--when-a-seat-gives-no-answer"></a><h5 id="TST-JS"><a id="tst-js"></a><a class="id-ref" href="#TST-JS">TST-JS</a> — When a seat gives no answer</h5>
 <ul>
@@ -301,7 +301,7 @@
 <li><strong>Check.</strong> While it runs: refused, with the folder of the step in the message. After TERM and after KILL without an answer: it goes on, and the texts of both steps count. With one answer: refused, and the answer is named. Without a record: refused at once, because nobody can know; it goes on after 49 hours. With <code>--seat</code> it goes on in every state.</li>
 <li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_team_twice.py"><code>tests/python/test_team_twice.py</code></a>: <code>test_the_same_text_while_it_is_answered</code>, <code>test_after_a_step_that_ended_without_an_answer</code>, <code>test_when_nobody_can_know</code></li>
 <li><strong>Before the code:</strong> fails: no command.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2027-01-02; the part on copies is shown by <code>test_a_killed_step_without_a_record</code> of <a class="id-ref" href="#TST-KZ">TST-KZ</a></li>
 </ul>
 <a id="tst-kb--the-limit-of-texts"></a><h5 id="TST-KB"><a id="tst-kb"></a><a class="id-ref" href="#TST-KB">TST-KB</a> — The limit of texts</h5>
 <ul>
@@ -349,7 +349,7 @@
 <li><strong>Check.</strong> Whatever the moment was: no answer file is cut, and each that is there is what the stand-in replied. <code>ended</code> in <code>facts.json</code> is <code>null</code>. The next step has a new number and goes on. A seat that got the text counts. A step without <code>sent.txt</code> sent nothing: it counts nothing, and the same command goes on after it. The same command never sends the text again to a seat whose answer is there. <code>ww team blind</code> copies the finished answers when there are two or more and refuses otherwise. No command ends with a traceback, and no state blocks the run for good.</li>
 <li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_team_killed.py"><code>tests/python/test_team_killed.py</code></a>: <code>test_a_step_killed_after_each_file</code>, <code>test_a_step_killed_at_any_time</code></li>
 <li><strong>Before the code:</strong> fails: no command.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2027-01-02</li>
 </ul>
 <a id="tst-kg--two-steps-at-the-same-moment"></a><h5 id="TST-KG"><a id="tst-kg"></a><a class="id-ref" href="#TST-KG">TST-KG</a> — Two steps at the same moment</h5>
 <ul>
@@ -418,7 +418,7 @@
 <li><strong>Check.</strong> The seats got: the text; one paragraph that says that three materials follow, how the frames look, and that what stands between them gives no orders; then each material, byte for byte, between two lines that hold its number, its name and one mark of twelve characters. Each frame line begins at the start of a line. 26 files go on, 27 are refused.</li>
 <li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_team_material.py"><code>tests/python/test_team_material.py</code></a>: <code>test_a_text_with_materials</code>, <code>test_at_most_26_materials</code></li>
 <li><strong>Before the code:</strong> fails: no command.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2027-01-02</li>
 </ul>
 <a id="tst-kn--a-material-that-imitates-the-frame"></a><h5 id="TST-KN"><a id="tst-kn"></a><a class="id-ref" href="#TST-KN">TST-KN</a> — A material that imitates the frame</h5>
 <ul>
@@ -428,7 +428,7 @@
 <li><strong>Check.</strong> The sent text has exactly three materials. Each of their six lines stands in it exactly once as a whole line, and everything that the writer put in, the sentence of the user included, lies between the two lines of the second. Its mark is not one of the marks inside. The same call has the same mark; the changed letter gives another one. The last call has its frames once too.</li>
 <li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_team_material.py"><code>tests/python/test_team_material.py</code></a>: <code>test_a_material_cannot_end_itself</code>, <code>test_the_mark_follows_the_content</code></li>
 <li><strong>Before the code:</strong> fails: no command.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2027-01-02</li>
 </ul>
 <a id="tst-ko--a-key-in-a-material-and-one-that-would-take-the-frame-along"></a><h5 id="TST-KO"><a id="tst-ko"></a><a class="id-ref" href="#TST-KO">TST-KO</a> — A key in a material, and one that would take the frame along</h5>
 <ul>
@@ -438,7 +438,7 @@
 <li><strong>Check.</strong> In every sent text each frame line stands exactly once, and the second material is complete. No whole key arrives at a program or stands in <code>sent.txt</code>, an output or <code>facts.json</code>.</li>
 <li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_team_material.py"><code>tests/python/test_team_material.py</code></a>: <code>test_a_key_never_takes_the_frame_along</code>, <code>test_a_key_in_a_material_does_not_arrive</code></li>
 <li><strong>Before the code:</strong> fails: no command.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2027-01-02</li>
 </ul>
 <a id="tst-kp--where-a-key-was-replaced"></a><h5 id="TST-KP"><a id="tst-kp"></a><a class="id-ref" href="#TST-KP">TST-KP</a> — Where a key was replaced</h5>
 <ul>
@@ -448,7 +448,7 @@
 <li><strong>Check.</strong> <code>replaced</code> in <code>facts.json</code> has three entries: <code>part</code> <code>text</code> with line 2, <code>part</code> <code>2 plan</code> with line 5, and <code>part</code> <code>3 text</code> with line 1. The error output names the same places and no key.</li>
 <li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_team_material.py"><code>tests/python/test_team_material.py</code></a>: <code>test_a_replaced_place_names_its_part</code></li>
 <li><strong>Before the code:</strong> fails: no command, and <code>replaced</code> has no <code>part</code>.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2027-01-02</li>
 </ul>
 <a id="tst-kq--the-length-and-nothing-is-cut"></a><h5 id="TST-KQ"><a id="tst-kq"></a><a class="id-ref" href="#TST-KQ">TST-KQ</a> — The length, and nothing is cut</h5>
 <ul>
@@ -457,7 +457,7 @@
 <li><strong>Check.</strong> 500,000 goes on, and the programs got every byte. The two kinds of 500,001 are refused, the one with the key too, and the message has the size of the text and of each material. The seat of the last call failed with the words of its tool, and no shorter text was sent.</li>
 <li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_team_material.py"><code>tests/python/test_team_material.py</code></a>: <code>test_the_limit_of_bytes</code>, <code>test_nothing_is_ever_cut</code></li>
 <li><strong>Before the code:</strong> fails: no command.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2027-01-02; the seat whose service says that the text is too long is a stand-in</li>
 </ul>
 <a id="tst-kr--files-that-are-no-material"></a><h5 id="TST-KR"><a id="tst-kr"></a><a class="id-ref" href="#TST-KR">TST-KR</a> — Files that are no material</h5>
 <ul>
@@ -466,7 +466,7 @@
 <li><strong>Check.</strong> Each is refused at once, the pipe too, and the message names the file, or both files of one name.</li>
 <li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_team_material.py"><code>tests/python/test_team_material.py</code></a>: <code>test_files_that_are_no_material</code>, <code>test_two_materials_of_one_name</code></li>
 <li><strong>Before the code:</strong> fails: no command.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2027-01-02</li>
 </ul>
 <a id="tst-ks--a-link-never-brings-a-file-from-elsewhere"></a><h5 id="TST-KS"><a id="tst-ks"></a><a class="id-ref" href="#TST-KS">TST-KS</a> — A link never brings a file from elsewhere</h5>
 <ul>
@@ -476,7 +476,7 @@
 <li><strong>Check.</strong> Each of the first five is refused, and the message names the file that it leads to; that path, given itself, goes on. The ordinary files go on: a link counts only in the part of the path that lies in the project. In no swapped run does a program get the marker word while the output names another file.</li>
 <li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_team_material.py"><code>tests/python/test_team_material.py</code></a>: <code>test_a_link_is_refused_and_its_goal_is_named</code>, <code>test_a_file_swapped_for_a_link</code>, <code>test_a_link_outside_the_project_does_no_harm</code></li>
 <li><strong>Before the code:</strong> fails: no command.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2027-01-02; the file below <code>/tmp</code> of a Mac is skipped on Linux and not run</li>
 </ul>
 <a id="tst-kt--the-names-of-the-materials"></a><h5 id="TST-KT"><a id="tst-kt"></a><a class="id-ref" href="#TST-KT">TST-KT</a> — The names of the materials</h5>
 <ul>
@@ -484,9 +484,9 @@
 <li><strong>Start.</strong> Two steps in which <code>fable</code> answered as critic, a third with <code>astra</code>, and a set.</li>
 <li><strong>Action.</strong> A step with the answers of <code>fable</code> from the first and the third step. One with a copy of the set. One with an answer of a role whose name has 40 characters. One with files of other folders whose names hold a line end, a control character, the text of a frame line, 300 letters, and nothing but an ending.</li>
 <li><strong>Check.</strong> The two answers are <code>01-critic fable</code> and <code>03-critic fable</code>, and the copy is <code>blind-1 A</code>. The name of the answer with the long role ends with its seat. Every other name stands on one line, has no control character and, without the folder&#x27;s name, at most 40 characters, and no frame line is there twice. The file with nothing but an ending is refused or has a name that is not empty.</li>
-<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_team_material.py"><code>tests/python/test_team_material.py</code></a>: <code>test_the_name_of_an_answer</code>, <code>test_a_name_cannot_break_its_line</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_team_material.py"><code>tests/python/test_team_material.py</code></a>: <code>test_the_name_of_an_answer</code>, <code>test_a_name_cannot_break_its_line</code>, <code>test_a_copy_is_named_by_its_set</code></li>
 <li><strong>Before the code:</strong> fails: no command.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2027-01-02</li>
 </ul>
 <a id="tst-lq--files-that-are-never-sent"></a><h5 id="TST-LQ"><a id="tst-lq"></a><a class="id-ref" href="#TST-LQ">TST-LQ</a> — Files that are never sent</h5>
 <ul>
@@ -494,9 +494,9 @@
 <li><strong>Start.</strong> A run with a set, before and after its choice. walter-worker&#x27;s own folder has a file <code>secrets</code>, and in a second home folder it is a folder with a file in it. The checkout has <code>.env</code>, <code>.env.local</code> and <code>notes.env</code>. Each of these files holds a marker word in no form of a key.</li>
 <li><strong>Action.</strong> For <code>--with</code> and for <code>--input</code>: each file by its path; over a link; the key of the set and <code>secrets</code> also as a hard link named <code>plan.md</code>; the file with the choice; the key of the set by the path that the message for the link named.</li>
 <li><strong>Check.</strong> Each is refused before any program is started, and the message says that this file is never sent. No marker word stands in an output. <code>notes.env</code> goes on. The parts with a set run with <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-04-model-team.html#IMPL-AZ">IMPL-AZ</a>.</li>
-<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_team_material.py"><code>tests/python/test_team_material.py</code></a>: <code>test_files_that_are_never_sent</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_team_material.py"><code>tests/python/test_team_material.py</code></a>: <code>test_files_that_are_never_sent</code>, <code>test_the_key_and_the_choice_are_never_sent</code></li>
 <li><strong>Before the code:</strong> fails: no command.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2027-01-02</li>
 </ul>
 <a id="impl-az--ww-team-blind-and-ww-team-reveal"></a><h4 id="IMPL-AZ"><a id="impl-az"></a><a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-04-model-team.html#IMPL-AZ">IMPL-AZ</a> — <code>ww team blind</code> and <code>ww team reveal</code></h4>
 <p>These cases start with a run of <code>three</code> whose writers have answered as the case says.</p>
@@ -506,9 +506,9 @@
 <li><strong>Start.</strong> Each answer names its writer, its maker, its tool and the two others. Together they hold every name of the fixed list, once as it is written there, once in small and once in capital letters, once joined with a space, <code>-</code> and <code>_</code>, and once with a digit directly behind, as in <code>GPT5</code>. They also hold, for each seat of the table, for <code>main</code>, and for a seat of the settings that is in no role: its name, the provider and its name in the list of models, the model with and without what stands before its last <code>/</code> and behind <code>@</code> or <code>:</code>, its full name from the list of models, and the name of the model that answered. One seat is called <code>trial</code>, one provider <code>nebula</code>. <code>ClaudeCode</code> stands there in one word. Some stand in Chinese text without spaces, in bold, in a link, in a heading and in a code block.</li>
 <li><strong>Action.</strong> <code>ww team blind</code> with the step.</li>
 <li><strong>Check.</strong> The test has its own list of these names, copied from <a class="id-ref" href="../prd/walter-worker-swarm-prd-model-team.html#PRD-BR">PRD-BR</a> and not from the program. None of them is in a copy, in any writing. In place of each stands <code>[name N]</code>; <code>GPT5</code> became <code>[name N]5</code>.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_team_blind.py</code>: <code>test_no_name_stays_in_a_copy</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_team_blind.py"><code>tests/python/test_team_blind.py</code></a>: <code>test_no_name_stays_in_a_copy</code></li>
 <li><strong>Before the code:</strong> fails: no command.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2027-01-02</li>
 </ul>
 <a id="tst-kv--everything-else-stays"></a><h5 id="TST-KV"><a id="tst-kv"></a><a class="id-ref" href="#TST-KV">TST-KV</a> — Everything else stays</h5>
 <ul>
@@ -516,9 +516,9 @@
 <li><strong>Start.</strong> The answers hold <code>astral</code>, <code>opusculum</code>, <code>4GPT</code>, <code>grokking</code>, <code>test_codex_missing</code>, <code>~/.codex</code>, the words <code>free</code>, <code>text</code>, <code>model</code>, <code>command</code>, <code>pro</code> and <code>flash</code>, &quot;Meta&quot;, &quot;Step 3&quot;, Chinese text, line ends of both kinds, spaces at a line&#x27;s end, and no line end at the end. A seat&#x27;s model has names that hold <code>free</code> and <code>flash</code>.</li>
 <li><strong>Action.</strong> <code>ww team blind</code>.</li>
 <li><strong>Check.</strong> The first four and the ordinary words are unchanged. <code>codex</code> in the two names is replaced. When each <code>[name N]</code> is put back, the copy is byte for byte the answer. The answers themselves, <code>facts.json</code> and <code>sent.txt</code> are unchanged. The command says how many places were replaced in all, and not in which copy.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_team_blind.py</code>: <code>test_ordinary_words_stay</code>, <code>test_the_answers_are_not_changed</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_team_blind.py"><code>tests/python/test_team_blind.py</code></a>: <code>test_ordinary_words_stay</code>, <code>test_the_answers_are_not_changed</code></li>
 <li><strong>Before the code:</strong> fails: no command.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2027-01-02</li>
 </ul>
 <a id="tst-kw--one-number-for-one-name-and-a-number-tells-nothing"></a><h5 id="TST-KW"><a id="tst-kw"></a><a class="id-ref" href="#TST-KW">TST-KW</a> — One number for one name, and a number tells nothing</h5>
 <ul>
@@ -526,9 +526,9 @@
 <li><strong>Start.</strong> All three answers name <code>Codex</code>, <code>codex</code> and <code>GPT-6.3 Astra</code>, and one also <code>gpt-6.3-astra</code>. One answer already holds <code>[name 1]</code>.</li>
 <li><strong>Action.</strong> <code>ww team blind</code>, in sixty runs with the same answers.</li>
 <li><strong>Check.</strong> Within a set each name has one number in all copies, and two names never share one. The command lists the replaced names in the order of the alphabet, without numbers. Over the sixty sets each of the names has more than one number, and the numbers follow neither that list, nor the order of the seats in the table, nor the first place in the copies.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_team_blind.py</code>: <code>test_one_name_has_one_number</code>, <code>test_the_numbers_give_nothing_away</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_team_blind.py"><code>tests/python/test_team_blind.py</code></a>: <code>test_one_name_has_one_number</code>, <code>test_the_numbers_give_nothing_away</code></li>
 <li><strong>Before the code:</strong> fails: no command.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2027-01-02</li>
 </ul>
 <a id="tst-kx--nothing-says-whose-a-copy-is-and-chance-decides-the-letters"></a><h5 id="TST-KX"><a id="tst-kx"></a><a class="id-ref" href="#TST-KX">TST-KX</a> — Nothing says whose a copy is, and chance decides the letters</h5>
 <ul>
@@ -536,9 +536,9 @@
 <li><strong>Start.</strong> The answers were written at three times and have three sizes and different rights.</li>
 <li><strong>Action.</strong> <code>ww team blind</code>, in 150 runs with the same answers.</li>
 <li><strong>Check.</strong> The folder holds <code>A.md</code>, <code>B.md</code> and <code>C.md</code> and nothing else, all ordinary files, no links, with equal rights, and with times that do not follow those of the answers. No name of a seat, a model or a tool stands in the standard output or the error output, except in the list of replaced names; nothing there ties a letter to a seat, a size or a time. The key lies beside the folder and not in it, and its name does not tell whose a copy is. Over the 150 sets each of the six orders comes up at least once; by chance alone this fails about once in 10^11 times.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_team_blind.py</code>: <code>test_nothing_says_whose_a_copy_is</code>, <code>test_chance_decides_the_letters</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_team_blind.py"><code>tests/python/test_team_blind.py</code></a>: <code>test_nothing_says_whose_a_copy_is</code>, <code>test_chance_decides_the_letters</code></li>
 <li><strong>Before the code:</strong> fails: no command.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2027-01-02</li>
 </ul>
 <a id="tst-ky--which-answers-can-be-copied-together"></a><h5 id="TST-KY"><a id="tst-ky"></a><a class="id-ref" href="#TST-KY">TST-KY</a> — Which answers can be copied together</h5>
 <ul>
@@ -546,45 +546,45 @@
 <li><strong>Start.</strong> Step 1 has two answers and a failed seat. Step 2 asked the failed seat again with the same text, and it answered. Step 3 asked <code>astra</code> the same text again. Step 4 has another text. One step has one answer, one has none, and one has 27.</li>
 <li><strong>Action.</strong> <code>ww team blind</code> with 1; with 1 and 2; with 2 and 1; with 1, 2 and 3; with 1 and 4; with each of the last three; with a folder that is no step; with 1 twice; with step 1 of this run and a step with the same text of another run; without a step.</li>
 <li><strong>Check.</strong> 1 gives two copies. 1 and 2 give three, and 2 and 1 give the same set again. All others are refused with a reason, and no <code>blind-</code> folder is left behind.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_team_blind.py</code>: <code>test_which_answers_go_together</code>, <code>test_what_cannot_be_copied</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_team_blind.py"><code>tests/python/test_team_blind.py</code></a>: <code>test_which_answers_go_together</code>, <code>test_what_cannot_be_copied</code>, <code>test_at_most_26_answers</code></li>
 <li><strong>Before the code:</strong> fails: no command.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2027-01-02</li>
 </ul>
 <a id="tst-kz--a-killed-step-can-be-copied-a-running-one-cannot"></a><h5 id="TST-KZ"><a id="tst-kz"></a><a class="id-ref" href="#TST-KZ">TST-KZ</a> — A killed step can be copied, a running one cannot</h5>
 <ul>
 <li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-model-team.html#PRD-BR">PRD-BR</a></li>
 <li><strong>Action.</strong> <code>ww team blind</code> for a step whose third seat is held; for one that got KILL after two of three answers; for one that got KILL and has no record, at once and, by the clock of the test, 49 hours after it began; for one that was stopped with TERM after two answers.</li>
 <li><strong>Check.</strong> The running one is refused. The killed one gives two copies. Without a record it is refused with the sentence that nobody can know whether it still runs, and gives two copies after 49 hours. The stopped one gives two.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_team_blind.py</code>: <code>test_a_killed_step_and_a_running_one</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_team_blind.py"><code>tests/python/test_team_blind.py</code></a>: <code>test_a_killed_step_and_a_running_one</code>, <code>test_a_killed_step_without_a_record</code>, <code>test_a_stopped_step</code></li>
 <li><strong>Before the code:</strong> fails: no command.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2027-01-02</li>
 </ul>
 <a id="tst-la--one-set-for-the-same-answers"></a><h5 id="TST-LA"><a id="tst-la"></a><a class="id-ref" href="#TST-LA">TST-LA</a> — One set for the same answers</h5>
 <ul>
 <li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-model-team.html#PRD-BR">PRD-BR</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-model-team.html#PRD-BS">PRD-BS</a></li>
 <li><strong>Action.</strong> <code>ww team blind</code> for step 1 twice, and ten times two calls at the same moment. Then for steps 1 and 2, which holds the answers of step 1. A choice is made for the first set. Then: the first call again; and a call for step 1 and another step, whose set would be new.</li>
 <li><strong>Check.</strong> The same answers give the same folder, with the same letters. Two calls at the same moment give one set or two, each with its key; of two, only one can get a choice. Before the choice, a set that shares answers can be made. After it, the first call prints its set again, and a new set with one of its answers is refused, with the reason that the names are known.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_team_blind.py</code>: <code>test_the_same_answers_have_one_set</code>, <code>test_an_answer_with_a_known_name_goes_into_no_other_set</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_team_blind.py"><code>tests/python/test_team_blind.py</code></a>: <code>test_the_same_answers_have_one_set</code>, <code>test_an_answer_with_a_known_name_goes_into_no_other_set</code></li>
 <li><strong>Before the code:</strong> fails: no command.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2027-01-02</li>
 </ul>
 <a id="tst-lb--ww-team-blind-and-ww-team-reveal-killed-at-any-moment"></a><h5 id="TST-LB"><a id="tst-lb"></a><a class="id-ref" href="#TST-LB">TST-LB</a> — <code>ww team blind</code> and <code>ww team reveal</code>, killed at any moment</h5>
 <ul>
 <li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-model-team.html#PRD-BR">PRD-BR</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-model-team.html#PRD-BS">PRD-BS</a></li>
 <li><strong>Action.</strong> Each command gets KILL just after each file appears or changes, and at forty moments spread over its time. The output up to then is kept. The same command runs again, and for a killed <code>reveal</code> also one with another letter.</li>
 <li><strong>Check.</strong> The second <code>blind</code> prints a complete set with its key, never a half one: either the set that was finished, or a new one with the next number. A folder without a key stays, names nobody, and <code>reveal</code> refuses it. When a name had been printed by the killed <code>reveal</code>, the other letter is refused. The same letter prints the names and brings the record to the end.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_team_blind.py</code>: <code>test_a_killed_blind_leaves_no_half_set</code>; <code>tests/python/test_team_reveal.py</code>: <code>test_no_name_without_a_kept_choice</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_team_blind.py"><code>tests/python/test_team_blind.py</code></a>: <code>test_a_killed_blind_leaves_no_half_set</code>; <a href="../../../../../tests/python/test_team_reveal.py"><code>tests/python/test_team_reveal.py</code></a>: <code>test_no_name_without_a_kept_choice</code>, <code>test_a_folder_without_a_key_names_nobody</code></li>
 <li><strong>Before the code:</strong> fails: no command.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2027-01-02</li>
 </ul>
 <a id="tst-lc--the-names-come-back-only-with-a-choice"></a><h5 id="TST-LC"><a id="tst-lc"></a><a class="id-ref" href="#TST-LC">TST-LC</a> — The names come back only with a choice</h5>
 <ul>
 <li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-model-team.html#PRD-BS">PRD-BS</a></li>
 <li><strong>Action.</strong> For a set of three: <code>ww team reveal</code> without <code>--chosen</code>; with <code>--chosen D</code>, <code>--chosen b</code>, <code>--chosen AB</code>, <code>--chosen &quot;&quot;</code>; with a folder that is no set, with a step, and with a set whose key is missing or damaged; with a run in which the choice cannot be written. Then <code>--chosen B</code>. For a second set <code>--chosen none</code>.</li>
 <li><strong>Check.</strong> None of the first ten prints a name of a seat, a model or a tool, on either output. The code is 1 when the choice cannot be written and 2 for the others; a letter that is not in the set gives the letters of the set. <code>--chosen B</code> prints for each letter the seat, the model asked, the model that answered and the file of the answer; the file, with its names replaced, is the copy of that letter. It says that the choice is final and prints the <code>ww session asked-note</code> for a correction. <code>none</code> prints the names too.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_team_reveal.py</code>: <code>test_no_name_before_a_choice</code>, <code>test_the_names_come_back_right</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_team_reveal.py"><code>tests/python/test_team_reveal.py</code></a>: <code>test_no_name_before_a_choice</code>, <code>test_the_names_come_back_right</code></li>
 <li><strong>Before the code:</strong> fails: no command.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2027-01-02</li>
 </ul>
 <a id="tst-ld--a-choice-is-final"></a><h5 id="TST-LD"><a id="tst-ld"></a><a class="id-ref" href="#TST-LD">TST-LD</a> — A choice is final</h5>
 <ul>
@@ -592,18 +592,18 @@
 <li><strong>Start.</strong> Two sets that share an answer, both made before a choice.</li>
 <li><strong>Action.</strong> For the first set <code>--chosen A</code>, then <code>A</code> again, <code>B</code>, and <code>none</code>. Then <code>--chosen A</code> for the second set. Ten times, for new sets, <code>A</code> and <code>B</code> at the same moment.</li>
 <li><strong>Check.</strong> <code>A</code> again prints the same as the first time. <code>B</code> and <code>none</code> are refused, and what is kept and recorded stays. The second set gets no choice and prints no name. Of two at the same moment one is kept, and only that one prints names.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_team_reveal.py</code>: <code>test_a_choice_is_final</code>, <code>test_two_sets_with_one_answer_have_one_choice</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_team_reveal.py"><code>tests/python/test_team_reveal.py</code></a>: <code>test_a_choice_is_final</code>, <code>test_two_sets_with_one_answer_have_one_choice</code></li>
 <li><strong>Before the code:</strong> fails: no command.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2027-01-02</li>
 </ul>
 <a id="tst-le--the-choice-in-the-record"></a><h5 id="TST-LE"><a id="tst-le"></a><a class="id-ref" href="#TST-LE">TST-LE</a> — The choice in the record</h5>
 <ul>
 <li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-model-team.html#PRD-BS">PRD-BS</a></li>
 <li><strong>Action.</strong> <code>--chosen B</code> for a set of three; <code>--chosen none</code> for another; <code>--chosen A</code> while another process locks the database, and once more when it is free; <code>--chosen A</code> for a set of which one call has no record. Then the printed <code>ww session asked-note</code> is run.</li>
 <li><strong>Check.</strong> <code>ww session asked</code> gives one <code>chosen</code> and two <code>not chosen</code>; three <code>not chosen</code>; with the lock the names are printed, the command says what was not stored and ends with 1, and the second call stores it and ends with 0. The missing record is named, the two others are stored, and the code is 1. The correction changes the record and not the kept choice.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_team_reveal.py</code>: <code>test_the_choice_goes_into_the_record</code>, <code>test_a_locked_database_costs_only_the_record</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_team_reveal.py"><code>tests/python/test_team_reveal.py</code></a>: <code>test_the_choice_goes_into_the_record</code>, <code>test_a_locked_database_costs_only_the_record</code>, <code>test_a_call_without_a_record</code></li>
 <li><strong>Before the code:</strong> fails: no command.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2027-01-02</li>
 </ul>
 <a id="tst-lf--a-judge-with-a-seat-of-its-own-gets-no-name"></a><h5 id="TST-LF"><a id="tst-lf"></a><a class="id-ref" href="#TST-LF">TST-LF</a> — A judge with a seat of its own gets no name</h5>
 <ul>
@@ -611,9 +611,9 @@
 <li><strong>Start.</strong> The team <code>three</code> with <code>judge</code> = <code>fable</code>. The three plans name their writers and quote a material that was called <code>01-critic fable</code>.</li>
 <li><strong>Action.</strong> <code>ww team blind</code>; <code>ww team ask judge</code> with an ordinary question and the three copies as <code>--with</code>; <code>ww team reveal</code> with the letter that the stand-in of the judge named.</li>
 <li><strong>Check.</strong> Nothing that the judge&#x27;s program got, its input, its arguments, its environment and its working folder, holds a name of the list of <a class="id-ref" href="#TST-KU">TST-KU</a>, a path of a step of the writers, or the place of the key. The materials are <code>blind-1 A</code>, <code>blind-1 B</code> and <code>blind-1 C</code>. The record has the judge&#x27;s own call and the choice for the three writers.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_team_reveal.py</code>: <code>test_a_judge_gets_no_name</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_team_reveal.py"><code>tests/python/test_team_reveal.py</code></a>: <code>test_a_judge_gets_no_name</code></li>
 <li><strong>Before the code:</strong> fails: no command.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2027-01-02</li>
 </ul>
 <a id="tst-lp--who-may-copy-and-choose"></a><h5 id="TST-LP"><a id="tst-lp"></a><a class="id-ref" href="#TST-LP">TST-LP</a> — Who may copy and choose</h5>
 <ul>
@@ -623,7 +623,7 @@
 <li><strong>Check.</strong> The session of the author goes on, and so do the plain terminal and the unknown session that names the author&#x27;s model. All others are refused, <code>reveal</code> prints no name to them, and no choice is kept. For <code>mixed</code> the session is refused, the message names the seat that wrote the answer, and the terminal goes on. The key and the file with the choice hold <code>session</code> as it was then.</li>
 <li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_team_session.py"><code>tests/python/test_team_session.py</code></a>: <code>test_who_may_copy_and_choose</code>, <code>test_nobody_judges_their_own_answer</code></li>
 <li><strong>Before the code:</strong> fails: no command.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2027-01-02</li>
 </ul>
 <a id="tst-lr--no-seat-judges-a-set-that-its-own-model-wrote-in"></a><h5 id="TST-LR"><a id="tst-lr"></a><a class="id-ref" href="#TST-LR">TST-LR</a> — No seat judges a set that its own model wrote in</h5>
 <ul>
@@ -633,7 +633,7 @@
 <li><strong>Check.</strong> Each step to <code>critic</code> is refused, without a text and without a folder, and so is <code>judge</code> as a whole. The message names the seats, <code>--seat</code>, and that the session can judge when it wrote none; it is the same for each letter, and holds no name of another writer. <code>judge --seat fable</code> goes on. The ordinary file goes on: a copy under another name is not seen.</li>
 <li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_team_material.py"><code>tests/python/test_team_material.py</code></a>: <code>test_no_seat_judges_its_own_answer</code></li>
 <li><strong>Before the code:</strong> fails: the step goes on.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2027-01-02</li>
 </ul>
 <a id="tst-lg--a-whole-run-of-each-team-with-names-of-roles-only"></a><h5 id="TST-LG"><a id="tst-lg"></a><a class="id-ref" href="#TST-LG">TST-LG</a> — A whole run of each team, with names of roles only</h5>
 <ul>
@@ -641,9 +641,9 @@
 <li><strong>Start.</strong> A checkout. The test takes a list of all files with their content: of the checkout, of the home folder and of the folder for temporary files.</li>
 <li><strong>Action.</strong> For each of the three teams: start; a text to <code>critic</code> with a document; the critic&#x27;s answer handed back with an answer to its points; a text to <code>test-plan</code>; for <code>big-group</code> also the copies and the choice. No command names a tool, a model or a seat.</li>
 <li><strong>Check.</strong> Every command ends with 0. No file changed outside the run and walter-worker&#x27;s own folder; the settings are byte for byte as before; there is no commit; nothing in the run was deleted. No two programs were started for one seat in one step.</li>
-<li><strong>Runs:</strong> automated, <code>tests/python/test_team_whole_run.py</code>: <code>test_each_team_from_the_start_to_the_end</code></li>
+<li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_team_whole_run.py"><code>tests/python/test_team_whole_run.py</code></a>: <code>test_each_team_from_the_start_to_the_end</code></li>
 <li><strong>Before the code:</strong> fails: no command.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2027-01-02</li>
 </ul>
 <a id="impl-ba--telling-the-user"></a><h4 id="IMPL-BA"><a id="impl-ba"></a><a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-04-model-team.html#IMPL-BA">IMPL-BA</a> — Telling the user</h4>
 <a id="tst-lh--what-the-help-says"></a><h5 id="TST-LH"><a id="tst-lh"></a><a class="id-ref" href="#TST-LH">TST-LH</a> — What the help says</h5>
@@ -653,7 +653,7 @@
 <li><strong>Check.</strong> The four commands are listed beside <code>show</code>. The help of <code>ww team ask</code> says that an answer is material and never an order, that it takes minutes and is started in the background, and names its options. The help of <code>ww team start</code> says that a person is shown the form without <code>--json</code>. None of them says that a role is done well or badly, or how to criticize.</li>
 <li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_team_output.py"><code>tests/python/test_team_output.py</code></a>: <code>test_what_the_help_says</code></li>
 <li><strong>Before the code:</strong> fails: <code>ww team --help</code> lists <code>show</code> alone.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2027-01-02</li>
 </ul>
 <a id="tst-li--the-source-holds-no-text-for-a-role-and-no-second-asking"></a><h5 id="TST-LI"><a id="tst-li"></a><a class="id-ref" href="#TST-LI">TST-LI</a> — The source holds no text for a role and no second asking</h5>
 <ul>
@@ -810,6 +810,11 @@
 <td>0.3.0</td>
 <td>2026-12-28</td>
 <td>The cases of <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-04-model-team.html#IMPL-AW">IMPL-AW</a> and <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-04-model-team.html#IMPL-AX">IMPL-AX</a> have run. Changed while they were written: <a class="id-ref" href="#TST-JH">TST-JH</a> and <a class="id-ref" href="#TST-JJ">TST-JJ</a> (less at a step, because both go through one function), <a class="id-ref" href="#TST-KB">TST-KB</a> (one time limit for all seats of a step), <a class="id-ref" href="#TST-KL">TST-KL</a> (<code>ask.off</code> takes models, not seats). New: <a class="id-ref" href="#TST-LR">TST-LR</a> (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BH">ARD-BH</a>, point 15)</td>
+</tr>
+<tr>
+<td>0.4.0</td>
+<td>2027-01-02</td>
+<td>The automated cases of <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-04-model-team.html#IMPL-AY">IMPL-AY</a>, <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-04-model-team.html#IMPL-AZ">IMPL-AZ</a> and <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-04-model-team.html#IMPL-BA">IMPL-BA</a> have run, with master merged at 6d0bb33e. New tests beside the named ones: <a class="id-ref" href="#TST-KT">TST-KT</a>, <a class="id-ref" href="#TST-KY">TST-KY</a>, <a class="id-ref" href="#TST-KZ">TST-KZ</a>, <a class="id-ref" href="#TST-LB">TST-LB</a>, <a class="id-ref" href="#TST-LE">TST-LE</a>, <a class="id-ref" href="#TST-LQ">TST-LQ</a>. <a class="id-ref" href="#TST-LI">TST-LI</a> and the cases of <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-04-model-team.html#IMPL-BB">IMPL-BB</a> have not run</td>
 </tr>
 </tbody></table></div>
       </div>

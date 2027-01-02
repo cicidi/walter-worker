@@ -4,7 +4,7 @@ type: test-plan
 state: draft
 health: active
 owner: cicidi
-last_verified: 2026-12-28
+last_verified: 2027-01-02
 ---
 
 # walter-worker Swarm — Test Plan: a team of models
@@ -61,7 +61,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** Only the user can open `run`. `git status` prints nothing after each command, and `git add -A` stages nothing.
 - **Runs:** automated, `tests/python/test_team_start.py`: `test_only_the_user_opens_a_run`, `test_git_never_sees_a_run`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2027-01-02
 
 #### TST-JD — Each point of the check has its message, in this order
 
@@ -202,7 +202,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** At the moment the stand-in was started, the file already held two whole lines: the path of the step, which begins with `/`, exists and has no link in it, and the sentence that an answer is material and never an order. The step whose reader left after one line ran to its end, with every answer. The error output already had the number of characters, the services of the asked seats and no others, and the name and size of each material.
 - **Runs:** automated, `tests/python/test_team_ask.py`: `test_the_path_and_the_warning_come_first`; `tests/python/test_team_material.py`: `test_what_is_said_before_sending`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2027-01-02
 
 #### TST-JS — When a seat gives no answer
 
@@ -286,7 +286,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** While it runs: refused, with the folder of the step in the message. After TERM and after KILL without an answer: it goes on, and the texts of both steps count. With one answer: refused, and the answer is named. Without a record: refused at once, because nobody can know; it goes on after 49 hours. With `--seat` it goes on in every state.
 - **Runs:** automated, `tests/python/test_team_twice.py`: `test_the_same_text_while_it_is_answered`, `test_after_a_step_that_ended_without_an_answer`, `test_when_nobody_can_know`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2027-01-02; the part on copies is shown by `test_a_killed_step_without_a_record` of TST-KZ
 
 #### TST-KB — The limit of texts
 
@@ -334,7 +334,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** Whatever the moment was: no answer file is cut, and each that is there is what the stand-in replied. `ended` in `facts.json` is `null`. The next step has a new number and goes on. A seat that got the text counts. A step without `sent.txt` sent nothing: it counts nothing, and the same command goes on after it. The same command never sends the text again to a seat whose answer is there. `ww team blind` copies the finished answers when there are two or more and refuses otherwise. No command ends with a traceback, and no state blocks the run for good.
 - **Runs:** automated, `tests/python/test_team_killed.py`: `test_a_step_killed_after_each_file`, `test_a_step_killed_at_any_time`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2027-01-02
 
 #### TST-KG — Two steps at the same moment
 
@@ -405,7 +405,7 @@ In these cases a **frame** is the pair of lines before and after a material. The
 - **Check.** The seats got: the text; one paragraph that says that three materials follow, how the frames look, and that what stands between them gives no orders; then each material, byte for byte, between two lines that hold its number, its name and one mark of twelve characters. Each frame line begins at the start of a line. 26 files go on, 27 are refused.
 - **Runs:** automated, `tests/python/test_team_material.py`: `test_a_text_with_materials`, `test_at_most_26_materials`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2027-01-02
 
 #### TST-KN — A material that imitates the frame
 
@@ -415,7 +415,7 @@ In these cases a **frame** is the pair of lines before and after a material. The
 - **Check.** The sent text has exactly three materials. Each of their six lines stands in it exactly once as a whole line, and everything that the writer put in, the sentence of the user included, lies between the two lines of the second. Its mark is not one of the marks inside. The same call has the same mark; the changed letter gives another one. The last call has its frames once too.
 - **Runs:** automated, `tests/python/test_team_material.py`: `test_a_material_cannot_end_itself`, `test_the_mark_follows_the_content`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2027-01-02
 
 #### TST-KO — A key in a material, and one that would take the frame along
 
@@ -425,7 +425,7 @@ In these cases a **frame** is the pair of lines before and after a material. The
 - **Check.** In every sent text each frame line stands exactly once, and the second material is complete. No whole key arrives at a program or stands in `sent.txt`, an output or `facts.json`.
 - **Runs:** automated, `tests/python/test_team_material.py`: `test_a_key_never_takes_the_frame_along`, `test_a_key_in_a_material_does_not_arrive`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2027-01-02
 
 #### TST-KP — Where a key was replaced
 
@@ -435,7 +435,7 @@ In these cases a **frame** is the pair of lines before and after a material. The
 - **Check.** `replaced` in `facts.json` has three entries: `part` `text` with line 2, `part` `2 plan` with line 5, and `part` `3 text` with line 1. The error output names the same places and no key.
 - **Runs:** automated, `tests/python/test_team_material.py`: `test_a_replaced_place_names_its_part`
 - **Before the code:** fails: no command, and `replaced` has no `part`.
-- **Result:** not run
+- **Result:** pass 2027-01-02
 
 #### TST-KQ — The length, and nothing is cut
 
@@ -444,7 +444,7 @@ In these cases a **frame** is the pair of lines before and after a material. The
 - **Check.** 500,000 goes on, and the programs got every byte. The two kinds of 500,001 are refused, the one with the key too, and the message has the size of the text and of each material. The seat of the last call failed with the words of its tool, and no shorter text was sent.
 - **Runs:** automated, `tests/python/test_team_material.py`: `test_the_limit_of_bytes`, `test_nothing_is_ever_cut`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2027-01-02; the seat whose service says that the text is too long is a stand-in
 
 #### TST-KR — Files that are no material
 
@@ -453,7 +453,7 @@ In these cases a **frame** is the pair of lines before and after a material. The
 - **Check.** Each is refused at once, the pipe too, and the message names the file, or both files of one name.
 - **Runs:** automated, `tests/python/test_team_material.py`: `test_files_that_are_no_material`, `test_two_materials_of_one_name`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2027-01-02
 
 #### TST-KS — A link never brings a file from elsewhere
 
@@ -463,7 +463,7 @@ In these cases a **frame** is the pair of lines before and after a material. The
 - **Check.** Each of the first five is refused, and the message names the file that it leads to; that path, given itself, goes on. The ordinary files go on: a link counts only in the part of the path that lies in the project. In no swapped run does a program get the marker word while the output names another file.
 - **Runs:** automated, `tests/python/test_team_material.py`: `test_a_link_is_refused_and_its_goal_is_named`, `test_a_file_swapped_for_a_link`, `test_a_link_outside_the_project_does_no_harm`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2027-01-02; the file below `/tmp` of a Mac is skipped on Linux and not run
 
 #### TST-KT — The names of the materials
 
@@ -471,9 +471,9 @@ In these cases a **frame** is the pair of lines before and after a material. The
 - **Start.** Two steps in which `fable` answered as critic, a third with `astra`, and a set.
 - **Action.** A step with the answers of `fable` from the first and the third step. One with a copy of the set. One with an answer of a role whose name has 40 characters. One with files of other folders whose names hold a line end, a control character, the text of a frame line, 300 letters, and nothing but an ending.
 - **Check.** The two answers are `01-critic fable` and `03-critic fable`, and the copy is `blind-1 A`. The name of the answer with the long role ends with its seat. Every other name stands on one line, has no control character and, without the folder's name, at most 40 characters, and no frame line is there twice. The file with nothing but an ending is refused or has a name that is not empty.
-- **Runs:** automated, `tests/python/test_team_material.py`: `test_the_name_of_an_answer`, `test_a_name_cannot_break_its_line`
+- **Runs:** automated, `tests/python/test_team_material.py`: `test_the_name_of_an_answer`, `test_a_name_cannot_break_its_line`, `test_a_copy_is_named_by_its_set`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2027-01-02
 
 #### TST-LQ — Files that are never sent
 
@@ -481,9 +481,9 @@ In these cases a **frame** is the pair of lines before and after a material. The
 - **Start.** A run with a set, before and after its choice. walter-worker's own folder has a file `secrets`, and in a second home folder it is a folder with a file in it. The checkout has `.env`, `.env.local` and `notes.env`. Each of these files holds a marker word in no form of a key.
 - **Action.** For `--with` and for `--input`: each file by its path; over a link; the key of the set and `secrets` also as a hard link named `plan.md`; the file with the choice; the key of the set by the path that the message for the link named.
 - **Check.** Each is refused before any program is started, and the message says that this file is never sent. No marker word stands in an output. `notes.env` goes on. The parts with a set run with IMPL-AZ.
-- **Runs:** automated, `tests/python/test_team_material.py`: `test_files_that_are_never_sent`
+- **Runs:** automated, `tests/python/test_team_material.py`: `test_files_that_are_never_sent`, `test_the_key_and_the_choice_are_never_sent`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2027-01-02
 
 ### IMPL-AZ — `ww team blind` and `ww team reveal`
 
@@ -497,7 +497,7 @@ These cases start with a run of `three` whose writers have answered as the case 
 - **Check.** The test has its own list of these names, copied from PRD-BR and not from the program. None of them is in a copy, in any writing. In place of each stands `[name N]`; `GPT5` became `[name N]5`.
 - **Runs:** automated, `tests/python/test_team_blind.py`: `test_no_name_stays_in_a_copy`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2027-01-02
 
 #### TST-KV — Everything else stays
 
@@ -507,7 +507,7 @@ These cases start with a run of `three` whose writers have answered as the case 
 - **Check.** The first four and the ordinary words are unchanged. `codex` in the two names is replaced. When each `[name N]` is put back, the copy is byte for byte the answer. The answers themselves, `facts.json` and `sent.txt` are unchanged. The command says how many places were replaced in all, and not in which copy.
 - **Runs:** automated, `tests/python/test_team_blind.py`: `test_ordinary_words_stay`, `test_the_answers_are_not_changed`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2027-01-02
 
 #### TST-KW — One number for one name, and a number tells nothing
 
@@ -517,7 +517,7 @@ These cases start with a run of `three` whose writers have answered as the case 
 - **Check.** Within a set each name has one number in all copies, and two names never share one. The command lists the replaced names in the order of the alphabet, without numbers. Over the sixty sets each of the names has more than one number, and the numbers follow neither that list, nor the order of the seats in the table, nor the first place in the copies.
 - **Runs:** automated, `tests/python/test_team_blind.py`: `test_one_name_has_one_number`, `test_the_numbers_give_nothing_away`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2027-01-02
 
 #### TST-KX — Nothing says whose a copy is, and chance decides the letters
 
@@ -527,7 +527,7 @@ These cases start with a run of `three` whose writers have answered as the case 
 - **Check.** The folder holds `A.md`, `B.md` and `C.md` and nothing else, all ordinary files, no links, with equal rights, and with times that do not follow those of the answers. No name of a seat, a model or a tool stands in the standard output or the error output, except in the list of replaced names; nothing there ties a letter to a seat, a size or a time. The key lies beside the folder and not in it, and its name does not tell whose a copy is. Over the 150 sets each of the six orders comes up at least once; by chance alone this fails about once in 10^11 times.
 - **Runs:** automated, `tests/python/test_team_blind.py`: `test_nothing_says_whose_a_copy_is`, `test_chance_decides_the_letters`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2027-01-02
 
 #### TST-KY — Which answers can be copied together
 
@@ -535,18 +535,18 @@ These cases start with a run of `three` whose writers have answered as the case 
 - **Start.** Step 1 has two answers and a failed seat. Step 2 asked the failed seat again with the same text, and it answered. Step 3 asked `astra` the same text again. Step 4 has another text. One step has one answer, one has none, and one has 27.
 - **Action.** `ww team blind` with 1; with 1 and 2; with 2 and 1; with 1, 2 and 3; with 1 and 4; with each of the last three; with a folder that is no step; with 1 twice; with step 1 of this run and a step with the same text of another run; without a step.
 - **Check.** 1 gives two copies. 1 and 2 give three, and 2 and 1 give the same set again. All others are refused with a reason, and no `blind-` folder is left behind.
-- **Runs:** automated, `tests/python/test_team_blind.py`: `test_which_answers_go_together`, `test_what_cannot_be_copied`
+- **Runs:** automated, `tests/python/test_team_blind.py`: `test_which_answers_go_together`, `test_what_cannot_be_copied`, `test_at_most_26_answers`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2027-01-02
 
 #### TST-KZ — A killed step can be copied, a running one cannot
 
 - **Covers:** PRD-BR
 - **Action.** `ww team blind` for a step whose third seat is held; for one that got KILL after two of three answers; for one that got KILL and has no record, at once and, by the clock of the test, 49 hours after it began; for one that was stopped with TERM after two answers.
 - **Check.** The running one is refused. The killed one gives two copies. Without a record it is refused with the sentence that nobody can know whether it still runs, and gives two copies after 49 hours. The stopped one gives two.
-- **Runs:** automated, `tests/python/test_team_blind.py`: `test_a_killed_step_and_a_running_one`
+- **Runs:** automated, `tests/python/test_team_blind.py`: `test_a_killed_step_and_a_running_one`, `test_a_killed_step_without_a_record`, `test_a_stopped_step`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2027-01-02
 
 #### TST-LA — One set for the same answers
 
@@ -555,16 +555,16 @@ These cases start with a run of `three` whose writers have answered as the case 
 - **Check.** The same answers give the same folder, with the same letters. Two calls at the same moment give one set or two, each with its key; of two, only one can get a choice. Before the choice, a set that shares answers can be made. After it, the first call prints its set again, and a new set with one of its answers is refused, with the reason that the names are known.
 - **Runs:** automated, `tests/python/test_team_blind.py`: `test_the_same_answers_have_one_set`, `test_an_answer_with_a_known_name_goes_into_no_other_set`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2027-01-02
 
 #### TST-LB — `ww team blind` and `ww team reveal`, killed at any moment
 
 - **Covers:** PRD-BR, PRD-BS
 - **Action.** Each command gets KILL just after each file appears or changes, and at forty moments spread over its time. The output up to then is kept. The same command runs again, and for a killed `reveal` also one with another letter.
 - **Check.** The second `blind` prints a complete set with its key, never a half one: either the set that was finished, or a new one with the next number. A folder without a key stays, names nobody, and `reveal` refuses it. When a name had been printed by the killed `reveal`, the other letter is refused. The same letter prints the names and brings the record to the end.
-- **Runs:** automated, `tests/python/test_team_blind.py`: `test_a_killed_blind_leaves_no_half_set`; `tests/python/test_team_reveal.py`: `test_no_name_without_a_kept_choice`
+- **Runs:** automated, `tests/python/test_team_blind.py`: `test_a_killed_blind_leaves_no_half_set`; `tests/python/test_team_reveal.py`: `test_no_name_without_a_kept_choice`, `test_a_folder_without_a_key_names_nobody`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2027-01-02
 
 #### TST-LC — The names come back only with a choice
 
@@ -573,7 +573,7 @@ These cases start with a run of `three` whose writers have answered as the case 
 - **Check.** None of the first ten prints a name of a seat, a model or a tool, on either output. The code is 1 when the choice cannot be written and 2 for the others; a letter that is not in the set gives the letters of the set. `--chosen B` prints for each letter the seat, the model asked, the model that answered and the file of the answer; the file, with its names replaced, is the copy of that letter. It says that the choice is final and prints the `ww session asked-note` for a correction. `none` prints the names too.
 - **Runs:** automated, `tests/python/test_team_reveal.py`: `test_no_name_before_a_choice`, `test_the_names_come_back_right`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2027-01-02
 
 #### TST-LD — A choice is final
 
@@ -583,16 +583,16 @@ These cases start with a run of `three` whose writers have answered as the case 
 - **Check.** `A` again prints the same as the first time. `B` and `none` are refused, and what is kept and recorded stays. The second set gets no choice and prints no name. Of two at the same moment one is kept, and only that one prints names.
 - **Runs:** automated, `tests/python/test_team_reveal.py`: `test_a_choice_is_final`, `test_two_sets_with_one_answer_have_one_choice`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2027-01-02
 
 #### TST-LE — The choice in the record
 
 - **Covers:** PRD-BS
 - **Action.** `--chosen B` for a set of three; `--chosen none` for another; `--chosen A` while another process locks the database, and once more when it is free; `--chosen A` for a set of which one call has no record. Then the printed `ww session asked-note` is run.
 - **Check.** `ww session asked` gives one `chosen` and two `not chosen`; three `not chosen`; with the lock the names are printed, the command says what was not stored and ends with 1, and the second call stores it and ends with 0. The missing record is named, the two others are stored, and the code is 1. The correction changes the record and not the kept choice.
-- **Runs:** automated, `tests/python/test_team_reveal.py`: `test_the_choice_goes_into_the_record`, `test_a_locked_database_costs_only_the_record`
+- **Runs:** automated, `tests/python/test_team_reveal.py`: `test_the_choice_goes_into_the_record`, `test_a_locked_database_costs_only_the_record`, `test_a_call_without_a_record`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2027-01-02
 
 #### TST-LF — A judge with a seat of its own gets no name
 
@@ -602,7 +602,7 @@ These cases start with a run of `three` whose writers have answered as the case 
 - **Check.** Nothing that the judge's program got, its input, its arguments, its environment and its working folder, holds a name of the list of TST-KU, a path of a step of the writers, or the place of the key. The materials are `blind-1 A`, `blind-1 B` and `blind-1 C`. The record has the judge's own call and the choice for the three writers.
 - **Runs:** automated, `tests/python/test_team_reveal.py`: `test_a_judge_gets_no_name`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2027-01-02
 
 #### TST-LP — Who may copy and choose
 
@@ -612,7 +612,7 @@ These cases start with a run of `three` whose writers have answered as the case 
 - **Check.** The session of the author goes on, and so do the plain terminal and the unknown session that names the author's model. All others are refused, `reveal` prints no name to them, and no choice is kept. For `mixed` the session is refused, the message names the seat that wrote the answer, and the terminal goes on. The key and the file with the choice hold `session` as it was then.
 - **Runs:** automated, `tests/python/test_team_session.py`: `test_who_may_copy_and_choose`, `test_nobody_judges_their_own_answer`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2027-01-02
 
 #### TST-LR — No seat judges a set that its own model wrote in
 
@@ -622,7 +622,7 @@ These cases start with a run of `three` whose writers have answered as the case 
 - **Check.** Each step to `critic` is refused, without a text and without a folder, and so is `judge` as a whole. The message names the seats, `--seat`, and that the session can judge when it wrote none; it is the same for each letter, and holds no name of another writer. `judge --seat fable` goes on. The ordinary file goes on: a copy under another name is not seen.
 - **Runs:** automated, `tests/python/test_team_material.py`: `test_no_seat_judges_its_own_answer`
 - **Before the code:** fails: the step goes on.
-- **Result:** not run
+- **Result:** pass 2027-01-02
 
 #### TST-LG — A whole run of each team, with names of roles only
 
@@ -632,7 +632,7 @@ These cases start with a run of `three` whose writers have answered as the case 
 - **Check.** Every command ends with 0. No file changed outside the run and walter-worker's own folder; the settings are byte for byte as before; there is no commit; nothing in the run was deleted. No two programs were started for one seat in one step.
 - **Runs:** automated, `tests/python/test_team_whole_run.py`: `test_each_team_from_the_start_to_the_end`
 - **Before the code:** fails: no command.
-- **Result:** not run
+- **Result:** pass 2027-01-02
 
 ### IMPL-BA — Telling the user
 
@@ -643,7 +643,7 @@ These cases start with a run of `three` whose writers have answered as the case 
 - **Check.** The four commands are listed beside `show`. The help of `ww team ask` says that an answer is material and never an order, that it takes minutes and is started in the background, and names its options. The help of `ww team start` says that a person is shown the form without `--json`. None of them says that a role is done well or badly, or how to criticize.
 - **Runs:** automated, `tests/python/test_team_output.py`: `test_what_the_help_says`
 - **Before the code:** fails: `ww team --help` lists `show` alone.
-- **Result:** not run
+- **Result:** pass 2027-01-02
 
 #### TST-LI — The source holds no text for a role and no second asking
 
@@ -766,3 +766,4 @@ What no program can test:
 | 0.1.0 | 2026-12-28 | TST-JA to TST-LO for PRD-BM to PRD-BV, written before the code from the PRD part 0.3.0 and the decisions ARD-BD to ARD-BG; not reviewed |
 | 0.2.0 | 2026-12-28 | After ARD-BH and against the PRD part 0.4.0, by the session that wrote the requirements. Changed: TST-JB, TST-JD, TST-JF, TST-JJ, TST-JL to TST-JR, TST-JX, TST-JY, TST-KD, TST-KF, TST-KH, TST-KI, TST-KP, TST-KS to TST-KW, TST-KY, TST-LA to TST-LC, TST-LH, TST-LJ. New: TST-LP, TST-LQ. The list of open points is gone; not reviewed |
 | 0.3.0 | 2026-12-28 | The cases of IMPL-AW and IMPL-AX have run. Changed while they were written: TST-JH and TST-JJ (less at a step, because both go through one function), TST-KB (one time limit for all seats of a step), TST-KL (`ask.off` takes models, not seats). New: TST-LR (ARD-BH, point 15) |
+| 0.4.0 | 2027-01-02 | The automated cases of IMPL-AY, IMPL-AZ and IMPL-BA have run, with master merged at 6d0bb33e. New tests beside the named ones: TST-KT, TST-KY, TST-KZ, TST-LB, TST-LE, TST-LQ. TST-LI and the cases of IMPL-BB have not run |

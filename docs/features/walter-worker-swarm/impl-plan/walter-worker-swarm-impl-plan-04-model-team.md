@@ -4,7 +4,7 @@ type: impl-plan
 state: draft
 health: active
 owner: cicidi
-last_verified: 2026-12-28
+last_verified: 2027-01-02
 ---
 
 # walter-worker Swarm — Implementation Plan 04: a team of models
@@ -76,7 +76,7 @@ Verify: PRD-BP and PRD-BT are met, and what IMPL-AW left open of PRD-BM, PRD-BN 
 
 ## IMPL-AY — Material
 
-Status: todo
+Status: done 2027-01-02 (386f6ee1)
 
 `--with`, the lines and their mark, the size, the links, the files that are never sent, and what is said about services (DSGN-AM). The rules for links and for such files hold for `--input` too, which exists since IMPL-AX. The cleaning of a text becomes a function of its own in `ask.py`, which takes the parts and joins them.
 
@@ -84,13 +84,13 @@ Depends on: IMPL-AX
 
 Blocks: IMPL-AZ
 
-Files: `src/ww/team_run.py`, `src/ww/ask.py`, `src/ww/cli_ask.py`, and tests. Documents: DSGN-R (the cleaning).
+Files: a new `src/ww/team_material.py`, which reads the parts, cleans each alone and joins them; `ask.py` only names the part of a replaced place, and `asks.py` has `label` for the names of materials; `team_step.py`, `cli_team.py`, and tests. So `Call.ask` takes the joined text with `replaced`, as IMPL-AX made it, and `ask.py` needed no function of its own for the cleaning. Documents: DSGN-AM.
 
 Verify: PRD-BQ is met except for blind copies. Among the tests are a material that holds a whole text of an earlier step, one that ends without a line end, one for each rule of `redact.py` whose name or first line stands at the very end of the material, and one that is a link, by its file and by a folder in its path. Cases: TST-KM, TST-KN, TST-KO, TST-KP, TST-KQ, TST-KR, TST-KS, TST-KT, TST-LQ, and the rest of TST-JR. The parts of TST-KT and TST-LQ that need a set wait for IMPL-AZ.
 
 ## IMPL-AZ — `ww team blind` and `ww team reveal`
 
-Status: todo
+Status: done 2027-01-02 (f4f81854)
 
 The copies, the names, the choice and its way into the record (DSGN-AN), and blind copies as material, also that a seat gets none of a set that its model wrote in.
 
@@ -98,13 +98,17 @@ Depends on: IMPL-AY and IMPL-AS
 
 Blocks: IMPL-BA
 
-Files: a new `src/ww/blind.py`, `src/ww/cli_ask.py`, and tests.
+Files: a new `src/ww/blind.py` (the sets, the choice and its record) and `src/ww/team_names.py` (the names), `src/ww/cli_team.py`, `src/ww/team_step.py` (a seat that wrote in a set), `src/ww/model_list.py`, which now keeps the names of models and providers, and tests. Documents: DSGN-X, DSGN-AN.
 
 Verify: PRD-BR, PRD-BS and the rest of PRD-BQ are met. The rule for names is run once over the 32 test plans of this repository at commit `0265b517`, with the five seats that come with walter-worker. The number of places, and what is replaced, are compared with a count that a second, plain search for the same names makes; the draft found 1110 places in 30 of them, with the list of models of 2026-12-28. An automated test holds that `free`, `image`, `reasoning`, `auto`, `step`, `command`, `text`, `model`, `default`, `low`, `medium`, `open`, `cost`, `pass`, `coding`, `research`, `vision` and `banana` stay, also with a seat whose model has such a word as a part of its name. Cases: TST-KU, TST-KV, TST-KW, TST-KX, TST-KY, TST-KZ, TST-LA, TST-LB, TST-LC, TST-LD, TST-LE, TST-LF, TST-LG, TST-LP, TST-LR, and what TST-JC, TST-KA, TST-KF, TST-KT and TST-LQ left for this task.
 
+Result of the count, 2027-01-02: the rule replaced 1110 places in 30 of the 32 test plans at `0265b517`, with the five seats that come with walter-worker and the names of their models from the list of models of the tests (`real_list` in `tests/python/ask_world.py`), 22 names besides the fixed list. The second search, a match of each name alone in which a place inside a longer one does not count, found 1110 too, in the same files. It is not independent of the rule in the way it writes a name, so it shows that the longest name wins and that none is counted twice, not that the form of a name is right.
+
 ## IMPL-BA — Telling the user
 
-Status: todo
+Status: done 2027-01-02 (33d5c13c)
+
+The comment for cicidi/the-super-lab#133 is prepared, and the lead posts it.
 
 The commands in the README and in the [list of features](../../walter-worker/prd/walter-worker-prd-feature-list.md), with the sentence that an answer is material and never an order. A comment for cicidi/the-super-lab#133 with the four commands is prepared, and the lead posts it.
 
@@ -112,13 +116,15 @@ Depends on: IMPL-AZ
 
 Blocks: IMPL-BB
 
-Files: `README.md`, `scripts/feature_pictures.py`, `pic/features/`, and the list of features.
+Files: `README.md` and the list of features. The row "Ask another model" says what a team does, so there is no new row and no new picture, and `scripts/feature_pictures.py` and `pic/features/` stay as they are.
 
 Verify: PRD-BU and PRD-BV are met with stand-ins. Cases: TST-LH, then TST-LI. The test that compares the list of features with the README passes, and `run_spec_checks.py` has no new finding.
 
 ## IMPL-BB — Tried with real sessions
 
 Status: todo
+
+TST-LJ, TST-LK and TST-LL need a real Fable, and the others real sessions or the owner. None was run on 2027-01-02, when no paid call was allowed.
 
 With invented, harmless texts and seats at the level `low`. These seats and a team of them stand in a settings file of the trial that `WW_CONFIG` names, so the owner's file is not touched. The cases of the test plan are the trials, in this order. These are all the texts, ten at most:
 
@@ -150,3 +156,4 @@ Verify: the acceptance list of cicidi/walter-worker#279 is met point by point, w
 | 0.3.0 | 2026-12-28 | After the second look (ARD-BG): the running answer's model in IMPL-AW, whether a call lives in IMPL-AX |
 | 0.4.0 | 2026-12-28 | Each task names its cases; cicidi/walter-worker#277 is on master, so the first task can begin; the trials are those of the test plan, ten texts at most; what ARD-BH added |
 | 0.5.0 | 2026-12-28 | IMPL-AW and IMPL-AX are built, with the files as they are; IMPL-AZ has TST-LR |
+| 0.6.0 | 2027-01-02 | IMPL-AY, IMPL-AZ and IMPL-BA are built, with the files as they are; master merged at 6d0bb33e |

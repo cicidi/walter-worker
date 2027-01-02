@@ -229,7 +229,7 @@ The file `~/.ww/models.json` keeps the time of fetching and, for each model, the
 
 | Field | From models.dev |
 |---|---|
-| Provider, model, name, family | As they are |
+| Provider, model, name, family | As they are. The name of the provider, such as "Z.AI Coding Plan", is kept with each of its models as `maker`, for blind copies (DSGN-AN); a file of an older version has no names until the next fetch |
 | Price for tokens read and written | `cost.input`, `cost.output`, in dollars for a million tokens |
 | Levels | The values of the entry with the type `effort` in `reasoning_options`. Its other types, `toggle` and `budget_tokens`, are no levels and are left out. For OpenCode the variants that the tool names count |
 | Login | `env` of the provider: the names of the variables that hold its key |
@@ -437,3 +437,4 @@ See the [PRD part](../prd/walter-worker-swarm-prd-asking-models.md#out-of-scope)
 | 0.12.1 | 2027-01-01 | Follows PRD 0.12.1. DSGN-AB: the call uses the seats that `allow()` compared; setup shows the old and the new target of each seat; `codex_settings`, `danger-full-access`; what is not seen |
 | 0.12.2 | 2027-01-02 | DSGN-AB: a leading colon is taken away before the comparison with `danger-full-access` |
 | 0.13.0 | 2027-01-02 | DSGN-R: what `ww team ask` gives to a call and gets back, and the exit code when the reader has left; DSGN-AA: the part on a team of models (cicidi/walter-worker#279) |
+| 0.13.1 | 2027-01-02 | DSGN-X: the list keeps the names of models and providers (cicidi/walter-worker#279, IMPL-AZ) |
