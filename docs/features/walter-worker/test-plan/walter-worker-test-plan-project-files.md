@@ -79,7 +79,7 @@ The column "Before the code" says what the test does when it is written first an
 | ID | Covers | Given | Expect | How it runs | Before the code | Result |
 |---|---|---|---|---|---|---|
 | TST-BE | PRD-AE, PRD-AM | a new project in git without a private file: `ww init`, `ww feature activate`, a change of the standing rules, `ww feature start`, which makes a worktree. Then `ww memory refresh` and the autoworker's block, in a home folder without a private file | each place has one private file, under the old name as long as the machine is not moved, and there is no `CLAUDE.md`. `git status --porcelain` shows nothing, in the checkout and in the worktree, so `.gitignore` is not changed either. The entry in `info/exclude` is there before the file: a write that is stopped in between leaves the entry and no file | `tests/python/test_init_command.py`, `test_claude_adapter.py`, `test_feature_worktree.py`, `test_rules.py`, `test_inject.py`: `test_a_new_private_file_keeps_the_old_name_for_now`, `test_init_project_writes_no_claude_md`, `test_the_private_file_of_the_home_folder_is_written`; files: `test_a_new_private_file_has_the_old_name`; files: `test_git_ignores_the_name_before_the_file_is_made` | fails | pass 2026-12-28 |
-| TST-BF | PRD-AE | a checkout with an old private file, and the same commands; a new worktree made from it; a checkout with both names | the old file is changed, no second file is made and nothing is renamed. The worktree's notes have the name they have in the checkout they come from. With both names the new one is written | files: `test_a_writer_never_moves_a_file`, `test_with_both_names_the_new_one_is_written`; `test_feature_worktree.py`: `test_the_notes_keep_the_name_they_have` | the old file: passes; both names: fails | pass 2026-12-28 |
+| TST-BF | PRD-AE | a checkout with an old private file, and the same commands; a new worktree made from it; a checkout with both names | the old file is changed, no second file is made and nothing is renamed. The worktree's notes have the name they have in the checkout they come from. With both names the old one is written, the name every open session reads (TST-DJ) | files: `test_a_writer_never_moves_a_file`, `test_with_both_names_the_old_one_is_written`; `test_feature_worktree.py`: `test_the_notes_keep_the_name_they_have` | the old file: passes; both names: fails | pass 2026-12-28 |
 | TST-BG | PRD-AM | git tracks a file of the name; the name is a link to a file that git tracks; a `.gitignore` with the two lines `*` and `!*.md`; a folder that is not in git; text in Latin-1, a read-only file, a read-only folder, a folder of that name | in the first three nothing is written and the message says why: tracked, or not ignored. In the fourth the file is written. In each of the last four `ww init` and the commands of a feature end with a sentence and not with a traceback | files: `test_a_tracked_name_is_never_written`, `test_a_link_to_a_file_of_the_project_is_never_written`, `test_a_file_that_cannot_be_written_is_a_sentence`, `test_a_rule_that_takes_the_name_out_stops_the_write`, `test_a_folder_outside_git_is_written`, `test_a_list_that_cannot_be_written_stops_the_write`, `test_a_link_stays_one_and_its_target_is_written`, `test_a_full_disk_loses_nothing`, `test_an_older_ww_cannot_show_private_text_to_git` | fails | pass 2026-12-28 |
 | TST-BH | PRD-AN | - | - | taken out: a new file has the name that every session knows (ARD-AK). The switch is TST-BT | - | n/a: replaced by the decision ARD-AK |
 
@@ -95,6 +95,9 @@ The column "Before the code" says what the test does when it is written first an
 | TST-DE | PRD-AJ | 56 forms of an import in a `CLAUDE.md`, each tried with Claude Code 2.1.349 before; imports through other files, four and five deep; a session in a subfolder, without and with the user's yes, in the main checkout and in a worktree. Then an edit whose transcript says that `AGENTS.md` was loaded, or was not, against what the start had guessed; a transcript that says nothing | `hidden_by` says of each form what Claude Code did. At the first edit the transcript counts, also against the guess; the refusal comes once. Without a word in it the guess stands | files: `test_the_imports_are_read_as_claude_code_reads_them`, `test_an_import_goes_four_files_deep`, `test_from_a_subfolder_an_import_waits_for_the_users_yes`; gate: `test_what_the_transcript_says_was_loaded_counts`, `test_a_transcript_that_says_nothing_leaves_the_guess`; bench: `not-loaded` | fails | pass 2026-12-28, Claude Code 2.1.349 |
 | TST-DF | PRD-AJ | `ww check` in a checkout with a `CLAUDE.md` in an ignored `node_modules`, in a subfolder's ignored `.claude`, and an ignored `CLAUDE.local.md` in a subfolder | the last two are named, the first is not | check: `test_project_files_leaves_out_what_lies_in_an_ignored_folder` | fails | pass 2026-12-28 |
 | TST-DG | PRD-AJ | a repository cloned into the checkout, whose config names a program for `core.fsmonitor` and a folder of hooks; a private file in it; a Read of a file there; a write of the private file in a checkout with the same config | the text is handed over, the private file is written, and neither program ran | `tests/hooks/on-pre-tool.bats`: "a Read in a cloned folder runs no program of that folder's git config"; `test_the_config_of_a_cloned_repository_starts_no_program` | fails | pass 2027-01-01 |
+| TST-DH | PRD-AJ | a repository cloned into the checkout holding a folder that looks like a git folder, with a sparse index and a promisor remote `ext::` that runs a command; a Read of a file there | the command did not run, and the private file there is not handed over | `tests/hooks/on-pre-tool.bats`: "a cloned folder that is itself a git folder runs no program, and its file is not the user's"; `test_a_file_the_outer_repository_tracks_is_not_the_users` | fails | pass 2027-01-01 |
+| TST-DI | PRD-AJ | a private file that is a link to a file outside the folder, one that is a link to the other name beside it, one in an ignored `node_modules`; a `.git` above that is no repository | only the link to the other name and the file under the false `.git` are the user's; a feature is written there | `test_a_link_is_the_users_only_to_the_other_name_beside_it`, `test_what_lies_in_an_ignored_folder_is_not_the_users`, `test_a_git_folder_that_is_no_repository_is_no_repository` | fails | pass 2027-01-01 |
+| TST-DJ | PRD-AE | an `AGENTS.local.md` with a feature and a rules block beside the old file, then a feature is activated | the feature and the rules stand in `CLAUDE.local.md` once, the edit gate finds the feature, `AGENTS.local.md` keeps the user's text | `test_the_feature_goes_where_an_older_gate_reads_it`, `test_the_rules_stand_in_one_file_only`, `test_with_both_names_the_old_one_is_written` | fails | pass 2027-01-01 |
 
 ### IMPL-Z — `ww upgrade` moves the private files
 
@@ -160,7 +163,7 @@ The tests of a task are written before its code, and those marked `fails` have t
 | Step | Task | Cases | What has to hold before the next step |
 |---|---|---|---|
 | 1 | IMPL-W | TST-AI to TST-AN | all pass; the cases marked `passes` passed before the code too |
-| 2 | IMPL-X | TST-AO to TST-BB, TST-DA to TST-DD, TST-DG | all pass, TST-AZ with the user's approval done by hand |
+| 2 | IMPL-X | TST-AO to TST-BB, TST-DA to TST-DD, TST-DG to TST-DI | all pass, TST-AZ with the user's approval done by hand |
 | 3 | IMPL-AF | TST-BC, TST-BD | both pass, before IMPL-Z is merged. They need only the hand-over, so they are run here: every commit on `master` is a version that other users get, and IMPL-Z gives them the command that moves files |
 | 4 | IMPL-Y and IMPL-AA, in either order | TST-BE to TST-BG; TST-BI to TST-BM, TST-DE, TST-DF | all pass |
 | 5 | IMPL-Z | TST-BN to TST-BY | all pass; TST-BR before any other case of the step is trusted |
@@ -190,12 +193,12 @@ Every automated case passes on the system the work is done on, Linux or macOS (w
 
 | Requirement | Cases |
 |---|---|
-| PRD-AE | TST-AN, TST-BE, TST-BF, TST-BV |
+| PRD-AE | TST-AN, TST-BE, TST-BF, TST-BV, TST-DJ |
 | PRD-AF | TST-AI, TST-AJ, TST-AK, TST-AL, TST-AM, TST-AS |
 | PRD-AG | TST-AO, TST-AR, TST-AS, TST-AW, TST-AX, TST-AY, TST-AZ, TST-BA, TST-BC, TST-BD, TST-CG, TST-DA, TST-DD |
 | PRD-AH | TST-AO, TST-AP, TST-AW, TST-DD |
 | PRD-AI | TST-AQ, TST-AY, TST-CM, TST-DB |
-| PRD-AJ | TST-AT, TST-AU, TST-AV, TST-BB, TST-BI, TST-BJ, TST-BK, TST-BL, TST-BM, TST-DC, TST-DE, TST-DF, TST-DG |
+| PRD-AJ | TST-AT, TST-AU, TST-AV, TST-BB, TST-BI, TST-BJ, TST-BK, TST-BL, TST-BM, TST-DC, TST-DE, TST-DF, TST-DG, TST-DH, TST-DI |
 | PRD-AK | TST-BN, TST-BO, TST-BV, TST-BY, TST-CI |
 | PRD-AL | TST-BZ, TST-CA, TST-CB, TST-CC, TST-CE, TST-CF, TST-CG, TST-CI, TST-CJ |
 | PRD-AM | TST-BE, TST-BG, TST-BP, TST-CI |
@@ -219,3 +222,4 @@ The seven goals of the PRD part: one pair of files, TST-BC; nothing a person wro
 | 0.4.1 | 2026-12-28 | TST-BA run with a real OpenCode; TST-BG: an older walter-worker beside the new file |
 | 0.5.0 | 2026-12-28 | After the review of `c09731f0`: TST-DA to TST-DF, run; TST-BE, TST-BG and TST-BK changed, TST-BH out |
 | 0.5.1 | 2027-01-01 | After the second review of the first part: TST-DG, run |
+| 0.5.2 | 2027-01-01 | After the review of `c9656583`: TST-DH to TST-DJ, run; TST-BF: with both names the old one is written |

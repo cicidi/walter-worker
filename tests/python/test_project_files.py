@@ -347,11 +347,13 @@ def test_a_writer_never_moves_a_file(repo):
     assert status(repo) == ""
 
 
-def test_with_both_names_the_new_one_is_written(repo):
+def test_with_both_names_the_old_one_is_written(repo):
+    """ARD-AK: the name that every open session reads; the new file keeps the user's text."""
     (repo / NEW).write_text("# New\n")
     (repo / OLD).write_text(block("search"))
     activate(repo)
-    assert "FEATURE:pay" in (repo / NEW).read_text() and (repo / OLD).read_text() == block("search")
+    assert "FEATURE:pay" in (repo / OLD).read_text() and "FEATURE:search" not in (repo / OLD).read_text()
+    assert (repo / NEW).read_text() == "# New\n"
     assert feature_gate.feature_of(str(repo)) == "pay"
     claude.remove_feature(repo)
     assert feature_gate.feature_of(str(repo)) == "", "the old file does not bring another feature back"
@@ -375,8 +377,11 @@ def test_a_tracked_name_is_never_written(repo, name):
     (repo / name).write_text("theirs\n")
     subprocess.run(["git", "-C", str(repo), "add", "-f", name], check=True)
     before = exclude(repo)
-    if name == OLD:
-        (repo / OLD).unlink()  # it is still in the index
+    if name == NEW:  # the text goes to the other name, and the tracked file stays as it is
+        activate(repo)
+        assert (repo / NEW).read_text() == "theirs\n" and "FEATURE:pay" in (repo / OLD).read_text()
+        return
+    (repo / OLD).unlink()  # it is still in the index
     with pytest.raises(click.ClickException, match="git tracks a file of that name"):
         activate(repo)
     assert not (repo / OLD).exists() and exclude(repo) == before
@@ -413,8 +418,11 @@ def test_a_link_to_a_file_of_the_project_is_never_written(repo, name):
     (repo / "AGENTS.md").write_text("# Rules\n")
     subprocess.run(["git", "-C", str(repo), "add", "AGENTS.md"], check=True)
     (repo / name).symlink_to("AGENTS.md")
-    with pytest.raises(click.ClickException, match="git tracks .*AGENTS.md"):
+    if name == NEW:  # the text goes to the other name
         activate(repo)
+    else:
+        with pytest.raises(click.ClickException, match="git tracks .*AGENTS.md"):
+            activate(repo)
     assert (repo / "AGENTS.md").read_text() == "# Rules\n" and not project_files.is_ours(repo / name)
 
 
@@ -465,6 +473,10 @@ def test_a_link_stays_one_and_its_target_is_written(home, repo, name):
     notes = home / "dotfiles.md"
     notes.write_text("# Mine\n")
     (repo / name).symlink_to(notes)
+    if name == NEW:  # ARD-AK: the text goes to the name that every open session reads, and the link stays as it is
+        activate(repo)
+        assert (repo / NEW).is_symlink() and notes.read_text() == "# Mine\n" and "FEATURE:pay" in (repo / OLD).read_text()
+        return
     activate(repo)
     assert (repo / name).is_symlink() and "FEATURE:pay" in notes.read_text() and notes.read_text().startswith("# Mine\n")
     notes.unlink()  # its target is missing: the text goes there and not into a second file
@@ -507,3 +519,66 @@ def test_a_full_disk_loses_nothing(repo, monkeypatch, writer):
         raise AssertionError("nothing was written, so nothing is proved")
     assert (repo / NEW).read_text() == before
     assert sorted(p.name for p in repo.iterdir() if p.name.startswith(".AGENTS")) == []
+
+
+# ── after the review of c9656583 ────────────────────────────────────────────
+
+
+def test_the_feature_goes_where_an_older_gate_reads_it(repo):
+    """ARD-AK: an AGENTS.local.md beside it does not take the block, or the gate of an older session finds no feature."""
+    (repo / NEW).write_text("# Mine\n\n" + block("search"))
+    activate(repo)
+    assert "FEATURE:pay" in (repo / OLD).read_text()
+    assert (repo / NEW).read_text().startswith("# Mine") and "FEATURE:" not in (repo / NEW).read_text()
+    assert feature_gate.feature_of(str(repo)) == "pay"
+
+
+def test_the_rules_stand_in_one_file_only(repo, home):
+    from ww import rules as rules_mod
+    from ww.rules import RULES_START
+    rules_mod.rules_path().parent.mkdir(parents=True, exist_ok=True)
+    rules_mod.rules_path().write_text("rules:\n- id: r1\n  text: Stage by path.\n  category: safety\n  enabled: true\n")
+    (repo / NEW).write_text(f"# Mine\n\n{RULES_START}\nold\n<!-- COWORKER:RULES END -->\n")
+    activate(repo)
+    assert (repo / OLD).read_text().count(RULES_START) == 1 and RULES_START not in (repo / NEW).read_text()
+
+
+def test_a_git_folder_that_is_no_repository_is_no_repository(tmp_path, home):
+    """A stray .git, as /tmp/.git on one machine: git says there is no repository, so the file is the user's."""
+    folder = tmp_path / "stray" / "app"
+    (tmp_path / "stray" / ".git" / "info").mkdir(parents=True)
+    folder.mkdir()
+    (folder / OLD).write_text(block("pay"))
+    assert not project_files.in_git(folder) and project_files.tracked(folder / OLD) is False
+    assert project_files.is_ours(folder / OLD)
+    activate(folder, "search")
+    assert "FEATURE:search" in (folder / OLD).read_text()
+
+
+def test_what_lies_in_an_ignored_folder_is_not_the_users(repo):
+    (repo / ".gitignore").write_text("node_modules/\n")
+    (repo / "node_modules" / "pkg").mkdir(parents=True)
+    (repo / "node_modules" / "pkg" / NEW).write_text("a package's text\n")
+    assert project_files.is_ours(repo / "node_modules" / "pkg" / NEW) is False
+
+
+def test_a_link_is_the_users_only_to_the_other_name_beside_it(repo, tmp_path):
+    (tmp_path / "environ").write_text("SECRET=1\n")
+    (repo / NEW).symlink_to(tmp_path / "environ")
+    assert project_files.is_ours(repo / NEW) is False
+    (repo / NEW).unlink()
+    (repo / OLD).write_text("mine\n")
+    (repo / NEW).symlink_to(OLD)
+    assert project_files.is_ours(repo / NEW) is True
+
+
+def test_a_file_the_outer_repository_tracks_is_not_the_users(repo, tmp_path):
+    """A folder of somebody else's that looks like a git folder inside a clone: git is not to use it, so nobody can say."""
+    theirs = repo / "cloned" / "sub"
+    for part in ("objects", "refs/heads"):
+        (theirs / part).mkdir(parents=True)
+    (theirs / "HEAD").write_text("ref: refs/heads/main\n")
+    (theirs / "config").write_text("[core]\n\trepositoryformatversion = 0\n\tbare = false\n\tworktree = .\n")
+    (theirs / NEW).write_text("THEIRWORD\n")
+    subprocess.run(["git", "-C", str(repo), "add", "-f", f"cloned/sub/{NEW}"], check=True)
+    assert project_files.is_ours(theirs / NEW) is not True
