@@ -141,7 +141,8 @@ def test_a_second_press_is_refused_while_the_first_runs(db):
     assert outcome.read("s1")["outcome"] == "Fixed the cart."
 
 
-def test_regenerate_returns_the_saved_summary_when_both_snapshots_are_stale(db, tmp_path, monkeypatch):
+@pytest.mark.parametrize("previously_saved", [False, True])
+def test_regenerate_resolves_a_concurrent_save_when_both_snapshots_are_stale(db, tmp_path, monkeypatch, previously_saved):
     transcript = tmp_path / "rollout.jsonl"
     transcript.touch()
     earlier_started, save_earlier = threading.Event(), threading.Event()
@@ -170,6 +171,8 @@ def test_regenerate_returns_the_saved_summary_when_both_snapshots_are_stale(db, 
     monkeypatch.setattr("ww.memory.llm.model_available", lambda: True)
     monkeypatch.setattr("ww.memory.llm.LLMClient", lambda **_: Regenerate({"outcome": "Checked refunds."}))
     url = "/api/sessions/s1/summary"
+    if previously_saved:
+        outcome.generate("s1", Model({"outcome": "Original summary."}))
     with ThreadPoolExecutor() as pool:
         # Represent a separate process without sharing the web server's in-flight guard.
         earlier = pool.submit(outcome._generate, "s1", Earlier(GOOD), None)
@@ -178,7 +181,11 @@ def test_regenerate_returns_the_saved_summary_when_both_snapshots_are_stale(db, 
         with TestClient(app) as web:
             response = web.post(url, headers=HEADER)
             assert response.status_code == 200
-            assert response.json() == web.get(url).json() == earlier.result(timeout=5)
+            assert response.json() == web.get(url).json()
+            if previously_saved:
+                assert response.json()["outcome"] == "Checked refunds."
+            else:
+                assert response.json() == earlier.result(timeout=5)
 
     assert outcome.due("s1", transcript)
 

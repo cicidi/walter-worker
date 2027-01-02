@@ -61,7 +61,7 @@ The page shows a Regenerate button beside a session's summary (PRD-J, ARD-H). Pr
 | Case | Result |
 |---|---|
 | The model answers and the answer can be read, subject to the concurrent update below | The stored summary is replaced and the new one is returned |
-| Another process saves a different summary while the model runs, and this answer covers neither the saved input nor the current input | The stored summary is returned. This can happen even if this answer covers more messages than the stored summary, because the input hashes establish equality and the session may have changed again. The current input is still due for summarization if it differs from what was saved |
+| Another process saves a summary while the model runs, its input differs from the previously stored input, and this answer covers neither the saved input nor the current input | The stored summary is returned. This can happen even if this answer covers more messages than the stored summary, because the input hashes establish equality and the session may have changed again. The current input is still due for summarization if it differs from what was saved |
 | The session id is unknown, or the session holds no prompt | 404; nothing is stored |
 | No model may be asked: there is no `claude` command and no allowed cloud model with its key, or Haiku does not answer and no cloud model is allowed | 503 with a message that says which; nothing is stored |
 | The model fails, times out, or returns an answer that cannot be read | 502; the stored summary is unchanged |
@@ -191,3 +191,4 @@ The entry design was read from the code at `a0f4ce0`. Three of its statements no
 | 0.18.0 | 2026-12-27 | DSGN-G: the notes are shown; the language is a setting |
 | 0.19.0 | 2026-12-28 | DSGN-H: a request waits for the model five minutes at most (cicidi/walter-worker#301) |
 | 0.20.0 | 2027-01-02 | DSGN-G, DSGN-H and DSGN-CY describe summary input coverage, concurrent writes and retry behavior (#446). |
+| 0.20.1 | 2027-01-02 | DSGN-H specifies how Regenerate handles a concurrent save of the same input (#446). |
