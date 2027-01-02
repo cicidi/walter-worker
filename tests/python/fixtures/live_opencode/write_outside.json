@@ -1,0 +1,27 @@
+{
+ "event": "permission.asked",
+ "tool": "write",
+ "args": {
+  "filePath": "/home/me/project/b/out.txt",
+  "content": "hidden\n"
+ },
+ "request": {
+  "id": "per_2bfe7f7f00012ConBOjECV13pw",
+  "sessionID": "ses_d40185078ffeXaiLWT8dR1JDZp",
+  "permission": "external_directory",
+  "patterns": [
+   "/home/me/project/b/*"
+  ],
+  "metadata": {
+   "filepath": "/home/me/project/b/out.txt",
+   "parentDir": "/home/me/project/b"
+  },
+  "always": [
+   "/home/me/project/b/*"
+  ],
+  "tool": {
+   "messageID": "msg_2bfe7f7e2001csaJXbLTe9zcHy",
+   "callID": "k0_0"
+  }
+ }
+}

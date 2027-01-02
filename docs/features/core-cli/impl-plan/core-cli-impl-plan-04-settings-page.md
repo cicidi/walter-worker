@@ -63,7 +63,7 @@ Verify: the case TST-HT of the web-dashboard test plan.
 
 ## IMPL-V The page that shows everything
 
-Status: done 2026-12-28
+Status: done 2026-12-28 (07c8a073)
 
 Every setting gets its title, group, level, time of effect and question in `settings.py` ([DSGN-W](../design/core-cli-design-settings-page.md#dsgn-w)). `GET /api/v2/settings`, `pages-settings.js` and the terminal page show all of them with value, default and source, the line for searching and the filters. Nothing can be changed there yet; the row says the command. The Flags page stays, and the new page links to it.
 
@@ -74,7 +74,7 @@ Verify: a test compares the names on both pages with `ww config show`; a setting
 
 ## IMPL-W Changing the file safely
 
-Status: done 2026-12-28
+Status: done 2026-12-28 (67f2d96e)
 
 `set_user` takes the lock beside the target of all links, reads again, compares with the value that the caller saw, copies the file and writes with `config.write_whole` ([DSGN-V](../design/core-cli-design-settings-page.md#dsgn-v)). The waiting for a lock becomes one function for the catalog and the settings, with the time as an argument. A setting can be taken out of the file. `memory.skill_threshold` gets its limits.
 
@@ -85,7 +85,7 @@ Verify: two processes with 300 changes each lose none in ten runs, also when one
 
 ## IMPL-X Changing on the page
 
-Status: done 2026-12-28
+Status: done 2026-12-28 (64a0e7f8)
 
 `POST /api/v2/settings/{name}` with its errors, the two levels, the check of `Origin`, and the question before a dangerous change, in the function that both pages use ([DSGN-X](../design/core-cli-design-settings-page.md#dsgn-x)). The Flags page goes; its address and its name in the terminal lead to Settings. Until IMPL-Y the switches of `flags.json` are changed where they are.
 
@@ -211,3 +211,4 @@ Verify: a new installation has no `flags.json`; an update from the version befor
 | 0.2.2 | 2026-12-28 | IMPL-Y: a file that comes from another machine with its list |
 | 0.3.0 | 2026-12-28 | IMPL-V and IMPL-W are done |
 | 0.4.0 | 2026-12-28 | IMPL-X is done |
+| 0.4.1 | 2027-01-01 | IMPL-V, IMPL-W and IMPL-X name the commit that did them |

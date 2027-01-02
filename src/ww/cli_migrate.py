@@ -4,6 +4,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import re
 import runpy
 import sys
 from pathlib import Path
@@ -162,15 +163,23 @@ def register_migrate(main_group: click.Group) -> None:
         draw is what the setting runs: it prints the status line from the JSON
         on standard input and keeps the figures for the dashboard. A status line
         of your own can keep them too: hand the same JSON to `ww statusline`,
-        with cost=... and window=... when it works those out
-        itself; that prints nothing.
+        or use `ww statusline codex [SESSION_ID]` for the Codex terminal view.
+        Claude integrations that calculate their own cost and window can pass
+        cost=... and window=... without printing anything.
         """
         words = {word for word in figures if "=" not in word}
         if words - {"--dry-run"} in ({"on"}, {"on", "--replace"}, {"off"}):
             click.echo(switch_status_line(Path.home(), "on" in words, "--replace" in words, "--dry-run" in words))
         elif words == {"draw"}:
             draw_status_line()
+        elif figures and figures[0] == "codex" and len(figures) <= 2:
+            from .analytics.codex_footer import full_view
+
+            session = figures[1] if len(figures) == 2 else os.environ.get("CODEX_THREAD_ID", "")
+            if session and not re.fullmatch(r"[\w-]{1,100}", session):
+                raise click.UsageError("Expected a Codex session ID")
+            click.echo(full_view(session))
         elif words or sys.stdin.isatty():
-            raise click.UsageError("Say one of: on, on --replace, off (each also with --dry-run), draw. See ww statusline --help.")
+            raise click.UsageError("Say one of: on, on --replace, off (each also with --dry-run), draw, codex [SESSION_ID]. See ww statusline --help.")
         else:
             keep_figures(figures)

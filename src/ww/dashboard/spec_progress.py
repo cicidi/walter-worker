@@ -256,7 +256,8 @@ def progress(spec: Path) -> dict | None:
     return found
 
 
-def of_session(edited: str | None, cwd: str | None, worked: tuple[str, str] | None = None) -> tuple[dict | None, dict, Path | None]:
+def of_session(edited: str | None, cwd: str | None, worked: tuple[str, str] | None = None,
+               captured: str | None = None) -> tuple[dict | None, dict, Path | None]:
     """The feature a session works on, the length of its rule files, and its checkout.
 
     `edited` is the spec document or spec folder the session wrote to last. It
@@ -275,7 +276,7 @@ def of_session(edited: str | None, cwd: str | None, worked: tuple[str, str] | No
         spec = next((found for place in places if (found := named(place, name))), None)
         here = at if at.is_dir() else here
     elif not spec and here:
-        name = _active(here)
+        name = _active(here) if captured is None else captured
         spec = named(here, name) if name else None
     checkout = _root(spec) if spec else here
     found = progress(spec) if spec else None

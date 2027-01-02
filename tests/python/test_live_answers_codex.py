@@ -17,6 +17,7 @@ import pytest
 from test_live_answers import HEADER, client
 
 from ww import codex_title
+from ww.analytics import codex
 from ww.dashboard import answers, live
 
 SCREENS = Path(__file__).parent / "fixtures" / "live_answers" / "codex"
@@ -78,6 +79,16 @@ def calls(tmp_path, monkeypatch):
         file.write_text("".join(json.dumps({"timestamp": "2026-12-28T10:00:00Z", **row}) + "\n" for row in rows) + end, encoding="utf-8")
     write.file = file
     return write
+
+
+@pytest.mark.parametrize(("command", "expected"), [
+    (None, None), (42, None), ({"cmd": "pwd"}, None), (["echo", None], None),
+    ("echo ok", "echo ok"), (["echo", "ok"], "echo ok"),
+])
+def test_open_shell_calls_keep_only_known_command_text(calls, command, expected):
+    payload = {"type": "function_call", "name": "shell_command", "arguments": {"command": command}}
+    calls([(payload, False), ("pwd", False)])
+    assert [call["text"] for call in codex.open_calls(SID)] == [expected, "pwd"]
 
 
 # ---- the approval prompt on the screen ----------------------------------------------------------

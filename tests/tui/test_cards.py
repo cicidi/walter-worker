@@ -29,6 +29,12 @@ def test_a_card_says_things_in_one_order(state, open_):
     assert places == sorted(places), text
 
 
+def test_a_session_of_opencode_has_its_card():
+    s = {**sample.SESSIONS[1], "agent": "opencode", "team": None, "lead": False, "state": "waiting", "prompt": "Build it.", "reply": "I look."}
+    text = "\n".join(line.plain for line in boards.Face(s, [s], False).lines(70))
+    assert " OpenCode " in text and "you: Build it." in text and "opencode: I look." in text and "claude" not in text
+
+
 # ── The two sides of the talk (ui TST-N) ─────────────────────────────────────
 
 LONG = {"en": "Add an index to the table of the orders, and say how long the search takes before and after it. " * 9,
@@ -69,7 +75,7 @@ def boxes(lines, side) -> list[tuple[int, int, str, bool, str]]:
 
 @pytest.mark.parametrize("open_", [False, True], ids=["folded", "open"])
 @pytest.mark.parametrize("state", ["working", "waiting", "ready", "idle", "ended"])
-@pytest.mark.parametrize("agent", ["claude", "codex"])
+@pytest.mark.parametrize("agent", ["claude", "codex", "opencode"])
 def test_each_side_has_its_ground_its_bar_and_its_type(state, open_, agent):
     lines = talk(70, open_, state=state, agent=agent, prompt="Build it.", reply="It is built.")
     (you,), (claude,) = boxes(lines, "you"), boxes(lines, "claude")

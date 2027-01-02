@@ -59,7 +59,7 @@ def import_session(session_dir: Path, conn_or_path=None):
             if local_md.exists():
                 import re
                 content = local_md.read_text()
-                m = re.search(r'## Active Feature:\s*(\S+)', content)
+                m = re.search(r'## Active Feature:[ \t]*(\S+)', content)
                 if m:
                     feature = m.group(1)
                     info["feature"] = feature

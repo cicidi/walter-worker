@@ -1,0 +1,32 @@
+{
+ "event": "permission.asked",
+ "tool": "bash",
+ "args": {
+  "command": "cat /home/me/project/b/x.txt",
+  "description": "what it is for"
+ },
+ "request": {
+  "id": "per_2bfe94d10001Rw0W66MjKsEzio",
+  "sessionID": "ses_d4016ecedffeK56PFxGeCJTBxj",
+  "permission": "external_directory",
+  "patterns": [
+   "/home/me/project/b/*"
+  ],
+  "metadata": {
+   "command": "cat /home/me/project/b/x.txt",
+   "directories": [
+    "/home/me/project/b"
+   ],
+   "patterns": [
+    "/home/me/project/b/*"
+   ]
+  },
+  "always": [
+   "/home/me/project/b/*"
+  ],
+  "tool": {
+   "messageID": "msg_2bfe94cfe001ECKP10yG7x6r4j",
+   "callID": "k0_0"
+  }
+ }
+}

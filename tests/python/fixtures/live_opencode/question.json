@@ -1,0 +1,46 @@
+{
+ "event": "question.asked",
+ "tool": "question",
+ "args": {
+  "questions": [
+   {
+    "question": "Which way?",
+    "header": "Way",
+    "options": [
+     {
+      "label": "Left",
+      "description": "the short one"
+     },
+     {
+      "label": "Right",
+      "description": "the long one"
+     }
+    ]
+   }
+  ]
+ },
+ "request": {
+  "id": "que_2bfe80667001qnvSznTpiKiOXp",
+  "sessionID": "ses_d40185078ffeXaiLWT8dR1JDZp",
+  "questions": [
+   {
+    "question": "Which way?",
+    "header": "Way",
+    "options": [
+     {
+      "label": "Left",
+      "description": "the short one"
+     },
+     {
+      "label": "Right",
+      "description": "the long one"
+     }
+    ]
+   }
+  ],
+  "tool": {
+   "messageID": "msg_2bfe80659001sqYV56yoPEZrLV",
+   "callID": "k0_0"
+  }
+ }
+}

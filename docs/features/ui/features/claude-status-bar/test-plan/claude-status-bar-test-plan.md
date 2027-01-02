@@ -29,11 +29,11 @@ last_verified: 2026-12-26
 
 ## Test Execution Order
 
-TST-A, TST-C, TST-E to TST-L, then TST-B, TST-D and TST-M by hand.
+TST-A, TST-C, TST-E to TST-L, then TST-B, TST-D and TST-M by hand. For Codex run [TST-N, TST-O and TST-P](../../../../install-and-uninstall/test-plan/install-and-uninstall-test-plan-compatibility.md#codex-status-bar-parity).
 
 ## Expected Pass Threshold
 
-Every case passes.
+Every case passes. Use the compatibility plan for Codex evidence and verdicts.
 
 ## Traceability
 
@@ -55,6 +55,7 @@ Every case passes.
 | PRD-N | TST-H |
 | PRD-O | TST-L |
 | PRD-P | TST-K |
+| PRD-Q | [TST-N, TST-O, TST-P](../../../../install-and-uninstall/test-plan/install-and-uninstall-test-plan-compatibility.md#codex-status-bar-parity) |
 
 
 ## Change Log
@@ -69,3 +70,4 @@ Every case passes.
 | 0.4.0 | 2026-12-28 | TST-F to TST-M added |
 | 0.4.1 | 2026-12-28 | TST-F to TST-L pass; TST-M is still to be done by hand |
 | 0.5.0 | 2026-12-28 | TST-F, TST-I, TST-J and TST-K: the cases of a review |
+| 0.6.0 | 2027-01-01 | TST-N through TST-P specify Codex verification. |

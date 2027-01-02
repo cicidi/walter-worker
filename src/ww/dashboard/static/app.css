@@ -279,6 +279,8 @@ tr.is-working > td { background: color-mix(in srgb, var(--sky) 8%, transparent);
 .live-ask:empty { display: none; }
 .live-ask { display: flex; flex-direction: column; gap: 0.35rem; margin: 0 0 0.45rem; font-size: 0.9rem; }
 .live-ask-q { color: var(--ink-2); overflow-wrap: anywhere; }
+/* Words written from right to left keep the order they were written in, and are not turned round as `cp a b` would be. */
+.live-ask-q, .live-ask pre, .live-answer { unicode-bidi: bidi-override; direction: ltr; }
 .live-ask-kind { padding: 0 0.35rem; border-radius: 4px; background: color-mix(in srgb, var(--crayon) 18%, transparent); color: var(--crayon); font-size: 0.8rem; }
 .live-answers { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 .live-answer { padding: 0.2rem 0.55rem; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 6px;

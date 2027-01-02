@@ -10,8 +10,10 @@ import json
 import os
 import re
 from bisect import bisect_right
+from collections import Counter, defaultdict
 from pathlib import Path
 
+from .. import places
 from . import relations
 from .auto_import import _changed, _entry, _write_replies, stats_from_rows
 from .normalize import canonical_tool, project_from_cwd, utc_iso
@@ -110,8 +112,13 @@ def _call(payload: dict) -> tuple[str, dict]:
         args = {"arguments": given}
     args = args if isinstance(args, dict) else {"arguments": args}
     if name in ("exec_command", "shell_command", "shell", "local_shell"):
-        command = args.pop("cmd", None) or args.pop("command", "")
-        return "Bash", {"command": command if isinstance(command, str) else " ".join(map(str, command)), **args}
+        args = args.copy()
+        command = args.pop("cmd", None) or args.get("command")
+        if isinstance(command, list) and command and all(isinstance(part, str) for part in command):
+            command = " ".join(command)
+        # Keep unknown calls in the approval count without inventing command text.
+        args["command"] = command if isinstance(command, str) else None
+        return "Bash", args
     return canonical_tool({"web_search": "websearch"}.get(name, name)), args
 
 
@@ -121,7 +128,7 @@ def _output(value) -> str:
 
 def talk(file: Path) -> list[tuple[str, str]]:
     """What was said and done in a session's file, in order: (user, assistant, call or result; its text)."""
-    said, older = [], []
+    said, legacy = [], set()
     with file.open(encoding="utf-8", errors="replace") as lines:
         for line in lines:
             entry = _entry(line)
@@ -133,14 +140,109 @@ def talk(file: Path) -> list[tuple[str, str]]:
             if item.get("type") in ("UserMessage", "AgentMessage"):
                 said.append(("user" if item["type"] == "UserMessage" else "assistant", _text(item.get("content"))))
             elif kind == "event_msg" and sort in ("user_message", "agent_message"):  # an older Codex
-                older.append(("user" if sort == "user_message" else "assistant", str(payload.get("message") or "").strip()))
+                legacy.add(len(said))
+                said.append(("user" if sort == "user_message" else "assistant", str(payload.get("message") or "").strip()))
             elif kind == "response_item" and sort.endswith("_call"):
                 said.append(("call", " ".join((_call(payload)[0], json.dumps(_call(payload)[1], ensure_ascii=False)))))
             elif kind == "response_item" and sort.endswith("_call_output"):
                 said.append(("result", _output(payload.get("output"))[:RESULT_LIMIT]))
-    if not any(who == "user" for who, _ in said):
-        said = older + said
-    return [(who, text) for who, text in said if text]
+    modern = any(who == "user" and i not in legacy for i, (who, _) in enumerate(said))
+    return [(who, text) for i, (who, text) in enumerate(said) if text and not (modern and i in legacy)]
+
+
+def captured_feature(sid: str) -> str | None:
+    """Snapshot from SessionStart. Empty means the checkout had no active feature."""
+    if not re.fullmatch(r"[\w-]{1,100}", sid):
+        return None
+    try:
+        text = (places.folder() / "analytics" / "sessions" / sid / "feature-at-start").read_text(encoding="utf-8")
+    except (OSError, UnicodeError):
+        return None
+    return text if not text or re.fullmatch(r"[\w.-]+", text) and text not in {".", ".."} else None
+
+
+# Codex 0.180's exec wrapper can emit a child CommandExecution with its own id.
+# Only literal commands from a tool call can establish identity for that child.
+_COMMAND_KEY = re.compile(r"""(?<![\w$])(?:cmd|"cmd"|'cmd')\s*:\s*""")
+_COMMAND_LITERAL = re.compile(r"""("(?:[^"\\]|\\.)*"|'[^'\\]*'|`(?:[^`\\]|\\.)*`)\s*(?=[,}])""")
+_TEMPLATE_ESCAPES = {"\\": "\\", "`": "`", "$": "$", "'": "'", '"': '"',
+                     "n": "\n", "r": "\r", "t": "\t", "b": "\b", "f": "\f", "v": "\v"}
+
+
+def _literal_command(script: str) -> str | None:
+    keys = _COMMAND_KEY.finditer(script)
+    key = next(keys, None)
+    if key is None or next(keys, None) is not None:
+        return None
+    match = _COMMAND_LITERAL.match(script, key.end())
+    if not match:
+        return None
+    token = match[1]
+    if token.startswith('"'):
+        try:
+            return json.loads(token)
+        except ValueError:
+            return None
+    body = token[1:-1]
+    # Consume escapes once, so a doubled backslash before n stays a literal \n.
+    if "${" in body:
+        return None
+    if token.startswith("'"):
+        return body
+    try:
+        return re.sub(r"\\(.)", lambda m: _TEMPLATE_ESCAPES[m[1]], body)
+    except KeyError:
+        return None
+
+
+def _duration(item: dict) -> int | None:
+    took = item.get("duration")
+    if not isinstance(took, dict) or not took.keys() & {"secs", "nanos"}:
+        return None
+    seconds, nanos = took.get("secs", 0), took.get("nanos", 0)
+    if type(seconds) is int and type(nanos) is int and seconds >= 0 and 0 <= nanos < 1_000_000_000:
+        return round(seconds * 1000 + nanos / 1e6)
+    return None
+
+
+def _command_results(calls, outputs, completed, results):
+    """Resolve native completion IDs within one rollout; skip ambiguous child executions."""
+    aliases: dict[str, set[str]] = defaultdict(set)
+    for key, (payload, _, _) in calls.items():
+        aliases[key].add(key)
+        if isinstance(alias := payload.get("id"), str):
+            aliases[alias].add(key)
+
+    inferred: dict[str, list] = defaultdict(list)
+    for line, turn, item in completed:
+        key = item.get("call_id") or item.get("id")
+        matched = aliases.get(key, set()) if isinstance(key, str) else set()
+        if len(matched) == 1:
+            call, = matched
+            results.setdefault(call, {}).update(error=int(bool(item.get("exit_code"))), ms=_duration(item))
+        elif not matched and item.get("source") == "unified_exec_startup":
+            inferred[turn].append((line, item))
+
+    wrappers: dict[str, list] = defaultdict(list)
+    for key, (payload, turn, start) in calls.items():
+        if turn and payload.get("type") == "custom_tool_call" and payload.get("name") == "exec":
+            wrappers[turn].append((key, payload, start))
+    for call, (payload, turn, start) in calls.items():
+        if call not in outputs or not turn or payload.get("type") != "custom_tool_call" or payload.get("name") != "exec":
+            continue
+        children = [(line, i) for line, i in inferred[turn] if start < line < outputs[call]]
+        if len(children) != 1:
+            continue
+        (when, child), = children
+        overlapping = sum(began < when < outputs.get(other, float("inf")) for other, _, began in wrappers[turn])
+        command = child.get("command")
+        if (overlapping != 1 or child.get("status") not in {"completed", "failed"}
+                or not isinstance(command, list) or len(command) != 3 or command[1] not in {"-c", "-lc"}
+                or not isinstance(command[2], str) or not isinstance(script := payload.get("input"), str)
+                or _literal_command(script) != command[2]):
+            continue
+        if (duration := _duration(child)) is not None:
+            results.setdefault(call, {}).update(error=int(bool(child.get("exit_code"))), ms=duration)
 
 
 def import_session(sid: str, found: list[Path], conn) -> bool:
@@ -152,12 +254,14 @@ def import_session(sid: str, found: list[Path], conn) -> bool:
     cwd = metas[own].get("cwd") or ""
     project = project_from_cwd(cwd)
     messages, older, calls, changes, replies = [], [], [], [], []
-    results: dict[str, dict] = {}  # of each call what is known: error, text, ms
+    result_groups = []  # results stay local to the parent or subagent rollout
     clock: list[str] = []  # the latest time up to each line of the session's own file
     model = ""
     for file in (own, *(f for f in found if f != own)):
         agent = None if file == own else metas[file]["id"]
         models: dict[str, str] = {}  # of each turn
+        native_calls, outputs, completed, results = {}, {}, [], {}
+        turn = None
         for line_no, line in enumerate(file.read_text(encoding="utf-8", errors="replace").splitlines()):
             entry = _entry(line)
             payload, at = entry.get("payload"), entry.get("timestamp") or ""
@@ -169,7 +273,8 @@ def import_session(sid: str, found: list[Path], conn) -> bool:
             kind, sort = entry.get("type"), payload.get("type") or ""
             item = payload.get("item") if sort == "item_completed" and isinstance(payload.get("item"), dict) else {}
             if kind == "turn_context":
-                models[payload.get("turn_id")] = payload.get("model") or ""
+                turn = payload.get("turn_id")
+                models[turn] = payload.get("model") or ""
                 model = model if agent else payload.get("model") or model
             elif kind == "token_usage_record":
                 used = payload.get("usage") or {}
@@ -187,9 +292,7 @@ def import_session(sid: str, found: list[Path], conn) -> bool:
                 if text := str(payload.get("message") or "").strip():
                     older.append((sid, seq, "user" if sort == "user_message" else "assistant", text, utc_iso(at)))
             elif item.get("type") == "CommandExecution":
-                took = item.get("duration") or {}
-                results.setdefault(item.get("id"), {}).update(
-                    error=int(bool(item.get("exit_code"))), ms=round((took.get("secs") or 0) * 1000 + (took.get("nanos") or 0) / 1e6))
+                completed.append((line_no, payload.get("turn_id"), item))
             elif item.get("type") == "FileChange":
                 results.setdefault(item.get("id"), {}).update(error=int(item.get("status") != "completed"))
                 for path, change in (item.get("changes") or {}).items():
@@ -198,23 +301,32 @@ def import_session(sid: str, found: list[Path], conn) -> bool:
             elif kind == "response_item" and sort.endswith("_call"):
                 tool, args = _call(payload)
                 server = payload.get("namespace") or ""
-                calls.append((sid, payload.get("call_id") or payload.get("id") or f"{line_no}", tool, "mcp" if server.startswith("mcp__") else "builtin",
+                key = payload.get("call_id") or payload.get("id") or f"{line_no}"
+                native_calls[key] = (payload, turn, line_no)
+                calls.append((sid, key, tool, "mcp" if server.startswith("mcp__") else "builtin",
                               server.removeprefix("mcp__") or None, agent, json.dumps(args, ensure_ascii=False), seq, seq, utc_iso(at)))
             elif kind == "response_item" and sort.endswith("_call_output"):
                 text = _output(payload.get("output"))
-                known = results.setdefault(payload.get("call_id"), {})
+                key = payload.get("call_id")
+                outputs[key] = line_no
+                known = results.setdefault(key, {})
                 known.setdefault("error", int(bool(_FAILED.search(text))))
                 known["text"] = text[:RESULT_LIMIT]
+        _command_results(native_calls, outputs, completed, results)
+        result_groups.append(results)
+    counts = Counter(call[1] for call in calls)
+    results = {key: value for group in result_groups for key, value in group.items() if counts[key] == 1}
     messages = messages or older
     if not messages:
         return False
     conn.execute(
-        """INSERT INTO sessions (id, ide, project, cwd, model, branch, created_at, closed_at)
-           VALUES (?, 'codex', ?, ?, ?, ?, ?, ?)
+        """INSERT INTO sessions (id, ide, project, cwd, model, branch, created_at, closed_at, feature)
+           VALUES (?, 'codex', ?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT(id) DO UPDATE SET ide='codex', project=excluded.project, cwd=excluded.cwd, model=excluded.model,
-               branch=excluded.branch, created_at=excluded.created_at, closed_at=excluded.closed_at""",
+               branch=excluded.branch, created_at=excluded.created_at, closed_at=excluded.closed_at,
+               feature=COALESCE(sessions.feature, excluded.feature)""",
         (sid, project, cwd, model, (metas[own].get("git") or {}).get("branch") or None,
-         utc_iso(metas[own].get("timestamp") or clock[0]), utc_iso(clock[-1])))
+         utc_iso(metas[own].get("timestamp") or clock[0]), utc_iso(clock[-1]), captured_feature(sid) or None))
     conn.executemany("INSERT OR IGNORE INTO messages (session_id, seq, type, content, ts) VALUES (?, ?, ?, ?, ?)", messages)
     conn.executemany("""INSERT OR IGNORE INTO tool_calls (session_id, call_id, tool, tool_type, server_name, parent_call_id, args,
                         seq_before, seq_after, ts) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""", calls)

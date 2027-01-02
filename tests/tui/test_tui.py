@@ -219,6 +219,23 @@ def test_rows_sort_and_unknown_values_stand_last(board):
     drive(steps, start="sessions")
 
 
+def test_client_parity_in_terminal_history(client_parity):
+    async def steps(app, pilot):
+        for session in client_parity:
+            app.filter_to(ide=session["ide"])
+            app.go("sessions")
+            await settle(app, pilot)
+            history = grid(app, "Tool calls", "Cost")
+            records = {item["id"]: item for item in history.order}
+            shown = records[session["id"]]
+            headers = [column.label for column in history.spec.cols]
+            values = [cell.plain for cell in history._cells(shown)]
+            assert values[headers.index("Tool calls")] == str(session["calls"])
+            assert values[headers.index("Cost")] == session["display_cost"]
+            assert all(other["id"] not in records for other in client_parity if other != session)
+    drive(steps, start="sessions")
+
+
 def test_the_filters_narrow_the_pages(board):
     """TST-GG: the project chosen above holds on the next page too, and Clear lifts it."""
     async def steps(app, pilot):

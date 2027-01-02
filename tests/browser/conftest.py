@@ -344,3 +344,20 @@ def page(chromium):
     errors = list(page.errors)
     context.close()
     assert not errors, errors
+
+@pytest.fixture(params=[("claude-code", "codex"), ("opencode", "cursor")])
+def client_parity(board, request):
+    """The same labeled sessions and stored totals for the browser and terminal."""
+    file = Path(__file__).parents[1] / "fixtures" / "claude-codex-parity-v1.json"
+    fixture = json.loads(file.read_text(encoding="utf-8"))
+    with sqlite3.connect(board.database) as conn:
+        for session, ide in zip(fixture["sessions"], request.param, strict=True):
+            if session["ide"] != ide:
+                session.update(ide=ide, name=f"{ide} parity sample")
+            conn.execute("UPDATE sessions SET ide = ?, name = ? WHERE id = ?",
+                         (session["ide"], session["name"], session["id"]))
+            conn.execute("UPDATE session_stats SET cost = ? WHERE session_id = ?",
+                         (session["cost"], session["id"]))
+            calls, = conn.execute("SELECT count(*) FROM tool_calls WHERE session_id = ?", (session["id"],)).fetchone()
+            assert calls == session["calls"]
+    return fixture["sessions"]
