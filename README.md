@@ -330,7 +330,7 @@ the list of models from models.dev when it is older than seven days, and sends n
 form outside the sandbox, by this full path only:
 
 ```
-~/.ww/bin/ww ask --from-codex SEAT... --input FILE     # in the command the path is written out, without ~
+~/.ww/bin/ww-codex ask --from-codex SEAT... --input FILE     # in the command the path is written out, without ~
 ```
 
 It takes seats and no models, at most five, sends one file of a project of your catalog or of the folder

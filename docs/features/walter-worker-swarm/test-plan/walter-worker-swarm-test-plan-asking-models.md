@@ -547,7 +547,7 @@ This page asks for the following and no more, each once. No text of a real call 
 
 PRD-BC is built last, in a pull request of its own ([ARD-AX](../decision-history/walter-worker-swarm-decision-history.md#ard-ax)). Its cases stand here and run with that pull request. No case above needs one of them, and until they run they stay `not run` without holding up the rest.
 
-The **allowed form** is `ww ask --from-codex SEAT... --input FILE`, called by the full path of `ww`: the one command that the rule lets a session of Codex run outside its sandbox without a question. Unless a case says otherwise, a case of this section starts like this: the user has said yes in `ww setup`, so the file with the rule is in place; the calling folder is project A of the catalog; and `q.md` lies in it.
+The **allowed form** is `ww ask --from-codex SEAT... --input FILE`, called by the full path of the launcher `bin/ww-codex` (DSGN-AB): the one command that the rule lets a session of Codex run outside its sandbox without a question. Unless a case says otherwise, a case of this section starts like this: the user has said yes in `ww setup`, so the file with the rule is in place; the calling folder is project A of the catalog; and `q.md` lies in it.
 
 #### TST-CV — The limits of the allowed form
 
@@ -707,3 +707,4 @@ Not covered, because walter-worker does nothing there that could be seen: the sa
 | 0.4.0 | 2026-12-28 | After Fable's review of the code: TST-HT to TST-HX are new; TST-BA, TST-BD, TST-BK, TST-BL, TST-BR, TST-CC, TST-CL, TST-CM and TST-CP ask for more; all were run again |
 | 0.5.0 | 2026-12-28 | Results of TST-CV to TST-DC; TST-CX, TST-CY and TST-CZ ask for more after the attempts to get around the rule. TST-DD waits for the owner |
 | 0.6.0 | 2026-12-28 | After the safety review of the rule: TST-CY, TST-CZ and TST-DA ask for more, and TST-DC was repeated with variables that lead into the project |
+| 0.6.1 | 2027-01-01 | The allowed form is called by the path of the launcher `bin/ww-codex` (DSGN-AB 0.11.0) |
