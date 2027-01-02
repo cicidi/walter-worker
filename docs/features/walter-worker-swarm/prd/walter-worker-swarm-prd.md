@@ -202,4 +202,4 @@ PRD-BD to PRD-BL are in the part [the record of asked models](walter-worker-swar
 | 0.20.0 | 2026-12-28 | The part on the record of asked models, PRD-BD to PRD-BL (cicidi/walter-worker#277) |
 | 0.20.1 | 2027-01-02 | PRD-G: detect checkout containers by their contents, with an exception for a registered project with an active feature and one child checkout (cicidi/walter-worker#478) |
 | 0.21.0 | 2027-01-02 | PRD-BW: a review lead reviews and merges the pull requests of a repository (ARD-BI) (one edit over the limit, agreed by the user: SDD ARD-ED) |
-| 0.22.0 | 2027-01-02 | PRD-BX and PRD-BY: who speaks on GitHub, and one working session for an issue (ARD-BJ, cicidi/walter-worker#443) |
+| 0.22.0 | 2027-01-02 | PRD-BX and PRD-BY: who speaks on GitHub, and one working session for an issue (ARD-BJ, cicidi/walter-worker#443) (two edits over the limit, agreed by the user: SDD ARD-ED) |

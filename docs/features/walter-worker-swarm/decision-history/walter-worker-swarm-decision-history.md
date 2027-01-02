@@ -779,4 +779,4 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 | 0.26.0 | 2027-01-01 | ARD-BD: a review before every merge, and the same session fixes |
 | 0.27.0 | 2027-01-02 | ARD-BD point 7: whole lists, sent times, whole marks, names in one checkout |
 | 0.28.0 | 2027-01-02 | ARD-BI: a review lead, labels for the state, three rounds, clean-up after the merge; a line in ARD-BD (one edit over the limit, agreed by the user: SDD ARD-ED) |
-| 0.29.0 | 2027-01-02 | ARD-BJ: every comment says who speaks, and an issue goes back to its session |
+| 0.29.0 | 2027-01-02 | ARD-BJ: every comment says who speaks, and an issue goes back to its session (edits over the limit, agreed by the user: SDD ARD-ED) |

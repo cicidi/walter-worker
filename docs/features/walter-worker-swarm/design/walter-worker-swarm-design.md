@@ -696,4 +696,4 @@ Everything here can be taken out without loss. `ww lead brief` reads and prints,
 | 3.3.0 | 2027-01-01 | DSGN-P: a review by another agent before every merge, the owner's reviewer first, who fixes, and four more kinds of reply a pull request waits on; DSGN-F: `--run` (ARD-BD) |
 | 3.4.0 | 2027-01-02 | DSGN-P: whole lists, the time a review was sent, whole marks, any reviewer's mark, `<reviewer>` in the merge; DSGN-F: `--run` by a name only in this checkout (ARD-BD) |
 | 3.5.0 | 2027-01-02 | DSGN-P: the review lead, its labels, its rounds, the clean-up and the update after the merge (ARD-BI) (one edit over the limit, agreed by the user: SDD ARD-ED) |
-| 3.6.0 | 2027-01-02 | DSGN-P, DSGN-Q: the identity line and the last worker; DSGN-F: sessions of Codex and OpenCode, and `--say` (ARD-BJ) |
+| 3.6.0 | 2027-01-02 | DSGN-P, DSGN-Q: the identity line and the last worker; DSGN-F: sessions of Codex and OpenCode, and `--say` (ARD-BJ) (edits over the limit, agreed by the user: SDD ARD-ED) |

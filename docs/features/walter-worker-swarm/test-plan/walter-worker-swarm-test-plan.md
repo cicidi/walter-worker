@@ -230,4 +230,4 @@ PRD-BD to PRD-BL are traced in the [part on the record](walter-worker-swarm-test
 | 1.25.0 | 2027-01-01 | TST-FA, TST-FB and TST-FC: the review before every merge and who fixes (ARD-BD) |
 | 1.26.0 | 2027-01-02 | TST-FA, TST-FB and TST-FC: whole lists, sent times, whole marks, a name of another checkout (ARD-BD) |
 | 1.27.0 | 2027-01-02 | TST-LS: the review lead (ARD-BI) (one edit over the limit, agreed by the user: SDD ARD-ED) |
-| 1.28.0 | 2027-01-02 | TST-LT to TST-LX: who speaks, and the session of an issue (ARD-BJ) |
+| 1.28.0 | 2027-01-02 | TST-LT to TST-LX: who speaks, and the session of an issue (ARD-BJ) (edits over the limit, agreed by the user: SDD ARD-ED) |
