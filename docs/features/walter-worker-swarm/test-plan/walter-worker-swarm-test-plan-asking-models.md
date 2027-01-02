@@ -74,6 +74,8 @@ A stand-in program is **started with the text** when it is started to send the t
 - **Runs:** automated, `tests/python/test_ask_call.py`: `test_an_answer_never_goes_over_a_file_and_is_never_seen_half`, `test_an_answer_that_cannot_be_saved_fails_its_seat_only`, `test_facts_that_cannot_be_saved_at_the_end`
 - **Result:** pass 2026-12-28
 
+TST-BC also checks that publishing a complete draft without hard links preserves an existing file or symlink, and that an unavailable exclusive rename leaves no answer or draft for the failed seat. In `tests/python/test_ask_facts.py`, the cases are `test_answer_name_is_created_only_by_atomic_publication`, `test_atomic_fallback_keeps_a_destination_created_during_publication`, `test_atomic_fallback_failure_reports_the_codex_seat_and_removes_the_draft`.
+
 #### TST-BD — Of two calls with one folder at once, exactly one is carried out
 
 - **Covers:** PRD-AL
@@ -708,3 +710,4 @@ Not covered, because walter-worker does nothing there that could be seen: the sa
 | 0.5.0 | 2026-12-28 | Results of TST-CV to TST-DC; TST-CX, TST-CY and TST-CZ ask for more after the attempts to get around the rule. TST-DD waits for the owner |
 | 0.6.0 | 2026-12-28 | After the safety review of the rule: TST-CY, TST-CZ and TST-DA ask for more, and TST-DC was repeated with variables that lead into the project |
 | 0.6.1 | 2027-01-01 | The allowed form is called by the path of the launcher `bin/ww-codex` (DSGN-AB 0.11.0) |
+| 0.6.2 | 2027-01-02 | TST-BC: check atomic publication without hard links and the failure report when it is unavailable (#531). |

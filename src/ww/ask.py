@@ -17,6 +17,7 @@ from . import asks, places, seats, teams
 from .ask_check import SANDBOX, Checked, Checker, about_list, in_codex_sandbox, list_for
 from .ask_run import Ended, Programs, Stopped, held_back
 from .ask_tool import Failed, count, reason
+from .folder_move import rename_noreplace
 from .redact import redact_for_review
 from .seats import Seat
 from .settings import Refused
@@ -115,7 +116,7 @@ def _put(folder: Path, name: str, data: bytes) -> None:
     except OSError as exc:
         if exc.errno not in (errno.EPERM, errno.EOPNOTSUPP, errno.ENOSYS, errno.EMLINK):
             raise
-        _make(folder / name, data)  # a file system without links
+        rename_noreplace(draft, folder / name)
     finally:
         draft.unlink(missing_ok=True)
 

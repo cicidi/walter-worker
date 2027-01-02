@@ -47,7 +47,7 @@
 <li><strong>The seats are checked.</strong> Look whether this is a sandbox without network (<a class="id-ref" href="#DSGN-Z">DSGN-Z</a>). Refresh the list of models if it is too old (<a class="id-ref" href="#DSGN-X">DSGN-X</a>), and settle with it what stands after an <code>@</code>. Check all seats, each in a thread of its own (<a class="id-ref" href="#DSGN-T">DSGN-T</a>). Print the reason of each that failed. End here when none is left.</li>
 <li><strong>The seats are asked.</strong> Take the keys out of the text and print the places (<a class="id-ref" href="#DSGN-Y">DSGN-Y</a>). Make the folder and <code>facts.json</code>, the file with the option of the system that fails when the file exists; this is what keeps a second call out of the folder. Ask the seats that passed, each in a thread of its own, write each answer when it arrives, and write <code>facts.json</code> again at the end.</li>
 </ol>
-<p>Each answer is written under another name in the same folder and then linked to its own name, which fails when that name is taken. On a file system without links the answer is written straight to its name with the same option as <code>facts.json</code>, so that a paid answer is not lost. <code>facts.json</code> is replaced in one step. So a reader never sees half of a file.</p>
+<p>Each answer is written under another name in the same folder and then linked to its own name, which fails when that name is taken. When a hard link cannot be made, the completed draft is renamed with an exclusive operation that fails if the destination exists. If neither operation can publish the file, the command reports the error and removes the draft. <code>facts.json</code> is replaced in one step. So a reader never sees half of a file.</p>
 <p>An adapter offers these two operations. They are all that the command knows of a tool:</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Operation</th>
@@ -752,6 +752,11 @@ exec &#x27;&lt;build&gt;/bin/python&#x27; -I &#x27;&lt;build&gt;/bin/ww&#x27; &q
 <td>0.12.2</td>
 <td>2027-01-02</td>
 <td><a class="id-ref" href="#DSGN-AB">DSGN-AB</a>: a leading colon is taken away before the comparison with <code>danger-full-access</code></td>
+</tr>
+<tr>
+<td>0.12.3</td>
+<td>2027-01-02</td>
+<td>DSGN-R: publish complete answers even when hard links are unavailable (#531).</td>
 </tr>
 </tbody></table></div>
       </div>
