@@ -1208,3 +1208,44 @@ def test_a_session_without_a_folder_gets_no_branch_or_feature_of_the_current_one
     (d / "session.yaml").write_text('session_id: "s1"\nproject: "repo"\n')
     import_session(d, import_db)
     assert tuple(import_db.execute("SELECT branch, feature FROM sessions").fetchone()) == ("", "")
+
+
+@pytest.mark.parametrize("field", ["", "session_id:", "session_id:   ", 'session_id: ""', 'session_id: "   "'])
+def test_codex_import_keeps_sessions_with_blank_ids_separate(tmp_path, import_db, field):
+    from ww.analytics.import_data import import_session
+
+    for name in ("fixture-a", "fixture-b"):
+        folder = tmp_path / name
+        folder.mkdir()
+        (folder / "session.yaml").write_text(f"{field}\nide: codex\n")
+        import_session(folder, import_db)
+        import_session(folder, import_db)
+
+    rows = import_db.execute("SELECT id FROM sessions WHERE ide = 'codex' ORDER BY id")
+    assert [row["id"] for row in rows] == ["fixture-a", "fixture-b"]
+
+
+def test_codex_import_preserves_recorded_id(tmp_path, import_db):
+    from ww.analytics.import_data import import_session
+
+    (tmp_path / "session.yaml").write_text('session_id: "thread-123"\nide: codex\n')
+    import_session(tmp_path, import_db)
+    assert import_db.execute("SELECT id FROM sessions").fetchone()["id"] == "thread-123"
+
+
+@pytest.mark.parametrize(("agent", "expected"), [("codex", "codex"), ("claude", "claude-code")])
+def test_quoted_hook_metadata_keeps_one_session(tmp_path, import_db, agent, expected):
+    from ww.analytics.auto_import import _hook_ide, _parse_session_id
+    from ww.analytics.import_data import import_session, parse_session_yaml
+
+    for quote in ("", '"', "'"):
+        (tmp_path / "session.yaml").write_text(
+            f"session_id: {quote}demo{quote}\nide: {quote}{agent}{quote}\n"
+            "project: 'owner''s repo'\ncreated: 2025-01-01T10:00:00\n"
+        )
+        assert parse_session_yaml(tmp_path)["session_id"] == "demo"
+        assert _parse_session_id(tmp_path) == "demo"
+        assert _hook_ide(tmp_path) == agent
+        import_session(tmp_path, import_db)
+        rows = import_db.execute("SELECT id, ide, project FROM sessions")
+        assert list(map(tuple, rows)) == [("demo", expected, "owner's repo")]

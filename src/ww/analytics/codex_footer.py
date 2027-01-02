@@ -79,6 +79,10 @@ def quota_items(account):
     return result
 
 
+def _valid_context(used, window):
+    return type(used) is int and type(window) is int and used >= 0 and window > 0
+
+
 def snapshot(thread, meter):
     folder = (thread.get("workspace") or {}).get("cwd") or draw.here()
     data = draw.codex_status(folder, meter.sid)
@@ -94,7 +98,7 @@ def snapshot(thread, meter):
     context = usage.get("context") or {}
     used, window = context.get("used_tokens"), context.get("context_window_size")
     pct = context.get("used_percentage")
-    if type(used) is int and type(window) is int and used >= 0 and window > 0:
+    if _valid_context(used, window):
         data["context_percent"] = min(100, used * 100 // window)
     elif type(pct) in (int, float) and 0 <= pct <= 100:
         data["context_percent"] = int(pct)
@@ -108,7 +112,7 @@ def extras(thread, meter):
     total = usage.get("total") or {}
     fields = []
     used, window = context.get("used_tokens"), context.get("context_window_size")
-    if type(used) is int and type(window) is int and window > 0:
+    if _valid_context(used, window):
         fields.append(f"{used:,}/{window:,}")
     if meter.responses:
         fields.append(f"Calls {len(meter.responses)}")
@@ -179,8 +183,6 @@ def layout(rows, quotas, details, width):
             name = name[:-1]
         session[0] = draw.item("🪪 session name", draw.paint(name + "…", "silver"), "blue")
 
-    lines = [[], [], []]
-
     # Destructure all fields so a new WW field requires an explicit placement.
     path, feature, lead, pane, user, start = workspace
     model, effort, context, cost, turns, elapsed, average = usage
@@ -188,31 +190,23 @@ def layout(rows, quotas, details, width):
     title, sid, folder, version = session
     order = workspace + usage + repo + session + quotas + details
 
-    def place(field, *preferred):
-        if not field:
-            return
-        for i in preferred:
-            if sum(draw.seen(x) + 2 for _, x in lines[i]) + draw.seen(field) <= width:
-                lines[i].append((order.index(field), field))
-                return
-
-    place(title, 2)
-    place(sid, 2)
-    for field in (cost, context, model):
-        place(field, 1)
-    place(feature, 0)
-    place(branch, 2, 0)
-    for field in quotas:
-        place(field, 1, 0, 2)
-    for field in (effort, turns, elapsed):
-        place(field, 1, 0, 2)
-    for field in (path, start, pane, user, lead):
-        place(field, 0, 2)
-    for field in (github, mode, upstream, changes, last, folder, version, edits, tree, commit):
-        place(field, 2, 0, 1)
-    for field in (average, *details):
-        place(field, 1, 2, 0)
-    return ["  ".join(value for _, value in sorted(line)) for line in lines if line]
+    # Priority decides what survives overflow. Repack in display order on
+    # each insertion so no later field can fill a gap above an earlier one.
+    priority = (title, sid, cost, context, model, feature, branch, changes, *quotas,
+                effort, turns, elapsed, path, start, pane, user, lead, github, mode,
+                upstream, last, folder, version, edits, tree, commit, average, *details)
+    chosen = set()
+    lines = []
+    for field in priority:
+        if not field or draw.seen(field) > width:
+            continue
+        chosen.add(field)
+        candidate = draw.fold([item for item in order if item in chosen], width)
+        if len(candidate) <= 3:
+            lines = candidate
+        else:
+            chosen.remove(field)
+    return lines
 
 
 _meter = None

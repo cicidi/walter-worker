@@ -728,7 +728,7 @@ def test_import_claude_hooks_fallback_matches_dedup_id(auto_db, tmp_path, monkey
 
     session_dir = tmp_path / "hooks-fallback"
     session_dir.mkdir()
-    (session_dir / "session.yaml").write_text("session_id: fallback-1\nproject: p\n")
+    (session_dir / "session.yaml").write_text("session_id: 'fallback-1'\nide: 'codex'\nproject: p\n")
 
     def boom(*args, **kwargs):
         raise RuntimeError("simulate full import failure")
@@ -737,7 +737,7 @@ def test_import_claude_hooks_fallback_matches_dedup_id(auto_db, tmp_path, monkey
     ai_mod.import_claude_hooks(session_dir, auto_db)
 
     assert auto_db.execute(
-        "SELECT * FROM sessions WHERE id = ?", ("fallback-1",)
+        "SELECT * FROM sessions WHERE id = ? AND ide = ?", ("fallback-1", "codex")
     ).fetchone() is not None, "fallback must insert under the dedup id"
     assert auto_db.execute(
         "SELECT * FROM sessions WHERE id = ?", ("hooks-fallback",)
