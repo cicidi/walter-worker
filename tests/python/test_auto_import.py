@@ -994,6 +994,22 @@ def test_conversation_keeps_messages_with_the_api_request_blob_literal(tmp_path)
         ("user", "api-request-blob"), ("assistant", "api-request-blob")]
 
 
+def test_conversation_keeps_messages_after_deeply_nested_replay(tmp_path):
+    """A replay line that exceeds the JSON decoder's depth must not end the transcript."""
+    from ww.analytics.auto_import import _conversation
+
+    replay = '{"type":"api-request-blob","x":' + "[" * 20_000 + "0" + "]" * 20_000 + "}"
+    messages = [
+        {"type": "user", "message": {"content": "before replay"}},
+        {"type": "user", "message": {"content": "api-request-blob"}},
+        {"type": "assistant", "message": {"content": "api-request-blob"}},
+    ]
+    f = tmp_path / "sub.jsonl"
+    f.write_text("\n".join([json.dumps(messages[0]), replay,
+                            json.dumps(messages[1]), json.dumps(messages[2])]) + "\n", encoding="utf-8")
+    assert list(_conversation(f)) == messages
+
+
 def test_import_claude_jsonl_ignores_replayed_tool_calls(auto_db, tmp_path):
     """api-request-blob entries replay earlier tool calls; they are not new calls."""
     from ww.analytics.auto_import import import_claude_jsonl
