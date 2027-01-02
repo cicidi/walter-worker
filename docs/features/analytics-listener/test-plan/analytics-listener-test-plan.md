@@ -48,8 +48,9 @@ A result of pass 2026-12-25 means that every test the row names passed on that d
 TST-Z also checks Codex 0.180 exec polling. A unique terminal poll assigns one
 native duration and result to the launch across two imports, including a
 completion recorded before the only or final poll and output delivered in
-multiple chunks. An interleaved wrapper can match its own completion while the
-running command's completion stays reserved for the poll. Ambiguous,
+multiple chunks. An interleaved wrapper can match its own completion by
+literal command or helper result while the running command's completion
+stays reserved for the poll. Ambiguous,
 conflicting or out-of-scope evidence leaves the rows unchanged. The case is
 `test_exec_polling_attributes_the_native_completion_once` in
 `tests/python/test_codex_sessions.py`.

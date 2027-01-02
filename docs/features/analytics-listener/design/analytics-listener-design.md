@@ -149,11 +149,18 @@ This implements PRD-T. Codex keeps one file for each session, `sessions/<year>/<
 
 Codex 0.180 can give a child command completion its own ID. The importer
 first checks native call and response IDs in the same rollout. An independent
-child is attributed only when one recorded exec call encloses it in the same
-turn, the call has a recorded output, and its literal command matches the
-single native completion. Concurrent, interrupted and multi-command results
-without a proven match leave duration unknown. Replaying a rollout fills
-confirmed durations on existing rows (#339).
+child is attributed only when one recorded exec call encloses a single native
+completion in the same turn and has a recorded output. When the script has a
+`cmd` field, its literal command must match the completion. When the field is
+absent, the call must have no overlapping exec call and exactly one output
+with a script header and a separate structured result. The result must
+corroborate the native status, exit code, output and duration before conversion
+to milliseconds. The two times may differ by up to 50 microseconds to allow
+for the observed difference between wrapper and native timings. A zero wrapper
+time only corroborates a zero native duration. JSON appearing
+in stdout is never searched for a result (#441). Concurrent, interrupted and
+multi-command results without a proven match leave duration unknown. Replaying
+a rollout fills confirmed durations on existing rows (#339).
 
 A Codex 0.180 exec script can return a running shell's `session_id` and later
 poll it with `write_stdin`. The launch and the polls must identify one handle
@@ -169,7 +176,8 @@ unattributed (#464).
 A completion for a recorded running handle stays with that handle while
 terminal evidence is pending. An overlapping wrapper running the same
 command cannot take that completion on the strength of timing alone.
-The overlapping wrapper can still match its own single unreserved completion.
+The overlapping wrapper can still match its own single unreserved completion
+using the literal command or the corroborated helper result above.
 
 A sub-agent has a file of its own, whose first line names the session it works for. Its calls and tokens count there, as PRD-O asks. A file of a review or another task that Codex starts for itself names no session and is left out.
 

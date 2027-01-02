@@ -106,7 +106,7 @@ def tmp_path():
 @pytest.fixture
 def door(machine, monkeypatch):
     door = Door(machine)
-    machine.panes = {os.getpid(): ("oc", "%5", "pts/5")}
+    machine.panes = {os.getpid(): live.TmuxPane("oc", "%5", "pts/5")}
     monkeypatch.setattr(live, "_panes", lambda: machine.panes)
     machine.session(door=door.name)
     yield door
@@ -130,6 +130,13 @@ def machine(tmp_path, monkeypatch):
 
 def shown(sid: str = SID) -> dict:
     return next(s for s in live.live_sessions()["sessions"] if s["id"] == sid)
+
+
+def test_live_card_keeps_the_open_code_tmux_position(machine, monkeypatch):
+    machine.session()
+    monkeypatch.setattr(live, "_panes", lambda: {os.getpid(): live.TmuxPane("oc:1.2", "%5", "pts/5", (1, 2, False))})
+    card = shown()
+    assert (card["tmux"], card["tmux_position"]) == ("oc:1.2", (1, 2, False))
 
 
 # ---- the card (IMPL-EL) --------------------------------------------------------------------------
@@ -218,7 +225,7 @@ def test_another_process_behind_the_socket_is_not_asked(machine, door, monkeypat
     started = subprocess.run(["ps", "-o", "lstart=", "-p", str(os.getppid())], capture_output=True, text=True,
                              env={**os.environ, "LC_ALL": "C"}).stdout.strip()
     planted = Door(machine, f"{os.getppid()}-0123456789ab.sock")
-    machine.panes[os.getppid()] = ("oc", "%6", "pts/6")
+    machine.panes[os.getppid()] = live.TmuxPane("oc", "%6", "pts/6")
     machine.session(door=planted.name, process=f"{os.getppid()} {started}")
     assert shown()["ask"]["flag"] == asks.NO_DOOR and planted.heard == []
 
