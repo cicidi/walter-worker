@@ -297,10 +297,10 @@ def _no_lock_file(lock: Path) -> bool:
 
 
 def _lives(file: Path) -> bool:
-    """Whether the call of a record still holds its lock."""
-    if _no_lock_file(file.with_suffix(".lock")):
-        return False
+    """Whether the call of a record still holds its lock. A lock that cannot be looked at counts as held."""
     try:
+        if _no_lock_file(file.with_suffix(".lock")):
+            return False
         held = os.open(file.with_suffix(".lock"), os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)  # it does not wait for a pipe
         try:
             fcntl.flock(held, fcntl.LOCK_SH | fcntl.LOCK_NB)

@@ -110,6 +110,24 @@ def test_a_link_that_comes_after_the_look_is_not_followed(world, monkeypatch):
     assert asks._lives(world.asks / f"{call}.json") and not followed
 
 
+def test_a_lock_that_cannot_be_looked_at_costs_only_itself(world, cards, conn, monkeypatch):  # noqa: F811
+    unseen = world.keep(1, ("running",), session=ONE)["call"]
+    good = world.keep(1, session=ONE)["call"]
+    real = os.lstat
+
+    def lstat(path, *args, **more):
+        if str(path).endswith(f"{unseen}.lock"):
+            raise PermissionError(13, "Permission denied")
+        return real(path, *args, **more)
+
+    monkeypatch.setattr(os, "lstat", lstat)
+    # Nobody can say that the call is gone, so it runs on, as with any lock that cannot be opened.
+    assert {seat["call"]: seat["state"] for seat in asks.on_cards(time.time())[ONE]} == {unseen: "running", good: "done"}
+    assert set(cards()) and {record["call"] for record in asks.look()} == {good, unseen}
+    asks.take_in(conn)
+    assert {call: state for (call, _), state in states(conn).items()} == {unseen: ("running", None), good: ("done", None)}
+
+
 def test_no_text_of_a_record_steers_the_terminal(world):
     world.keep(1, role="a\x1b[31mb", about="c\x9b2Jd\ne")
     for more in ([], ["--json"]):
