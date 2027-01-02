@@ -71,6 +71,31 @@ def test_session_yaml_is_valid_when_cwd_contains_a_quote(tmp_path):
     assert data["session_id"] == "quote-test"
 
 
+def test_concurrent_codex_hooks_recover_missing_session_yaml(tmp_path):
+    env = _home_env(tmp_path / "home")
+    folder = tmp_path / "home/.ww/analytics/sessions/recovered"
+    folder.mkdir(parents=True)
+    metadata = folder / "session.yaml"
+    payload = json.dumps({"session_id": "recovered", "turn_id": "turn"})
+    command = ["bash", "-ec", 'source "$1"; ensure_session "$2"; cat "$SESSIONS/$SESSION_ID/session.yaml"',
+               "hook", str(HOOKS / "common.sh"), payload]
+    writers = [subprocess.Popen(command, cwd=tmp_path, env=env, stdout=subprocess.PIPE, text=True)
+               for _ in range(2)]
+    snapshots = [writer.communicate(timeout=10)[0] for writer in writers]
+    assert all(writer.returncode == 0 for writer in writers)
+    assert snapshots == [metadata.read_text()] * 2
+    data = yaml.safe_load(snapshots[0])
+    assert data["created"]
+    assert data["session_id"] == "recovered" and data["ide"] == "codex"
+    assert data["cwd"] == str(tmp_path)
+    assert list(folder.iterdir()) == [metadata]
+
+    original = snapshots[0].replace(data["created"], "2020-01-01T00:00:00+0000")
+    metadata.write_text(original)
+    subprocess.run(command, cwd=folder, env=env, check=True, capture_output=True, timeout=10)
+    assert metadata.read_text() == original
+
+
 def test_plain_cwd_still_writes_valid_yaml(tmp_path):
     home = tmp_path / "home"
     home.mkdir()
@@ -914,6 +939,26 @@ def test_a_session_of_codex_is_recorded_as_one(tmp_path):
     assert {row["session_id"]: row["ide"] for row in index} == {"c1": "codex", "s1": "claude-code"}
 
 
+def test_codex_captures_feature_only_on_original_session_start(tmp_path):
+    home = tmp_path / "home"
+    home.mkdir()
+    checkouts = [tmp_path / "shop", tmp_path / "checkout"]
+    for folder in checkouts:
+        folder.mkdir()
+        subprocess.run(["git", "init", "-q", str(folder)], check=True)
+        (folder / "CLAUDE.local.md").write_text(f"<!-- FEATURE:{folder.name} START -->\n<!-- FEATURE:{folder.name} END -->\n")
+    for folder in checkouts:
+        payload = {**ROLLOUT, "session_id": folder.name, "cwd": str(folder), "source": "startup"}
+        sessions = _run_hook("on-session-start.sh", payload, home, folder)
+        marker = sessions / folder.name / "feature-at-start"
+        assert marker.read_text() == folder.name
+        (folder / "CLAUDE.local.md").write_text("<!-- FEATURE:new-feature START -->\n")
+        _run_hook("on-session-start.sh", {**payload, "source": "resume"}, home, folder)
+        assert marker.read_text() == folder.name
+        _run_hook("on-session-start.sh", {**payload, "session_id": folder.name + "-old", "source": "resume"}, home, folder)
+        assert not (sessions / (folder.name + "-old") / marker.name).exists()
+
+
 def test_codex_waits_for_a_permission_and_is_idle_after_an_interrupt(tmp_path, monkeypatch):
     home, codex = tmp_path / "home", {"session_id": "c1", "turn_id": "t1", **ROLLOUT}
     home.mkdir()
@@ -928,3 +973,25 @@ def test_codex_waits_for_a_permission_and_is_idle_after_an_interrupt(tmp_path, m
     assert [record["state"] for record in seen] == ["working", "waiting", "working", "idle"]
     assert {record["agent"] for record in seen} == {"codex"}
     assert "secret" not in str(seen)
+
+
+def test_concurrent_codex_tools_both_reach_live(tmp_path, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+
+    monkeypatch.setenv("AGENT", "codex")
+    _event("prompt", tmp_path)
+    # Hold the first replacement until another process can read the old file.
+    move = tmp_path / "mv"
+    move.write_text("""#!/bin/sh
+if mkdir "$HOME/first" 2>/dev/null; then
+    sleep 0.3
+fi
+exec /bin/mv "$@"
+""")
+    move.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path}:{os.environ['PATH']}")
+    with ThreadPoolExecutor(2) as pool:
+        events = [pool.submit(_event, "tool-start", tmp_path) for _ in range(2)]
+        for event in events:
+            assert event.result()["agent"] == "codex"
+    assert _live(tmp_path)["tools"] == "2"

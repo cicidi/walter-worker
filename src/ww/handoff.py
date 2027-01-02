@@ -116,7 +116,8 @@ def _gh(*args: str, timeout: float = 20, stdin: str | None = None) -> str:
 
 
 def _git(root: str, *args: str) -> str:
-    r = subprocess.run(["git", "-C", root, *args], capture_output=True, text=True, timeout=20)
+    """What git says, "" when it fails. A found bare repository is not used: its config could name a program to run."""
+    r = subprocess.run(["git", "-c", "safe.bareRepository=explicit", "-C", root, *args], capture_output=True, text=True, timeout=20)
     return r.stdout.strip() if r.returncode == 0 else ""
 
 

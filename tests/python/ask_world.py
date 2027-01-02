@@ -22,7 +22,7 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from ww import ask_places, model_list, seats
+from ww import ask_places, cli_setup, installer, model_list, places, seats, setup_steps
 from ww.models import ProjectCatalog, ProjectEntry
 
 STAND_IN = Path(__file__).parent / "fixtures" / "ask_tool.py"
@@ -216,7 +216,8 @@ class World:
 
     def start(self, *args: str, cwd: Path | None = None, patches: dict | None = None, env: dict | None = None, **how) -> subprocess.Popen:
         """The command as a program of its own, for what needs one: signals, and two calls at once."""
-        changed = {"ww.ask_places.SYSTEM_TMP": str(self.system_tmp), "ww.model_list.URL": model_list.URL, **(patches or {})}
+        changed = {"ww.ask_places.SYSTEM_TMP": str(self.system_tmp), "ww.model_list.URL": model_list.URL,
+                   "ww.ask_places.CODE": ask_places.CODE, **(patches or {})}
         surroundings = {**os.environ, "WW_ASK_TEST": json.dumps(changed), "PYTHONPATH": str(Path(ask_places.__file__).parents[1]), **(env or {})}
         call = subprocess.Popen([sys.executable, str(STAND_IN.with_name("ask_main.py")), *args], cwd=cwd or self.work,
                                 env={name: value for name, value in surroundings.items() if value is not None},  # None takes a variable away
@@ -232,6 +233,38 @@ class World:
                 call.wait(10)
         if any(call.returncode == -signal.SIGKILL for call in self.started):
             subprocess.run(["pkill", "-KILL", "-f", f"{self.bin}/"], capture_output=True)
+
+    # ── the rule for Codex ──────────────────────────────────────────────────
+
+    def for_a_rule(self):
+        """Everything that a rule for Codex needs: walter-worker runs from its own folder, and its plugin is on in Codex."""
+        for folder in (".ww/bin", ".ww/tools/build/lib/ww", ".codex/rules"):
+            (self.home / folder).mkdir(parents=True, exist_ok=True)
+        (self.home / ".ww/bin/ww").write_text(f"#!{sys.executable} -I\n")
+        self.launcher()
+        self.patch.setattr(ask_places, "CODE", str(self.home / ".ww/tools/build/lib/ww/ask_places.py"))
+        self.patch.setattr(setup_steps, "setup_steps", lambda home: [setup_steps.codex_rule_step(home)])
+        self.rule = self.home / ".codex/rules/walter-worker.rules"
+        self.plan("codex", plugin=True)
+
+    def launcher(self):
+        """The program that the rule names, as the installer writes it for the `ww` in our folder."""
+        installer.write_launcher(Path(os.path.realpath(places.folder() / "bin/ww")))
+
+    def setup(self, *args: str, answers: str | None = None, **more) -> Said:
+        """`ww setup` with the step of the rule only. Answers are typed at a terminal; None is no terminal."""
+        self.patch.setattr(cli_setup, "_stdin_is_tty", lambda: answers is not None)
+        return self.ww("setup", *args, input=answers or "", **more)
+
+    def from_codex(self, *args: str, cwd: Path | None = None, **more) -> Said:
+        """The allowed form, called in the project."""
+        return self.ww("ask", "--from-codex", *args, cwd=cwd or self.project, **more)
+
+    def from_codex_alone(self, *args: str, env: dict | None = None) -> Said:
+        """The same as a program of its own, which begins as the built `ww` does."""
+        call = self.start("ask", "--from-codex", *args, cwd=self.project, env=env)
+        out, err = call.communicate(timeout=60)
+        return Said(call.returncode, out, err)
 
     def ask(self, *seats: str, out: str = "out", **more) -> Said:
         return self.ww("ask", *seats, "--input", "q.md", "--out", out, **more)
@@ -250,6 +283,17 @@ def world(tmp_path, monkeypatch):
     there = World(tmp_path, monkeypatch)
     yield there
     there.clean_up()
+
+
+@pytest.fixture
+def ruled(world):
+    """The world after a yes to the rule for Codex, with a text in the project."""
+    world.for_a_rule()
+    said = world.setup(answers="y\n")
+    assert said.code == 0 and world.rule.is_file(), said
+    (world.project / "q.md").write_text("What is a good name for a boat?")
+    world.forget()
+    return world
 
 
 @pytest.fixture

@@ -48,6 +48,24 @@ Claude Code can show the output of a command under its prompt. walter-worker shi
 | **PRD-N** | The bar shows how long ago the last commit was, not its date. |
 | **PRD-O** | An item that git did not say in time shows `-`. Drawing never makes a commit fail that is made at the same moment. |
 | **PRD-P** | A setting switches the questions to GitHub off. Then nothing is sent, and the pull request is not shown. |
+| **PRD-Q** | Codex preserves the Claude Code fields, order and visual cues below. Record each difference using [TST-N through TST-P](../../../../install-and-uninstall/test-plan/install-and-uninstall-test-plan-compatibility.md#codex-status-bar-parity). |
+
+## Codex status bar parity (PRD-Q)
+
+Use the Claude Code output of `ww statusline draw` at the same revision as the reference. Compare these logical rows before line wrapping. The field definitions come from PRD-A through PRD-P and [draw_status.draw](../../../../../../src/ww/analytics/draw_status.py).
+
+| Row | Fields in display order |
+|---|---|
+| Workspace | Project path, feature, Agent Lead, tmux session when present, user and host, start time |
+| Usage | Model, effort, context bar and percentage, cost in USD, prompt count, elapsed time, average API time per prompt |
+| Repository | Branch, upstream, GitHub PR and checks, WW PR mode, session additions and deletions, local changes and file counts, last commit title and age |
+| Session | Session name, session ID, working folder when different from the project, installed WW version |
+
+Keep the icons, labels, units, emphasis, label and value colors, context bar and state-dependent colors. Preserve conditional fields and placeholders. Extra Codex fields such as remaining quota and token counts must leave these fields available. Keep context usage separate from quota, API calls separate from prompts, and session edits separate from worktree changes.
+
+Prefer host-reported USD. Label a token-based estimate with its price basis, count each response once at its recorded model and applicable input, cache and output rates, and identify partial coverage. Unknown cost must remain distinct from zero. Show the same session after resume or a thread switch.
+
+When a host limits space or data, document the tested version, reproduction and affected fields. Provide and test a full view for overflow. Mark unavailable values explicitly. A fallback does not establish visual parity in the default footer. Report any omitted or reordered item and its reason.
 
 ## Out of Scope
 
@@ -73,3 +91,4 @@ Claude Code can show the output of a command under its prompt. walter-worker shi
 | 0.2.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.3.0 | 2026-12-28 | PRD-H: whether the session is a lead (cicidi/walter-worker#262) |
 | 0.4.0 | 2026-12-28 | PRD-I to PRD-P: the branch on the remote and on GitHub, changed files, time since the last commit (cicidi/walter-worker#305) |
+| 0.5.0 | 2027-01-01 | PRD-Q defines Codex parity against the Claude Code renderer. |

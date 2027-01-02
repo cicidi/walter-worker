@@ -57,7 +57,7 @@ def switched_off(skill):
     flag = off_flag(skill)
     if not flag:
         return ""
-    return (f"The skill {skill} is switched off by the user (ww dashboard, Flags page; "
+    return (f"The skill {skill} is switched off by the user (ww dashboard, Settings page; "
             f"or `ww flag on {flag}`). Do the work without it, "
             "or ask the user to switch it on.")
 

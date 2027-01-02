@@ -177,9 +177,11 @@
 <td>The first line and the start of each turn</td>
 </tr>
 </tbody></table></div>
+<p>Codex 0.180 can give a child command completion its own ID. The importer first checks native call and response IDs in the same rollout. An independent child is attributed only when one recorded exec call encloses it in the same turn, the call has a recorded output, and its literal command matches the single native completion. Concurrent, interrupted and multi-command results without a proven match leave duration unknown. Replaying a rollout fills confirmed durations on existing rows (#339).</p>
 <p>A sub-agent has a file of its own, whose first line names the session it works for. Its calls and tokens count there, as <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-O">PRD-O</a> asks. A file of a review or another task that Codex starts for itself names no session and is left out.</p>
 <p>The Stop hook and <code>once</code> import a Codex session as they do a transcript: again when a file changed, and only new lines are added. A session has no price, because Codex writes none. The files are read without a switch, as those of Claude Code are.</p>
 <p>Three limits are known. Codex once wrote prompts and replies in another form, which is read too, but the importer was tried on no real file of that kind. A session that goes on from another one under a new id may bring its old calls along, and they are not told apart. The name a user gave a session is not stored.</p>
+<p>The first Codex SessionStart records the active feature from the checkout by the same marker rules as the edit gate. Import and Live use that snapshot when available. Resuming and replaying a session preserve its captured feature. An old rollout without a snapshot has an unknown feature, even if its checkout has an active feature today (#340).</p>
 <a id="dsgn-h--a-session-of-codex-while-it-runs-and-when-it-ends"></a><h4 id="DSGN-H"><a id="dsgn-h"></a><a class="id-ref" href="#DSGN-H">DSGN-H</a> — A session of Codex while it runs and when it ends</h4>
 <p>This implements <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-U">PRD-U</a>. Codex runs the hooks of <a href="../../../../../hooks/hooks.json"><code>hooks/hooks.json</code></a>. Two moments it tells in its own way, so <code>.codex-plugin/plugin.json</code>, the manifest that only Codex reads, names a second file, <a href="../../../../../hooks/codex.json"><code>hooks/codex.json</code></a>. Claude Code never sees that file.</p>
 <div class="table-wrap"><table><thead><tr>
@@ -239,7 +241,7 @@
 <h3 id="out-of-scope">Out of Scope</h3>
 <p>The dashboard, session summaries, knowledge cards, and hook registration are specified elsewhere, as listed in the <a href="../prd/analytics-listener-prd.html#out-of-scope">PRD</a>.</p>
 <h3 id="further-notes">Further Notes</h3>
-<p>The installer also registers an OpenCode analytics plugin when the directory <code>.opencode/coworker-analytics</code> exists in the checkout and the file <code>~/.config/opencode/config.json</code> exists (<code>setup/install.sh:712-713</code> at <code>634adf1</code>). The directory is part of the repository again. Where it is missing, no plugin is registered, and OpenCode sessions still reach the database, from <code>opencode.db</code> (<a class="id-ref" href="#DSGN-C">DSGN-C</a>). The plugin records nothing itself: it starts the session summary when OpenCode quits, asks for <code>ww state-update</code> before a compaction, and holds the rules of a session (walter-worker DSGN-N). Folders it wrote before 2026-12-26 have <code>ide: &quot;opencode&quot;</code> in their <code>session.yaml</code>, and <code>once</code> still skips them (<a class="id-ref" href="#QUES-S">QUES-S</a>).</p>
+<p>The installer also registers an OpenCode analytics plugin when the directory <code>.opencode/coworker-analytics</code> exists in the checkout and the file <code>~/.config/opencode/config.json</code> exists (<code>setup/install.sh:712-713</code> at <code>634adf1</code>). The directory is part of the repository again. Where it is missing, no plugin is registered, and OpenCode sessions still reach the database, from <code>opencode.db</code> (<a class="id-ref" href="#DSGN-C">DSGN-C</a>). The plugin records nothing of what is said and done: it starts the session summary when OpenCode quits, asks for <code>ww state-update</code> before a compaction, and holds the rules of a session (walter-worker DSGN-N). For the Live page it has the state of each session written, and its process into <code>~/.ww/analytics/sessions/&lt;id&gt;/</code>, without a <code>session.yaml</code>, so the importer passes that folder over (web-dashboard DSGN-EH). Folders it wrote before 2026-12-26 have <code>ide: &quot;opencode&quot;</code> in their <code>session.yaml</code>, and <code>once</code> still skips them (<a class="id-ref" href="#QUES-S">QUES-S</a>).</p>
 <h3 id="alternatives-considered">Alternatives Considered</h3>
 <p>Writing hook events straight into SQLite was rejected; the reason is UNKNOWN, and a likely one is that a hook interrupted mid-write could leave a locked or damaged database, and every hook would need the Python package. Relying only on Claude Code transcripts was rejected because they carry no tool durations (<a class="id-ref" href="../decision-history/analytics-listener-decision-history.html#ARD-C">ARD-C</a>). Since 2026-12-14 the importer works a call&#x27;s duration out from the times of the call and of its result (<a class="id-ref" href="#DSGN-C">DSGN-C</a>).</p>
 <h3 id="drawbacks">Drawbacks</h3>
@@ -407,7 +409,7 @@
 <tr>
 <td id="QUES-S"><a id="ques-s"></a><a class="id-ref" href="#QUES-S">QUES-S</a></td>
 <td>The OpenCode plugin writes a folder for each session that no importer reads, since sessions come from <code>opencode.db</code>. Stop writing it?</td>
-<td><strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes; built. Every reader of <code>~/.ww/analytics/sessions/</code> was looked up first: the Live page, the handoff, the edit gate, the facts of a session and the outcome of a session read files that only Claude Code&#x27;s hooks write, the curator only deletes folders whose session the database knows, and memory capture reads the output of <code>opencode export</code>.</td>
+<td><strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes; built. Every reader of <code>~/.ww/analytics/sessions/</code> was looked up first: the Live page, the handoff, the edit gate, the facts of a session and the outcome of a session read files that only Claude Code&#x27;s hooks write, the curator only deletes folders whose session the database knows, and memory capture reads the output of <code>opencode export</code>. Since 2026-12-28 a folder with the process of the session alone is written for the Live page (Further Notes).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -638,6 +640,11 @@
 <td>0.28.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-C">DSGN-C</a>, <a class="id-ref" href="#DSGN-E">DSGN-E</a>: the records of asked models (cicidi/walter-worker#277)</td>
+</tr>
+<tr>
+<td>0.28.1</td>
+<td>2026-12-28</td>
+<td>Further Notes and <a class="id-ref" href="#QUES-S">QUES-S</a>: the OpenCode plugin has the state and the process written for the Live page (cicidi/walter-worker#273)</td>
 </tr>
 </tbody></table></div>
       </div>

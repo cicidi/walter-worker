@@ -29,8 +29,9 @@ DATE = re.compile(r"\d{4}-\d\d-\d\d")
 
 
 def _git(root: str | Path, *args: str) -> str:
+    """What git says, "" when it fails. A found bare repository is not used: its config could name a program to run."""
     try:
-        r = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, timeout=3)
+        r = subprocess.run(["git", "-c", "safe.bareRepository=explicit", "-C", str(root), *args], capture_output=True, text=True, timeout=3)
     except (OSError, subprocess.TimeoutExpired):
         return ""
     return r.stdout.strip() if r.returncode == 0 else ""

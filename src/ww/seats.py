@@ -65,13 +65,14 @@ def check_seats(raw: dict) -> None:
     """Raises Refused for the first entry of ask.seats that is none."""
     for name, text in raw.items():
         if not NAME.fullmatch(str(name)):
-            raise Refused(f"{name!r} is no name for a seat: letters, digits, _ and -, and a letter or a digit first")
+            raise Refused("one of the names is none for a seat: letters, digits, _ and -, and a letter or a digit first")
         if not isinstance(text, str):
             raise Refused(f"the seat {name} is not a text such as codex:gpt-6.3-astra@high")
         try:
             read(text)
-        except Refused as exc:
-            raise Refused(f"the seat {name}: {exc}") from exc
+        except Refused:  # its reason repeats the text, and that can be a key
+            raise Refused(f"the seat {name} is not <tool>:<model>[@<level>] with the tool claude, codex or opencode, as in codex:gpt-6.3-astra@high; "
+                          "a model of OpenCode is written <provider>/<model>") from None
 
 
 def is_about(remark: str, *keys: str) -> bool:

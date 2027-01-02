@@ -21,7 +21,9 @@ logger = logging.getLogger(__name__)
 # same project API key" on every Stop hook. The setting is read when mem0 is
 # imported, so it must be defaulted before `from mem0 import Memory` runs.
 # Opt in with the setting memory.telemetry (MEM0_TELEMETRY=true) if you want to send it.
-os.environ.setdefault("MEM0_TELEMETRY", "true" if settings.get("memory.telemetry") else "false")
+if "MEM0_TELEMETRY" not in os.environ:
+    os.environ["MEM0_TELEMETRY"] = "true" if settings.get("memory.telemetry") else "false"
+    settings.SET_HERE.add("MEM0_TELEMETRY")
 
 
 # mem0 also looks for a spaCy model, which walter-worker does not install, and warned at every search

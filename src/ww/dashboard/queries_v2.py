@@ -542,7 +542,7 @@ def session_totals(ids: list[str]) -> dict[str, dict]:
     conn = get_db()
     try:
         rows = _rows(conn, f"""
-            SELECT s.id, s.project, ss.tool_count, ss.duration_min,
+            SELECT s.id, s.project, s.feature, ss.tool_count, ss.duration_min,
                    (SELECT COUNT(*) FROM messages m WHERE m.session_id = s.id AND {PROMPT_SQL}) AS prompts,
                    (SELECT SUBSTR({PROMPT_TEXT}, 1, 1000) FROM messages m WHERE m.session_id = s.id AND {PROMPT_SQL}
                     ORDER BY m.seq DESC LIMIT 1) AS last_prompt,

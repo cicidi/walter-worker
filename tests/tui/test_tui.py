@@ -91,7 +91,7 @@ SAYS = {  # page → words that only its own data can give
     "": ["19 sessions", "When you work", "Use by period", "Latest sessions"], "live": ["No session is running."],
     "sessions": ["19 sessions match.", "Login <b>repair</b>"], "memory": ["Is the memory work paying off?", "3 lessons match", "store is locked"],
     "tools": ["brainstorming", "MCP", "built-in tools"], "files": ["3 files touched", "alpha/"],
-    "projects": ["3 projects have recorded sessions.", "oldies"], "rules": ["Never force push", "Keep names short", "Switched on 1 of 2"], "flags": ["Flags file", "hooks.auto_handoff", "Cloud model", "PR mode"],
+    "projects": ["3 projects have recorded sessions.", "oldies"], "rules": ["Never force push", "Keep names short", "Switched on 1 of 2"], "settings": ["They are kept in", "Desktop notice when a session waits", "PR mode"],
     "health": ["Data health", "Last 30 days"], "insights": ["Where tools fail", "How you prompt", "Tokens, cache and cost"],
     "evolution": ["tidy-imports", "draft-keep"], "spec": ["Spec"],
 }
@@ -219,6 +219,23 @@ def test_rows_sort_and_unknown_values_stand_last(board):
     drive(steps, start="sessions")
 
 
+def test_client_parity_in_terminal_history(client_parity):
+    async def steps(app, pilot):
+        for session in client_parity:
+            app.filter_to(ide=session["ide"])
+            app.go("sessions")
+            await settle(app, pilot)
+            history = grid(app, "Tool calls", "Cost")
+            records = {item["id"]: item for item in history.order}
+            shown = records[session["id"]]
+            headers = [column.label for column in history.spec.cols]
+            values = [cell.plain for cell in history._cells(shown)]
+            assert values[headers.index("Tool calls")] == str(session["calls"])
+            assert values[headers.index("Cost")] == session["display_cost"]
+            assert all(other["id"] not in records for other in client_parity if other != session)
+    drive(steps, start="sessions")
+
+
 def test_the_filters_narrow_the_pages(board):
     """TST-GG: the project chosen above holds on the next page too, and Clear lifts it."""
     async def steps(app, pilot):
@@ -330,22 +347,6 @@ def test_a_switch_writes_the_rule(board):
         await settle(app, pilot)
         assert switch.value is True and "Not saved: the disk is full" in flat(app)
     drive(steps, start="rules")
-
-
-def test_the_flags_page_has_every_switch(board):
-    """web-dashboard TST-HK, in the terminal: the settings, the cloud model, and no switch for the PR mode."""
-    from ww import settings
-
-    async def steps(app, pilot):
-        assert "Switched on 8 of 11" in flat(app)
-        next(s for s in app.screen.query(Switch) if s.value).toggle()  # the first of them, hooks.feature_gate
-        await settle(app, pilot)
-        assert settings.get("hooks.feature_gate") is False and "Switched on 7 of 11" in flat(app)
-        press(app, "Choose deepseek")
-        await until(pilot, lambda: "Now: deepseek" in flat(app))
-        assert settings.get("llm.fallback") == "deepseek"
-        assert not [b for b in app.screen.query(Button) if "pr-mode" in str(b.label).lower()]
-    drive(steps, start="flags")
 
 
 def test_a_draft_is_approved_and_one_rejected(board):
@@ -1287,6 +1288,34 @@ async def until_true(ready):
             return
         await asyncio.sleep(0.02)
     raise AssertionError("it did not happen in time")
+
+
+@pytest.mark.parametrize("closed", ["the widgets", "the screens too"])
+def test_a_program_that_is_left_while_it_asks_for_the_choices_ends_quietly(board, monkeypatch, closed):
+    """The answer comes when the filters are taken away already."""
+    held, let_go, ask, close = threading.Event(), threading.Event(), source.Source.ask, Dashboard._close_all
+
+    def slow(self, name, *args, **kw):
+        if held.is_set() and name == "v2_filters":
+            let_go.wait(5)
+        return ask(self, name, *args, **kw)
+
+    async def closing(self):
+        if closed == "the widgets":
+            await self.screen_stack[0].query_one("#shell").remove()
+        else:
+            await close(self)
+        let_go.set()
+        await until_true(lambda: not any(w.is_running for w in self.workers))
+        await close(self)
+    monkeypatch.setattr(source.Source, "ask", slow)
+    monkeypatch.setattr(Dashboard, "_close_all", closing)
+
+    async def steps(app, pilot):
+        held.set()
+        app.options()
+        await pilot.pause()
+    drive(steps)
 
 
 def test_only_what_fails_on_a_widget_that_is_gone_is_let_pass():

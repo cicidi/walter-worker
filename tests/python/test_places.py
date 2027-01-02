@@ -290,6 +290,7 @@ KEEPS_THE_OLD_NAME = {
     "coworker-blueprint.md": "describes the old install",
     "hooks/hooks.json": "a line of JSON cannot ask; the link ~/.coworker leads to the folder",
     ".opencode/coworker-analytics/session-end.ts": "OpenCode runs it without our Python or shell; the link",
+    ".opencode/coworker-analytics/door.ts": "says in its reason where the folder of the door lies; the path itself is asked of session-end.ts",
     "setup/opencode-cursor.sh": "runs from `curl | sh` without a checkout; the link",
     "setup/qdrant/walter-worker-qdrant.service": "a unit file cannot ask; the link",
     "setup/qdrant/README.md": "its commands have to work on a machine that moved and on one that did not; the link",
@@ -298,6 +299,7 @@ KEEPS_THE_OLD_NAME = {
     "src/ww/tmux/restore_on_start.sh": "tmux starts it as it was shipped; the link",
     "src/ww/tmux_block.py": "writes the block in the user's tmux file; the link",
     "tests/python/test_plugin_packaging.py": "checks hooks.json, session-end.ts and the old install, which keep the older name",
+    "tests/browser/test_settings_in_browser.py": "shows a setting that an older variable decides",
     "tests/python/test_analytics_places.py": "tests both names",
     "tests/python/test_cli_check.py": "tests both names",
     "tests/python/test_installer.py": "tests both names",
@@ -308,8 +310,10 @@ KEEPS_THE_OLD_NAME = {
     "tests/python/test_qdrant_steps.py": "tests both names",
     "tests/python/test_repo_hygiene.py": "tests both names",
     "tests/python/test_service.py": "tests both names",
+    "tests/python/test_settings_page.py": "tests both names",
     "tests/python/test_upgrade_command.py": "tests both names",
     "tests/setup/test_uninstall.bats": "tests both names",
+    "tests/tui/test_settings_in_terminal.py": "shows a setting that an older variable decides",
 }
 
 OLD_NAME = re.compile(r"(?<!\w)\.coworker\b|\bCOWORKER_[A-Z]")

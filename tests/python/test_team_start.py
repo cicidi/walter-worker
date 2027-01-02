@@ -50,8 +50,8 @@ def test_a_role_changed_for_one_run_only(team):
 
 
 @pytest.mark.parametrize("args, word", [
-    (["--team", "nobody"], "no team"), (["--role", "critic"], "ROLE=SEAT"), (["--role", "critic=glm,glm"], "different"), (["--role", "=glm"], "no name"),
-    (["--role", "x" * 41 + "=glm"], "no name"), (["--role", "a\nb=glm"], "no name"), (["--role", "critic=nobody"], "no seat"),
+    (["--team", "nobody"], "no team"), (["--role", "critic"], "ROLE=SEAT"), (["--role", "critic=glm,glm"], "different"), (["--role", "=glm"], "none for a team or a role"),
+    (["--role", "x" * 41 + "=glm"], "none for a team or a role"), (["--role", "a\nb=glm"], "none for a team or a role"), (["--role", "critic=nobody"], "no seat"),
     (["--role", "critic=astra", "--role", "critic=glm"], "twice"),
     *[(["--texts", n], "--texts") for n in ("0", "101", "-1", "1.5", "abc")], *[(["--minutes", n], "--minutes") for n in ("0", "abc")],
 ])

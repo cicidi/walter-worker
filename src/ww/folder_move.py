@@ -155,6 +155,24 @@ def _of(name: str) -> str:
     return re.sub(r"-(?:wal|shm|journal)$", "", name)
 
 
+def _put(one: Path, there: Path) -> bool:
+    """Move `one` to a free name; False when the name is taken. The new folder is in use, so a name can be taken at any
+    moment, and a rename would replace that file without a word. A link does not."""
+    try:
+        if one.is_dir() and not one.is_symlink():
+            os.rename(one, there)  # fails when a folder is there that holds something; the next round goes into it
+        else:
+            os.link(one, there, follow_symlinks=False)
+            one.unlink()
+    except OSError as error:
+        if error.errno in (errno.ENOENT, errno.ENOTEMPTY):
+            raise
+        if os.path.lexists(there):
+            return False
+        shutil.move(one, there)  # a disk without hard links, or another disk
+    return True
+
+
 def _move_in(source: Path, target: Path, backups: Path, kept: list[str]) -> None:
     """Move what is in `source` into `target`, then delete `source`. What is in both goes to `backups`."""
     taken = {_of(name) for name in os.listdir(target)}
@@ -164,9 +182,8 @@ def _move_in(source: Path, target: Path, backups: Path, kept: list[str]) -> None
             one.unlink()
         elif one.is_dir() and not one.is_symlink() and there.is_dir():
             _move_in(one, there, backups, kept)
-        elif _of(name) not in taken:
-            shutil.move(one, there)
-        else:
+        elif _of(name) in taken or not _put(one, there):
+            taken.add(_of(name))
             at = backups / str(one).lstrip("/")
             at.parent.mkdir(parents=True, exist_ok=True)
             shutil.move(one, at)

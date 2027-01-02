@@ -134,7 +134,7 @@ def _put(file: Path, data: bytes) -> None:
     """Write a file in one step, so that nobody sees half of it. Its draft has a name with a dot."""
     draft = file.with_name(f".{file.name}.{secrets.token_hex(3)}")
     try:
-        with open(os.open(draft, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "wb") as held:
+        with open(os.open(draft, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600), "wb") as held:
             held.write(data)
         os.replace(draft, file)
     finally:
