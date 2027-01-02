@@ -463,6 +463,9 @@ _booted_ago() {  # a fake sysctl that prints kern.boottime as macOS does
     case "$case" in named-*) box="$box-worktrees";; esac
     mkdir -p "$box/app"
     git -C "$box/app" init -q
+    mkdir -p "$box/docs/state"
+    printf '%s\n' '- [ ] Container task' > "$box/docs/state/todo.md"
+    printf '%s\n' 'Container rules' > "$box/CLAUDE.md"
     printf 'projects:\n- name: container\n  local_path: %s\n' "$box" > "$WW/project.yaml"
     case "$case" in
       named-with-feature|unnamed-multiple)
@@ -478,6 +481,7 @@ _booted_ago() {  # a fake sysctl that prints kern.boottime as macOS does
     ctx="$(_context)"
     [[ "$ctx" == *"is not a project"* && "$ctx" == *"leads no feature"* && "$ctx" == *"$box/app"* ]]
     [[ "$ctx" != *"Feature: container-feature"* && "$ctx" != *"ww feature start"* ]]
+    [[ "$ctx" != *"Where the last session stopped"* && "$ctx" != *"Codex does not load $box/CLAUDE.md"* ]]
     [ -f "$WW/analytics/sessions/$case/feature-at-start" ]
     [ ! -s "$WW/analytics/sessions/$case/feature-at-start" ]
   done

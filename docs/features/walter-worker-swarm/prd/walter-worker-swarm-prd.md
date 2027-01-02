@@ -190,4 +190,4 @@ PRD-BD to PRD-BL are in the part [the record of asked models](walter-worker-swar
 | 0.18.0 | 2026-12-28 | PRD-BC limits what the rule for Codex allows, and is built last |
 | 0.19.0 | 2026-12-28 | PRD-R, PRD-Y, PRD-AE: a missing spec is a hint, and a lead may work without a plan (ARD-AY) |
 | 0.20.0 | 2026-12-28 | The part on the record of asked models, PRD-BD to PRD-BL (cicidi/walter-worker#277) |
-| 0.20.1 | 2027-01-02 | PRD-G: detect checkout containers independently of their names and preserve explicitly registered projects (cicidi/walter-worker#478) |
+| 0.20.1 | 2027-01-02 | PRD-G: detect checkout containers by their contents, with an exception for a registered project with an active feature and one child checkout (cicidi/walter-worker#478) |
