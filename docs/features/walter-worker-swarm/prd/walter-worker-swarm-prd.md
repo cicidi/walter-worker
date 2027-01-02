@@ -130,6 +130,15 @@ How the page itself behaves, including how it answers a waiting session, is stat
 | **PRD-AJ** | Claude Code, Codex and a person take tasks from the same place, the issues of the feature's tracker. Each can see which task is free, which waits for another one, and which agent has the rest, and no two have the same task. When a task is claimed, finished or given back, the tracker and the checkout's `docs/state/todo.md` say so, and a step of the implementation plan is closed only when the plan calls it done (ARD-AI). |
 | **PRD-AK** | A lead can have Codex, or a Claude Code outside its team, do one task: it is started for that task, ends with it, and its report stands in the issue. The task stays open until the lead has checked the work. The started agent may do no more than the owner's own settings allow (ARD-AI). |
 
+### Who speaks on GitHub
+
+All sessions write with the owner's account, so a reader cannot tell them apart by it.
+
+| ID | Requirement |
+|---|---|
+| **PRD-BX** | Every comment that an agent writes on an issue or a pull request, and the text of a pull request, shows for whom it speaks: the lead of the issue, the one who works on it or the reviewer of the pull request, with the agent, the full id of its session and the model. What cannot be found out is called unknown and never guessed, and it stops no claim. One session speaks in one role on a pull request, and who wrote the code never signs as its reviewer. A comment without this line is the owner's own. Agents write all these comments in English, whatever language the owner speaks with them (ARD-BJ). |
+| **PRD-BY** | One issue has one working session. Each new worker is named on the issue with the session it replaces and why. Before a lead gives out an issue that had a worker, it goes back to that session: it sends it a message when it runs and opens it again when it has ended, also one of Codex or OpenCode. A new session starts only when that fails, in the same checkout when it still exists (ARD-BJ). |
+
 ### Asking other models
 
 PRD-AL to PRD-AX and PRD-BC are in the part [asking other models](walter-worker-swarm-prd-asking-models.md): a session of Claude Code, Codex or OpenCode gives a text to other models by a short name and gets their answers back (ARD-AJ, ARD-AK).
@@ -191,3 +200,4 @@ PRD-BD to PRD-BL are in the part [the record of asked models](walter-worker-swar
 | 0.19.0 | 2026-12-28 | PRD-R, PRD-Y, PRD-AE: a missing spec is a hint, and a lead may work without a plan (ARD-AY) |
 | 0.20.0 | 2026-12-28 | The part on the record of asked models, PRD-BD to PRD-BL (cicidi/walter-worker#277) |
 | 0.20.1 | 2027-01-02 | PRD-G: detect checkout containers by their contents, with an exception for a registered project with an active feature and one child checkout (cicidi/walter-worker#478) |
+| 0.22.0 | 2027-01-02 | PRD-BX and PRD-BY: who speaks on GitHub, and one working session for an issue (ARD-BJ, cicidi/walter-worker#443) |

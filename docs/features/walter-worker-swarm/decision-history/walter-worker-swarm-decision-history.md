@@ -17,6 +17,7 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-BJ | 2027-01-02 | Every comment of an agent on GitHub says its role, agent, session and model in one visible line and is in English. One issue has one working session, and a new one starts only when the old one cannot be opened. The owner; the details were decided by the sessions that wrote and built cicidi/walter-worker#443. |
 | ARD-BD | 2027-01-01 | Every pull request of a lead that watches a source is reviewed by another agent before it is merged. The lead also watches its pull requests that are not merged for new reviews, and what a review asks for is fixed or argued against with evidence. The fix goes to the session that did the issue, resumed if need be, else to a new one in the same checkout, else in a new checkout with the earlier context. The owner. It changes one point of ARD-AW. |
 | ARD-BC | 2026-12-28 | After the second look by Fable and its test plan: ten small points of the record, listed in the appendix. The lead session decided them, not the owner. |
 | ARD-BB | 2026-12-28 | After the review by Fable: ten details of the record, listed in the appendix. The lead session decided them, not the owner. It changes points 6 and 7 of ARD-BA and adds to point 1. |
@@ -74,6 +75,29 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 | ARD-A | 2026-12-16 | Whatever Claude Code does itself is used as it is. walter-worker adds only a thin layer on top. |
 
 ## Evidence Appendix
+
+<a id="ard-bj"></a>
+
+### ARD-BJ — Every comment says who speaks, and an issue goes back to its session
+
+**Status.** The owner, recorded in cicidi/walter-worker#443 on 2027-01-02: the comments name agent, session and model; they name the lead and the worker; they say whether the solver or the reviewer speaks; they are in English; one issue has one working session. The details below were decided by the sessions that wrote the issue and built it. The owner has not confirmed them one by one and can change each.
+
+**Depends on:** ARD-AI, ARD-BD
+
+**Reason.** All sessions write with one account. Nobody could tell later which agent, session and model did an issue, and a lead that took an issue again was not told of the session that began it. The marks of ARD-AH and ARD-BD are hidden, so a reader does not see them.
+
+The details:
+
+1. The line is the first of a comment, or the second where a program reads the first. So every reader of claims and verdicts goes on working, also in an older walter-worker. **Rejected:** the full id in the claim's own brackets, because the pattern of an older version takes no hyphen there.
+2. The line proves nothing. Programs go on using the hidden marks and the account, and a comment without the line counts as the owner's.
+3. The session id is written in full, because a part of it does not open a session everywhere. No path and no account name stands beside it, and a model is named only when its name is a plain one, because the repository can be public.
+4. An agent that a session starts inside itself, a subagent, sees the id of that session. It signs `subagent of <id>` and never as the lead. When it cannot be told which of them writes, the session is `unknown`. **Rejected:** naming the session in that case, which would let a subagent sign as its lead.
+5. A change of the worker gets a comment of its own. **Rejected:** editing the claim, because older comments would lose what they said.
+6. Opening a session again covers Codex and OpenCode, from the owner's rule that a feature works in all tools. No message reaches such a session, so the text is given when it is opened.
+7. The command that names the last worker also checks that its session ran in a checkout of this repository. Anybody with write access can write such a line, and a lead should not open an unrelated session because of it.
+8. Both rules, the line and English, stand in the repository's `AGENTS.md` too, because a reviewer that uses no skill of walter-worker learns them only there.
+9. Sessions of Cursor are left out for now (the owner, 2027-01-02); they are `unknown` until cicidi/walter-worker#341.
+10. A handoff keeps its own form. Its first line names the branch and the checkout, its last one the session, and its language is the owner's.
 
 <a id="ard-bd"></a>
 
@@ -725,3 +749,4 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 | 0.25.0 | 2026-12-28 | ARD-BC: small points of the record that the test plan had left open |
 | 0.26.0 | 2027-01-01 | ARD-BD: a review before every merge, and the same session fixes |
 | 0.27.0 | 2027-01-02 | ARD-BD point 7: whole lists, sent times, whole marks, names in one checkout |
+| 0.28.0 | 2027-01-02 | ARD-BJ: every comment says who speaks, and an issue goes back to its session |
