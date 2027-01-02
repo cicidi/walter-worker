@@ -127,9 +127,22 @@ def test_terminal_width_and_overflow(workspace, monkeypatch, width, plain):
         assert all(label in text(rows[index]) for label in visible)
         assert visible == sorted(visible, key=text(rows[index]).index)
     if width >= 153:
-        assert "5h 83% left" in text(rows[1]) and "Week 66% left" in text(rows[1])
+        assert "5h 83% left" in text(rows[1])
+        assert ("Week 66% left" in text(rows[1])) == (width == 200)
     visible = [label for label in labels if label in default]
     assert visible == sorted(visible, key=default.index)
+
+
+def test_codex_quota_does_not_displace_shared_usage_fields(workspace, monkeypatch):
+    monkeypatch.setattr(footer, "available_width", lambda: 74)
+    thread = dict(id="quota-test", model={"display_name": "Sol", "reasoning_level": "high"},
+                  workspace={"cwd": str(workspace)},
+                  usage={"context": {"used_tokens": 70, "context_window_size": 100}, "cost": {"total_cost_usd": 12}})
+    account = {"rate_limits": [{"limit_id": "codex", "primary_limit": {"used_percent": 17, "window_minutes": 300}}]}
+    for state in ({"thread": thread}, {"thread": thread, "account": account}):
+        line = text(resource(state)["children"][1])
+        assert all(field in line for field in ("model: Sol", "effort: high", "ctx:", "70%", "cost: $12.00"))
+        assert "5h 83% left" not in line
 
 
 def usage(rid, model="gpt-6.2-sol", n=272000):

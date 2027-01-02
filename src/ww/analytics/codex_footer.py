@@ -194,14 +194,10 @@ def layout(rows, quotas, details, width):
             name = name[:-1]
         session[0] = draw.item("🪪 session name", draw.paint(name + "…", "silver"), "blue")
 
-    # The model, context and USD take precedence over quota and other usage figures.
-    quota_start = len(usage)
-    detail_start = quota_start + len(quotas)
     usage.extend(quotas + details)
     return [
         fit_row(workspace, range(len(workspace)), width),
-        fit_row(usage, (0, 2, 3, *range(quota_start, detail_start), 1, 4, 5, 6,
-                        *range(detail_start, len(usage))), width),
+        fit_row(usage, (0, 2, 3, 1, *range(4, len(usage))), width),
         fit_row(repo, (0, 2, 5, 1, 3, 8, 4, 6, 7), width),
         fit_row(session, (1, 0, 2, 3), width),
     ]
