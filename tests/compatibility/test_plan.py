@@ -3,7 +3,7 @@
 Run from the repository root, for example python tests/compatibility/test_plan.py footer.
 This file also guards the mapping. In .github/workflows/ci.yml these suites run in several jobs: tests/compatibility in
 `compatibility`, the other Python tests in `test`, tests/browser in `browser`, and the .bats files in `bats`. Only
-`compatibility` has both tmux and bun, so test_clients_together.py runs there and skips in `test`. Here, as in those
+`compatibility` has tmux, bun and Chromium, so test_clients_together.py runs there and skips in `test`. Here, as in those
 jobs, the browser tests and the clients together fail without what they need; other tests can skip, and -ra says why.
 """
 from pathlib import Path

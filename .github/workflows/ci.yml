@@ -17,11 +17,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install -e ".[test]"
-      # test_clients_together.py runs the clients' hooks in tmux, and the OpenCode plugin under bun. Without them it
-      # skips, as in the job `test`; here that is a failure.
+      - run: pip install -e ".[test,browser-test]"
+      # test_clients_together.py runs the clients' hooks in tmux and the OpenCode plugin under bun, and looks at the
+      # Live page in Chromium. Without them it skips, as in the job `test`; here that is a failure.
       - run: sudo apt-get update && sudo apt-get install -y tmux
       - uses: oven-sh/setup-bun@v2
+      - run: playwright install --with-deps chromium
       - run: python -m pytest tests/compatibility tests/python/test_installer.py -q
         env:
           WW_TEST_CLIENTS: required
