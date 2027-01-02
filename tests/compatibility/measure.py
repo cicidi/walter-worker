@@ -6,30 +6,39 @@ It is a command and no test: the numbers depend on the machine and on what else 
 them, and nothing here passes or fails on a time. The sessions, their hooks, the importer and the dashboard are those of
 test_clients_together.py; no model, no network and nothing of your own home is touched.
 
-cold   a new home each time: no database, no compiled Python, the first session, the first question to the dashboard.
+cold   new homes each time, without a database and without compiled Python: one for the first session of each client, one
+       for the dashboard and its first answers, one for the status line, as each of them would warm up the others.
        The files themselves can still be in the memory of the system, which only root can empty.
 warm   one home in which every session has had a turn before. Two sessions of each client work without a pause for
        thought, which is more than people do. The dashboard and the status line are asked at least 30 times meanwhile;
        sessions that are done sooner leave the last of these questions to an idle machine.
 
 What the client waits for is a hook; an import is late by the time from the start of the Stop hook until the reply is in
-the database; a card is late by the time from the start of the prompt's hook until the Live page's address answers with
-that prompt. A page asks for it every three seconds, which comes on top. A prompt that the next one overtook before
-it was seen is counted apart. Hooks of OpenCode are those that it waits for; it waits for no event.
+the database. A prompt is late on Live by the time from the start of its hook until the address that the page asks
+answers with it; one that the next one overtook before it was seen is counted apart. Where playwright has a Chromium,
+15 more turns of each session tell when a prompt stands on the card of the page, which asks every three seconds: there
+all sessions are asked at once, at any moment between two of those questions, and wait until their prompts are drawn.
+Hooks of OpenCode are those that it waits for; it waits for no event. Its replies are in the database only after `ww analytics once`: that is timed 30 times,
+each time with a new turn of each of its sessions. The daemon that runs it waits POLL_INTERVAL seconds
+(ww.analytics.auto_import) in between, which is no time that is measured here and is printed for itself.
 """
 import argparse
 import json
 import os
 import platform
+import random
+import re
+import shutil
 import subprocess
 import sys
 import threading
 import time
-from collections import defaultdict
+from collections import Counter, defaultdict
+from contextlib import nullcontext
 from datetime import datetime
 from pathlib import Path
 
-from clients import CLIENTS, FIXTURE, ROOT, missing, world
+from clients import CLIENTS, FIXTURE, ROOT, missing, missing_browser, wait_for, world
 
 QUERIES = {"query: sessions": "/api/v2/sessions", "query: live": "/api/v2/sessions/live", "query: pulse": "/api/v2/pulse"}
 
@@ -51,8 +60,11 @@ def process(pid: int) -> tuple[float, float]:
     return seconds, int(memory) / 1024
 
 
-def turn(one, number: int) -> None:
+def turn(one, number: int, until: str = "") -> None:
+    """`until`: where the session waits when it has been asked."""
     one.prompt(f"prompt {number} of {one.name}")
+    if until:
+        one.meet(until)
     one.call(f"echo {number}-{one.name}")
     one.reply(f"Reply {number} of {one.name}.")
 
@@ -94,11 +106,22 @@ class Watch(threading.Thread):
 
 
 def stored(here) -> list[str]:
+    if not here.query("SELECT 1 FROM sqlite_master WHERE name = 'messages'"):  # the first hook is making the database
+        return []
     return [row[0] for row in here.query("SELECT content FROM messages WHERE type = 'assistant'")]
 
 
 def shown(here) -> list[str]:
     return [card["prompt"] for card in here.cards().values() if card["prompt"]]
+
+
+# Runs in the page: when each prompt stood on a card for the first time, looked at twenty times a second.
+SEEN = """window.seen = {}; setInterval(() => {
+    for (const at of document.querySelectorAll('.live-item [data-live=prompt]')) {
+        const text = at.innerText.replace(/^you: /, '');
+        if (text && at.checkVisibility()) window.seen[text] ??= Date.now();
+    }
+}, 50)"""
 
 
 def status_line(here, one) -> float:
@@ -118,12 +141,12 @@ def asked(here, samples: dict) -> None:
         samples[name].append((time.monotonic() - start) * 1000)
 
 
-def hook_times(here, samples: dict, skip: int) -> None:
-    """`skip`: how many turns belong to the warming up."""
+def hook_times(here, samples: dict, skip: int, rounds: int) -> None:
+    """`skip`: how many turns belong to the warming up. Those after the next `rounds` were made for the imports."""
     for one in here.sessions:
         if one.client == "opencode":
             for name in ("chat.message", "tool.execute.before", "tool.execute.after"):  # it does not wait for an event
-                samples[f"hook: {name}"] += [ms for _, ms in took(one, name)[skip:]]
+                samples[f"hook: {name}"] += [ms for _, ms in took(one, name)[skip:skip + rounds]]
             continue
         times = defaultdict(list)
         for row in one.rows():
@@ -131,72 +154,139 @@ def hook_times(here, samples: dict, skip: int) -> None:
                 times[row["event"]].append(row["ms"])
         for event, values in times.items():
             once = event in ("SessionStart", "SessionEnd")
-            samples[f"hook: {event}"] += values if once else values[skip:]
+            samples[f"hook: {event}"] += values if once else values[skip:skip + rounds]
 
 
-def run(clients, rounds: int, warm: bool, samples: dict, used: dict) -> None:
+def once(here) -> float:
+    start = time.monotonic()
+    here.import_all().wait()
+    return (time.monotonic() - start) * 1000
+
+
+def finish(here, used: dict) -> None:
+    """What is counted and not timed, when every session has ended."""
+    here.done()
+    here.import_all().wait()
+    troubles = here.troubles()
+    used["lock errors"] += sum("locked" in one for one in troubles)
+    used["other errors"] += sum("locked" not in one for one in troubles)
+    used["lost replies"] += len(Counter(text for one in here.sessions for who, text in one.said if who == "assistant") - Counter(stored(here)))
+    for one in here.sessions:
+        for row in one.rows():
+            if row.get("done"):
+                used["hooks cpu s"] += row["cpu"]
+                used["largest hook MB"] = max(used["largest hook MB"], row["rss"] / (1024 if sys.platform == "linux" else 1024 ** 2))
+
+
+def as_new(here) -> None:
+    """Making the folders already ran a hook, which compiled some of the Python."""
+    shutil.rmtree(here.root / "pycache", ignore_errors=True)
+    assert not here.database.exists()
+
+
+def cold(clients, samples: dict, used: dict) -> None:
+    """Three homes, as each part would warm up the others: the sessions, the dashboard, the status line."""
+    for part in ("sessions", "dashboard", "status line"):
+        with world() as here:
+            for client, folder in zip(clients, here.checkouts("same checkout", len(clients))):
+                one = here.add(client, folder)
+                if part == "sessions":
+                    one.start()
+                    turn(one, 1)
+                    one.meet("worked")
+                    one.end()
+            as_new(here)
+            if part == "dashboard":
+                start = time.monotonic()
+                here.serve()
+                samples["dashboard: start"].append((time.monotonic() - start) * 1000)
+                asked(here, samples)
+            elif part == "status line":
+                samples["status line"].append(status_line(here, here.sessions[0]))
+            else:
+                here.start()
+                rows = Watch(here, stored, 0.01)
+                here.meet("worked")
+                in_database = rows.stop()
+                for one in here.sessions:
+                    if one.client != "opencode":
+                        samples["import: Stop to database"].append((in_database[f"Reply 1 of {one.name}."] - began(one, "Stop", 0)) * 1000)
+                if "opencode" in clients:
+                    samples["import: OpenCode, ww analytics once"].append(once(here))
+                here.go("worked")
+                finish(here, used)
+                hook_times(here, samples, 0, 1)
+                used["turns"] += len(here.sessions)
+
+
+def warm(clients, rounds: int, samples: dict, used: dict) -> None:
     with world() as here:
-        folders = here.checkouts("same checkout", len(clients))
-        for client, folder in zip(clients, folders):
+        imports = range(rounds + 1, rounds + 31 if "opencode" in clients else 0)
+        pages = range(rounds + 1, 0 if missing_browser() else rounds + 16)
+        apart = max(imports, pages, key=len)
+        for client, folder in zip(clients, here.checkouts("same checkout", len(clients))):
             one = here.add(client, folder)
             one.start()
-            if warm:
-                turn(one, 0)
-                one.meet("warm")
+            turn(one, 0)
+            one.meet("warm")
             for number in range(1, rounds + 1):
                 turn(one, number)
             one.meet("worked")
+            for number in apart:
+                turn(one, number, f"drawn-{number}" if number in pages else "")
+                one.meet(f"done-{number}")
             one.end()
         here.serve()
-        if not warm:
-            asked(here, samples)
-            samples["status line"].append(status_line(here, here.sessions[0]))
         here.start()
-        if warm:
-            here.meet("warm")
-            here.import_all().wait()
-            asked(here, defaultdict(list))
-            status_line(here, here.sessions[0])
+        here.meet("warm")
+        here.import_all().wait()
+        asked(here, defaultdict(list))
+        status_line(here, here.sessions[0])
         before = process(here.dashboard.pid)[0]
         start = time.monotonic()
         rows, cards = Watch(here, stored, 0.01), Watch(here, shown, 0.1)
-        if warm:
-            here.go("warm")
-            for _ in range(max(30, rounds)):
-                asked(here, samples)
-                samples["status line"].append(status_line(here, here.sessions[0]))
+        here.go("warm")
+        for _ in range(max(30, rounds)):
+            asked(here, samples)
+            samples["status line"].append(status_line(here, here.sessions[0]))
         here.meet("worked")
-        took = time.monotonic() - start
-        in_database, on_page = rows.stop(), cards.stop()
-        start = time.monotonic()
-        here.import_all().wait()
-        samples["import: ww analytics once"].append((time.monotonic() - start) * 1000)
-        for one in here.sessions:
-            for number in range(1, rounds + 1):
-                at, prompt = number - (not warm), f"prompt {number} of {one.name}"
-                if one.client != "opencode":  # which only `ww analytics once` imports, every 30 minutes
-                    samples["import: Stop to database"].append((in_database[f"Reply {number} of {one.name}."] - began(one, "Stop", at)) * 1000)
-                if prompt in on_page:
-                    samples["display: prompt to Live"].append((on_page[prompt] - began(one, "UserPromptSubmit", at)) * 1000)
-                used["prompts overtaken by the next"] += prompt not in on_page
+        used["seconds"] += time.monotonic() - start
+        in_database, answered = rows.stop(), cards.stop()
         seconds, memory = process(here.dashboard.pid)
-        here.go("worked")
-        here.done()
-        hook_times(here, samples, int(warm))
-        errors = here.errors.read_text() if here.errors.exists() else ""
-        used["lock errors"] += errors.count("locked")
-        used["other errors"] += errors.count(" ended with ") - min(errors.count(" ended with "), errors.count("locked"))
-        used["turns"] += rounds * len(here.sessions)
-        used["seconds"] += took
         used["dashboard cpu s"] += seconds - before
         used["dashboard MB"] = max(used["dashboard MB"], memory)
         for one in here.sessions:
-            for row in one.rows():
-                if row.get("done"):
-                    used["hooks cpu s"] += row["cpu"]
-                    used["largest hook MB"] = max(used["largest hook MB"], row["rss"] / (1024 if sys.platform == "linux" else 1024 ** 2))
-        lost = [text for one in here.sessions for who, text in one.said if who == "assistant" and text not in stored(here)]
-        used["lost replies"] += len(lost)
+            for number in range(1, rounds + 1):
+                prompt = f"prompt {number} of {one.name}"
+                if one.client != "opencode":
+                    samples["import: Stop to database"].append((in_database[f"Reply {number} of {one.name}."] - began(one, "Stop", number)) * 1000)
+                if prompt in answered:
+                    samples["display: prompt to Live API"].append((answered[prompt] - began(one, "UserPromptSubmit", number)) * 1000)
+                used["prompts overtaken by the next"] += prompt not in answered
+        with here.browser() if pages else nullcontext() as browser:
+            if browser:
+                browser("evaluate", SEEN)
+            here.go("worked")
+            new = [one for one in here.sessions if one.client == "opencode"]
+            for number in apart:
+                if number in pages:  # all of them have asked at the same moment, and wait until the page shows it
+                    asks = {f"prompt {number} of {one.name}": one for one in here.sessions}
+                    here.meet(f"drawn-{number}")
+                    seen = wait_for(lambda: (seen := browser("evaluate", "window.seen")).keys() >= asks.keys() and seen, "the prompts on the page")
+                    for text, one in asks.items():
+                        samples["display: prompt to Live page"].append((seen[text] / 1000 - began(one, "UserPromptSubmit", number)) * 1000)
+                    here.go(f"drawn-{number}")
+                if number in imports:  # it finds one new turn of each session of OpenCode; the other clients are still in their own one
+                    wait_for(lambda: all((here.meets / f"done-{number}.{one.sid}").exists() for one in new), here.trouble)
+                    samples["import: OpenCode, ww analytics once"].append(once(here))
+                    used["imports without the new turn"] += not {f"Reply {number} of {one.name}." for one in new} <= set(stored(here))
+                here.meet(f"done-{number}")
+                if number in pages:
+                    time.sleep(random.uniform(0, 3))  # a prompt comes at any moment between two questions of the page
+                here.go(f"done-{number}")
+        finish(here, used)
+        hook_times(here, samples, 1, rounds)
+        used["turns"] += (rounds + len(apart)) * len(here.sessions)
 
 
 def main() -> int:
@@ -213,14 +303,18 @@ def main() -> int:
               "python": platform.python_version(), "fixture": FIXTURE["recorded"], "cold": args.cold, "rounds": args.rounds, "runs": []}
     print(f"revision {revision}, {result['date']}, {result['system']}, {os.cpu_count()} processors, Python {result['python']}")
     print(f"fixture {FIXTURE['version']}: " + ", ".join(f"{name} {version}" for name, version in FIXTURE["recorded"].items()))
+    result["import interval s"] = int(re.search(r"^POLL_INTERVAL = (\d+)", (ROOT / "src/ww/analytics/auto_import.py").read_text(), re.M)[1])
+    print(f"the import daemon waits {result['import interval s']} s between two imports")
+    if missing_browser():
+        print(f"the page in a browser is not measured; not installed: {', '.join(missing_browser())}")
     for name, clients in [*[(client, (client,)) for client in CLIENTS], ("all three", CLIENTS)]:
         for how in ("cold", "warm"):
             samples, used, load = defaultdict(list), defaultdict(float), os.getloadavg()[0]
             if how == "cold":
                 for _ in range(args.cold):
-                    run(clients, 1, False, samples, used)
+                    cold(clients, samples, used)
             else:
-                run(clients * 2, args.rounds, True, samples, used)
+                warm(clients * 2, args.rounds, samples, used)
             row = {"clients": name, "how": how, "load": [round(load, 1), round(os.getloadavg()[0], 1)],
                    "ms": {what: figures(values) for what, values in sorted(samples.items()) if values}, "used": {k: round(v, 1) for k, v in used.items()}}
             result["runs"].append(row)
