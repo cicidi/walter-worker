@@ -6,9 +6,11 @@ import re
 import signal
 import subprocess
 import sys
+from contextlib import contextmanager
 
+import pytest
 from test_ask_run import wait_until
-from ww import ask_check
+from ww import ask_check, asks
 
 SEATS = ("opus", "astra", "glm")
 
@@ -131,6 +133,42 @@ def test_nobody_sees_half_a_record(world):
         assert reader.communicate(timeout=60)[1] == "" and reader.returncode == 0
     finally:
         reader.kill()
+
+
+def test_a_conflicting_writer_leaves_the_first_draft(tmp_path, monkeypatch):
+    record = tmp_path / "call.json"
+    draft = tmp_path / ".call.json.abcdef"
+    before_replace = asks.os.replace
+    monkeypatch.setattr(asks.secrets, "token_hex", lambda _: "abcdef")
+
+    def replace(source, target):
+        assert source == draft
+        with pytest.raises(FileExistsError, match=draft.name):
+            asks._put(record, b"second writer")
+        assert draft.read_bytes() == b"first writer"
+        before_replace(source, target)
+
+    monkeypatch.setattr(asks.os, "replace", replace)
+    asks._put(record, b"first writer")
+    assert record.read_bytes() == b"first writer"
+    assert not draft.exists()
+
+
+def test_a_failed_write_removes_its_own_draft(tmp_path, monkeypatch):
+    record = tmp_path / "call.json"
+    record.write_bytes(b"last complete record")
+
+    @contextmanager
+    def fail_write(fd, mode):
+        with open(fd, mode) as held:
+            yield held
+            raise OSError("write failed")
+
+    monkeypatch.setattr(asks, "open", fail_write, raising=False)
+    with pytest.raises(OSError, match="write failed"):
+        asks._put(record, b"next record")
+    assert record.read_bytes() == b"last complete record"
+    assert not list(tmp_path.glob(".call.json.*"))
 
 
 def test_the_id_stands_in_the_facts_from_the_beginning(world):
