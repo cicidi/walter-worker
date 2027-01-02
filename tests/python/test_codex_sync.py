@@ -101,10 +101,18 @@ def test_long_claude_commands_reach_codex_and_sync_again(profile):
 
 
 @pytest.mark.parametrize("value", ['"invalid"', '["invalid"]', "false"])
-def test_parity_check_reports_a_non_table_mcp_setting(profile, value):
+def test_parity_check_reports_a_non_table_mcp_setting_and_skill_gaps(profile, value):
     original = f"mcp_servers = {value}\n"
     profile.write_text(original)
-    assert check_codex_parity(Path.home()) == (False, f"mcp_servers in {profile} must be a table")
+    command = Path.home() / ".claude" / "commands" / "fixture.md"
+    command.parent.mkdir(parents=True)
+    command.write_text("Fixture command\n")
+
+    assert check_codex_parity(Path.home()) == (
+        False,
+        f"mcp_servers in {profile} must be a table\n"
+        "    Claude skills missing in Codex: source-command-fixture (ww sync --tool codex)",
+    )
     assert profile.read_text() == original
 
 
