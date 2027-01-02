@@ -3,15 +3,21 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
+import sys
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
+from datetime import datetime
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
 
-from ww import places, settings
+from ww import llm_queue, places, settings
 from ww.analytics import knowledge, outcome
 from ww.analytics.db import get_db
 from ww.dashboard.app import app
@@ -54,12 +60,12 @@ def db(tmp_path, monkeypatch):
 def test_a_database_from_before_the_summary_gets_its_columns(tmp_path):
     get_db(tmp_path / "old.db").close()
     conn = get_db(tmp_path / "old.db")
-    for name in ("outcome", "offers", "outcome_model", "outcome_at"):
+    for name in ("outcome", "offers", "outcome_model", "outcome_at", "outcome_input_hash"):
         conn.execute(f"ALTER TABLE session_summaries DROP COLUMN {name}")
     conn.commit()
     conn.close()
     conn = get_db(tmp_path / "old.db")
-    assert conn.execute("SELECT outcome, offers, outcome_model, outcome_at FROM session_summaries").fetchall() == []
+    assert conn.execute("SELECT outcome, offers, outcome_model, outcome_at, outcome_input_hash FROM session_summaries").fetchall() == []
     conn.close()
 
 
@@ -135,6 +141,55 @@ def test_a_second_press_is_refused_while_the_first_runs(db):
     assert outcome.read("s1")["outcome"] == "Fixed the cart."
 
 
+@pytest.mark.parametrize("previously_saved", [False, True])
+def test_regenerate_resolves_a_concurrent_save_when_both_snapshots_are_stale(db, tmp_path, monkeypatch, previously_saved):
+    transcript = tmp_path / "rollout.jsonl"
+    transcript.touch()
+    earlier_started, save_earlier = threading.Event(), threading.Event()
+
+    def import_prompt(seq, content):
+        with closing(get_db()) as conn, conn:
+            conn.execute("INSERT INTO messages (session_id, seq, type, content, ts) "
+                         "VALUES ('s1', ?, 'user', ?, '2026-12-02')", (seq, content))
+
+    class Earlier(Model):
+        def chat(self, messages, **kwargs):
+            assert "Check refunds" not in messages[-1]["content"]
+            earlier_started.set()
+            assert save_earlier.wait(5)
+            return super().chat(messages, **kwargs)
+
+    class Regenerate(Model):
+        def chat(self, messages, **kwargs):
+            assert "Check refunds" in messages[-1]["content"]
+            assert "Check shipping" not in messages[-1]["content"]
+            save_earlier.set()
+            earlier.result(timeout=5)
+            import_prompt(9, "Check shipping")
+            return super().chat(messages, **kwargs)
+
+    monkeypatch.setattr("ww.memory.llm.model_available", lambda: True)
+    monkeypatch.setattr("ww.memory.llm.LLMClient", lambda **_: Regenerate({"outcome": "Checked refunds."}))
+    url = "/api/sessions/s1/summary"
+    if previously_saved:
+        outcome.generate("s1", Model({"outcome": "Original summary."}))
+    with ThreadPoolExecutor() as pool:
+        # Represent a separate process without sharing the web server's in-flight guard.
+        earlier = pool.submit(outcome._generate, "s1", Earlier(GOOD), None)
+        assert earlier_started.wait(5)
+        import_prompt(8, "Check refunds")
+        with TestClient(app) as web:
+            response = web.post(url, headers=HEADER)
+            assert response.status_code == 200
+            assert response.json() == web.get(url).json()
+            if previously_saved:
+                assert response.json()["outcome"] == "Checked refunds."
+            else:
+                assert response.json() == earlier.result(timeout=5)
+
+    assert outcome.due("s1", transcript)
+
+
 @pytest.mark.parametrize("cloud, asked", [("off", ["claude"]),
                                           ("deepseek", ["claude", "deepseek"]), ("gemini", ["claude", "gemini"])])
 def test_only_claude_then_the_allowed_cloud_model_are_asked(monkeypatch, set_cloud_llm, cloud, asked):
@@ -173,6 +228,183 @@ def test_a_session_that_ends_gets_its_summary_once(ended):
     conn.commit()
     conn.close()
     assert outcome.after_end("s1", path, Model({"outcome": "More."})) == ["s1: summarised by deepseek-test"]
+
+
+@pytest.mark.parametrize("second", ["00", "01"])
+def test_codex_messages_added_during_summary_stay_due(db, tmp_path, monkeypatch, second):
+    path = tmp_path / "rollout.jsonl"
+    path.touch()
+    conn = get_db()
+    conn.execute("UPDATE sessions SET ide = 'codex' WHERE id = 's1'")
+    conn.execute("UPDATE messages SET ts = '2026-12-01T10:00:00.000Z' WHERE session_id = 's1'")
+    conn.commit()
+    conn.close()
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2026, 12, 1, 10, 0, 2, tzinfo=tz)
+
+    class AppendDuringChat(Model):
+        def chat(self, messages, **kwargs):
+            conn = get_db()
+            conn.execute("INSERT INTO messages (session_id, seq, type, content, ts) VALUES ('s1', 8, 'user', 'Check refunds', ?)",
+                         (f"2026-12-01T10:00:{second}.000Z",))
+            conn.commit()
+            conn.close()
+            return super().chat(messages, **kwargs)
+
+    monkeypatch.setattr(outcome, "datetime", Clock)
+    first = AppendDuringChat(GOOD)
+    before = outcome.generate("s1", first)
+    assert "Check refunds" not in first.asked[-1]["content"]
+    assert before["at"] == "2026-12-01T10:00:02.000Z"
+    assert outcome.due("s1", path)
+    with pytest.raises(outcome.Failed):
+        outcome.generate("s1", Model(RuntimeError()))
+    assert outcome.read("s1") == before
+    assert outcome.due("s1", path)
+    retry = Model({"outcome": "Checked refunds."})
+    outcome.generate("s1", retry)
+    assert "Check refunds" in retry.asked[-1]["content"]
+    assert not outcome.due("s1", path)
+
+
+def test_summary_retry_stays_queued_when_codex_messages_arrive_during_generation(db, tmp_path, monkeypatch):
+    from ww.memory import llm
+
+    transcript = tmp_path / "rollout.jsonl"
+    transcript.touch()
+    conn = get_db()
+    conn.execute("UPDATE sessions SET ide = 'codex' WHERE id = 's1'")
+    conn.commit()
+    conn.close()
+
+    class AppendDuringChat(Model):
+        def chat(self, messages, **kwargs):
+            conn = get_db()
+            conn.execute("INSERT INTO messages (session_id, seq, type, content, ts) "
+                         "VALUES ('s1', 8, 'user', 'Check refunds', '2026-12-01')")
+            conn.commit()
+            conn.close()
+            return super().chat(messages, **kwargs)
+
+    stale = AppendDuringChat(GOOD)
+    current = Model({"outcome": "Checked refunds."})
+    replies = iter([stale, current])
+    monkeypatch.setattr(llm, "model_available", lambda: True)
+    monkeypatch.setattr(llm, "LLMClient", lambda **_: next(replies))
+    monkeypatch.setattr(llm_queue, "queue_dir", lambda: tmp_path / "queue")
+    job = llm_queue.put("summary", "s1", {"session_id": "s1", "transcript": str(transcript)})
+    before = json.loads(job.read_text())
+
+    assert llm_queue.retry() == []
+    assert "Check refunds" not in stale.asked[-1]["content"]
+    assert json.loads(job.read_text()) == before
+    assert outcome.read("s1")["outcome"] == GOOD["outcome"]
+    assert outcome.due("s1", transcript)
+
+    assert [line.split()[2:] for line in llm_queue.retry()] == [["done", "summary-s1"]]
+    assert "Check refunds" in current.asked[-1]["content"]
+    assert outcome.read("s1")["outcome"] == "Checked refunds."
+    assert not outcome.due("s1", transcript)
+    assert not job.exists()
+
+
+def test_summary_retry_keeps_a_new_request_after_the_final_due_check(db, tmp_path, monkeypatch):
+    from ww.memory import llm
+
+    transcript = tmp_path / "rollout.jsonl"
+    transcript.touch()
+    conn = get_db()
+    conn.execute("UPDATE sessions SET ide = 'codex' WHERE id = 's1'")
+    conn.commit()
+    conn.close()
+    monkeypatch.setattr(llm_queue, "queue_dir", lambda: tmp_path / "queue")
+    monkeypatch.setattr(llm, "model_available", lambda: True)
+    current = Model({"outcome": "Checked refunds."})
+    models = iter([Model(GOOD), current])
+    monkeypatch.setattr(llm, "LLMClient", lambda **_: next(models))
+    job = llm_queue.put("summary", "s1", {"session_id": "s1", "transcript": str(transcript)})
+    original = llm_queue.HANDLERS["summary"]
+
+    def produce_after_check(payload):
+        assert original(payload) is True
+        conn = get_db()
+        conn.execute("INSERT INTO messages (session_id, seq, type, content, ts) "
+                     "VALUES ('s1', 8, 'user', 'Check refunds', '2026-12-01')")
+        conn.commit()
+        conn.close()
+        unavailable = Model(llm.ModelUnavailable("fixture outage", retry_later=True))
+        assert outcome._one("s1", transcript, unavailable).endswith("queued")
+        return True
+
+    monkeypatch.setitem(llm_queue.HANDLERS, "summary", produce_after_check)
+    assert llm_queue.retry() == []
+    assert outcome.due("s1", transcript)
+    assert json.loads(job.read_text())["attempts"] == 0
+
+    monkeypatch.setitem(llm_queue.HANDLERS, "summary", original)
+    assert [line.split()[2:] for line in llm_queue.retry()] == [["done", "summary-s1"]]
+    assert "Check refunds" in current.asked[-1]["content"]
+    assert not outcome.due("s1", transcript)
+    assert not job.exists()
+
+
+def test_a_late_summary_cannot_overwrite_a_newer_snapshot_saved_by_another_process(db, tmp_path, monkeypatch):
+    transcript = tmp_path / "rollout.jsonl"
+    transcript.touch()
+    queue = tmp_path / "queue"
+    monkeypatch.setattr(llm_queue, "queue_dir", lambda: queue)
+    job = llm_queue.put("summary", "s1", {"session_id": "s1", "transcript": str(transcript)})
+
+    retry = """
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+from ww import llm_queue
+from ww.memory import llm
+
+llm_queue.queue_dir = lambda: Path(sys.argv[1])
+llm.model_available = lambda: True
+def chat(messages, **kwargs):
+    assert "Check refunds" in messages[-1]["content"]
+    return SimpleNamespace(content='{"outcome": "Checked refunds."}', model="fixture")
+llm.LLMClient = lambda **kwargs: SimpleNamespace(chat=chat)
+assert [line.split()[2:] for line in llm_queue.retry()] == [["done", "summary-s1"]]
+"""
+
+    class FinishAfterRetry(Model):
+        def chat(self, messages, **kwargs):
+            assert "Check refunds" not in messages[-1]["content"]
+            conn = get_db()
+            conn.execute("INSERT INTO messages (session_id, seq, type, content, ts) "
+                         "VALUES ('s1', 8, 'user', 'Check refunds', '2026-12-01')")
+            conn.commit()
+            conn.close()
+            env = {**os.environ, "PYTHONPATH": str(Path(__file__).resolve().parents[2] / "src")}
+            subprocess.run([sys.executable, "-c", retry, str(queue)], env=env, timeout=20, check=True)
+            assert not job.exists()
+            return super().chat(messages, **kwargs)
+
+    assert outcome.generate("s1", FinishAfterRetry(GOOD))["outcome"] == "Checked refunds."
+    assert outcome.read("s1")["outcome"] == "Checked refunds."
+    assert not outcome.due("s1", transcript)
+
+
+def test_legacy_summary_keeps_its_time_check_until_regenerated(ended):
+    path = ended()
+    outcome.generate("s1", Model(GOOD))
+    conn = get_db()
+    conn.execute("UPDATE session_summaries SET outcome_input_hash = NULL, outcome_at = '2026-12-02'")
+    conn.commit()
+    assert not outcome.due("s1", path)
+    conn.execute("INSERT INTO messages (session_id, seq, type, content, ts) VALUES ('s1', 8, 'user', 'more', '2026-12-03')")
+    conn.commit()
+    conn.close()
+    assert outcome.due("s1", path)
+    outcome.generate("s1", Model(GOOD))
+    assert not outcome.due("s1", path)
 
 
 def test_a_session_a_script_ran_in_a_temporary_folder_gets_its_summary(ended):

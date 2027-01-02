@@ -38,6 +38,8 @@ RULES = {
                                         "check its points", "argue where they are wrong", "not an order of the owner",
                                         "never a yes"],
     "the verdict": ["`review: approve <head sha>`", "`review: changes <head sha>`", "numbered points", "ww-review:<folder>"],
+    "the reviewer's mark in the merge": ["`<reviewer>`", "checkout of whoever reviews", "your own folder", "last line is the whole mark", "nothing before it"],
+    "every reviewer's mark is a review": ["`ww-review:`", "any reviewer", "walter-worker-github-pr-review"],
     "point by point, with evidence": ["point by point", r"`3\. fixed in <sha>`", r"`3\. disagree \(round 1\):`", "evidence", "No disagreement without evidence"],
     "a new verdict on the new head": ["new verdict", "new head"],
     "three rounds, then the owner": ["three rounds", "`need human in the loop`", "owner's word counts"],
@@ -67,11 +69,21 @@ RULES = {
     "a checkout starts from the newest code": ["newest default branch", "`git fetch origin`", "origin/<default>"],
     "the main checkout is pulled": ["pull --ff-only", "git refuses", "tell the owner"],
     "the plugins here are updated": ["walter-worker or the-super-lab", "`claude plugin update", "pinned", "started again"],
+    "ignored notes are kept": ["`docs/state/`", "first copy", "removed-checkouts"],
+    "another lead's checkout": ["another lead's teammate", "absolute path", "left to that lead"],
+    "no push after an approval": ["approved", "push nothing more", "conflict or a failed check"],
+    "an approval is taken back": ["take the approval back", "`review: changes <sha>`", "quotes the failure"],
+    "a moved head": ["head moved", "its own checks and review"],
+    "an order": ["same generated files", "one can be merged at a time", "order"],
+    "unusual settings are minor": ["unusual setting", r"`\[minor\]`"],
+    "a doubtful point is tried out": ["doubt a blocking point", "before you post"],
     "nothing is forced": ["not cleaned up", "force nothing", "try again"],
     "a person or a bot": ["person or a bot", "the same way"],
-    "every pull request not merged": ["not merged", "review", "must be fixed"],
+    "every pull request that is not merged": ["Every pull request of yours that is not merged", "review", "must be fixed",
+                                              "merged ones", "10 that changed last"],
     "who fixes: the checkout first": ["checkout is gone", "first", "made anew"],
     "who fixes: the teammate": ["still runs", "message", "absolute path of the checkout"],
+    "who fixes: the whole session id": ["whole session id", "handoff", "`ww lead brief --json`", "another checkout"],
     "who fixes: the same session": ["`ww lead reopen <session> --run`", "that very session", "folder it was started in",
                                     "absolute path of the checkout", "teammate name"],
     "who fixes: the same checkout": ["cannot be resumed", "`issue-<number>-2`", "same checkout", "every review point", "old session", "handoff"],
@@ -157,6 +169,18 @@ esac
     ("a later review asks for changes", False), ("an approval after changes", True),
     ("an approval from another account", False), ("an approval without the mark", False),
     ("a change request comes during the checks", False),
+    # GitHub's own reviews on the pull request: a person's last opinion counts (ARD-BD)
+    ("a change request, then a comment by the same person", False),
+    ("a change request, then an approval by the same person", True),
+    ("an approval by one and a change request by another", False),
+    ("a change request of a deleted account", False), ("two deleted accounts with an empty login", False),
+    ("an approval listed before the change request it replaced", True),
+    ("a change request appears at the second read", False),
+    # the whole mark of this checkout at the end, and a verdict in the first line (review of #435 at 7737712a)
+    ("an approval with another checkout's mark", False), ("an approval that quotes the mark", False),
+    ("a marked note after the approval", True), ("a verdict in the second line", False),
+    ("the reviewer's folder is filled in", True), ("a mark that is not at the end", False),
+    ("a quoted mark as the last line", False), ("a mark behind a word in the last line", False),
 ])
 def test_the_merge_command(case, merges, shell, tmp_path):
     for tool in (shell, "jq"):
@@ -175,14 +199,35 @@ def test_the_merge_command(case, merges, shell, tmp_path):
         (repo / "new.py").touch()
     checks = iter(["false" if case == "the first check failed" else "true", "false" if case == "the last check failed" else "true"])
     command = re.sub("<check>", lambda _: next(checks), command)
-    command = command.replace("<checkout>", str(repo)).replace("<number>", "12").replace("/tmp/pr-", f"{tmp_path}/pr-")
+    reviewer = "walter-worker-github-pr-review" if case == "the reviewer's folder is filled in" else "app"
+    command = command.replace("<checkout>", str(repo)).replace("<number>", "12").replace("<reviewer>", reviewer).replace("/tmp/pr-", f"{tmp_path}/pr-")
     assert not re.search(r"<[a-z]+>", command)
     other = "0" * 40
 
     def review(verdict, sha=head, mine=True, marked=True):
-        body = f"review: {verdict} {sha}\n\n1. A point.\n" + (f"\n{watch.review_mark('app')}" if marked else "")
+        body = f"review: {verdict} {sha}\n\n1. A point.\n" + (f"\n{watch.review_mark(reviewer)}" if marked else "")
         return {"body": body, "viewerDidAuthor": mine}
-    reviews = {"no review": [], "the review asks for changes": [review("changes")],
+    def native(state, who="bob", at="2027-01-02T10:00:00Z"):
+        return {"id": f"r-{state}-{at}", "state": state, "author": {"login": who} if who is not None else None, "submittedAt": at}
+    later = "2027-01-02T11:00:00Z"
+    natives = {"a change request, then a comment by the same person": [native("CHANGES_REQUESTED"), native("COMMENTED", at=later)],
+               "a change request, then an approval by the same person": [native("CHANGES_REQUESTED"), native("APPROVED", at=later)],
+               "an approval by one and a change request by another": [native("APPROVED", "ann", later), native("CHANGES_REQUESTED")],
+               "a change request of a deleted account": [native("APPROVED", at=later), native("CHANGES_REQUESTED", None)],
+               # gh gives a deleted account the login "", not null: two of them are not one reviewer (review of #435)
+               "two deleted accounts with an empty login": [native("CHANGES_REQUESTED", ""), native("APPROVED", "", later)],
+               "an approval listed before the change request it replaced": [native("APPROVED", at=later), native("CHANGES_REQUESTED")],
+               }.get(case, [])
+    def marked(body, mark=watch.review_mark(reviewer)):
+        return {"body": f"{body}\n{mark}" if mark else body, "viewerDidAuthor": True}
+    reviews = {"an approval with another checkout's mark": [marked(f"review: approve {head}", watch.review_mark("other"))],
+               "an approval that quotes the mark": [marked(f"review: approve {head}\n\nIt ends with {watch.review_mark('app')}.", "")],
+               "a marked note after the approval": [review("approve"), marked("Thanks for the answers.")],
+               "a verdict in the second line": [marked(f"Done.\nreview: approve {head}")],
+               "a quoted mark as the last line": [marked(f"review: approve {head}", f"> {watch.review_mark('app')}")],
+               "a mark behind a word in the last line": [marked(f"review: approve {head}", f"Signed {watch.review_mark('app')}")],
+               "a mark that is not at the end": [marked(f"review: approve {head}", f"{watch.review_mark('app')}\nOne more thing.")]}.get(case)
+    reviews = reviews if reviews is not None else {"no review": [], "the review asks for changes": [review("changes")],
                "the approval names an older head": [review("approve", other)],
                "a later review asks for changes": [review("approve"), review("changes")],
                "an approval after changes": [review("changes"), {"body": "1. fixed", "viewerDidAuthor": True}, review("approve")],
@@ -190,8 +235,10 @@ def test_the_merge_command(case, merges, shell, tmp_path):
                "an approval without the mark": [review("approve", marked=False)]}.get(case, [review("approve")])
     env = {**os.environ, "PATH": f"{tools}{os.pathsep}{os.environ['PATH']}", "MERGED": str(tmp_path / "merged"),
            "SAYS": {"gh fails": "", "the head moved before": other}.get(case, head),
-           "NOW": other if "moved" in case else head, "COMMENTS": json.dumps({"comments": reviews}), "READ": str(tmp_path / "read"),
-           "LATER": json.dumps({"comments": [review("approve"), review("changes")]}) if case == "a change request comes during the checks" else "",
+           "NOW": other if "moved" in case else head, "COMMENTS": json.dumps({"comments": reviews, "reviews": natives}), "READ": str(tmp_path / "read"),
+           "LATER": json.dumps({"comments": [review("approve"), review("changes")], "reviews": []}) if case == "a change request comes during the checks"
+           else json.dumps({"comments": reviews, "reviews": [native("CHANGES_REQUESTED")]}) if case == "a change request appears at the second read"
+           else "",
            "CHECKS": {"one failed on GitHub": "1", "one is pending": "8", "no checks": "1"}.get(case, "0")}
     ran = subprocess.run([shell, "-c", command], env=env, capture_output=True, text=True)
     assert (tmp_path / "merged").exists() is merges
@@ -263,7 +310,7 @@ def test_the_reviewers_cannot_write():
 
 @pytest.mark.parametrize("shell", ["bash", "zsh"])
 @pytest.mark.parametrize("case, checkout_stays, github_stays", [
-    ("merged", False, False), ("not merged", True, True), ("gh fails", True, True),
+    ("merged", False, False), ("the checkout is behind", False, False), ("not merged", True, True), ("gh fails", True, True),
     ("a file is not committed", True, True), ("a commit is not pushed", True, True),
     ("a program runs in the checkout", True, True), ("a program runs in a folder of it", True, True),
     ("a program runs beside it", False, False), ("another pull request builds on it", True, True),
@@ -285,6 +332,8 @@ def test_the_clean_up(case, checkout_stays, github_stays, shell, tmp_path):
     git(piece, "commit", "-q", "--allow-empty", "-m", "fix")
     git(piece, "push", "-q", "-u", "origin", "fix/12-x")
     head = git(piece, "rev-parse", "HEAD")
+    if case == "the checkout is behind":
+        git(piece, "reset", "-q", "--hard", "HEAD~1")
     if case == "a file is not committed":
         (piece / "new.py").touch()
     if case == "a commit is not pushed":

@@ -2479,7 +2479,8 @@ def test_a_session_of_opencode_has_its_card(page, board, monkeypatch):
     del board.live.alive["oc-1"]  # Claude Code's list does not have it
     go(page, board, "live")
     card = page.locator('.live-item[data-sid="oc-1"]')
-    for text in ("OpenCode", "working", "you: Build it", "opencode: I look at it", "read", "/a.py", "shop", "oc-pane"):
+    expect(card.get_by_role("img", name="OpenCode")).to_be_visible()
+    for text in ("working", "you: Build it", "opencode: I look at it", "read", "/a.py", "shop", "oc-pane"):
         expect(card).to_contain_text(text)
     board.live.put("oc-1", "waiting", **said, tool="bash", detail="list")
     del board.live.alive["oc-1"]

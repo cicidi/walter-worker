@@ -41,7 +41,7 @@ SPECS = [
           decisions=12, questions=(3, 2, 0), tests=(5, 4, 1, 0)),
 ]
 # What an open card says of a feature: the spec, the rule file, and the state each document gives itself.
-FEATURES = [{"spec": spec, "rules": {"local": 38}, "documents": {d["type"]: "final" if d["type"] == "prd" else "draft" for d in spec["documents"]}} for spec in SPECS]
+FEATURES = [{"spec": spec, "rules": {"local": 38, "name": "AGENTS.local.md"}, "documents": {d["type"]: "final" if d["type"] == "prd" else "draft" for d in spec["documents"]}} for spec in SPECS]
 BY_NAME = {feature["spec"]["feature"]: feature for feature in FEATURES}
 
 
@@ -57,7 +57,7 @@ def _session(sid: str, state: str, seconds: float, *, project: str | None = "sho
             "tool": None, "detail": None, "background": False, "project": project, "cwd": checkout, "branch": "main", "checkout": checkout,
             "above_checkouts": False, "tab": folder.split("-")[0] if state not in ("unknown", "ended") else None, "place": live.place(project, checkout), "team": None, "agent_name": None, "lead": False, "lead_session": None, "task": None, "prompts": None,
             "tool_count": None, "active_min": None, "by_script": False, "asks": card(asks, state, MADE), "spec": known.get("spec"),
-            "documents": known.get("documents"), "rules": {"local": 38, "folder": checkout, "url": None}, **over}
+            "documents": known.get("documents"), "rules": {"local": 38, "name": "AGENTS.local.md", "folder": checkout, "url": None}, **over}
 
 
 def _ask(kind: str, question: str = "", answers: tuple = (), **over) -> dict:
@@ -77,11 +77,11 @@ SESSIONS = [
              asks=[_asked("codex", "gpt-6.3-astra", "critic", "running", 130)],
              reply="The export is with **export**. I am running the tests of the first part now.", context={"tokens": 61_000, "percent": 30},
              status=_status("Opus 5", "high", 0.84, 21, added=310, removed=42, api_s=22)),
-    _session("export", "waiting", 30, feature="invoices", tmux="shop:0.1", team="session-sample-i", agent_name="export", lead_session="sample-invoices-lead",
+    _session("export", "waiting", 30, agent="codex", feature="invoices", tmux="shop:0.1", team="session-sample-i", agent_name="export", lead_session="sample-invoices-lead",
              task="Write an invoice as a PDF", prompts=1, tool_count=31, active_min=9, waiting_for="permission", prompt="Write an invoice as a PDF.",
              context={"tokens": 118_000, "percent": 59}, status=_status("Sonnet 5", "medium", 2.10, 44, added=95, api_s=5),
              ask=_ask("permission", "Bash command · Do you want to proceed?", ("Yes", "No"), free="2", command="pip install a-pdf-library")),
-    _session("printer", "idle", 700, feature="invoices", tmux="shop:0.2", team="session-sample-i", agent_name="printer", lead_session="sample-invoices-lead",
+    _session("printer", "idle", 700, agent="opencode", feature="invoices", tmux="shop:0.2", team="session-sample-i", agent_name="printer", lead_session="sample-invoices-lead",
              prompts=1, tool_count=8, active_min=3, prompt="查一下 printer 的地址和端口，再告诉我怎么连上它，不要安装任何东西。",
              reply="它的地址是 192.0.2.7，在 port 9100 上应答。用 lp 命令就能打印，不需要安装别的驱动。要不要我把这几步写进 README？",
              context={"tokens": 150_000, "percent": 75}, status=_status("Haiku 5", "low", 0.12, 12, api_s=1)),
@@ -99,9 +99,9 @@ SESSIONS = [
              "The pull request is ready to merge.",
              context={"tokens": None, "percent": None, "compacted": 171_000}, status=_status("Opus 5", "xhigh", 3.7, 70, added=12, removed=3, api_s=80),
              ask=_ask("prompt", suggestion="merge it")),
-    _session("reading", "idle", 4200, project="notes", folder="notes", tmux="notes:0.0", prompts=3, tool_count=5, active_min=6, prompt="Read my notes on indexes.",
+    _session("reading", "idle", 4200, agent="codex", project="notes", folder="notes", tmux="notes:0.0", prompts=3, tool_count=5, active_min=6, prompt="Read my notes on indexes.",
              reply="I have read them. What do you want to know?", context={"tokens": 24_000, "percent": None}, ask=_ask("prompt")),
-    _session("numbering", "working", 12, project="notes", folder="notes", background=True, prompts=2, tool_count=4, active_min=1,
+    _session("numbering", "working", 12, agent="opencode", project="notes", folder="notes", background=True, prompts=2, tool_count=4, active_min=1,
              prompt="Number the headings.", reply="A program numbers them. I say when it is done."),
     _session("lost", "unknown", 9000, project="notes", folder="notes", branch=None, prompts=2, tool_count=2, active_min=2, prompt="Sort the list."),
     _session("letters", "ended", 45, project="notes", folder="notes", branch=None, prompts=6, tool_count=19, active_min=14, prompt="Thank you.", reply="You are welcome."),

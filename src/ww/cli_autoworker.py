@@ -139,7 +139,7 @@ def register_autoworker(main_group: click.Group) -> None:
             if r.returncode != 0:
                 problems.append("tests")
             r = subprocess.run(
-                ["git", "status", "--short"], capture_output=True, text=True
+                ["git", "-c", "safe.bareRepository=explicit", "status", "--short"], capture_output=True, text=True
             )
             mods = [
                 line

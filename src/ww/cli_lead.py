@@ -41,6 +41,22 @@ def _choose(inside: list[Path]) -> Path:
     return inside[click.prompt("Which one", type=click.IntRange(1, len(inside)), err=True) - 1]
 
 
+def _only_here(wanted: str, found: list[dict]) -> None:
+    """`--run` starts a session by a name only when exactly one of this checkout has it: a teammate name such as issue-170
+    can be in every checkout. A whole id counts everywhere (review of cicidi/walter-worker#435)."""
+    from . import lead
+
+    here = lead._checkout(Path.cwd())
+    ours = list(dict.fromkeys(s["id"] for s in found if s["cwd"] and lead._checkout(s["cwd"]) == here))
+    if not ours:
+        raise click.ClickException(
+            f"{wanted!r} is no session of this checkout, {here}; the newest of that name, {found[0]['id']}, is one of another "
+            f"checkout ({found[0]['cwd'] or 'an unknown folder'}). By a name --run starts only a session of this checkout: give its whole id.")
+    if len(ours) > 1:
+        raise click.ClickException(f"{len(ours)} sessions of this checkout are called {wanted!r}. Give the whole id of one:\n  "
+                                   + "\n  ".join(ours))
+
+
 def register_lead(main_group: click.Group) -> None:
     @main_group.group("lead")
     def lead_group():
@@ -84,6 +100,8 @@ def register_lead(main_group: click.Group) -> None:
         conn.close()
         if not found:
             raise click.ClickException(f"No session has the id or the name {session!r}.")
+        if run_it and found[0]["id"] != session:
+            _only_here(session, found)
         live = _live()
         now = next((s for s in live if s["id"] == found[0]["id"] and s.get("state") != "ended"), None)
         if now:
@@ -99,6 +117,11 @@ def register_lead(main_group: click.Group) -> None:
         folder, why = resume.place(found[0]["id"], found[0]["cwd"] or "")
         if folder is None:
             raise click.ClickException(f"{found[0]['id']}, of {found[0]['cwd'] or 'an unknown folder'}: {why}")
+        if run_it and found[0]["id"] != session and lead._checkout(folder) != lead._checkout(Path.cwd()):
+            # The transcript can have moved: what counts is the folder it is really started in (review of #435).
+            raise click.ClickException(
+                f"{session!r} would start in {folder}, of another checkout than this one, {lead._checkout(Path.cwd())}. "
+                f"By a name --run starts only a session of this checkout: give its whole id, {found[0]['id']}.")
         if not run_it:
             click.echo(lead.reopen_command({**found[0], "cwd": folder}, live))
             return

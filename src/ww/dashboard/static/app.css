@@ -256,6 +256,7 @@ tr.is-working > td { background: color-mix(in srgb, var(--sky) 8%, transparent);
 .live-item { margin: 0 0 0.6rem; padding: 0.65rem 0.8rem; border: 1px solid var(--line); border-radius: 10px; background: var(--ocean-700); color: var(--ink-2); }
 .live-item strong { color: var(--ink); font-weight: 600; }
 /* A team's cards stand together, the lead first: a mark beside the name says which it is, and a teammate stands a step in. */
+.agent-logo { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.2em; background: currentColor; mask: center / contain no-repeat; }
 .live-item [data-live="team"] { padding: 0 0.4rem; border: 1px solid currentColor; border-radius: 6px; font-size: 0.8rem; color: var(--lilac); overflow-wrap: anywhere; }
 .live-item [data-live="team"]:empty, .live-task:has(> :empty) { display: none; }
 .live-item.is-teammate { margin-left: 1.1rem; border-left: 3px solid var(--line-strong); }

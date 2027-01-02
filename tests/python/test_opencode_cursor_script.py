@@ -127,6 +127,11 @@ def run(e, *args):
                           capture_output=True, text=True, start_new_session=True, timeout=120)
 
 
+def run_with(shell, e, *args):
+    return subprocess.run([*shell, "-s", "--", *args], input=SCRIPT.read_text(), env=e.env,
+                          capture_output=True, text=True, start_new_session=True, timeout=120)
+
+
 def links(folder: Path) -> dict:
     return {p.name: os.readlink(p) for p in folder.iterdir() if p.is_symlink()} if folder.is_dir() else {}
 
@@ -532,6 +537,169 @@ def test_no_opencode_no_cursor_links_nothing(env):
     assert "Neither opencode nor cursor" in r.stdout
     assert not e.oc_skills.exists() and not e.cursor_skills.exists()
     assert "opencode" not in yaml_of(e)
+
+
+def test_refresh_reports_no_new_links_when_every_skill_is_left_alone(env):
+    e = env
+    assert run(e, "install", "--cloud-llm", "off").returncode == 0
+    names = sorted(links(e.oc_skills))
+    assert names
+    for name in names:
+        (e.oc_skills / name).unlink()
+        write(e.oc_skills / name / "mine.txt", "mine\n")
+    r = run(e, "update")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "Skills linked into" not in r.stdout
+    assert "No new skill links" in r.stdout
+    assert f"0 new links, {len(names)} left alone" in r.stdout
+    assert links(e.oc_skills) == {}
+    assert all((e.oc_skills / name / "mine.txt").read_text() == "mine\n" for name in names)
+
+
+def test_refresh_reports_linked_and_left_alone_counts_together(env):
+    e = env
+    write(e.oc_skills / "alpha" / "mine.txt", "mine\n")
+    r = run(e, "install", "--cloud-llm", "off")
+    assert r.returncode == 0, r.stdout + r.stderr
+    made = links(e.oc_skills)
+    assert "alpha" not in made and (e.oc_skills / "alpha" / "mine.txt").read_text() == "mine\n"
+    assert "Skills linked into:" in r.stdout
+    assert f"({len(made)} linked, 1 left alone)" in r.stdout
+    assert str(e.oc_skills / "alpha") in r.stdout
+
+
+def test_refresh_reports_zero_links_when_no_skill_is_found(env):
+    e = env
+    for root in (e.ww / "skills", e.tsl / "skills", e.tsl / "import-skills", e.tsl / "personal-skills"):
+        shutil.rmtree(root, ignore_errors=True)
+    commit_and_push(e.ww, "no skills")
+    commit_and_push(e.tsl, "no skills")
+    r = run(e, "install", "--cloud-llm", "off")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "Skills linked into" not in r.stdout
+    assert "No new skill links" in r.stdout
+    assert "0 new links, no candidate skills" in r.stdout
+    assert links(e.oc_skills) == {}
+
+
+def test_refresh_counts_each_link_once_when_two_sources_share_a_skill(env):
+    e = env
+    write(e.ww / "skills" / "alpha" / "SKILL.md", "---\nname: alpha\n---\n")
+    write(e.ww / "skills" / "zeta" / "SKILL.md", "---\nname: zeta\n---\n")
+    commit_and_push(e.ww, "add alpha and zeta")
+    r = run(e, "install", "--cloud-llm", "off")
+    assert r.returncode == 0, r.stdout + r.stderr
+    made = links(e.oc_skills)
+    assert made.get("alpha") == str(e.src / "the-super-lab" / "skills" / "alpha")
+    assert made.get("zeta") == str(e.src / "walter-worker" / "skills" / "zeta")
+    assert f"({len(made)} linked)" in r.stdout
+    assert f"({len(made) + 1} linked" not in r.stdout
+
+
+def test_refresh_reports_links_that_failed_and_counts_only_real_links(env):
+    e = env
+    shutil.rmtree(e.ww / "skills", ignore_errors=True)
+    shutil.rmtree(e.tsl / "skills")
+    write(e.tsl / "skills" / "alpha" / "SKILL.md", "---\nname: alpha\n---\n")
+    write(e.tsl / "skills" / "delta" / "SKILL.md", "---\nname: delta\n---\n")
+    shutil.rmtree(e.tsl / "import-skills", ignore_errors=True)
+    shutil.rmtree(e.tsl / "personal-skills", ignore_errors=True)
+    commit_and_push(e.ww, "no skills")
+    commit_and_push(e.tsl, "two skills")
+    e.oc_skills.mkdir(parents=True)
+    e.oc_skills.chmod(0o500)
+    try:
+        r = run(e, "install", "--cloud-llm", "off")
+        assert r.returncode == 0, r.stdout + r.stderr
+        assert links(e.oc_skills) == {}
+        assert "Skills linked into" not in r.stdout
+        assert "0 new links, 2 failed" in r.stdout
+        assert "Could not link or remove, because ln -s or rm failed:" in r.stdout
+        assert str(e.oc_skills / "alpha") in r.stdout
+    finally:
+        e.oc_skills.chmod(0o700)
+
+
+def test_refresh_reports_failed_removal_of_old_links(env):
+    e = env
+    shutil.rmtree(e.ww / "skills", ignore_errors=True)
+    shutil.rmtree(e.tsl / "skills")
+    write(e.tsl / "skills" / "alpha" / "SKILL.md", "---\nname: alpha\n---\n")
+    write(e.tsl / "skills" / "delta" / "SKILL.md", "---\nname: delta\n---\n")
+    shutil.rmtree(e.tsl / "import-skills", ignore_errors=True)
+    shutil.rmtree(e.tsl / "personal-skills", ignore_errors=True)
+    commit_and_push(e.ww, "no skills")
+    commit_and_push(e.tsl, "two skills")
+    assert run(e, "install", "--cloud-llm", "off").returncode == 0
+    assert sorted(links(e.oc_skills)) == ["alpha", "delta"]
+    shutil.rmtree(e.tsl / "skills" / "delta")
+    commit_and_push(e.tsl, "delta is gone")
+    e.oc_skills.chmod(0o500)
+    try:
+        r = run(e, "update")
+        assert r.returncode == 0, r.stdout + r.stderr
+        assert "Skills linked into" not in r.stdout
+        assert "0 new links, 2 failed" in r.stdout
+        failed = r.stdout.split("Could not link or remove, because ln -s or rm failed:", 1)[1]
+        assert str(e.oc_skills / "alpha") in failed
+        assert str(e.oc_skills / "delta") in failed
+        assert subprocess.run(["git", "-C", str(e.tsl), "status", "--porcelain"],
+                              capture_output=True, text=True, check=True).stdout == ""
+    finally:
+        e.oc_skills.chmod(0o700)
+
+
+def test_refresh_reports_skipped_count_when_nothing_is_linked_and_links_failed(env):
+    e = env
+    shutil.rmtree(e.ww / "skills", ignore_errors=True)
+    shutil.rmtree(e.tsl / "skills")
+    write(e.tsl / "skills" / "alpha" / "SKILL.md", "---\nname: alpha\n---\n")
+    write(e.tsl / "skills" / "delta" / "SKILL.md", "---\nname: delta\n---\n")
+    shutil.rmtree(e.tsl / "import-skills", ignore_errors=True)
+    shutil.rmtree(e.tsl / "personal-skills", ignore_errors=True)
+    commit_and_push(e.ww, "no skills")
+    commit_and_push(e.tsl, "two skills")
+    write(e.oc_skills / "alpha" / "mine.txt", "mine\n")
+    e.oc_skills.chmod(0o500)
+    try:
+        r = run(e, "install", "--cloud-llm", "off")
+        assert r.returncode == 0, r.stdout + r.stderr
+        assert "Skills linked into" not in r.stdout
+        assert "0 new links, 1 failed, 1 left alone" in r.stdout
+    finally:
+        e.oc_skills.chmod(0o700)
+
+
+@pytest.mark.parametrize("shell", [["sh"], ["bash", "--posix"]])
+def test_uninstall_reports_a_skills_folder_it_cannot_clean(env, shell):
+    e = env
+    assert run(e, "install", "--cloud-llm", "off").returncode == 0
+    assert "alpha" in links(e.oc_skills)
+    e.oc_skills.chmod(0o500)
+    try:
+        r = run_with(shell, e, "uninstall")
+        assert r.returncode == 0, r.stdout + r.stderr
+        assert str(e.oc_skills / "alpha") in r.stdout
+        assert "Skill links removed from opencode and cursor." not in r.stdout
+        assert "Some skill links were not removed" in r.stdout
+        assert json.loads(e.oc_config.read_text()).get("plugin", []) == []
+        assert not e.src.exists()
+        assert yaml_of(e)["opencode"] == {"enabled": False}
+    finally:
+        e.oc_skills.chmod(0o700)
+
+
+def test_refresh_counts_a_skipped_target_once_when_two_sources_share_a_skill(env):
+    e = env
+    write(e.ww / "skills" / "alpha" / "SKILL.md", "---\nname: alpha\n---\n")
+    commit_and_push(e.ww, "add alpha")
+    write(e.oc_skills / "alpha" / "mine.txt", "mine\n")
+    r = run(e, "install", "--cloud-llm", "off")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "1 left alone" in r.stdout
+    assert r.stdout.count(str(e.oc_skills / "alpha")) == 1
+    assert not (e.oc_skills / "alpha").is_symlink()
+    assert (e.oc_skills / "alpha" / "mine.txt").read_text() == "mine\n"
 
 
 @pytest.mark.parametrize("args", [["install", "--cloud-llm", "openai"], ["frobnicate"], []])

@@ -122,6 +122,8 @@ After this feature, each outbound path found by the [outbound research](../raw/r
 
 **When Haiku fails** and `cloud_llm` is `off` (ARD-F): the job is written to `~/.ww/llm-queue/` and retried at the next session start or end. After three failed attempts it is dropped and one line is written to the log. When the model itself does not answer, the run ends at that job, the job goes to the back of the queue, and this counts as a failed attempt at most once a day (ARD-AK). A run starts no job after five minutes (`RUN_SECONDS` in `src/ww/llm_queue.py`); the others wait for the next run. A job file that cannot be used is dropped with a log line, and the next one runs. The dashboard shows how many jobs are waiting. The same holds when no cloud model can stand in because the key of the named model is not set. Only jobs that can be redone later wait in the queue: memory extraction, also that of a session of `memory train` (memory-platform DSGN-J), the session summary and the handoff, each as one JSON file (kind, payload, attempts, created). `ww llm-queue retry` does the retry and says how many jobs still wait; the session hooks run it in the background only when a job file exists, at the end of a session after that session's own work and only for jobs that waited before it, and it writes to `~/.ww/logs/llm-queue.log`. Instead of queueing, the dashboard button and the `knowledge` commands say that the model is not available. As before, the existing handoff sweep at session start also picks up a handoff that failed.
 
+Summary jobs also carry a `revision` that changes each time the session is queued. A retry removes or updates only the revision it processed. The job can stay queued after a successful model response when newer summary input is due or the session was queued again.
+
 **How long the hook can take.** With `llm.timeout` at 120 seconds, the retry ends after 17 minutes at most: five minutes, and one last handoff job of one feature (two questions, three tries each). The session's own work comes before it: capture ten minutes, up to four summaries of two minutes each, and twelve minutes for the handoff of each feature. These are upper limits calculated from the code, for a model that uses its whole time at every try. A higher `llm.timeout` raises them.
 
 **Without the `claude` command** (an opencode-only machine): Haiku is never available. When `cloud_llm` is `off` (or allows no model whose key is set), model features are switched off rather than queued, and the opencode script's install message says so (review finding R14).
@@ -155,6 +157,8 @@ walter-worker writes no `CLAUDE.md` file (PRD-L, ARD-K). `ww` writes only marked
 - `ww init` stops writing `CLAUDE.md` (`src/coworker/cli.py:268-281`).
 
 The global rules template stays in the repository as a reference file that a user may copy by hand; `ww upgrade` no longer merges it.
+
+Planned: the private file becomes `AGENTS.local.md`, and `ww upgrade` moves it ([walter-worker DSGN-T](../../walter-worker/design/walter-worker-design-project-files.md#dsgn-t)). The uninstaller will say where these files are ([DSGN-V](../../walter-worker/design/walter-worker-design-project-files.md#dsgn-v)).
 
 ### DSGN-G Install, update, uninstall, purge and services
 
@@ -444,3 +448,5 @@ Each step can be undone. A user can uninstall the plugins and go back to the old
 | 0.50.2 | 2026-12-28 | The table of the hooks: where the model is asked, and that it opens no file |
 | 0.50.3 | 2026-12-28 | DSGN-B: `ww` begins with `-I` |
 | 0.50.4 | 2027-01-01 | DSGN-B: the launcher `ww-codex`, written with `-I` before the link |
+| 0.50.5 | 2026-12-28 | DSGN-F: the planned names of the two files (cicidi/walter-worker#286) |
+| 0.50.6 | 2026-12-28 | DSGN-F: what the uninstaller will say (cicidi/walter-worker#286) |

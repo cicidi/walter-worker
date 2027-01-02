@@ -64,7 +64,7 @@ The fourth part cannot be promised as it was said. Claude Code, Codex and OpenCo
 | **PRD-AV** | walter-worker keeps the values of secrets away from the models of Claude Code, Codex and OpenCode as far as was tried, and the page and the documents say plainly what gets past. |
 | **PRD-AW** | A project's own file may set only what a project may set today, never a secret, a model's address, a path of the machine or a setting that sends content out. |
 
-PRD-AL widens [PRD-O](core-cli-prd-settings.md), which lets the older places go on. [PRD-Q](core-cli-prd-settings.md), no secret as text in a settings file, stays in force until the owner has answered QUES-AK.
+PRD-AL widens [PRD-O](core-cli-prd-settings.md), which lets the older places go on. [PRD-Q](core-cli-prd-settings.md), no secret as text in a settings file, stays in force; since the owner answered QUES-AK on 2027-01-01 it leaves out the key of the stand-in ([ARD-AC](../decision-history/core-cli-decision-history-02-settings-page.md#ard-ac)).
 
 ## Out of Scope
 
@@ -88,3 +88,4 @@ PRD-AL widens [PRD-O](core-cli-prd-settings.md), which lets the older places go 
 |---|---|---|
 | 0.1.0 | 2026-12-28 | First draft: PRD-AL to PRD-AW (cicidi/walter-worker#302) |
 | 0.2.0 | 2026-12-28 | After a review: PRD-AL, PRD-AO to PRD-AR and PRD-AT changed; the first version is smaller (ARD-Z) |
+| 0.2.1 | 2027-01-01 | PRD-Q after the answer to QUES-AK |

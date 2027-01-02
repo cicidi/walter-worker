@@ -13,6 +13,7 @@ from datetime import datetime
 from pathlib import Path
 
 from .. import places
+from ..config import write_whole
 from ..constants import SELF_EVOLVING_DOCS
 
 logger = logging.getLogger(__name__)
@@ -136,22 +137,22 @@ def inject_into_local_md(local_md_path: str, snapshot: str | None = None) -> boo
 
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(snapshot + "\n")
+        write_whole(path, snapshot + "\n")
         return True
 
-    content = path.read_text()
+    content = path.read_text(encoding="utf-8")
 
     if MARKER_START in content and MARKER_END in content:
         start_idx = content.index(MARKER_START)
         end_idx = content.index(MARKER_END) + len(MARKER_END)
         new_content = content[:start_idx] + snapshot + content[end_idx:]
         if new_content != content:
-            path.write_text(new_content)
+            write_whole(path, new_content)
             logger.info("Updated wrong-history snapshot in %s", local_md_path)
             return True
         return False
 
-    path.write_text(content.rstrip() + "\n\n" + snapshot + "\n")
+    write_whole(path, content.rstrip() + "\n\n" + snapshot + "\n")
     logger.info("Appended wrong-history snapshot to %s", local_md_path)
     return True
 

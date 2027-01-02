@@ -222,7 +222,7 @@ def started(reopen, monkeypatch):
 
 def test_run_makes_the_teammates_tmux_session_and_prints_the_name(started):
     run, calls, _ = started
-    out = run("impl-1", "--run")
+    out = run(SID, "--run")
     assert out.exit_code == 0, out.output
     assert calls == [["has-session", "-t", "=app-search-swarm"],
                      ["new-session", "-d", "-s", "app-search-swarm", "-c", CWD, f"claude --resume {SID}"]]
@@ -231,7 +231,7 @@ def test_run_makes_the_teammates_tmux_session_and_prints_the_name(started):
 
 
 def test_run_prints_the_title_of_a_session_that_was_no_teammate(started):
-    out = started[0]("dotted", "--run")
+    out = started[0]("sid-d", "--run")
     assert out.exit_code == 0 and "'dotted'" in out.stdout
 
 
@@ -266,6 +266,49 @@ def test_run_refuses_a_session_that_runs_now(started, reopen):
 
 def test_run_quotes_what_comes_from_the_database(started):
     run, calls, _ = started
-    assert run("hostile", "--run").exit_code == 0
+    assert run("sid-h", "--run").exit_code == 0
     made = calls[-1]
     assert made[made.index("-c") + 1] == "/home/u/it's; rm -rf $HOME" and made[-1] == "claude --resume sid-h"
+
+
+def test_run_starts_no_session_of_another_checkout_by_name(started, tmp_path, monkeypatch):
+    """A teammate name such as issue-170 can be in every checkout: only a whole id reaches another one (review of #435)."""
+    from ww.analytics.db import get_db
+
+    run, calls, _ = started
+    (tmp_path / "here" / ".git").mkdir(parents=True)
+    monkeypatch.chdir(tmp_path / "here")
+    out = run("impl-1", "--run")
+    assert out.exit_code != 0 and "another checkout" in out.output and SID in out.output and calls == []
+    assert run(SID, "--run").exit_code == 0, "a whole id still works"
+    for n in (1, 2):
+        get_db().execute("INSERT INTO sessions (id, ide, cwd, created_at, agent_name) VALUES (?, 'claude-code', ?, ?, 'issue-9')",
+                         (f"sid-9-{n}", str(tmp_path / "here"), f"2026-12-2{n}T10:00:00Z"))
+    calls.clear()
+    out = run("issue-9", "--run")
+    assert out.exit_code != 0 and "sid-9-1" in out.output and "sid-9-2" in out.output and calls == [], "a name two sessions have"
+    from ww import cli_lead
+    monkeypatch.setattr(cli_lead, "_catalog", lambda: [{"name": "app", "local_path": str(tmp_path)}])
+    out = run("sid-9-2", "--run")
+    assert out.exit_code == 0 and "'issue-9'" in out.stdout, out.output
+
+
+def test_run_checks_the_folder_the_session_really_starts_in(started, tmp_path, monkeypatch):
+    """The recorded folder is of this checkout, but the transcript moved to another: by a name that is refused (review of #435)."""
+    from ww import cli_lead
+    from ww.analytics.db import get_db
+    from ww.dashboard import resume
+
+    run, calls, _ = started
+    for folder in ("here", "there"):
+        (tmp_path / folder / ".git").mkdir(parents=True)
+    monkeypatch.chdir(tmp_path / "here")
+    monkeypatch.setattr(cli_lead, "_catalog", lambda: [{"name": "app", "local_path": str(tmp_path)}])
+    monkeypatch.setattr(resume, "place", lambda sid, cwd: (str(tmp_path / "there"), ""))
+    get_db().execute("INSERT INTO sessions (id, ide, cwd, created_at, agent_name) VALUES ('sid-mv', 'claude-code', ?, "
+                     "'2026-12-27T10:00:00Z', 'issue-mv')", (str(tmp_path / "here"),))
+    out = run("issue-mv", "--run")
+    assert out.exit_code != 0 and "another checkout" in out.output and str(tmp_path / "there") in out.output, out.output
+    assert calls == [], "tmux starts nothing"
+    out = run("sid-mv", "--run")
+    assert out.exit_code == 0 and str(tmp_path / "there") in out.stdout, out.output

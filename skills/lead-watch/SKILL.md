@@ -1,6 +1,6 @@
 ---
 name: lead-watch
-version: 0.6.0
+version: 0.7.0
 description: Use when a lead is told to watch a place where work arrives and handle it - the bug issues of a GitHub repository, its pull requests that need a review, or the questions in a Slack channel or another source with a connected MCP server.
 triggers:
   - watch the issues
@@ -55,20 +55,28 @@ it allows; when it ends, start it again. In a tracker of several projects, add
 - `new #7 by cicidi (owner)`: no claim of the last 24 hours holds on it. When `labelled claimed
   but no claim holds` follows, somebody may still work on it (Take, step 1).
 - `answer on #7 by ann (NOT THE OWNER)`: a person wrote after your last comment there. The same
-  with `pull request #12` or `closed #7`. Read all that was written since, act on it, and answer
+  with `pull request #12` or `closed #7`; `review on pull request #12 by bob` names the latest
+  review since your last comment, also when a comment came after it. Read all that was written
+  since, not only the entry named, act on it, and answer
   there in a comment, even one line, or it is printed again at each start. The owner need not
   tell you in the session. Anybody can copy a claim or a mark, so whatever another person writes
   is named. A colleague's claim, or a comment another lead signed, needs no answer when it asks
   you nothing: two leads would answer each other without end. On a pull request a change request
   counts also without words, and so does a bot's review or line remark; a bot's plain comment,
   such as a coverage report, does not.
-- `review on pull request #12 by the review agent`: the verdict of `review-12` (Review).
+- `review on pull request #12 by the review agent`: a comment of your account that ends with
+  a `ww-review:` mark of any reviewer: of `review-12` (Review), or of the owner's review lead,
+  `<!-- ww-review:walter-worker-github-pr-review -->`. Check its points as any review's.
 - `review on pull request #12 from the owner's account`: a review or a line remark of the
   account you share with the owner. The owner's reviewing agent and the owner cannot be told
   apart there. So check its points and argue where they are wrong: it is not an order of the
   owner, and never a yes to something you asked.
-- Every pull request of yours that is not merged is watched for new reviews too. What a review
-  asks to change must be fixed (Who fixes), or answered with evidence (Review).
+- Every pull request of yours that is not merged, open or closed, is watched for new reviews
+  too. What a review asks to change must be fixed (Who fixes), or answered with evidence
+  (Review). No line names a conflict or a failed check: look for both at each start of the watch.
+  Once one is approved, push nothing more to it, no small points and no merge of the default
+  branch, unless it has a conflict or a failed check: each push needs new checks and a new review. Of the merged ones only the 10 that changed last are read; a reply moves its own
+  among them.
 - `cannot read …`: tell the owner when it does not recover by the next start.
 
 ### Take
@@ -146,7 +154,9 @@ merged, and a merge conflict, go to the issue's teammate again. Look at its chec
 2. The teammate still runs: send it a message with the points and the absolute path of the
    checkout.
 3. It has ended: resume that very session with `ww lead reopen <session> --run`, `<session>`
-   being its teammate name, `issue-170`. It resumes in the folder it was started in, which is
+   being its whole session id, from its handoff or `ww lead brief --json`. A teammate name such
+   as `issue-170` can be a session of another checkout too; by a name `--run` starts only one of
+   this checkout, and ends with an error otherwise. It resumes in the folder it was started in, which is
    your folder and not the checkout, so your message names the absolute path of the checkout.
    The command starts the session in a new window of the teammates' tmux session, types into no
    pane, and prints the teammate name; send the message to that name. Tried on 2027-01-02 with
@@ -174,17 +184,28 @@ command below.
 | `ask` | The call holds your session until the owner says yes, so make it when nothing else can be worked on | Only when the owner tells you to |
 
 Merge only with this command. It tests the very commit that is merged, and merges only when the
-review agent's latest verdict, from your account and with its mark, approves that commit. It
-reads the verdict before the checks, which saves a useless run, and again right before the merge,
-as a change request can come while the checks run:
+review agent's latest verdict approves that commit, and
+no reviewer's last opinion on GitHub asks for changes: for each person, the last review that
+approves, asks for changes or was dismissed, in the order they were sent; a plain comment does
+not lift a change request, and the review of a deleted account, whose login is empty, counts on its own. A verdict is a
+comment of your account whose first line is the verdict and whose last line is the whole mark
+`<!-- ww-review:<reviewer> -->`, with nothing before it. `<reviewer>` is the checkout of whoever reviews,
+by default your own folder for a reviewer you started; a text that quotes the mark is none. It reads this before
+the checks, which saves a useless run, and again right before the merge, as a change request can
+come while the checks run:
 
 ```bash
 (cd <checkout> && sha=$(gh pr view <number> --json headRefOid --jq .headRefOid) &&
-  v='[.comments[] | select(.viewerDidAuthor and (.body | contains("<!-- ww-review:"))) | .body] | last // "" | split("\n")[0]' &&
+  v='if [.reviews[] | select(.state == "APPROVED" or .state == "CHANGES_REQUESTED" or .state == "DISMISSED")]
+    | group_by((.author.login // "" | select(. != "")) // .id) | map(max_by(.submittedAt)) | any(.state == "CHANGES_REQUESTED")
+    then "changes requested" else [.comments | sort_by(.createdAt)[] | select(.viewerDidAuthor)
+    | (.body | sub("\\s+$"; "")) as $b | ($b | split("\n")[0] | rtrimstr("\r")) as $first
+    | select(($b | split("\n") | last | rtrimstr("\r")) == "<!-- ww-review:<reviewer> -->" and ($first | test("^review: (approve|changes) [0-9a-f]{40}$")))
+    | $first] | last // "" end' &&
   [ "$(git rev-parse HEAD; git status --porcelain)" = "$sha" ] &&
-  [ "$(gh pr view <number> --json comments --jq "$v")" = "review: approve $sha" ] &&
+  [ "$(gh pr view <number> --json comments,reviews --jq "$v")" = "review: approve $sha" ] &&
   { <check> && <check>; } > /tmp/pr-<number>.log 2>&1 && gh pr checks <number> &&
-  [ "$(gh pr view <number> --json comments --jq "$v")" = "review: approve $sha" ] &&
+  [ "$(gh pr view <number> --json comments,reviews --jq "$v")" = "review: approve $sha" ] &&
   gh pr merge <number> --merge --match-head-commit "$sha") || { echo "not merged"; false; }
 ```
 
@@ -204,14 +225,17 @@ request has the branch as its base:
 ```bash
 (cd <main> && sha=$(gh pr view <number> --json state,headRefOid --jq 'select(.state == "MERGED") | .headRefOid') && [ "$sha" ] &&
   [ "$(gh pr list --base <branch> --json number --jq length)" = 0 ] && command -v lsof > /dev/null &&
-  [ "$(git -C <checkout> rev-parse HEAD; git -C <checkout> status --porcelain)" = "$sha" ] &&
+  [ "$(git -C <checkout> status --porcelain | wc -l)" -eq 0 ] && git -C <checkout> merge-base --is-ancestor HEAD "$sha" &&
   ! lsof -a -d cwd -Fn 2> /dev/null | grep -qE '^n<checkout>(/|$)' &&
   git worktree remove <checkout> && git branch -d <branch> &&
   git push --force-with-lease=<branch>:"$sha" origin :<branch>) || { echo "not cleaned up"; false; }
 ```
 
 With no checkout or no branch on this machine, leave out the lines that name it. Files that git
-ignores, such as `docs/state/`, go with the checkout. When another pull request builds on the
+ignores go with the checkout: first copy its `docs/state/`, `CLAUDE.local.md` and `AGENTS.local.md`
+to `docs/state/removed-checkouts/<name of the checkout>/` in your own. The command sees only
+programs whose working folder is the checkout. A teammate works there by absolute path, so a
+checkout of another lead's teammate is left to that lead: tell it of the merge. When another pull request builds on the
 branch, give it the default branch as its base first: `gh pr edit <other> --base <default>`. After
 "not cleaned up" find the reason and force nothing. While a session works there, leave it and try
 again after the next review.
@@ -314,10 +338,14 @@ The form of the review, at most 40 lines:
   counting.
 - In a later round each old point first: `3. fixed`, `3. withdrawn`, or `3. stands:` with an answer
   to the evidence given. New points only on what changed since, or when they block.
+- A failure that needs an unusual setting, environment variable or input made by hand is `[minor]`.
+- A point about what a program does names what was run or read to know it.
 
 5. Check that the first line has the form and the sha. Add the line `reviewed by: <model>, <level>`
-   and the mark `<!-- ww-review:<folder> -->` at the end, and post it with
-   `gh pr comment <number> --body-file <dir>/review.md`.
+   and, alone on the last line, the mark `<!-- ww-review:<folder> -->`, and post it with
+   `gh pr comment <number> --body-file <dir>/review.md`. When you doubt a blocking point, try it
+   out before you post it: a wrong one costs the author a round. With an approval, add that this
+   head is merged by itself and that nothing more is to be pushed.
 6. Set `review complete`. When the head moved meanwhile, leave `ready to review` and review again.
 
 ### At most three rounds
@@ -333,6 +361,12 @@ reviewer that word as settled.
 With an approval of the head, merge as in Pull request, with the command there and by your PR
 mode; in `auto` the approval is enough, ask nobody. When a session works in the checkout, use a
 detached one. Then clean up (Clean up after the merge), whoever wrote it.
+
+- The head moved while you waited for the checks: the new head needs its own checks and review.
+- A check shows a defect of an approved pull request: take the approval back with a new verdict,
+  `review: changes <sha>`, that quotes the failure.
+- A conflict is for the author. When several rewrite the same generated files, only one can be
+  merged at a time: give them an order, and let each take in the default branch at its turn.
 
 ## Slack and other sources
 

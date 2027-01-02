@@ -111,7 +111,7 @@
 </tr>
 <tr>
 <td><code>repair</code></td>
-<td>Copies the database beside itself, removes invented and duplicate rows and whatever a session copied from the session it continues (<a href="../../ui/features/web-dashboard/design/web-dashboard-design-usage-pages.html">web dashboard</a>, DSGN-CO), imports every source again, and fills the relations between sessions; <code>--db</code> names another database</td>
+<td>Reserves a fresh file beside the database and backs up to it with SQLite before repairing any rows. It then removes invented and duplicate rows and whatever a session copied from the session it continues (<a href="../../ui/features/web-dashboard/design/web-dashboard-design-usage-pages.html">web dashboard</a>, DSGN-CO), imports every source again, and fills the relations between sessions. <code>--db</code> names another database.</td>
 </tr>
 <tr>
 <td><code>daemon</code></td>
@@ -645,6 +645,11 @@
 <td>0.28.1</td>
 <td>2026-12-28</td>
 <td>Further Notes and <a class="id-ref" href="#QUES-S">QUES-S</a>: the OpenCode plugin has the state and the process written for the Live page (cicidi/walter-worker#273)</td>
+</tr>
+<tr>
+<td>0.28.2</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#DSGN-C">DSGN-C</a>: each repair reserves its own backup file (#490)</td>
 </tr>
 </tbody></table></div>
       </div>
