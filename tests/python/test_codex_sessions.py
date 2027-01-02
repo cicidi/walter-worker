@@ -213,6 +213,7 @@ def test_a_confirmed_failed_wrapper_keeps_the_native_duration(home, conn):
     ("wrong-handle", 1), ("reused-handle", 1), ("duplicate-native", 1), ("wrong-command", 1), ("dynamic-command", 1),
     ("wrong-turn", 1), ("wrong-output", 1), ("wrong-exit", 1), ("plain-stdout", 1), ("overlapping-command", 1),
     ("wrong-intermediate", 1), ("duplicate-result", 1), ("dynamic-handle", 1), ("other-rollout", 1),
+    ("independent-completion", 1),
 ])
 def test_exec_polling_attributes_the_native_completion_once(home, conn, case, code):
     trace = Rollout(home)
@@ -248,9 +249,11 @@ def test_exec_polling_attributes_the_native_completion_once(home, conn, case, co
         output("intermediate", session_id=handle + (case == "wrong-intermediate"), wall_time_seconds=0.25, output=chunks[1])
     if case == "wrong-turn":
         trace.line("turn_context", {"turn_id": "t2"})
-    early_completion = case in {"between-polls", "single-poll", "overlapping-command"}
-    if case == "overlapping-command":
-        call("same-command", f"text(await tools.exec_command({{cmd: {source}}}));")
+    interleaved = case in {"overlapping-command", "independent-completion"}
+    early_completion = interleaved or case in {"between-polls", "single-poll"}
+    wrapper_command = "printf ok" if case == "independent-completion" else command
+    if interleaved:
+        call("wrapper", f"text(await tools.exec_command({{cmd: {json.dumps(wrapper_command)}}}));")
     if not early_completion:
         call("terminal", poll)
     native = Rollout(home, sid=SUB, session_id=SID) if case == "other-rollout" else trace
@@ -259,10 +262,14 @@ def test_exec_polling_attributes_the_native_completion_once(home, conn, case, co
                     process_id=str(handle + (case == "wrong-handle")), status="failed" if code else "completed", exit_code=code,
                     command=["/bin/sh", "-lc", "another command" if case == "wrong-command" else command],
                     aggregated_output="".join(chunks), duration={"secs": 3})
-    if case == "overlapping-command":
-        output("same-command", exit_code=0, wall_time_seconds=0.1)
+    if case == "independent-completion":
+        trace.item("CommandExecution", id="wrapper-native", source="unified_exec_startup", status="completed", exit_code=0,
+                   command=["/bin/sh", "-lc", wrapper_command], duration={"nanos": 12_000_000})
+    if interleaved:
+        output("wrapper", exit_code=0, wall_time_seconds=0.1)
         assert codex.import_file(trace.path, conn)
-        assert rows(conn, "SELECT is_error, duration_ms FROM tool_calls WHERE call_id = 'same-command'") == [(0, None)]
+        expected_ms = 12 if case == "independent-completion" else None
+        assert rows(conn, "SELECT is_error, duration_ms FROM tool_calls WHERE call_id = 'wrapper'") == [(0, expected_ms)]
     if early_completion:
         call("terminal", poll)
     output("terminal", exit_code=code + (case == "wrong-exit"), wall_time_seconds=2.5, original_token_count=0,
@@ -270,14 +277,14 @@ def test_exec_polling_attributes_the_native_completion_once(home, conn, case, co
     if case == "duplicate-result":
         output("terminal", exit_code=code, wall_time_seconds=2.5, original_token_count=0)
 
-    matched = {"match", "between-polls", "single-poll", "chunked", "overlapping-command"}
+    matched = {"match", "between-polls", "single-poll", "chunked", "overlapping-command", "independent-completion"}
     expected = [("launch", code, 3000)] if case in matched else [("launch", 0, None)]
     if case == "reused-handle":
         expected.append(("second-launch", 0, None))
     if case != "single-poll":
         expected.append(("intermediate", 0, None))
-    if case == "overlapping-command":
-        expected.append(("same-command", 0, None))
+    if interleaved:
+        expected.append(("wrapper", 0, expected_ms))
     expected.append(("terminal", 0, None))
     for _ in range(2):
         assert codex.import_file(trace.path, conn)

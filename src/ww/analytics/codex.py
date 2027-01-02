@@ -338,11 +338,11 @@ def _command_results(calls, outputs, completed, results, wrapper_outputs):
     for call, (payload, turn, start) in calls.items():
         if call not in outputs or not turn or payload.get("type") != "custom_tool_call" or payload.get("name") != "exec":
             continue
-        children = [(line, i) for line, i in inferred[turn] if start < line < outputs[call]]
+        children = [(line, item) for line, item in inferred[turn] if line not in reserved and start < line < outputs[call]]
         if len(children) != 1:
             continue
         (when, child), = children
-        if when in reserved or "ms" in results.get(call, {}):
+        if "ms" in results.get(call, {}):
             continue
         overlapping = sum(began < when < outputs.get(other, float("inf")) for other, _, began in wrappers[turn])
         command = child.get("command")
