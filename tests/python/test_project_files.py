@@ -691,6 +691,11 @@ def test_a_link_is_the_users_only_to_the_other_name_beside_it(repo, tmp_path):
     (repo / OLD).write_text("mine\n")
     (repo / NEW).symlink_to(OLD)
     assert project_files.is_ours(repo / NEW) is True
+    # One private file for several checkouts, in the folder above them (TST-DD).
+    (repo / NEW).unlink()
+    (repo.parent / NEW).write_text("mine above\n")
+    (repo / NEW).symlink_to(Path("..") / NEW)
+    assert project_files.is_ours(repo / NEW) is True
 
 
 def test_a_file_the_outer_repository_tracks_is_not_the_users(repo, tmp_path):
