@@ -85,7 +85,7 @@ The last activity of a session is the time of its newest message or tool call; a
 
 A lead is started in a feature's checkout, by the command of DSGN-H. A project's folder of checkouts, for example `~/project/walter-worker-worktrees`, is not a checkout and has no feature, so a session started there leads nothing. The hook that runs at the start of every session tells it what the folder is, names the checkouts in it, and gives the command that starts a lead in one of them. This covers PRD-G.
 
-A feature named in that folder's own `CLAUDE.local.md` is not taken as the session's feature, and its facts and its handoff are not given (ARD-AB, ARD-AF). Such a file exists on this machine (`walter-worker-worktrees/CLAUDE.local.md`, seen 2026-12-25). It is the owner's file: no command of this feature writes or changes it. For this rule, a folder of checkouts is a folder that lies in no git repository, holds checkouts, and has a name ending in `-worktrees`.
+A feature named in that folder's own `CLAUDE.local.md` is not taken as the session's feature, and its facts and its handoff are not given (ARD-AB, ARD-AF). Such a file exists on this machine (`walter-worker-worktrees/CLAUDE.local.md`, seen 2026-12-25). It is the owner's file: no command of this feature writes or changes it. SessionStart detects containers outside Git by their child checkouts, including folders without the `-worktrees` suffix. The exception is a folder with exactly one child checkout, an exact catalog entry, an active feature, and a name without the suffix. This preserves a non-Git project with a nested checkout and keeps registered checkout containers outside any feature. Codex records an empty startup feature for the container. The startup message omits the container's unfinished-work notes. For Codex it also omits the hint to read the container's legacy shared rules.
 
 Until 2026-12-26 such a session was the tech lead of the project, with a skill `tech-lead` of its own. Both have been removed (ARD-AF).
 
@@ -576,3 +576,4 @@ Everything here can be taken out without loss. `ww lead brief` and `ww lead reop
 | 3.1.1 | 2026-12-28 | QUES-T: a real session of OpenCode was tried |
 | 3.2.0 | 2026-12-28 | The part on the record of asked models, DSGN-AC to DSGN-AH; QUES-AD to QUES-AG (cicidi/walter-worker#277, ARD-BB) |
 | 3.2.1 | 2026-12-28 | QUES-AG: ARD-BC |
+| 3.2.2 | 2027-01-02 | DSGN-D: detect checkout containers by their contents, with an exception for a registered project with an active feature and one child checkout (cicidi/walter-worker#478) |

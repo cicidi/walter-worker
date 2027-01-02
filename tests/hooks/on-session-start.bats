@@ -420,6 +420,73 @@ _booted_ago() {  # a fake sysctl that prints kern.boottime as macOS does
   [[ "$(_context)" == *"ww feature start <name> -p $PROJ"* ]]
 }
 
+@test "Codex ignores the feature of a checkout container regardless of its name" {
+  for name in workspace-worktrees workspace; do
+    box="$HOME/project/$name"
+    mkdir -p "$box/app" "$box/lib"
+    git -C "$box/app" init -q
+    git -C "$box/lib" init -q
+    printf '<!-- FEATURE:container-feature START -->\n' > "$box/CLAUDE.local.md"
+    printf '<!-- FEATURE:app-feature START -->\n' > "$box/app/CLAUDE.local.md"
+
+    run bash "$HOOK" <<< "{\"session_id\":\"$name\",\"cwd\":\"$box\",\"source\":\"startup\",\"transcript_path\":\"rollout-demo.jsonl\"}"
+    [ "$status" -eq 0 ]
+    ctx="$(_context)"
+    [[ "$ctx" == *"is not a project"* && "$ctx" == *"leads no feature"* ]]
+    [[ "$ctx" == *"$box/app"* && "$ctx" == *"$box/lib"* ]]
+    [[ "$ctx" != *"Feature: container-feature"* ]]
+    [ -f "$WW/analytics/sessions/$name/feature-at-start" ]
+    [ ! -s "$WW/analytics/sessions/$name/feature-at-start" ]
+
+    run bash "$HOOK" <<< "{\"session_id\":\"$name-app\",\"cwd\":\"$box/app\",\"source\":\"startup\",\"transcript_path\":\"rollout-demo.jsonl\"}"
+    [ "$status" -eq 0 ]
+    [[ "$(_context)" == *"Feature: app-feature"* ]]
+    [ "$(cat "$WW/analytics/sessions/$name-app/feature-at-start")" = app-feature ]
+  done
+}
+
+@test "Codex keeps a registered non-Git project's feature when it contains a checkout" {
+  mkdir -p "$PROJ/vendor"
+  git -C "$PROJ/vendor" init -q
+  printf 'projects:\n- name: demo\n  local_path: %s\n' "$PROJ" > "$WW/project.yaml"
+  printf '<!-- FEATURE:demo-feature START -->\n' > "$PROJ/AGENTS.local.md"
+
+  run bash "$HOOK" <<< "{\"session_id\":\"catalog-root\",\"cwd\":\"$PROJ\",\"source\":\"startup\",\"transcript_path\":\"rollout-demo.jsonl\"}"
+  [ "$status" -eq 0 ]
+  [[ "$(_context)" == *"Feature: demo-feature"* ]]
+  [ "$(cat "$WW/analytics/sessions/catalog-root/feature-at-start")" = demo-feature ]
+}
+
+@test "Codex keeps registered checkout containers separate from registered projects" {
+  for case in named-with-feature named-without-feature unnamed-without-feature unnamed-multiple; do
+    box="$HOME/project/$case"
+    case "$case" in named-*) box="$box-worktrees";; esac
+    mkdir -p "$box/app"
+    git -C "$box/app" init -q
+    mkdir -p "$box/docs/state"
+    printf '%s\n' '- [ ] Container task' > "$box/docs/state/todo.md"
+    printf '%s\n' 'Container rules' > "$box/CLAUDE.md"
+    printf 'projects:\n- name: container\n  local_path: %s\n' "$box" > "$WW/project.yaml"
+    case "$case" in
+      named-with-feature|unnamed-multiple)
+        printf '<!-- FEATURE:container-feature START -->\n' > "$box/AGENTS.local.md";;
+    esac
+    if [ "$case" = unnamed-multiple ]; then
+      mkdir -p "$box/lib"
+      git -C "$box/lib" init -q
+    fi
+
+    run bash "$HOOK" <<< "{\"session_id\":\"$case\",\"cwd\":\"$box\",\"source\":\"startup\",\"transcript_path\":\"rollout-demo.jsonl\"}"
+    [ "$status" -eq 0 ]
+    ctx="$(_context)"
+    [[ "$ctx" == *"is not a project"* && "$ctx" == *"leads no feature"* && "$ctx" == *"$box/app"* ]]
+    [[ "$ctx" != *"Feature: container-feature"* && "$ctx" != *"ww feature start"* ]]
+    [[ "$ctx" != *"Where the last session stopped"* && "$ctx" != *"Codex does not load $box/CLAUDE.md"* ]]
+    [ -f "$WW/analytics/sessions/$case/feature-at-start" ]
+    [ ! -s "$WW/analytics/sessions/$case/feature-at-start" ]
+  done
+}
+
 # Claude Code loads the CLAUDE.local.md of every folder above the session's.
 @test "a folder with no CLAUDE.local.md is told which parent folder's file was loaded" {
   _run_hook "$PROJ"
