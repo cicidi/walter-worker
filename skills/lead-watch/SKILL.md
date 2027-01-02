@@ -9,7 +9,7 @@ triggers:
   - watch this slack channel
   - on call
   - 监控 issue
-  - 监控 PR
+  - 监控 pr
 when-to-use: When the owner names a source to watch
 license: MIT
 compatibility: claude-code
