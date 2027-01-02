@@ -117,8 +117,18 @@ def test_only_the_user_opens_a_run(team):
 
 
 def test_git_never_sees_a_run(team, checkout):
-    team.begin()
-    assert checkout("status", "--porcelain") == ""
+    before = os.umask(0)
+    try:
+        team.begin("--team", "three")
+        assert checkout("status", "--porcelain") == ""
+        assert team.step("test-plan").code == 0 and checkout("status", "--porcelain") == ""
+        team.blind("01-test-plan")
+        assert checkout("status", "--porcelain") == ""
+        team.reveal("A")
+        assert checkout("status", "--porcelain") == ""
+    finally:
+        os.umask(before)
+    assert team.run.stat().st_mode & 0o777 == 0o700 and (team.run / "blind-1").stat().st_mode & 0o777 == 0o700
     checkout("add", "-A")
     assert checkout("diff", "--cached", "--name-only") == ""
 

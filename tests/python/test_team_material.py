@@ -9,6 +9,8 @@ from pathlib import Path
 
 import pytest
 
+from ask_world import LEVELS, model, real_list
+
 WRITERS = ("astra", "glm", "deepseek")
 KEY = "sk-ant-api03-" + "a" * 40
 LINE = re.compile(r"===== (BEGIN|END) material (\d+): (.*) \[([0-9a-f]{12})\] =====")
@@ -342,3 +344,69 @@ def test_what_is_said_before_sending(three):
         said, sent = seen["glm"].read_text(), (three.run / three.steps()[-1] / "sent.txt").read_text()
         assert f"{len(sent):,} characters" in said and all(service in said for service in services) and not any(service in said for service in others)
         assert re.search(r"prd\b.*3,600 bytes", said) and re.search(r"critic\b.*30 bytes", said)
+
+
+# ── TST-KT, TST-LQ and TST-LR, with a set ───────────────────────────────────
+
+
+@pytest.fixture
+def judged(team):
+    """A run of big-group, whose critic astra is one of the three writers of a set; `judge` has astra, fable and astra through OpenRouter."""
+    listed = real_list()
+    listed["openrouter"] = {"name": "OpenRouter", "env": [], "models": {"openai/gpt-6.3-astra": model("gpt-astra", "2026-12-11")}}
+    team.models(listed, days=1)
+    team.plan("opencode", login=["deepseek", "zai-coding-plan", "openrouter"],
+              models={**team.plans["opencode"]["models"], "openrouter/openai/gpt-6.3-astra": LEVELS})
+    team.settings({"ask": {"seats": {"router": "opencode:openrouter/openai/gpt-6.3-astra@high"}}})
+    team.begin("--team", "big-group", "--role", "judge=astra,fable,router", "--texts", "100")
+    team.answers(**{seat: {"pieces": [f"The plan of {seat}"]} for seat in WRITERS})
+    assert team.step("test-plan").code == 0
+    team.blind("01-test-plan")
+    return team
+
+
+def test_no_seat_judges_its_own_answer(judged):
+    question = put(judged, "j.md", "Which plan is best?")
+    messages = set()
+    for copies in (["A"], ["B"], ["C"], ["A", "B", "C"]):
+        given = [part for letter in copies for part in ("--with", f"run/blind-1/{letter}.md")]
+        for role in ("critic", "judge"):
+            judged.world.forget()
+            said = judged.step(role, *given, file=question)
+            assert said.code == 2 and "--seat" in said.err and "session" in said.err and judged.record() == [], said.err
+            assert "astra" in said.err and not any(seat in said.err for seat in ("glm", "deepseek")) and "fable" not in said.err.split("Ask")[0]
+            messages.add((role, said.err))
+    assert len(messages) == 2 and judged.steps() == ["01-test-plan", "blind-1"]
+    assert "router" in next(err for role, err in messages if role == "judge")
+    judged.world.forget()
+    assert judged.step("judge", "--with", "run/blind-1/A.md", "--seat", "fable", file=question).code == 0
+    plain = put(judged, "plain.md", (judged.run / "blind-1/A.md").read_text())
+    assert judged.step("critic", "--with", plain, file=question).code == 0
+
+
+def test_a_copy_is_named_by_its_set(judged):
+    judged.answers(fable={"pieces": ["B"]})
+    said = judged.step("judge", "--with", "run/blind-1/A.md", "--with", "run/blind-1/C.md", "--seat", "fable", file=put(judged, "k.md", "Which?"))
+    (start,) = [start for start in judged.record() if start["tool"] == "claude"]
+    assert said.code == 0 and [name for name, _ in parts(start["text"].decode())] == ["blind-1 A", "blind-1 C"]
+
+
+def test_the_key_and_the_choice_are_never_sent(judged):
+    key, chosen = judged.run / "blind-1.json", judged.run / "blind-1.chosen.json"
+    question = put(judged, "j.md", "Which plan is best?")
+
+    def never_sent(file, **more):
+        for said in (judged.step("judge", "--with", str(file), "--seat", "fable", file=question, **more),
+                     judged.step("judge", "--seat", "fable", file=str(file), **more)):
+            assert said.code == 2 and "never sent" in said.err and "The plan of" not in said.out + said.err, said.err
+
+    for when in ("before", "after"):
+        if when == "after":
+            judged.reveal("A", env={"CLAUDECODE": None, "CLAUDE_CODE_SESSION_ID": None, "CLAUDE_PID": None})
+        for file in (key, *([chosen] if when == "after" else [])):
+            never_sent(file)
+            link = judged.work / f"link-{when}-{file.name}.md"
+            link.symlink_to(file)
+            never_sent(link.name)
+            os.link(file, judged.work / f"hard-{when}-{file.name}.md")
+            never_sent(f"hard-{when}-{file.name}.md")

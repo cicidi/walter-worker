@@ -1,4 +1,4 @@
-"""`ww team start` and `ww team ask`: several models work on one task in named roles (walter-worker-swarm PRD-BM to PRD-BV)."""
+"""`ww team start`, `ww team ask`, `ww team blind` and `ww team reveal`: several models work on one task in named roles (walter-worker-swarm PRD-BM to PRD-BV)."""
 from __future__ import annotations
 
 import shlex
@@ -109,3 +109,39 @@ def register_team(team: click.Group) -> None:
             return code
 
         _to_its_end(work)
+
+    @team.command("blind")
+    @click.argument("steps", nargs=-1, metavar="STEP...")
+    @session_model
+    def blind(steps: tuple[str, ...], session_model: str | None):
+        """Copy the answers of a step to a new folder of the run as A.md, B.md and so on, without the names of their writers.
+
+        Several steps can be named when they sent the same text, such as a step that asked a failed seat again. Which copy is
+        whose stays in a file beside the folder; the names of tools, makers and models in the copies are replaced by
+        [name 1], [name 2] and so on. The same answers give the same set again. A session whose model wrote one of the
+        answers is refused: the owner can read them and choose.
+        """
+        began = time.monotonic()
+        from . import blind as sets
+        from .cli_ask import _say
+
+        def work() -> int:
+            sets.blind(steps, session_model, began, _say)
+            return 0
+
+        _to_its_end(work)
+
+    @team.command("reveal")
+    @click.argument("folder", metavar="BLIND")
+    @click.option("--chosen", metavar="LETTER", help="The letter of the copy that was chosen, or none when none was good enough. The choice is final.")
+    @session_model
+    def reveal(folder: str, chosen: str | None, session_model: str | None):
+        """Keep which copy of a set was chosen, then print whose each copy is, and store the choice with each seat.
+
+        No name is printed before the choice is kept, and another choice for the set is refused afterwards.
+        """
+        began = time.monotonic()
+        from . import blind as sets
+        from .cli_ask import _say, _say_aside
+
+        _to_its_end(lambda: sets.reveal(folder, chosen, session_model, began, _say, _say_aside))

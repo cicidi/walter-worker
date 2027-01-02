@@ -58,6 +58,21 @@ def _check_new(run: Path, names: list[str], sent: bytes) -> None:
                                         f"got this text, and it cannot be known whether it still runs, because its call is not recorded. {again}"))
 
 
+def _check_judges(run: Path, held: list[dict], names: list[str], parts: list[team_material.Part]) -> None:
+    """Raises Refused when a seat would get a blind copy of a set that its own model wrote in (PRD-BR)."""
+    from .blind import SET, key_of
+
+    real = run.resolve()
+    for part in parts:
+        folder = part.real.parent if part.real else None
+        if not folder or folder.parent != real or not SET.fullmatch(folder.name) or not (key := key_of(folder)):
+            continue
+        wrote = {model.split()[0] for copy in key["copies"].values() for model in (copy["model_asked"], copy["model_answered"]) if model}
+        if judges := [seat["seat"] for seat in held if seat["seat"] in names and any(seats.is_one_model(seat["model"], model) for model in wrote)]:
+            raise Refused(f"{', '.join(judges)} would judge {folder.name}, and its model wrote one of the answers there; nobody judges a set that "
+                          "their own model wrote in. Ask other seats of the role with `--seat SEAT`, or let the session judge when its model wrote none of them")
+
+
 # ── the step ────────────────────────────────────────────────────────────────
 
 
@@ -89,6 +104,7 @@ def ask_role(run: Path, role: str, file: str, given: tuple[str, ...], only: tupl
     table = read_table(run)
     names = _seats(table, role, only)
     parts = team_material.read(run, file, given)
+    _check_judges(run, table["roles"][role], names, parts)
     session = team_session.session_now(began, named)
     team_session.compare(session, table["roles"], team_session.LATER)
     run = run.resolve()

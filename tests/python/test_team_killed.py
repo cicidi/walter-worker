@@ -1,6 +1,7 @@
 """A step that is stopped or killed, and two at once (walter-worker-swarm PRD-BP; TST-KE to TST-KG)."""
 from __future__ import annotations
 
+import os
 import signal
 import subprocess
 import time
@@ -90,6 +91,11 @@ def after_a_kill(team, run):
     both = sent and said.code == 0
     assert again("test-plan", "t.md").code == 0
     assert again("critic").code == (2 if both else 0)  # the limit is 9, and what was sent counts
+    if sent:
+        copied = team.run_of("team", "blind", f"{run}/01-test-plan")
+        assert "Traceback" not in copied.err and copied.code == (0 if len(done) >= 2 and known else 2), copied.err
+        if copied.code == 0:
+            assert sorted(os.listdir(team.work / run / "blind-1")) == [f"{letter}.md" for letter in "ABC"[:len(done)]]
     return "ended" if ended else len(done) if sent else "nothing sent"
 
 

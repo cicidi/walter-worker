@@ -4,6 +4,7 @@ from __future__ import annotations
 import functools
 import json
 import os
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -12,6 +13,8 @@ import time
 
 import pytest
 
+from ask_world import LEVELS, real_list
+from ask_world import model as listed_model
 from ww.analytics.model_now import LATEST, SOONEST
 from team_world import ASTRA, FABLE, IDS, NO_CLAUDE, OPUS, OWN, RESULT, Session, answer, marks, user
 
@@ -429,3 +432,67 @@ def test_a_named_model_is_named_at_each_step(team):
     team.begin("--session-model", OPUS)
     said = team.step("critic")
     assert said.code == 2 and "--session-model" in said.err and team.steps() == []
+
+
+# ── TST-LP ──────────────────────────────────────────────────────────────────
+
+
+@pytest.mark.parametrize("tool", TOOLS)
+def test_who_may_copy_and_choose(team, tool, gone):
+    team.own(tool)
+    author, critic = OWN[tool]
+    writers = {"claude": ["fable", "opus2"], "codex": ["luna", "astra2"], "opencode": ["deepseek", "glm2"]}[tool]
+    copies = {"opus2": "claude:claude-haiku-5@low", "astra2": "codex:gpt-6-nova@low", "glm2": "opencode:deepseek/deepseek-v4-flash@low"}
+    settings = json.loads(team.settings_file.read_text())
+    settings["ask"]["seats"] = {**settings["ask"]["seats"], **copies}
+    settings["ask"]["teams"]["own"]["test-plan"] = writers
+    team.settings(settings)
+    listed = real_list()
+    for provider, name in (("anthropic", "claude-haiku-5"), ("openai", "gpt-6-nova"), ("deepseek", "deepseek-v4-flash")):
+        listed[provider]["models"][name] = listed_model("x", "2026-12-01")
+    team.models(listed, days=1)
+    team.plan("codex", models={**team.plans["codex"]["models"], "gpt-6-nova": LEVELS})
+    team.plan("opencode", models={**team.plans["opencode"]["models"], "deepseek/deepseek-v4-flash": LEVELS})
+    session = Session(team, tool, author)
+    team.begin(env=session.env)
+    assert team.step("test-plan", env=session.env).code == 0, team.by_seat("01-test-plan")
+    writer = {"claude": "claude-haiku-5", "codex": "gpt-6-nova", "opencode": "deepseek/deepseek-v4-flash"}[tool]
+    unknown = Session(team, tool, sid="nobody-knows")  # a session without any answer
+    give_up_at_once(team)
+    late = Session(team, tool, critic, sid="late")  # its stored answer came from the author's model, its running one from the critic's
+    stored(team, late, author)
+    terminal = {**NO_CLAUDE, **({"OPENCODE": None, "OPENCODE_PID": None, "WW_OPENCODE_SESSION": None} if tool == "opencode" else {})}
+    terminal = {**terminal, "CODEX_SESSION_ID": None, "CODEX_THREAD_ID": None, "CODEX_TOOL_CALL_ID": None}
+    cases = [("author", session.env, [], True), ("critic", Session(team, tool, critic, sid="critic").env, [], False),
+             ("a writer", Session(team, tool, writer, sid="writer").env, [], False),
+             ("unknown", unknown.env, [], False), ("unknown, named", unknown.env, ["--session-model", author], True), ("terminal", terminal, [], True)]
+    cases.insert(2, ("late", late.env, [], False))
+    for name, env, args, good in cases:
+        said = team.world.ww("team", "blind", "run/01-test-plan", *args, env=env)
+        assert (said.code == 0) == good, (name, said.err)
+        if good:
+            assert team.key()["session"]["model_from"] in ("found", "named", None)
+            shutil.rmtree(team.run / "blind-1")
+            (team.run / "blind-1.json").unlink()
+    team.blind("01-test-plan", env=session.env)
+    for name, env, args, good in cases:
+        said = team.world.ww("team", "reveal", "run/blind-1", "--chosen", "A", *args, env=env)
+        assert (said.code == 0) == good, (name, said.err)
+        if not good:
+            assert not any(seat in said.out for seat in writers) and (good or not (team.run / "blind-1.chosen.json").exists())
+        else:
+            (team.run / "blind-1.chosen.json").unlink()
+
+
+def test_nobody_judges_their_own_answer(team):
+    team.settings({"ask": {"teams": {"mixed": {"main": "opus", "critic": "fable", "test-plan": ["opus", "astra"]}}}})
+    team.begin("--team", "mixed")
+    assert team.step("test-plan").code == 0
+    said = team.blind("01-test-plan", good=False)
+    assert said.code == 2 and "opus" in said.err and "owner can read" in said.err and not (team.run / "blind-1").exists()
+    team.blind("01-test-plan", env=NO_CLAUDE)
+    assert team.key()["session"] == {"tool": None, "model": None, "model_from": None}
+    said = team.reveal("A", good=False)
+    assert said.code == 2 and "opus" in said.err and not (team.run / "blind-1.chosen.json").exists()
+    team.reveal("A", env=NO_CLAUDE)
+    assert json.loads((team.run / "blind-1.chosen.json").read_text())["session"]["tool"] is None
