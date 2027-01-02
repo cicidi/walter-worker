@@ -36,7 +36,7 @@ As a developer who runs several sessions at once, I want each session's state, o
 |---|---|
 | **PRD-G** | The user can open one session and see its messages, tool calls, file operations, summary, and statistics, and a timeline that merges them in time order. |
 | **PRD-I** | Each session has an outcome summary: one paragraph of 100 to 200 characters that covers the session from start to end: its goal, what it did, what it finished, and what is left. It is written when the session ends, without being asked for, in the language of its prompts (ARD-CP). |
-| **PRD-J** | A Regenerate button asks Claude Haiku, or the cloud model the user allowed, for a new summary and overwrites the stored one; a failure leaves it unchanged. |
+| **PRD-J** | A Regenerate button asks Claude Haiku, or the cloud model the user allowed, for a new summary. It replaces the stored one when generation succeeds. If another process saves a summary while the model runs and the answer covers neither the stored summary's input nor the current input, Regenerate returns the stored summary. The current input remains due if the stored summary does not cover it. A failure leaves the stored summary unchanged. |
 | **PRD-K** | Each session of Claude Code, Codex and OpenCode offers a command to copy that changes to the session's folder and resumes it. The page never runs the command. |
 | **PRD-M** | A summary also names any method in the session worth keeping as a skill, as an offer the user can accept or ignore. An accepted one waits with the proposed skills, and is active only after the user approves it there (ARD-CP). |
 | **PRD-EX** | A long model name in a table of sessions is cut so that it does not widen the table, and pointing at it shows the whole name. |
@@ -67,3 +67,4 @@ PRD-J needs the `claude` command, or a cloud model the user allowed with its key
 | 0.4 | 2026-12-26 | PRD-J and Resources: Claude Haiku, no key of DeepSeek |
 | 0.4.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.5.0 | 2026-12-28 | PRD-K: sessions of Codex |
+| 0.6.0 | 2027-01-02 | PRD-J describes concurrent Regenerate requests and imports (#446). |
