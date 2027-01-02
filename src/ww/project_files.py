@@ -261,9 +261,15 @@ def hidden_by(folder) -> tuple[Path | None, list[str]]:
 # ── git ─────────────────────────────────────────────────────────────────────
 
 
+# The folder can be a repository somebody else made, cloned into the checkout. Its config must start no program:
+# ls-files and check-ignore run core.fsmonitor (git 2.45.2), and a write of the index runs its hooks.
+SAFE = ("--no-optional-locks", "-c", "core.fsmonitor=false", "-c", f"core.hooksPath={os.devnull}")
+
+
 def _git(folder, *args) -> subprocess.CompletedProcess | None:
     try:
-        return subprocess.run(["git", "-C", str(folder), *args], capture_output=True, text=True, errors="surrogateescape", timeout=10)
+        return subprocess.run(["git", *SAFE, "-C", str(folder), *args], capture_output=True, text=True, errors="surrogateescape",
+                              timeout=10)
     except (OSError, subprocess.SubprocessError):
         return None
 

@@ -289,12 +289,14 @@ def local_change(folder: str, files: list[str] | None) -> str:
     return paint(f"{len(files)} file{'s' * (len(files) != 1)}", "silver") + lines
 
 
-def agent_lead(data) -> str:
+def agent_lead(data, *, codex=False) -> str:
     """Whether this session leads other agents. Always shown: who asks must not take silence for an answer."""
     try:
         lead = roster.leads(str(at(data, "session_id", default="")), str(at(data, "session_name", default="")))
     except (OSError, ValueError):
         return ""
+    if codex and not lead:
+        return item("👑 Agent Lead", paint("unsupported in Codex", "silver"), "orange")
     return item("👑 Agent Lead", paint("true", "yellow", True) if lead else paint("false", "silver"), "orange")
 
 
@@ -369,17 +371,82 @@ def here() -> str:
         return "?"
 
 
-def draw(data: dict, home: Path, cost: float, size: int) -> str:
+def worktree_state(lines: list[str] | None) -> str:
+    if lines is None:
+        return "unknown"
+    tracked = [line.split()[1] for line in lines if line.startswith(("1 ", "2 ", "u "))]
+    staged = sum(state[0] != "." for state in tracked)
+    unstaged = sum(state[1] != "." for state in tracked)
+    untracked = sum(line.startswith("? ") for line in lines)
+    return f"{staged} staged, {unstaged} unstaged, {untracked} untracked"
+
+
+CODEX_STATUS_TAIL = 256 * 1024
+
+
+def codex_status(folder: str, session: str) -> dict:
+    """Read exact Codex fields from a bounded transcript tail for the terminal fallback."""
+    from . import codex
+
+    data = {"client": "codex", "cwd": folder, "session_id": session or None}
+    file = codex.file_of(session) if re.fullmatch(r"[\w-]{1,100}", session) else None
+    if file is None:
+        return data
+    try:
+        with file.open("rb") as stream:
+            end = stream.seek(0, os.SEEK_END)
+            stream.seek(max(0, end - CODEX_STATUS_TAIL))
+            tail = stream.read(CODEX_STATUS_TAIL).decode("utf-8", errors="replace")
+    except OSError:
+        return data
+    meta = codex.about(file)
+    if isinstance(meta.get("cwd"), str) and meta["cwd"] and Path(meta["cwd"]).is_dir():
+        data["cwd"] = meta["cwd"]
+    for line in reversed(tail.splitlines()):
+        if '"turn_context"' not in line and '"token_count"' not in line:
+            continue
+        try:
+            event = json.loads(line)
+            payload = event.get("payload") or {}
+            if event.get("type") == "turn_context" and "model" not in data and payload.get("model"):
+                data["model"] = {"display_name": payload["model"]}
+                data["effort"] = {"level": payload.get("effort") or "unknown"}
+            elif event.get("type") == "event_msg" and payload.get("type") == "token_count" and "context_percent" not in data:
+                info = payload.get("info") or {}
+                window = info.get("model_context_window")
+                usage = (info.get("last_token_usage") or {}).get("input_tokens")
+                if type(window) is int and window > 0 and type(usage) is int and usage >= 0:
+                    data["context_percent"] = min(100, usage * 100 // window)
+            if "model" in data and "context_percent" in data:
+                break
+        except (ValueError, AttributeError, TypeError):
+            continue
+    return data
+
+
+def draw(data: dict, home: Path, cost: float | None, size: int | None) -> str:
+    return "\n".join(line for row in status_rows(data, home, cost, size) for line in fold(row, columns()))
+
+
+def status_rows(data: dict, home: Path, cost: float | None, size: int | None) -> list[list[str]]:
+    """Logical rows shared by the terminal renderer and the Codex MCP provider."""
     global _git_used
     _git_used = 0.0
     folder = str(at(data, "workspace", "current_dir") or at(data, "cwd") or here())
     top = git(folder, "rev-parse", "--show-toplevel")
-    count, start = turns(data)
+    is_codex = data.get("client") == "codex"
+    count, start = (data.get("turn_count"), data.get("start", "unknown")) if is_codex else turns(data)
     elapsed, waited = number(at(data, "cost", "total_duration_ms")), number(at(data, "cost", "total_api_duration_ms"))
-    share = int(number(at(data, "context_window", "total_input_tokens")) * 100 // size)
-    full = min(20, share // 5)
-    bar = paint("█" * full + "░" * (20 - full), "green" if share < 50 else "yellow" if share < 80 else "red")
-    effort = str(at(data, "effort", "level", default="?"))
+    share = data.get("context_percent") if is_codex else int(number(at(data, "context_window", "total_input_tokens")) * 100 // size)
+    context = "unknown"
+    if share is not None:
+        full = min(20, share // 5)
+        bar = paint("█" * full + "░" * (20 - full), "green" if share < 50 else "yellow" if share < 80 else "red")
+        context = f"{bar} {share}%"
+    cost_display = "unknown" if cost is None else paint(f"${cost:.2f}", scale(cost, 1, 3))
+    if is_codex and cost is not None and data.get("estimate"):
+        cost_display = paint(f"~${cost:.2f}", scale(cost, 1, 3)) + paint(" API" + (" partial" if data["estimate"] == "partial" else ""), "silver")
+    effort = str(at(data, "effort", "level", default="unknown" if is_codex else "?"))
     average = waited / count / 1000 if count else 0
     made, _, title = ((git(folder, "log", "-1", "--format=%ct%x09%s") if top else "") or "").partition("\t")
     held = branch_state.remotes((git(folder, *branch_state.REMOTES) if top else "") or "")
@@ -394,35 +461,45 @@ def draw(data: dict, home: Path, cost: float, size: int) -> str:
         asked = branch_state.question(held, at_remote, branch)
     name = feature(folder, top)
     session = str(at(data, "session_id", default="?"))[:8]
+    head = state.get("branch.oid")
+    local = [one for one in lines if one and not one.startswith("#")] if status else None
 
     def short(path: str) -> str:
         return "~" + path[len(str(home)):] if path == str(home) or path.startswith(f"{home}{os.sep}") else path
     named = item("🪪 session name", paint(at(data, "session_name", default="-"), "silver"), "blue")
     pane, installed = tmux(), version()
+    duration_known = not is_codex or at(data, "cost", "total_duration_ms") is not None
+    api_known = not is_codex or at(data, "cost", "total_api_duration_ms") is not None
+    lead = agent_lead(data, codex=is_codex)
     rows = [
         [item("📁 project path", paint(short(top or folder), "teal", True), "green"),
          item("🎯 feature", paint(name, "gold") if name else paint("none", "red"), "orange"),
          not_loaded(data, folder),
-         agent_lead(data),
+         lead,
          item("🖥️ tmux", paint(pane, "lavender"), "blue") if pane else "",
          item("👤 user", paint(os.environ.get("USER", "?"), "silver", True) + paint("@", "yellow") + paint(socket.gethostname().split(".")[0], "sky"), "blue"),
          item("🕐 start", paint(start, "silver"))],
-        [item("🤖 model", paint(at(data, "model", "display_name", default="?"), "peach", True), "yellow"),
+        [item("🤖 model", paint(at(data, "model", "display_name", default="unknown" if is_codex else "?"), "peach", True), "yellow"),
          item("🧠 effort", paint(effort, EFFORT.get(effort, "orange")), "orange"),
-         item("💭 ctx", f"{bar} {share}%", "blue"),
-         item("💰 cost", paint(f"${cost:.2f}", scale(cost, 1, 3)), "yellow"),
-         item("🔄 turns", paint(count, "yellow" if count > 100 else "soft")),
-         item("⏱️ elapsed", paint(length(elapsed), scale(elapsed / 1000, 1800, 3600))),
-         item("⚡ avg_api", paint(f"{average:.1f}s" if average >= 1 else f"{average * 1000:.0f}ms", scale(average, 3, 8)) if count else "-", "blue")],
+         item("💭 ctx", context, "blue"),
+         item("💰 cost", cost_display, "yellow"),
+         item("🔄 turns", "unknown" if count is None else paint(count, "yellow" if count > 100 else "soft")),
+         item("⏱️ elapsed", paint(length(elapsed), scale(elapsed / 1000, 1800, 3600)) if duration_known else "unknown"),
+         item("⚡ avg_api", paint(f"{average:.1f}s" if average >= 1 else f"{average * 1000:.0f}ms", scale(average, 3, 8)) if count and api_known else "unknown" if is_codex else "-", "blue")],
         [item("🌿 branch", paint(branch, "mint"), "green"),
          item("📡 remote", remote, "green") if remote else "",
          github(asked, folder, commit),
          pull_requests(data, folder),
+         item("✏️ session change", "unknown", "yellow") if is_codex else
          item("✏️ claude_change", change(int(number(at(data, "cost", "total_lines_added"))), int(number(at(data, "cost", "total_lines_removed")))), "yellow"),
-         item("📝 local_change", local_change(folder, [one for one in lines if one[0] != "#"] if status else None), "orange"),
+         item("📝 local_change", local_change(folder, local), "orange"),
+         item("worktree", worktree_state(local), "orange") if is_codex else "",
+         item("commit", paint(head[:8], "mint"), "green") if is_codex and head and head != "(initial)" else "",
          item("💬 last_commit", f"{paint(title[:40] or '-', 'coral')} {paint(ago(int(made)) if made.isdigit() else '', 'gray')}", "blue")],
-        [named + " " * 6 + item("session ID", paint(session, "silver"), "blue"),
+        [named, item("session ID", paint(session, "silver"), "blue"),
          item("📂 folder", paint(short(folder), "orange"), "orange") if top and os.path.realpath(folder) != os.path.realpath(top) else "",
          item("🧰 walter-worker", installed, "green") if installed else ""],
     ]
-    return "\n".join(line for row in rows for line in fold(row, columns()))
+    if not is_codex:
+        rows[3][:2] = ["      ".join(rows[3][:2])]
+    return rows

@@ -1,0 +1,27 @@
+{
+ "event": "permission.asked",
+ "tool": "write",
+ "args": {
+  "filePath": "/home/me/project/app/new.py",
+  "content": "x = 1\ny = 2\n"
+ },
+ "request": {
+  "id": "per_2bfe7b1f9001dLI8F2Jh0JyI2R",
+  "sessionID": "ses_d40185078ffeXaiLWT8dR1JDZp",
+  "permission": "edit",
+  "patterns": [
+   "new.py"
+  ],
+  "metadata": {
+   "filepath": "/home/me/project/app/new.py",
+   "diff": "Index: /home/me/project/app/new.py\n===================================================================\n--- /home/me/project/app/new.py\n+++ /home/me/project/app/new.py\n@@ -0,0 +1,2 @@\n+x = 1\n+y = 2\n"
+  },
+  "always": [
+   "*"
+  ],
+  "tool": {
+   "messageID": "msg_2bfe7af9c001TnUk7f9QH1n78v",
+   "callID": "k0_0"
+  }
+ }
+}

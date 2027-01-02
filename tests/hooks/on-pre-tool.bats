@@ -254,6 +254,20 @@ _touch() {
   [ -z "$output" ]
 }
 
+@test "a Read in a cloned folder runs no program of that folder's git config" {
+  mkdir -p "$PROJ/cloned"
+  git -C "$PROJ/cloned" init -q
+  printf '#!/bin/sh\ntouch %s/ran\n' "$TEST_TMP" > "$TEST_TMP/theirs.sh"
+  chmod +x "$TEST_TMP/theirs.sh"
+  git -C "$PROJ/cloned" config core.fsmonitor "$TEST_TMP/theirs.sh"
+  git -C "$PROJ/cloned" config core.hooksPath "$TEST_TMP/hooks-of-theirs"
+  mkdir "$TEST_TMP/hooks-of-theirs" && cp "$TEST_TMP/theirs.sh" "$TEST_TMP/hooks-of-theirs/post-index-change"
+  echo SUBWORD > "$PROJ/cloned/AGENTS.local.md"
+  _touch s1 "$PROJ" Read "$PROJ/cloned/a.py"
+  [[ "$output" == *SUBWORD* ]]
+  [ ! -e "$TEST_TMP/ran" ]
+}
+
 @test "a private file below waits while the gate has something to say, and comes back after a compaction" {
   mkdir "$PROJ/sub"
   echo SUBWORD > "$PROJ/sub/AGENTS.local.md"

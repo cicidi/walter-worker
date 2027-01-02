@@ -27,6 +27,36 @@ In the [PRD](../prd/claude-status-bar-prd.md#user-stories).
 
 ARD-A and ARD-B in the [decision history](../decision-history/claude-status-bar-decision-history.md).
 
+## Codex terminal status (#338)
+
+Codex CLI 0.180.0 offers its own status fields through `/statusline`.
+`ww statusline codex [SESSION_ID]` shows the additional Walter Worker fields
+without changing either client's preferences. The user can invoke it from
+a terminal in the checkout or supply a session ID from Codex. The command
+uses `CODEX_THREAD_ID` when the caller supplies it in the environment.
+
+The renderer shares the Claude view's checkout, feature, PR mode, git and
+cached GitHub status paths. Worktree counts show staged, unstaged and
+untracked files separately. Branch divergence uses the last fetched Git
+refs. GitHub checks are read from the existing cache while its background
+refresh runs. The two-second Git budget applies to both clients.
+
+The [Codex provider](../../../../../../src/ww/analytics/codex_footer.py) reads the displayed thread from the MCP resource request. It shares logical rows with [draw_status](../../../../../../src/ww/analytics/draw_status.py). The terminal view uses the rollout. In the default footer the adapter reserves space for session identity, context and USD before filling the remaining space. It keeps whole fields and shortens long paths and titles. Codex CLI 0.180.0 shows three rows in the [terminal probe](../../../../../../tests/compatibility/terminals.py). Fields that do not fit are available through `ww statusline codex SESSION_ID` when recorded. Quotas and live permissions come from the host snapshot alone.
+
+To use the provider with a managed installation, set the following keys in the corresponding tables of the Codex configuration. Replace the command with the absolute path to the installed WW Python. Preserve other keys and any user-selected provider. Restart Codex to reload the server.
+
+```toml
+[mcp_servers.walter-worker-statusline]
+command = "/absolute/path/to/.ww/bin/python"
+args = ["-m", "ww.analytics.codex_footer"]
+env_vars = ["TMUX", "TMUX_PANE", "COLUMNS", "CODEX_HOME"]
+
+[tui]
+status_line_provider = { server = "walter-worker-statusline", tool = "statusline" }
+```
+
+The [session meter](../../../../../../src/ww/analytics/codex_meter.py) counts distinct started turns and response IDs separately. Elapsed time includes idle time. A positive WW lead mark is shown when available. Session edits and average API time remain unknown without matching telemetry. A host USD amount takes priority. The label `~$… API` indicates an estimate using [standard API rates](https://developers.openai.com/api/docs/pricing) for Sol 6.2 and Astra 6.3. Unknown models and writes without retention information leave the estimate partial or unavailable. Subscription charges and speed premiums are outside this estimate.
+
 ## Design
 
 <a id="dsgn-a"></a>

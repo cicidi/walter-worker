@@ -94,6 +94,7 @@ The column "Before the code" says what the test does when it is written first an
 | TST-BM | PRD-AJ | on the bench with Claude Code, in a catalog project: an `AGENTS.md` and a left-over `CLAUDE.local.md`; then the stand-in model asks to write a `CLAUDE.md`; then a `CLAUDE.md` is put there by `git merge` and a new session starts | the first request holds the sentence that names the `AGENTS.md`. The write is refused. The new session is told about the file that the merge brought | bench: `hidden`, `make-claude-file`, `merged-claude-file` | fails | pass 2026-12-28 |
 | TST-DE | PRD-AJ | 56 forms of an import in a `CLAUDE.md`, each tried with Claude Code 2.1.349 before; imports through other files, four and five deep; a session in a subfolder, without and with the user's yes, in the main checkout and in a worktree. Then an edit whose transcript says that `AGENTS.md` was loaded, or was not, against what the start had guessed; a transcript that says nothing | `hidden_by` says of each form what Claude Code did. At the first edit the transcript counts, also against the guess; the refusal comes once. Without a word in it the guess stands | files: `test_the_imports_are_read_as_claude_code_reads_them`, `test_an_import_goes_four_files_deep`, `test_from_a_subfolder_an_import_waits_for_the_users_yes`; gate: `test_what_the_transcript_says_was_loaded_counts`, `test_a_transcript_that_says_nothing_leaves_the_guess`; bench: `not-loaded` | fails | pass 2026-12-28, Claude Code 2.1.349 |
 | TST-DF | PRD-AJ | `ww check` in a checkout with a `CLAUDE.md` in an ignored `node_modules`, in a subfolder's ignored `.claude`, and an ignored `CLAUDE.local.md` in a subfolder | the last two are named, the first is not | check: `test_project_files_leaves_out_what_lies_in_an_ignored_folder` | fails | pass 2026-12-28 |
+| TST-DG | PRD-AJ | a repository cloned into the checkout, whose config names a program for `core.fsmonitor` and a folder of hooks; a private file in it; a Read of a file there; a write of the private file in a checkout with the same config | the text is handed over, the private file is written, and neither program ran | `tests/hooks/on-pre-tool.bats`: "a Read in a cloned folder runs no program of that folder's git config"; `test_the_config_of_a_cloned_repository_starts_no_program` | fails | pass 2027-01-01 |
 
 ### IMPL-Z — `ww upgrade` moves the private files
 
@@ -159,7 +160,7 @@ The tests of a task are written before its code, and those marked `fails` have t
 | Step | Task | Cases | What has to hold before the next step |
 |---|---|---|---|
 | 1 | IMPL-W | TST-AI to TST-AN | all pass; the cases marked `passes` passed before the code too |
-| 2 | IMPL-X | TST-AO to TST-BB, TST-DA to TST-DD | all pass, TST-AZ with the user's approval done by hand |
+| 2 | IMPL-X | TST-AO to TST-BB, TST-DA to TST-DD, TST-DG | all pass, TST-AZ with the user's approval done by hand |
 | 3 | IMPL-AF | TST-BC, TST-BD | both pass, before IMPL-Z is merged. They need only the hand-over, so they are run here: every commit on `master` is a version that other users get, and IMPL-Z gives them the command that moves files |
 | 4 | IMPL-Y and IMPL-AA, in either order | TST-BE to TST-BG; TST-BI to TST-BM, TST-DE, TST-DF | all pass |
 | 5 | IMPL-Z | TST-BN to TST-BY | all pass; TST-BR before any other case of the step is trusted |
@@ -194,7 +195,7 @@ Every automated case passes on the system the work is done on, Linux or macOS (w
 | PRD-AG | TST-AO, TST-AR, TST-AS, TST-AW, TST-AX, TST-AY, TST-AZ, TST-BA, TST-BC, TST-BD, TST-CG, TST-DA, TST-DD |
 | PRD-AH | TST-AO, TST-AP, TST-AW, TST-DD |
 | PRD-AI | TST-AQ, TST-AY, TST-CM, TST-DB |
-| PRD-AJ | TST-AT, TST-AU, TST-AV, TST-BB, TST-BI, TST-BJ, TST-BK, TST-BL, TST-BM, TST-DC, TST-DE, TST-DF |
+| PRD-AJ | TST-AT, TST-AU, TST-AV, TST-BB, TST-BI, TST-BJ, TST-BK, TST-BL, TST-BM, TST-DC, TST-DE, TST-DF, TST-DG |
 | PRD-AK | TST-BN, TST-BO, TST-BV, TST-BY, TST-CI |
 | PRD-AL | TST-BZ, TST-CA, TST-CB, TST-CC, TST-CE, TST-CF, TST-CG, TST-CI, TST-CJ |
 | PRD-AM | TST-BE, TST-BG, TST-BP, TST-CI |
@@ -217,3 +218,4 @@ The seven goals of the PRD part: one pair of files, TST-BC; nothing a person wro
 | 0.4.0 | 2026-12-28 | TST-AI to TST-BM run, but TST-BC and TST-BD; TST-AR, TST-AZ, TST-BG, TST-BH and TST-BL say what was built. TST-BG: also a list of git that cannot be written, a link, a full disk and a writer that is stopped |
 | 0.4.1 | 2026-12-28 | TST-BA run with a real OpenCode; TST-BG: an older walter-worker beside the new file |
 | 0.5.0 | 2026-12-28 | After the review of `c09731f0`: TST-DA to TST-DF, run; TST-BE, TST-BG and TST-BK changed, TST-BH out |
+| 0.5.1 | 2027-01-01 | After the second review of the first part: TST-DG, run |

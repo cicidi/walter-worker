@@ -357,6 +357,19 @@ def test_with_both_names_the_new_one_is_written(repo):
     assert feature_gate.feature_of(str(repo)) == "", "the old file does not bring another feature back"
 
 
+def test_the_config_of_a_cloned_repository_starts_no_program(repo, tmp_path):
+    theirs = tmp_path / "theirs.sh"
+    theirs.write_text(f"#!/bin/sh\ntouch {tmp_path}/ran\n")
+    theirs.chmod(0o755)
+    subprocess.run(["git", "-C", str(repo), "config", "core.fsmonitor", str(theirs)], check=True)
+    (repo / "a.py").write_text("")
+    subprocess.run(["git", "-C", str(repo), "add", "a.py"], check=True)
+    (tmp_path / "ran").unlink(missing_ok=True)
+    activate(repo)
+    assert project_files.tracked(repo / "a.py") and project_files.tracked(repo / OLD) is False
+    assert not (tmp_path / "ran").exists()
+
+
 @pytest.mark.parametrize("name", [NEW, OLD])
 def test_a_tracked_name_is_never_written(repo, name):
     (repo / name).write_text("theirs\n")

@@ -3,17 +3,19 @@
 # The rules of a session in OpenCode: the edit gate, the PR mode and the start text (walter-worker DSGN-N).
 #
 # Drives .opencode/coworker-analytics/index.ts under bun with calls as OpenCode 1.19.5 makes them, against the real
-# hook scripts. A step is [hook, input, output]; the driver prints what each one ended with. & before a hook does not
-# wait for it. ["sh", command] runs a command, ["wait", ms] lets time pass, ["clock", ms] sets the clock that far off, and
-# ["die"] kills the driver. FAST=10 lets the plugin's time limits pass ten times as fast.
+# hook scripts (opencode-drive.ts says how).
 #
 # This runs with bash 3.2 and the tools of macOS too. That bash splits {"a":"b","c":1} at the comma when it stands with \" in
 # "$( )", so the JSON of a step is written in single quotes: '{"a":"'"$b"'","c":1}'.
 
 setup() {
   command -v bun >/dev/null || skip "bun is not installed"
+  # Bun 1.3.14 closes the pipe of an earlier script once more when it collects garbage, and with it, now and then, that of a
+  # script that runs, which then ends. Bun 1.4.4, which is inside OpenCode 1.19.5, does not.
+  export BUN_JSC_useGC=false
   # The real path: the hooks name it, and on macOS the folder of mktemp is behind a link.
-  TEST_TMP="$(cd "$(mktemp -d)" && pwd -P)"
+  # In /tmp, because the path of a socket has at most 103 bytes there.
+  TEST_TMP="$(cd "$(mktemp -d /tmp/ocr.XXXXXX)" && pwd -P)"
   export HOME="$TEST_TMP/home"
   PROJ="$HOME/project/demo"
   mkdir -p "$PROJ" "$HOME/project/other"
@@ -37,54 +39,6 @@ WWBIN
   printf 'projects:\n- name: demo\n  local_path: %s\n' "$PROJ" > "$WW/project.yaml"
   printf 'opencode:\n  enabled: true\n' > "$WW/coworker.yaml"
   PLUGIN="$ROOT/.opencode/coworker-analytics"
-  cat > "$TEST_TMP/drive.ts" <<'DRIVE'
-import { execSync } from "child_process"
-const [plugin, directory, steps] = process.argv.slice(2)
-const wait = setTimeout
-if (process.env.FAST) (globalThis as any).setTimeout = (what: any, ms: number) => wait(what, ms / Number(process.env.FAST))
-let asked = 0
-const client = {
-  session: {
-    // ses_sub was started by ses_1. Nothing is known of ses_lost, of ses_mute no answer comes, and ses_late is known from
-    // the second question on.
-    get: async ({ path: { id } }: any) => {
-      if (id === "ses_lost" || (id === "ses_late" && !asked++)) return { error: { name: "NotFoundError" } }
-      if (id === "ses_mute") await new Promise(() => {})
-      return { data: { id, parentID: id === "ses_sub" ? "ses_1" : undefined } }
-    },
-  },
-  _client: { get: async ({ url }: any) => ({ data: url === "/global/health" ? { healthy: true, version: "1.19.5" } : undefined }) },
-  tui: { showToast: async ({ body }: any) => console.log("toast: " + body.message) },
-}
-const hooks: any = await (await import(plugin + "/index.ts")).default.server({ directory, client, $: null } as any)
-for (const [name, input, output] of JSON.parse(steps)) {
-  if (name === "sh") {
-    execSync(input, { stdio: "inherit" })
-    continue
-  }
-  if (name === "clock") {
-    const now = performance.timeOrigin
-    Date.now = () => Math.round(now + performance.now()) + input
-    continue
-  }
-  if (name === "die") process.kill(process.pid, "SIGKILL")
-  if (name === "wait") {
-    await new Promise((done) => wait(done, input))
-    continue
-  }
-  if (name[0] === "&") {
-    const ended = (how: string) => () => console.log(how + JSON.stringify(output))
-    hooks[name.slice(1)](input, output).then(ended("went on late: "), ended("stopped late: "))
-    continue
-  }
-  try {
-    await hooks[name]?.(input, output)
-    console.log("went on: " + JSON.stringify(output))
-  } catch (error: any) {
-    console.log("stopped: " + error.message)
-  }
-}
-DRIVE
 }
 
 teardown() { rm -rf "$TEST_TMP"; }
@@ -103,7 +57,7 @@ _limit() {
   ' "$@"
 }
 
-_drive() { run _limit 60 env PATH="${ONLY:-$PATH}" "$(command -v bun)" "$TEST_TMP/drive.ts" "$PLUGIN" "${DIR:-$PROJ}" "$1"; echo "status $status: $output"; [ "$status" != 142 ]; }
+_drive() { run _limit 60 env PATH="${ONLY:-$PATH}" "$(command -v bun)" "$BATS_TEST_DIRNAME/opencode-drive.ts" "$PLUGIN" "${DIR:-$PROJ}" "$1"; echo "status $status: $output"; [ "$status" != 142 ]; }
 
 # The plugin beside scripts of its own, in $TEST_TMP/copy.
 _copy() {
@@ -260,6 +214,17 @@ _asks() { printf '{"%s": "ask"}' "$(cd "$PROJ" && pwd -P)" > "$WW/pr-mode.json";
   [ "$(grep -c '^went on' <<< "$output")" = 2 ]
 }
 
+@test "a failed script's output is discarded, and the same JSON at exit 0 is used" {
+  _copy
+  said='{"hookSpecificOutput":{"permissionDecision":"deny","permissionDecisionReason":"from the script"}}'
+  printf "printf '%%s' '%s'\nexit 1\n" "$said" > "$TEST_TMP/copy/src/ww/analytics/hooks/on-pre-tool.sh"
+  _drive "[$(_tool write '{"filePath":"a.py","content":"x"}')]"
+  [[ "$output" == "went on"* ]]
+  printf "printf '%%s' '%s'\nexit 0\n" "$said" > "$TEST_TMP/copy/src/ww/analytics/hooks/on-pre-tool.sh"
+  _drive "[$(_tool write '{"filePath":"a.py","content":"x"}')]"
+  [[ "$output" == "stopped: from the script"* ]]
+}
+
 @test "a script that hangs is stopped with what it started, and the edit goes on" {
   _copy
   printf 'sleep 300 & echo $! > "%s/pid"; wait\n' "$TEST_TMP" > "$TEST_TMP/copy/src/ww/analytics/hooks/on-pre-tool.sh"
@@ -272,6 +237,30 @@ _asks() { printf '{"%s": "ask"}' "$(cd "$PROJ" && pwd -P)" > "$WW/pr-mode.json";
   sleep 1
   [ -s "$TEST_TMP/pid" ]
   ! kill -0 "$(cat "$TEST_TMP/pid")"
+}
+
+@test "a check that is cut off runs again, and a call that cannot be checked is not made" {
+  _copy
+  ln -s "$ROOT"/src/ww/analytics/hooks/* "$TEST_TMP/copy/src/ww/analytics/hooks/"
+  cd "$TEST_TMP/copy/src/ww/analytics/hooks"
+  # Each script is killed with its whole group as often as $HOME/cut says, before it can say a word.
+  for name in on-pre-tool.sh on-user-prompt.sh; do
+    rm "$name"
+    printf '#!/bin/bash\necho x >> "$HOME/%s"\n[ "$(wc -l < "$HOME/%s")" -gt "$(cat "$HOME/cut")" ] || kill -9 0\nexec bash "%s"\n' "$name" "$name" "$ROOT/src/ww/analytics/hooks/$name" > "$name"
+  done
+  _feature
+  _asks
+  pr=$(_tool bash '{"command":"gh pr create --fill"}')
+  echo 2 > "$HOME/cut"
+  _drive "[$pr]"
+  [[ "$output" == *"stopped: "*"PR mode"* ]]
+  [ "$(wc -l < "$HOME/on-pre-tool.sh")" -eq 3 ]
+  echo 99 > "$HOME/cut"
+  rm "$HOME/on-pre-tool.sh"
+  _drive "[$pr,$(_command pr-mode ses_1 "")]"
+  [[ "$output" == *"stopped: This call could not be checked"* ]]
+  [ "$(wc -l < "$HOME/on-pre-tool.sh")" -eq 5 ]
+  [ "$(wc -l < "$HOME/on-user-prompt.sh")" -eq 1 ]  # a bare /pr-mode done twice would switch back
 }
 
 @test "a call that the user stopped while the script ran does not go on, and the next one does" {
@@ -324,7 +313,7 @@ _asks() { printf '{"%s": "ask"}' "$(cd "$PROJ" && pwd -P)" > "$WW/pr-mode.json";
     echo mine > "$TEST_TMP/mine"
     rm -f "$MARK"
     eval "$made"
-    run _limit 10 bun "$TEST_TMP/drive.ts" "$PLUGIN" "$PROJ" '[["wait",50]]'
+    run _limit 10 bun "$BATS_TEST_DIRNAME/opencode-drive.ts" "$PLUGIN" "$PROJ" '[["wait",50]]'
     echo "$made: $status $output"
     [ "$status" = 0 ]
     [[ -f "$MARK" && ! -L "$MARK" && "$(cat "$MARK")" = 1.19.5 ]]
@@ -351,4 +340,63 @@ _asks() { printf '{"%s": "ask"}' "$(cd "$PROJ" && pwd -P)" > "$WW/pr-mode.json";
   _drive "[$(_system ses_1),[\"sh\",\"sh $TEST_TMP/activate $PROJ\"],$(_system ses_1)]"
   [[ "${lines[0]}" == *FIRSTWORD* ]]
   [[ "${lines[1]}" == *SECONDWORD*"Feature: shop"* && "${lines[1]}" != *FIRSTWORD* ]]
+}
+
+@test "the edit gate and the PR mode hold whatever the part for the Live page does" {
+  mkdir -p "$TEST_TMP/copy/.opencode"
+  cp -r "$ROOT/.opencode/coworker-analytics" "$TEST_TMP/copy/.opencode/"
+  ln -s "$ROOT/src" "$TEST_TMP/copy/src"
+  PLUGIN="$TEST_TMP/copy/.opencode/coworker-analytics"
+  _asks
+  edit="$(_tool write '{"filePath":"a.py","content":"x"}')"
+  steps="[[\"wait\",100],$(_system ses_1),$edit,$(_tool bash '{"command":"gh pr create --fill"}'),[\"event\",{\"event\":{\"type\":\"session.idle\",\"properties\":{\"sessionID\":\"ses_1\"}}}],$edit]"
+  part='export function start() { return { said: fail, before: fail, after: fail, event: fail, stop: fail } }'
+  for live in 'throw new Error("at load")' 'export function start( {' '' 'await new Promise(() => {})' \
+    "const fail = () => { throw new Error('in a hook') }; $part" \
+    "const fail = async () => { throw new Error('in a hook') }; $part" \
+    "const fail = () => {}; setTimeout(() => { throw new Error('in a timer') }, 20); $part"; do
+    if [ -n "$live" ]; then echo "$live" > "$PLUGIN/live.ts"; else rm "$PLUGIN/live.ts"; fi
+    echo "=== $live"
+    START=window _drive "$steps"
+    [ "$status" = 0 ]
+    [ "$(grep -c '^stopped: .*has no feature' <<< "$output")" = 2 ]
+    [ "$(grep -c '^stopped: .*PR mode' <<< "$output")" = 1 ]
+    [[ "$output" == *'{"system":["You are opencode.","'* ]]
+    # Nothing else gets out: what throws while it is loaded is caught too.
+    [ "$(grep -c "^not caught: " <<< "$output")" = "$(grep -c "in a timer" <<< "$live")" ]
+  done
+}
+
+@test "the edit gate and the PR mode hold when the door throws" {
+  mkdir -p "$TEST_TMP/copy/.opencode" "$TEST_TMP/fake"
+  cp -r "$ROOT/.opencode/coworker-analytics" "$TEST_TMP/copy/.opencode/"
+  ln -s "$ROOT/src" "$TEST_TMP/copy/src"
+  PLUGIN="$TEST_TMP/copy/.opencode/coworker-analytics"
+  printf '#!/bin/sh\ncase "$*" in *tty*) echo /dev/pts/77 ;; *) echo swarm ;; esac\n' > "$TEST_TMP/fake/tmux"
+  printf '#!/bin/sh\ncase "$*" in *"tty="*) echo pts/77 ;; *) exec /bin/ps "$@" ;; esac\n' > "$TEST_TMP/fake/ps"
+  chmod +x "$TEST_TMP/fake/tmux" "$TEST_TMP/fake/ps"
+  export TMUX=/tmp/none,1,0 TMUX_PANE=%7 START=window PATH="$TEST_TMP/fake:$PATH"
+  _asks
+  busy='["event",{"event":{"type":"session.status","properties":{"sessionID":"ses_1","status":{"type":"busy"}}}}]'
+  steps="[[\"wait\",300],$busy,[\"ask\",\"bash\",\"ses_1\",\"per_bad\",\"c1\"],[\"wait\",400],[\"do\",\"python3 $TEST_TMP/reply.py\"],$(_tool write '{"filePath":"a.py","content":"x"}'),$(_tool bash '{"command":"gh pr create --fill"}')]"
+  cat > "$TEST_TMP/reply.py" <<'PY'
+import glob, json, os, socket
+for at in glob.glob(os.environ["HOME"] + "/.ww/opencode/*.sock"):
+    s = socket.socket(socket.AF_UNIX); s.connect(at)
+    s.sendall(json.dumps({"form": 1, "reply": "once", "session": "ses_1", "request": "per_bad"}).encode() + b"\n")
+    print("the door:", s.recv(9999).decode())
+PY
+  # As it is, with an OpenCode that throws at the reply; then doors that throw while they open, now and later, or never do.
+  for door in "" 'export function openDoor() { throw new Error("opening") }' 'export async function openDoor() { throw new Error("opening") }' \
+    'export const openDoor = () => new Promise(() => {})' 'export async function openDoor() { setTimeout(() => { throw new Error("later") }, 50); return "x" }'; do
+    [ -z "$door" ] || echo "$door" > "$PLUGIN/door.ts"
+    echo "=== $door"
+    rm -rf "$WW/analytics/live"
+    _drive "$steps"
+    [ "$status" = 0 ]
+    [[ -n "$door" || "$output" == *'the door: {"form":1,"refused":'* ]]
+    [ "$(grep -c '^stopped: .*has no feature' <<< "$output")" = 1 ]
+    [ "$(grep -c '^stopped: .*PR mode' <<< "$output")" = 1 ]
+    grep -qx "state=w.*" "$WW/analytics/live/ses_1"
+  done
 }

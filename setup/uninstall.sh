@@ -80,7 +80,28 @@ fi
 # (src/ww/migrate.py, the same rule the plugin uses to find the old install).
 # Everything else in settings.json stays, and the file is rewritten only when a hook
 # goes. coworker.yaml, the user's data and a .env the user put there are never touched.
-if [[ ! -f "$MANIFEST" ]] || ! python3 -c "import json,os,sys; sys.exit(0 if json.load(open(os.environ['MANIFEST'], encoding='utf-8')).get('schema_version') == 2 else 1)" 2>/dev/null; then
+schema=legacy
+if [[ -f "$MANIFEST" ]]; then
+  schema=$(python3 -I - <<'PYTHON'
+import json, os, sys
+
+try:
+    with open(os.environ["MANIFEST"], encoding="utf-8") as stream:
+        manifest = json.load(stream)
+except (OSError, ValueError):
+    sys.exit("Invalid install manifest: cannot read JSON. Nothing was changed.")
+if not isinstance(manifest, dict):
+    sys.exit("Invalid install manifest: expected an object. Nothing was changed.")
+if "schema_version" not in manifest:
+    print("legacy")
+elif manifest["schema_version"] == 2:
+    print("v2")
+else:
+    sys.exit("Unsupported schema_version in install manifest. Nothing was changed.")
+PYTHON
+  ) || exit 1
+fi
+if [[ "$schema" == legacy ]]; then
   if [[ -f "$MANIFEST" ]]; then
     warn "$MANIFEST has no schema_version: it predates the fix that stopped it"
     echo "  claiming files walter-worker never wrote, so no file it lists is removed."
@@ -133,38 +154,36 @@ fi
 echo ""
 log "Removing files..."
 
-REMOVED_FILES=0
-python3 -c "
-import json, os, sys
-m = json.load(open(os.environ['MANIFEST'], encoding='utf-8'))
+REMOVED_FILES=$(python3 -I - <<'PYTHON'
+import json, os, stat, sys
 
-# Manifest schema 1 claimed files by directory: everything under ~/.claude,
-# ~/.opencode and ~/.coworker/analytics, which on a real machine is 27k+ paths
-# including plugin caches, session transcripts and the analytics database the
-# closing banner promises to keep. Removing from one of those destroys data
-# this script exists to preserve, so refuse it and say what to do instead.
-# Skipping is the safe direction: nothing is lost, and re-running install.sh
-# regenerates the manifest in the current form.
-if m.get('schema_version') != 2:
-    print('  SKIPPED: this manifest has no schema_version, so it predates the')
-    print('           fix that stopped it claiming files walter-worker never')
-    print('           wrote, and may list files belonging to other tools.')
-    print('           Nothing was removed. Run setup/install.sh to regenerate')
-    print('           the manifest, then uninstall again.')
-    sys.exit(0)
+with open(os.environ["MANIFEST"], encoding="utf-8") as stream:
+    manifest = json.load(stream)
+if manifest.get("schema_version") != 2:
+    sys.exit("Manifest version changed during uninstall.")
 
-for f in m.get('files', []):
-    p = os.path.normpath(f)
-    if os.path.isfile(p) or os.path.islink(p):
-        os.remove(p)
-        print(f'  removed: {p}')
-" > /tmp/.coworker-uninstall-$$ 2>/dev/null || true
-cat /tmp/.coworker-uninstall-$$
-# Counted here rather than in the loop: `python3 ... | while read` runs the
-# loop in a subshell, so every increment was discarded and the closing banner
-# could only say "at least those in manifest".
-REMOVED_FILES=$(grep -c '^  removed: ' /tmp/.coworker-uninstall-$$ 2>/dev/null || true)
-rm -f /tmp/.coworker-uninstall-$$
+removed = 0
+failed = False
+for name in manifest.get("files", []):
+    path = os.path.normpath(name)
+    try:
+        mode = os.lstat(path).st_mode
+        if not (stat.S_ISREG(mode) or stat.S_ISLNK(mode)):
+            continue
+        os.remove(path)
+    except FileNotFoundError:
+        continue  # Already removed on an earlier attempt.
+    except OSError as exc:
+        print(f"Cannot remove {path}: {exc.strerror}", file=sys.stderr)
+        failed = True
+    else:
+        print(f"  removed: {path}", file=sys.stderr)
+        removed += 1
+if failed:
+    sys.exit(1)
+print(removed)
+PYTHON
+) || { error "File removal failed. The manifest stays, so you can run this again."; exit 1; }
 
 # Remove hook entries by command path
 HOOKS_REMOVED=0

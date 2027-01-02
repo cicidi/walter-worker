@@ -290,6 +290,7 @@ KEEPS_THE_OLD_NAME = {
     "coworker-blueprint.md": "describes the old install",
     "hooks/hooks.json": "a line of JSON cannot ask; the link ~/.coworker leads to the folder",
     ".opencode/coworker-analytics/session-end.ts": "OpenCode runs it without our Python or shell; the link",
+    ".opencode/coworker-analytics/door.ts": "says in its reason where the folder of the door lies; the path itself is asked of session-end.ts",
     "setup/opencode-cursor.sh": "runs from `curl | sh` without a checkout; the link",
     "setup/qdrant/walter-worker-qdrant.service": "a unit file cannot ask; the link",
     "setup/qdrant/README.md": "its commands have to work on a machine that moved and on one that did not; the link",

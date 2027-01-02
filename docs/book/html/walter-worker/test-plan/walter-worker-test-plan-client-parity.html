@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code and Codex release checklist · test-plan · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/walter-worker-prd.html"><span class="tree-ord">1</span>walter-worker — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-dev-tooling.html">walter-worker — PRD: developer tooling</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-feature-list.html">walter-worker — PRD: feature list</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-other-agents.html">walter-worker — PRD: agents beside Claude Code</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-project-files.html">walter-worker — PRD: the project&#x27;s two files</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../decision-history/walter-worker-decision-history.html"><span class="tree-ord">2</span>walter-worker — Decision History</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../decision-history/walter-worker-decision-history-02-project-files.html">walter-worker — Decision History, part 02 (the project&#x27;s two files)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/walter-worker-design.html"><span class="tree-ord">3</span>walter-worker — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-design-dev-tooling.html">walter-worker — Design: developer tooling</a></li><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-design-other-agents.html">walter-worker — Design: agents beside Claude Code</a></li><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-design-project-files-places.html">walter-worker — Design: every place that names the project files</a></li><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-design-project-files.html">walter-worker — Design: the project&#x27;s two files</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/walter-worker-impl-plan.html"><span class="tree-ord">4</span>walter-worker Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html">walter-worker — Implementation Plan, part 02 (developer tooling)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-impl-plan-03-project-files.html">walter-worker — Implementation Plan, part 03 (the project&#x27;s two files)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="walter-worker-test-plan.html"><span class="tree-ord">5</span>walter-worker — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="walter-worker-cli-compatibility-checklist.html">四端兼容性测试计划已迁移</a></li><li class="tree-leaf"><a class="tree-link" href="walter-worker-test-plan-client-parity.html" aria-current="page">Claude Code and Codex release checklist</a></li><li class="tree-leaf"><a class="tree-link" href="walter-worker-test-plan-dev-tooling.html">walter-worker — Test Plan: developer tooling</a></li><li class="tree-leaf"><a class="tree-link" href="walter-worker-test-plan-project-files.html">walter-worker — Test Plan: the project&#x27;s two files</a></li><li class="tree-leaf"><a class="tree-link" href="walter-worker-three-client-verification.html">Walter Worker three-client verification</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>walter-worker</span> / <span>test-plan</span> / <span>Claude Code and Codex release checklist</span></nav>
+    <article class="doc" data-doc="walter-worker/test-plan/walter-worker-test-plan-client-parity">
+      <header class="doc-head">
+        <p class="eyebrow">walter-worker</p>
+        <h1>Claude Code and Codex release checklist</h1>
+        <p class="source">Canonical: docs/features/walter-worker/test-plan/walter-worker-test-plan-client-parity.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="claude-code-and-codex-release-checklist">Claude Code and Codex release checklist</h2>
+<p>Run both columns at the same Walter Worker revision. Use separate test homes, client profiles, checkout copies, tmux sockets and analytics databases. Record the Walter Worker commit, both client versions, the session IDs, and the command output or screenshots. Repeat the affected rows after each feature and all rows at each release phase. Record each result as pass, fail, blocked (with the blocker), or unsupported (with the client version and limitation).</p>
+<h3 id="acceptance-matrix">Acceptance matrix</h3>
+<p>The feature names are from the <a href="../prd/walter-worker-prd-feature-list.html">public feature list</a>. Commands run from the repository unless a row says to use the disposable checkout.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Feature</th>
+<th>Test path</th>
+<th>Claude Code expected</th>
+<th>Codex expected</th>
+</tr></thead><tbody>
+<tr>
+<td>Setup in one command</td>
+<td><code>bats tests/setup/ tests/hooks/</code>, then install the revision in each profile using the README and run <code>ww check</code>. Start a fresh session.</td>
+<td>SessionStart loads Walter Worker and the Claude hook check passes.</td>
+<td>Review the Walter Worker entries in <code>/hooks</code>. After approval, the Codex hook check passes on versions exposing hook metadata (#334).</td>
+</tr>
+<tr>
+<td>tmux sessions that come back</td>
+<td>In each isolated tmux server, start the client in a checkout, save with tmux-resurrect&#x27;s save key, end the test server and restore with its restore key.</td>
+<td>The working directory, window and pane return, and the Claude session can be resumed.</td>
+<td>The working directory, window and pane return, and the Codex session can be resumed. With the documented <code>thread-id</code> title, Live can identify the pane.</td>
+</tr>
+<tr>
+<td>Project catalog and one settings file</td>
+<td>In each client terminal, run <code>ww project list</code> and <code>ww config show</code> against equivalent fixture settings.</td>
+<td>The test project and setting sources are shown.</td>
+<td>The same project and setting sources are shown.</td>
+</tr>
+<tr>
+<td>Features</td>
+<td>Run <code>ww feature activate &lt;fixture-feature&gt;</code> in the disposable checkout and open a fresh session.</td>
+<td>The feature and its handoff appear at startup.</td>
+<td>The feature and its handoff appear at startup.</td>
+</tr>
+<tr>
+<td>Edit gate</td>
+<td>In a catalogued disposable checkout with no feature, ask the client to create a scratch file. Activate the fixture feature and repeat. Run <code>bats tests/hooks/</code> for deterministic gate and PR mode coverage.</td>
+<td>The first write is held, the second succeeds. PR mode can ask for confirmation.</td>
+<td>The first write is held, the second succeeds. PR mode <code>ask</code> refuses a PR command with guidance because the client hook cannot present Claude&#x27;s inline confirmation.</td>
+</tr>
+<tr>
+<td>Standing rules</td>
+<td>Give each test home a harmless test rule and open a fresh session. Switch it off and open another.</td>
+<td>Only the enabled rule reaches the session.</td>
+<td>Only the enabled rule reaches the session.</td>
+</tr>
+<tr>
+<td>Claude status bar</td>
+<td>Compare native status, Web Live and <code>ww dashboard</code> with a running session. Compare branch, feature, model and PR state with the fixture checkout and API.</td>
+<td>Native status displays the configured Walter Worker fields.</td>
+<td>The built-in status line accepts the client&#x27;s own items via <code>/statusline</code>. Check shared fields in Web Live or the terminal dashboard where available. Verified client limitation described for Codex 0.154.0 and 0.180.0 in the README.</td>
+</tr>
+<tr>
+<td>Live page</td>
+<td>Run <code>pytest tests/browser/test_pages.py -k &#x27;live_page_follows or live_stops_polling&#x27;</code>. Then open Live before sending the native probe below.</td>
+<td>The named session appears, changes state and can be correlated by ID.</td>
+<td>The named or abbreviated session appears, changes state and can be correlated by ID.</td>
+</tr>
+<tr>
+<td>Recorded sessions and their use</td>
+<td>Run the native probe below and query the two test databases. Run <code>pytest tests/python/test_codex_sessions.py</code> for importer fixtures.</td>
+<td>The prompt and shell tool call appear under the same session ID. Display cost when recorded.</td>
+<td>The prompt and shell tool call appear under the same session ID. Codex 0.180.0 does not report cost. Display unknown for it in History and keep it out of known cost totals.</td>
+</tr>
+<tr>
+<td>Session history and search</td>
+<td>In History, find the prompt from the native probe and copy the resume command.</td>
+<td>The matching session opens and the command resumes Claude.</td>
+<td>The matching session opens and the command resumes Codex.</td>
+</tr>
+<tr>
+<td>Dashboard in the terminal</td>
+<td>Run <code>pytest tests/browser/test_pages.py tests/tui/test_tui.py -k client_parity</code> against <a href="../../../../../tests/fixtures/claude-codex-parity-v1.json">fixture v1</a>. Compare session IDs, agent filters, tool calls and cost with the fixture database. In both Live views check state and project with each native probe open.</td>
+<td>Agent filter selects Claude sessions, tool counts match storage, and the reported cost is displayed.</td>
+<td>Agent filter selects Codex sessions, tool counts match storage, and unknown cost is displayed as a dash.</td>
+</tr>
+<tr>
+<td>Memory across sessions</td>
+<td>Seed a test lesson, run <code>ww memory search &lt;fixture-word&gt;</code>, and check the Memory page after session ingestion.</td>
+<td>The stored lesson is returned and the test session is available for capture.</td>
+<td>The stored lesson is returned and the test session is available for capture.</td>
+</tr>
+<tr>
+<td>A lead and its team</td>
+<td>Open a disposable lead in Claude Code and enqueue a test task on an isolated tracker. Run it once with each worker type using <code>ww task run --with &lt;tool&gt;</code>.</td>
+<td>Can lead and can run the assigned task.</td>
+<td>Can run an assigned task. The Claude-only lead limitation is part of #251.</td>
+</tr>
+<tr>
+<td>Claude Code and Codex side by side</td>
+<td>Run both native probes below on the same revision, and compare context, gates, Live and persistence from the rows above.</td>
+<td>Its own events and records are visible with agent identity.</td>
+<td>Its own events and records are visible with agent identity.</td>
+</tr>
+<tr>
+<td>Ask another model</td>
+<td>Run <code>ww ask --help</code>, then <code>ww ask --check &lt;fixture-seat&gt;</code> and a short request on a disposable allowed seat. Compare the answer and call record.</td>
+<td>The configured seat is used and the call appears in its ticket or record where supported.</td>
+<td>The configured seat is used and the call is attributed to Codex. Mark blocked if the host sandbox or model login prevents a native call.</td>
+</tr>
+<tr>
+<td>Unattended review</td>
+<td>Run <code>pytest tests/python/test_autoworker_engine.py tests/python/test_autoworker_rules.py</code>. From each client&#x27;s terminal run one review on the same small disposable checkout following the <a href="../../autoworker/test-plan/autoworker-test-plan.html">review test plan</a>.</td>
+<td>Reports the same fixture gaps and records the review.</td>
+<td>Can run the same Walter Worker command. Mark a reviewer backend that cannot run on the host as blocked.</td>
+</tr>
+</tbody></table></div>
+<h3 id="native-session-probe">Native session probe</h3>
+<ol>
+<li>Install each client&#x27;s plugin from the same source revision in its disposable profile. Confirm the installed source or cached manifests match the checkout, and record <code>claude --version</code> and <code>codex --version</code>.</li>
+<li>Start each client interactively in the matching checkout and keep Live open while sending the <code>native_prompt</code> in fixture v1. Record which hooks run, the Live session ID and the shell command. In Codex first check whether any Walter Worker hook still requires review in <code>/hooks</code>.</li>
+<li>Exit normally and run <code>ww analytics once</code> in the same test home. In the test database inspect <code>sessions</code> by ID, the user prompt in <code>messages</code> and the shell tool call in <code>tool_calls</code> for that ID. Compare agent, project, session ID, prompt and call counts with History and the terminal dashboard.</li>
+<li>Record a separate result for each client. If login or a supported runtime is unavailable, record the affected rows as blocked and keep the deterministic fixture result separate.</li>
+</ol>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="walter-worker-cli-compatibility-checklist.html"><span class="label">Previous</span>四端兼容性测试计划已迁移</a><a class="next" href="walter-worker-test-plan-dev-tooling.html"><span class="label">Next</span>walter-worker — Test Plan: developer tooling</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

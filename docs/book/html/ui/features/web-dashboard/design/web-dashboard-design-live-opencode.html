@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web Dashboard — Design: sessions of OpenCode on the Live page · design · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../../prd/ui-prd.html"><span class="tree-ord">1</span>UI — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/ui-decision-history.html"><span class="tree-ord">2</span>UI — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../../design/ui-design.html"><span class="tree-ord">3</span>UI — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../../impl-plan/ui-impl-plan.html"><span class="tree-ord">4</span>UI — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../../test-plan/ui-test-plan.html"><span class="tree-ord">5</span>UI — Test Plan</a></li><li class="tree-branch"><details><summary><span class="tree-link"><span class="tree-ord">10</span>sub-feature</span></summary><ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../../claude-status-bar/design/claude-status-bar-design.html">claude-status-bar</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/prd/claude-status-bar-prd.html"><span class="tree-ord">1</span>Claude Status Bar — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/decision-history/claude-status-bar-decision-history.html"><span class="tree-ord">2</span>Claude Status Bar — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="../../claude-status-bar/design/claude-status-bar-design-branch-state.html"><span class="tree-ord">3</span>Claude Status Bar — Design: the state of the branch</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/design/claude-status-bar-design.html">Claude Status Bar — Design</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/impl-plan/claude-status-bar-impl-plan.html"><span class="tree-ord">4</span>Claude Status Bar — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/test-plan/claude-status-bar-test-plan.html"><span class="tree-ord">5</span>Claude Status Bar — Test Plan</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../../terminal-dashboard/design/terminal-dashboard-design.html">terminal-dashboard</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/prd/terminal-dashboard-prd.html"><span class="tree-ord">1</span>Terminal Dashboard — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/decision-history/terminal-dashboard-decision-history.html"><span class="tree-ord">2</span>Terminal Dashboard — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/design/terminal-dashboard-design.html"><span class="tree-ord">3</span>Terminal Dashboard — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/impl-plan/terminal-dashboard-impl-plan.html"><span class="tree-ord">4</span>Terminal Dashboard — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/test-plan/terminal-dashboard-test-plan.html"><span class="tree-ord">5</span>Terminal Dashboard — Test Plan</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="web-dashboard-design.html">web-dashboard</a></summary><ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/web-dashboard-prd-live-answers.html"><span class="tree-ord">1</span>Web Dashboard — PRD: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd-live-opencode.html">Web Dashboard — PRD: sessions of OpenCode on the Live page</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd-live-sessions.html">Web Dashboard — PRD: live sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd-session-history.html">Web Dashboard — PRD: session history</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd-session-search.html">Web Dashboard — PRD: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd-usage-graphs.html">Web Dashboard — PRD: usage and graphs</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd.html">Web Dashboard — PRD</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html"><span class="tree-ord">2</span>Web Dashboard — Decision History, part 02 (live sessions)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-03-live-cards.html">Web Dashboard — Decision History, part 03 (live cards)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-04-live-answers.html">Web Dashboard — Decision History, part 04 (answer a waiting session from the page)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-05-session-history.html">Web Dashboard — Decision History, part 05 (session history)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-06-session-search.html">Web Dashboard — Decision History, part 06 (search the text of recorded sessions)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-07-usage-graphs.html">Web Dashboard — Decision History, part 07 (usage and graphs)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history.html">Web Dashboard — Decision History</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="web-dashboard-design-live-answers.html"><span class="tree-ord">3</span>Web Dashboard — Design: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design-live-board.html">Web Dashboard — Design: the live board and spec progress</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design-live-cards.html">Web Dashboard — Design: live cards</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design-live-opencode.html" aria-current="page">Web Dashboard — Design: sessions of OpenCode on the Live page</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design-live-sessions.html">Web Dashboard — Design: live sessions</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design-session-history.html">Web Dashboard — Design: session history</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design-session-page.html">Web Dashboard — Design: an opened session</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design-session-search.html">Web Dashboard — Design: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design-usage-graphs.html">Web Dashboard — Design: usage and graphs</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design-usage-pages.html">Web Dashboard — Design: tools, memory, evolution and knowledge</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design-usage-periods.html">Web Dashboard — Design: usage by period, and two graphs</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design.html">Web Dashboard — Design</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-02-live-sessions.html"><span class="tree-ord">4</span>Web Dashboard — Implementation Plan, part 02 (live sessions)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-03-live-cards.html">Web Dashboard — Implementation Plan, part 03 (live cards)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-04-live-answers.html">Web Dashboard — Implementation Plan, part 04 (answer a waiting session from the page)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-05-session-history.html">Web Dashboard — Implementation Plan, part 05 (session history)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-06-session-search.html">Web Dashboard — Implementation Plan, part 06 (search the text of recorded sessions)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-07-usage-graphs.html">Web Dashboard — Implementation Plan, part 07 (usage and graphs)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-08-live-opencode.html">Web Dashboard — Implementation Plan, part 08 (sessions of OpenCode on the Live page)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan.html">Web Dashboard — Implementation Plan</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/web-dashboard-test-plan-live-answers.html"><span class="tree-ord">5</span>Web Dashboard — Test Plan: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-live-cards.html">Web Dashboard — Test Plan: live cards</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-live-opencode.html">Web Dashboard — Test Plan: sessions of OpenCode on the Live page</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-live-sessions.html">Web Dashboard — Test Plan: live sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-session-history.html">Web Dashboard — Test Plan: session history</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-session-search.html">Web Dashboard — Test Plan: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-usage-graphs.html">Web Dashboard — Test Plan: usage and graphs</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan.html">Web Dashboard — Test Plan</a></li></ul></details></li></ul></details></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../../../index.html">Docs</a> / <span>ui</span> / <span>features</span> / <span>web-dashboard</span> / <span>design</span> / <span>Web Dashboard — Design: sessions of OpenCode on the Live page</span></nav>
+    <article class="doc" data-doc="ui/features/web-dashboard/design/web-dashboard-design-live-opencode">
+      <header class="doc-head">
+        <p class="eyebrow">ui</p>
+        <h1>Web Dashboard — Design: sessions of OpenCode on the Live page</h1>
+        <p class="source">Canonical: docs/features/ui/features/web-dashboard/design/web-dashboard-design-live-opencode.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="web-dashboard--design-sessions-of-opencode-on-the-live-page">Web Dashboard — Design: sessions of OpenCode on the Live page</h2>
+<p>A part of the <a href="web-dashboard-design.html">web dashboard design</a>. This is a part of the <a href="web-dashboard-design-live-sessions.html">live sessions design</a>. It meets the <a href="../prd/web-dashboard-prd-live-opencode.html">PRD part on OpenCode</a>. It is built. The plugin&#x27;s part is in <code>.opencode/coworker-analytics/live.ts</code> and <code>door.ts</code>, the script in <a href="../../../../../../../src/ww/analytics/hooks/on-opencode.sh"><code>src/ww/analytics/hooks/on-opencode.sh</code></a>, and the dashboard&#x27;s part in <a href="../../../../../../../src/ww/dashboard/opencode_asks.py"><code>src/ww/dashboard/opencode_asks.py</code></a>.</p>
+<h3 id="problem-statement">Problem Statement</h3>
+<p>Before this, a session of OpenCode wrote no state record, so the Live page did not know it. Its hooks were kept from writing one, because its messages and tool calls come from its own database (<a href="../../../../analytics-listener/design/analytics-listener-design.html">analytics-listener</a> <a class="id-ref" href="web-dashboard-design.html#QUES-S">QUES-S</a>). That database does not tell whether a session waits for a permission.</p>
+<h3 id="solution">Solution</h3>
+<p>The plugin of walter-worker runs inside OpenCode and hears of every event there (<a href="../../../../walter-worker/design/walter-worker-design-other-agents.html">walter-worker DSGN-N</a>). It writes the same state record as the other agents. When OpenCode runs in a tmux window, the plugin also opens a <strong>door</strong>: a Unix socket, which is a file through which programs of one machine talk to each other. Through the door the dashboard asks which permission a session waits for, and sends &quot;allow once&quot; or &quot;reject&quot;. The screen is not read and no key is pressed.</p>
+<h3 id="terms">Terms</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr></thead><tbody>
+<tr>
+<td>Request</td>
+<td>One permission that OpenCode asks the user for. It has an id of its own, <code>per_…</code></td>
+</tr>
+<tr>
+<td>Call</td>
+<td>One use of a tool by the model</td>
+</tr>
+<tr>
+<td>Main session</td>
+<td>The session the user talks to. A subagent is a session with a parent; the main session is the one at the top</td>
+</tr>
+<tr>
+<td>Card&#x27;s sessions</td>
+<td>The main session and its subagents</td>
+</tr>
+<tr>
+<td>Door</td>
+<td>The socket the plugin listens on for the dashboard</td>
+</tr>
+<tr>
+<td>Window</td>
+<td>One OpenCode started with its screen in a terminal, as opposed to <code>opencode serve</code> and <code>opencode run</code></td>
+</tr>
+</tbody></table></div>
+<h3 id="design">Design</h3>
+<a id="dsgn-eh"></a>
+<a id="dsgn-eh--the-state-of-a-session"></a><h4 id="DSGN-EH"><a class="id-ref" href="#DSGN-EH">DSGN-EH</a> — The state of a session</h4>
+<p>This covers <a class="id-ref" href="../prd/web-dashboard-prd-live-opencode.html#PRD-GG">PRD-GG</a> and <a class="id-ref" href="../prd/web-dashboard-prd-live-opencode.html#PRD-GL">PRD-GL</a>. The plugin hands each event to a small script, which writes the record with <code>record_state</code> of <code>common.sh</code>, the function the other agents use. So the record has the same fields and the page reads it in the same way.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Event in OpenCode 1.19.5</th>
+<th>State after it</th>
+<th>What else it gives</th>
+</tr></thead><tbody>
+<tr>
+<td><code>chat.message</code>, for the main session</td>
+<td>Unchanged</td>
+<td>The prompt. It is kept until the turn starts</td>
+</tr>
+<tr>
+<td><code>session.status</code> with <code>busy</code> or <code>retry</code>, for the main session</td>
+<td>working</td>
+<td>Nothing. <code>retry</code> comes when the model service does not answer</td>
+</tr>
+<tr>
+<td><code>tool.execute.before</code>, for the main session or a subagent</td>
+<td>working</td>
+<td>The tool and what the call is for: the path, the pattern, the address or the description, never the command</td>
+</tr>
+<tr>
+<td><code>permission.asked</code>, <code>question.asked</code></td>
+<td>waiting</td>
+<td>The tool that asks; for a question its text</td>
+</tr>
+<tr>
+<td><code>permission.replied</code>, <code>question.replied</code>, <code>question.rejected</code></td>
+<td>working when nothing else is open in the card&#x27;s sessions, otherwise waiting</td>
+<td>Nothing</td>
+</tr>
+<tr>
+<td><code>session.idle</code> or <code>session.status</code> with <code>idle</code>, for the main session</td>
+<td>idle, ready, or waiting when the reply ended with a question (<a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CC">DSGN-CC</a>, <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CD">DSGN-CD</a>). Both come at the end of a turn; the second changes nothing</td>
+<td>The end of the reply</td>
+</tr>
+<tr>
+<td><code>session.deleted</code></td>
+<td>ended</td>
+<td>Nothing</td>
+</tr>
+</tbody></table></div>
+<p>The answer in the terminal and the answer from the card give the same event, so the record is right after both. After Esc, OpenCode sends <code>permission.replied</code> with <code>reject</code> and then <code>session.idle</code>. When it is closed in the middle of a request, only <code>session.idle</code> comes. A request can also go away without any event of its own, when its call is interrupted. So the idle, the error and the deletion of a session end its open requests and its kept calls, for a subagent as well.</p>
+<p>A message alone does not mean that a turn runs: another plugin can add one with <code>noReply</code>, and then no <code>session.status</code> follows. So only <code>session.status</code> sets the state to working at the start of a turn.</p>
+<p>The scripts of one OpenCode run one after another in the order of the events, and OpenCode waits for none of them. One run took about 14 ms on 2026-12-28 (ten runs on the owner&#x27;s machine). A script is stopped after 5 seconds. While scripts wait, a new tool call of a session takes the place of its older one, so the row stays short; a count can then be too low. While support for OpenCode is off, no script is started. When the plugin finds that it was switched off, it writes ended once for each session it had written.</p>
+<p><code>on-session-start.sh</code> runs only at the first request to the model, when the session already works. For OpenCode it therefore does not set the state to idle.</p>
+<p>The numbers of prompts and tool calls are those of the database plus those since the last turn ended. The database takes in OpenCode&#x27;s sessions at the next import, so the numbers can be too low until then.</p>
+<a id="dsgn-ei--which-sessions-have-a-card-and-when-it-ends"></a><h4 id="DSGN-EI"><a id="dsgn-ei"></a><a class="id-ref" href="#DSGN-EI">DSGN-EI</a> — Which sessions have a card, and when it ends</h4>
+<p>This covers <a class="id-ref" href="../prd/web-dashboard-prd-live-opencode.html#PRD-GH">PRD-GH</a> and <a class="id-ref" href="../prd/web-dashboard-prd-live-opencode.html#PRD-GI">PRD-GI</a>.</p>
+<ul>
+<li><strong>A new window</strong> has no card. OpenCode makes the session at the first prompt, and the card comes with it. A session opened again with <code>opencode -s &lt;id&gt;</code> sends no event before its next prompt; until then its old card stays.</li>
+<li><strong>A subagent</strong> has no card. Its tools and its requests count in the card of the main session. When OpenCode does not say which session is the main one, the event is left out.</li>
+<li><strong><code>opencode run</code></strong> has no card. It is made for scripts, and OpenCode rejects every permission in it by itself. The background calls of walter-worker use <code>opencode run --pure</code>, which loads no plugin at all.</li>
+<li><strong>Several sessions in one window.</strong> <code>/new</code> and the list of sessions leave a session without an event, and it goes on: a session that was left while it waited still waited. So a session that works or waits keeps its card. A session at rest is written as ended when another session of the same window gets a prompt, because no window shows it any more. Its next prompt opens the card again.</li>
+<li><strong><code>opencode serve</code>, <code>opencode web</code> and <code>opencode acp</code></strong> (for an editor) can have many windows or none. There no session is ended because another one gets a prompt, and no tmux name is written, because the process is not in the window.</li>
+</ul>
+<p><strong>How the start is known.</strong> The plugin reads <code>process.argv</code>. In a window the plugin runs in a second thread, whose <code>argv</code> ends in <code>/tui/worker.js</code>. This was so for <code>opencode</code>, <code>opencode -c</code>, <code>opencode &lt;folder&gt;</code> and <code>opencode --port</code>. Otherwise the first word tells <code>serve</code>, <code>web</code> or <code>acp</code>. Everything else, <code>run</code> included, gets no card and no door. With an option before the word, such as <code>--log-level ERROR serve</code>, there is no card either.</p>
+<p><strong>Two known limits.</strong> When the user goes to another session through the list and types nothing, the cards show the picture before the switch, because no event comes. With <code>serve</code> and <code>web</code> an idle session keeps its card until the process ends or 48 hours have passed (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-CA">ARD-CA</a>).</p>
+<p><strong>The end.</strong> The record of the process is written at each prompt, and with the first record of a session, in the form Codex uses: its number and its start time. The page looks whether that process still runs. When it does not, the card says ended, also when the last event came a moment before. This one rule covers <code>/exit</code>, a closed window and <code>kill -9</code>. No event is needed for it, and <code>kill -9</code> sends none.</p>
+<p>The record of the process goes into <code>~/.ww/analytics/sessions/&lt;id&gt;/process</code>. That folder gets no <code>session.yaml</code>, so the importer passes it over and no session is counted twice.</p>
+<a id="dsgn-ej--the-door"></a><h4 id="DSGN-EJ"><a id="dsgn-ej"></a><a class="id-ref" href="#DSGN-EJ">DSGN-EJ</a> — The door</h4>
+<p>This covers the way of an answer for <a class="id-ref" href="../prd/web-dashboard-prd-live-opencode.html#PRD-GJ">PRD-GJ</a>, and <a class="id-ref" href="../prd/web-dashboard-prd-live-opencode.html#PRD-GL">PRD-GL</a>.</p>
+<p><strong>When it is open.</strong> The plugin opens the door when it is loaded, and only when all of this holds; otherwise there is none:</p>
+<ul>
+<li>OpenCode is a window (<a class="id-ref" href="#DSGN-EI">DSGN-EI</a>), and it stands in a tmux pane: <code>TMUX_PANE</code> is set, and the terminal of that pane is the one the process runs in. The variable alone is not enough, because a terminal program started from tmux hands it on (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-EC">ARD-EC</a>).</li>
+<li>The version of OpenCode that runs is on the list of versions that were tried. Today that is 1.19.5. The plugin asks OpenCode for it (<code>GET /global/health</code>).</li>
+<li>The folder and the socket are in order, as below.</li>
+</ul>
+<p><strong>The folder.</strong> The socket stands in <code>~/.ww/opencode/</code>. The plugin makes the folder when it is missing. It then checks that it is a real folder and no link, that it belongs to this user, sets its rights to 0700 and reads them back. A folder that was there before keeps its rights otherwise. The socket gets the rights 0600 after it was opened. Its name is the number of the process and a random part. Sockets of this user whose process no longer runs are removed when a plugin starts.</p>
+<p>When <code>listen</code> fails, for whatever reason, there is no door, and no other folder is tried. One reason is the length of the path. It may have 107 bytes on Linux and 103 on macOS, and one Chinese character takes three of them.</p>
+<p><strong>What the dashboard checks.</strong> The state record holds the name of the socket and no path. When there is no door, it holds the reason in that place, and the card shows it. The dashboard takes the name only when it has the form above with the number of the recorded process. It looks for the socket in that folder alone and checks folder and socket in the same way, without following a link. On Linux it also asks the system which process is behind the socket (<code>SO_PEERCRED</code>), and it must be the recorded one.</p>
+<p><strong>What is said.</strong> One connection carries one line of JSON and one line back. Each line carries the number of its form.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Asked</th>
+<th>Answered</th>
+</tr></thead><tbody>
+<tr>
+<td>Which requests are open in this main session and its subagents?</td>
+<td>The requests as OpenCode sent them, in their order, each with the tool of its call; for a <code>bash</code> call also its arguments, and for a subagent&#x27;s request the subagent&#x27;s name</td>
+</tr>
+<tr>
+<td>Reply to the request with this id in this main session: <code>once</code> or <code>reject</code></td>
+<td>Done, or why not</td>
+</tr>
+</tbody></table></div>
+<p>Nothing else is taken: no <code>always</code>, no text, no prompt, no other field. A line of more than 4 kB, a line that is no JSON, an unknown field, an unknown form and a request of another session are refused with a reason. A connection ends after 2 seconds, and at most 8 are open at a time. The switch <code>opencode.enabled</code> is read for each line, so an answer is refused as soon as the support is off.</p>
+<p><strong>How the plugin replies.</strong> It keeps the open requests from the events <code>permission.asked</code> and <code>permission.replied</code>; the first carries the whole request. For a reply it builds the body itself and uses the client&#x27;s named call for it (<code>postSessionIdPermissionsPermissionId</code>), with the session and the id of the request. OpenCode checks only that the session exists, and then goes by the id of the request alone (source, <code>handlers/session.ts</code>). That the request belongs to the card&#x27;s sessions is therefore checked by the plugin itself, before the call. It says &quot;done&quot; only when OpenCode answered <code>true</code>. An answer with the status 200 is not enough, because OpenCode answers a path it does not know with its web page and 200. No port is opened and no login is needed.</p>
+<p>An id is used once. OpenCode takes a request off its list before it goes on, and a second or a late answer gets <code>404</code>. What OpenCode writes into a request does not change under its id, so the card and the answer speak of the same command or edit. Only the arguments of a <code>bash</code> call could still be changed, by another plugin. They are part of the mark, and the dashboard asks the door again right before it sends the answer, as <a class="id-ref" href="web-dashboard-design-live-answers.html#DSGN-DH">DSGN-DH</a> does with the screen.</p>
+<p><strong>A failure stays in here.</strong> When a plugin throws while it is loaded, OpenCode leaves the whole plugin out and says so only in its log. The edit gate and the PR mode would then be gone. So the state and the door stand in files of their own, <code>live.ts</code> and <code>door.ts</code>, which it loads. <code>index.ts</code> loads it with <code>import()</code> after its own hooks are set up, catches every error, and goes on without it. It does not wait for it, because a file that never finishes loading would hold up the plugin and with it the start of OpenCode. What happens before it is loaded is left out. The question about the version is not waited for either. Each callback of <code>live.ts</code> catches its own errors too, because an error in a timer ended <code>opencode run</code> when it was tried. The plugin also works when the state script is missing.</p>
+<p><strong>Two versions of walter-worker.</strong> After an update a running OpenCode keeps the old plugin, while the scripts and the dashboard are new. It has to be started again before its card takes answers. A record without a door and a form the dashboard does not know both mean &quot;answer in the terminal&quot;.</p>
+<a id="dsgn-ek"></a>
+<a id="dsgn-ek--what-the-card-shows-and-sends"></a><h4 id="DSGN-EK"><a class="id-ref" href="#DSGN-EK">DSGN-EK</a> — What the card shows and sends</h4>
+<p>This covers <a class="id-ref" href="../prd/web-dashboard-prd-live-opencode.html#PRD-GJ">PRD-GJ</a> and <a class="id-ref" href="../prd/web-dashboard-prd-live-opencode.html#PRD-GK">PRD-GK</a>. The dashboard turns what the door says into the question, the answers, the command, the flag and the mark that the cards already use (<a class="id-ref" href="web-dashboard-design-live-answers.html#DSGN-DF">DSGN-DF</a>), and adds the id of the request. So the web page and the terminal dashboard draw it as for the other agents. The mark is made from the id and all of the content.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Tool of the call</th>
+<th>Name of the request</th>
+<th>What the card shows as the command</th>
+</tr></thead><tbody>
+<tr>
+<td><code>write</code>, <code>edit</code></td>
+<td><code>edit</code></td>
+<td>The path of the file and the change</td>
+</tr>
+<tr>
+<td><code>apply_patch</code></td>
+<td><code>edit</code></td>
+<td>Each entry of <code>metadata.files</code>: add, change, delete, or move with the old and the new path, and its change</td>
+</tr>
+<tr>
+<td><code>bash</code></td>
+<td><code>bash</code></td>
+<td>The whole command, and the folder it runs in when the call names one</td>
+</tr>
+<tr>
+<td><code>bash</code></td>
+<td><code>external_directory</code></td>
+<td>The same, and the folders outside the project</td>
+</tr>
+</tbody></table></div>
+<p>The answers are &quot;Allow once&quot; and &quot;Reject&quot;.</p>
+<p><strong>The folder of a command.</strong> It stands in the first line, above the command, and so do folders outside the project. The question says how many lines name folders, because a command can hold such a line itself. OpenCode&#x27;s request does not name the folder, and its window does not show it at that moment. <code>rm -r *</code> means something else in another folder. So the plugin keeps the tool of each call, and the arguments of each <code>bash</code> call, from <code>tool.execute.before</code> until the call ends. The card shows the folder from them.</p>
+<p><strong>Several requests.</strong> The card shows the first one and how many follow. A subagent&#x27;s request names the subagent.</p>
+<p><strong>A rejection.</strong> OpenCode also rejects the other open requests with the same session id, and ends the turn of that session. The main session and each subagent have ids of their own. So the button says it before it is pressed, for example: &quot;Reject, with 2 more requests of this session; its turn ends&quot;. The count is of the requests with that same id.</p>
+<p><strong>In the terminal only.</strong> The card says &quot;answer in the terminal&quot; and why. This holds for:</p>
+<ul>
+<li>every session without a door: outside tmux, in <code>serve</code>, <code>web</code> or <code>acp</code>, with a version of OpenCode that was not tried, in a tmux server that the dashboard does not see (<code>tmux -L</code>), or when the door does not answer within one second;</li>
+<li>a question of the agent, whose text the card shows, and a reply that ended with a question;</li>
+<li>every other request: <code>doom_loop</code>, which asks whether a call may be repeated once more; the tools of MCP servers; reading, searching, the web, subagents and skills;</li>
+<li><code>external_directory</code> for a tool other than <code>bash</code>. When edits are allowed and only the folder is asked for, a <code>write</code> goes through with it, and the request names the path and not the content;</li>
+<li>a request with a field that is not known here. Known are <code>id</code>, <code>sessionID</code>, <code>permission</code>, <code>patterns</code>, <code>metadata</code>, <code>always</code> and <code>tool</code>. In <code>metadata</code> they are, in the order of the table: <code>filepath</code>, <code>diff</code>; these and <code>files</code>; <code>command</code>; <code>command</code>, <code>directories</code>, <code>patterns</code>. The arguments known for <code>bash</code> are <code>command</code>, <code>description</code>, <code>workdir</code> and <code>timeout</code>;</li>
+<li>a request whose call is not known, whatever its name, because the table goes by the tool of the call; and a <code>bash</code> request whose command is not that of the call;</li>
+<li>a patch where <code>files</code> is missing or has another number of entries than <code>patterns</code>, or an entry has an unknown kind;</li>
+<li>a patch that adds a file where one stands, or moves one onto another. OpenCode replaces that file and shows nothing of what is lost;</li>
+<li>a sign that is not shown as it is: the list <code>UNSEEN</code> in <code>answers.py</code> without the new line and the tab, which are drawn. So a request that holds Windows line ends is answered in the terminal;</li>
+<li>more than 3,000 rows or 200,000 characters. Below that nothing is cut: a long row is wrapped, and from 30 rows on the card says how many there are.</li>
+</ul>
+<p>When the record says waiting on a permission and the door has no open request, the card says working: the answer was given a moment ago.</p>
+<p>An idle session has no line to type on. Its next prompt is typed in its window.</p>
+<p><strong>Fit with the other agents.</strong> A session with a door has a pane, so <code>answer</code> in <code>live.py</code> keeps its way: the lock stands under the name of the pane, and the mark is read again before the answer. The pane is found from the recorded process. A browser on another machine gets neither the command nor the mark.</p>
+<a id="dsgn-el--who-can-use-the-door"></a><h4 id="DSGN-EL"><a id="dsgn-el"></a><a class="id-ref" href="#DSGN-EL">DSGN-EL</a> — Who can use the door</h4>
+<p>The checks of <a class="id-ref" href="web-dashboard-design-live-answers.html#DSGN-DI">DSGN-DI</a> stay in front of it: only a browser on this machine sends an answer. The content of a request is read when the page asks for it and is written to no file and no log.</p>
+<p>The rights of the folder keep other accounts out of the door. Every program of the same user can open it.</p>
+<p><strong>The model can answer its own request.</strong> A shell command that OpenCode runs without asking can open the door and allow the request that is open beside it. The review of 2026-12-28 tried it: the request was answered 19 ms after it was asked. In a tmux window the same was possible before, with <code>tmux send-keys</code>; the review tried that too. Outside tmux no earlier way is known. This is why the door is open in a tmux window only (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-EC">ARD-EC</a>). Whoever lets a model run any command without asking has no protection in the other requests, with the door or without it.</p>
+<p><strong>No check of the caller.</strong> The process behind a connection can be read on Linux, and a command OpenCode started was recognized by its parents. It was not when the command was started with <code>setsid</code>. Reading it takes a call into the C library from inside OpenCode, where a mistake ends the process. In a tmux window the same command can press the key instead. So the check would cost more than it holds back, and it is left out.</p>
+<p><strong>The dashboard itself</strong> takes an answer from every program on this machine while it has no password, for each of the agents. That is older than this design and not part of it.</p>
+<p><strong>The edit gate and the PR mode</strong> cannot be gone around with an answer: they judge a call before OpenCode asks for the permission, so a refused call never becomes a request. They judge at that moment only. A request that is allowed hours later goes by the verdict of then, and an edit writes the content that was worked out then. Both are the same in the terminal.</p>
+<h3 id="what-was-tried">What was tried</h3>
+<p>All of it on 2026-12-28 with OpenCode 1.19.5 in tmux on Linux, with a home folder of its own and a stand-in for the model service. &quot;Source&quot; is OpenCode&#x27;s own at the tag <code>v1.19.5</code>.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Case</th>
+<th>What happened</th>
+</tr></thead><tbody>
+<tr>
+<td>Reply with the named call: a session that does not exist, a wrong id, the same id twice</td>
+<td><code>404</code> each time, and nothing happened. A right one gave <code>true</code>. With another session that exists the reply goes through (source; not tried)</td>
+</tr>
+<tr>
+<td>Answer after the user had answered in the window</td>
+<td><code>404</code></td>
+</tr>
+<tr>
+<td>Three requests at once, the second answered first</td>
+<td>Only the second file was written; the window went on showing the first</td>
+</tr>
+<tr>
+<td>Reject with two open</td>
+<td>Both were rejected, and the turn ended</td>
+</tr>
+<tr>
+<td>Permission of a subagent</td>
+<td>It has the session id of the subagent, and stands in the window of the main session</td>
+</tr>
+<tr>
+<td><code>bash</code> with a folder inside the project</td>
+<td>Neither the request nor the window named the folder; the arguments of the call did</td>
+</tr>
+<tr>
+<td><code>write</code> to a folder outside, with edits allowed</td>
+<td>One request, <code>external_directory</code>, with the path and not the content. After &quot;once&quot; the file was written</td>
+</tr>
+<tr>
+<td>A patch that moves a file, adds one and deletes one</td>
+<td>The request names the kinds and the new path in <code>metadata.files</code> only. The window shows &quot;Edit a.txt, c.txt, empty.txt&quot;. The files that stood at the new path and at the added one were replaced without a word</td>
+</tr>
+<tr>
+<td><code>doom_loop</code></td>
+<td>No call belongs to it, and <code>metadata</code> has the tool and its input (source, <code>session/processor.ts</code>)</td>
+</tr>
+<tr>
+<td>A path OpenCode does not know</td>
+<td>Status 200 with the web page</td>
+</tr>
+<tr>
+<td>An error at load, beside the PR mode <code>ask</code></td>
+<td>Loaded in the usual way, the PR mode was gone and <code>gh pr create</code> ran. With <code>import()</code> and a catch it was refused, also after a syntax error in the new file</td>
+</tr>
+<tr>
+<td>An error in a timer</td>
+<td><code>opencode run</code> ended; a window went on</td>
+</tr>
+<tr>
+<td>A folder that was there with the rights 755</td>
+<td>It kept them until they were set. The socket had 775 and then 600</td>
+</tr>
+<tr>
+<td><code>TMUX_PANE</code> in a tmux pane, and in a second terminal started from there</td>
+<td>Set in both. The terminal of the process was that of the pane in the first case only</td>
+</tr>
+<tr>
+<td>Two sessions of one window</td>
+<td>Both waited, and both sent their requests</td>
+</tr>
+<tr>
+<td><code>/exit</code> and a closed window</td>
+<td>The plugin&#x27;s <code>dispose</code> ran</td>
+</tr>
+<tr>
+<td><code>kill -9</code></td>
+<td>No event; the socket file stayed and refused the connection</td>
+</tr>
+<tr>
+<td><code>opencode run</code>, <code>opencode run --pure</code></td>
+<td>The first rejected every request by itself; the second did not load the plugin</td>
+</tr>
+<tr>
+<td>A session copied with <code>POST /session/{id}/fork</code></td>
+<td>The copy has no parent, so it is a main session</td>
+</tr>
+</tbody></table></div>
+<h3 id="子问题归属">子问题归属</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>子问题</th>
+<th>归属</th>
+<th>依据</th>
+</tr></thead><tbody>
+<tr>
+<td>Whether a session of OpenCode is shown</td>
+<td>人决定</td>
+<td><a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-EA">ARD-EA</a></td>
+</tr>
+<tr>
+<td>Whether it is answered from the card, and with what</td>
+<td>人决定</td>
+<td><a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-EB">ARD-EB</a></td>
+</tr>
+<tr>
+<td>Where the door is open</td>
+<td>AI 查完人决定</td>
+<td><a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-EC">ARD-EC</a>, decided by the lead; the owner can widen it</td>
+</tr>
+<tr>
+<td>Whether a reply reaches exactly one request</td>
+<td>AI 查</td>
+<td><a class="id-ref" href="#DSGN-EJ">DSGN-EJ</a>, tried on 2026-12-28</td>
+</tr>
+<tr>
+<td>What the server needs in address and login</td>
+<td>AI 查</td>
+<td>Nothing for the client that OpenCode gives the plugin; tried on 2026-12-28</td>
+</tr>
+<tr>
+<td>How another version of OpenCode behaves</td>
+<td>AI 查</td>
+<td>UNKNOWN for every version but 1.19.5; the card is then shown without an answer</td>
+</tr>
+<tr>
+<td>How this behaves on macOS</td>
+<td>AI 查</td>
+<td>UNKNOWN: it was tried on Linux only</td>
+</tr>
+<tr>
+<td>Whether a copy of a session made with OpenCode&#x27;s fork counts as a subagent</td>
+<td>AI 查</td>
+<td>No, it has no parent; tried on 2026-12-28</td>
+</tr>
+</tbody></table></div>
+<h3 id="risks-and-mitigations">Risks and Mitigations</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Risk</th>
+<th>Mitigation</th>
+</tr></thead><tbody>
+<tr>
+<td>OpenCode is updated often, and each new version switches the answers off</td>
+<td>Wanted: the card says which version was not tried. The trials of <a class="id-ref" href="#DSGN-EJ">DSGN-EJ</a> and <a class="id-ref" href="#DSGN-EK">DSGN-EK</a> are run again and the version is added to the list</td>
+</tr>
+<tr>
+<td>The version is read with an inner part of OpenCode&#x27;s client, <code>_client</code>, because no named call gives it. A new version can rename that part</td>
+<td>Then the version is not known, and there is no door. The states do not depend on it</td>
+</tr>
+<tr>
+<td>OpenCode takes away the indentation that all rows of a change share, before it sends the change (source, <code>tool/edit.ts</code>)</td>
+<td>None. The text of each row and the indentation of the rows to each other stay right, and OpenCode&#x27;s window shows the same</td>
+</tr>
+<tr>
+<td>Between the last look and the answer, a file can appear where a patch adds or moves one</td>
+<td>None; the time is a few milliseconds, and the terminal does not tell of it either</td>
+</tr>
+<tr>
+<td>A background subagent, an experiment of OpenCode that is off by default, works on after the main session is idle</td>
+<td>None; the card says idle</td>
+</tr>
+</tbody></table></div>
+<h3 id="alternatives-considered">Alternatives Considered</h3>
+<ul>
+<li><strong>Keys pressed in the window, as for Claude Code and Codex.</strong> Rejected: the screen shows a long change only in part and says nothing of a moved file or the folder of a command. In cicidi/walter-worker#275 a prompt read from the screen showed one edit and allowed another.</li>
+<li><strong>OpenCode&#x27;s own server on a port</strong> (<code>--port</code>). Rejected: the user would have to start every window with it, and without a password every program of the machine, whoever runs it, could answer.</li>
+<li><strong>The list of requests from OpenCode&#x27;s server</strong> in place of the events. Rejected: only the inner <code>_client</code> can ask for it, and the event already carries the whole request. A request that is no longer open is refused by OpenCode in both cases.</li>
+<li><strong><code>$XDG_RUNTIME_DIR</code></strong> as the folder of the socket. Rejected: macOS has none, and a dashboard and an OpenCode that were started in different ways can disagree about it. One path under <code>~/.ww</code> holds for both. What it would have given is met in another way: old sockets are removed, and a path that is too long means no door.</li>
+<li><strong>A file in which the dashboard leaves an answer.</strong> Rejected: the plugin would have to look for it all the time, and the card would not learn whether the answer was taken.</li>
+<li><strong>Reading the state from <code>opencode.db</code>.</strong> Rejected: a request is kept in memory only (source, <code>permission/index.ts</code>).</li>
+<li><strong><code>dispose</code> of the plugin as the end of a session.</strong> Rejected: it does not run after <code>kill -9</code>, and the check of the process covers all cases.</li>
+</ul>
+<h3 id="test-plan">Test plan</h3>
+<p>The cases are <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-opencode.html#TST-IA">TST-IA</a> to <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-opencode.html#TST-IZ">TST-IZ</a> in the <a href="../test-plan/web-dashboard-test-plan-live-opencode.html">test plan part</a>.</p>
+<h3 id="open-questions">Open Questions</h3>
+<p>None. <a class="id-ref" href="web-dashboard-design.html#QUES-CX">QUES-CX</a>, <a class="id-ref" href="web-dashboard-design.html#QUES-CY">QUES-CY</a> and <a class="id-ref" href="web-dashboard-design.html#QUES-CZ">QUES-CZ</a> in the <a href="web-dashboard-design.html#open-questions">entry design</a> are answered.</p>
+<h3 id="reversibility">Reversibility</h3>
+<p>The state records and the sockets can be deleted; the plugin writes them anew. An answer sent to a session cannot be taken back.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1.0</td>
+<td>2026-12-28</td>
+<td>Created with <a class="id-ref" href="#DSGN-EH">DSGN-EH</a> to <a class="id-ref" href="#DSGN-EL">DSGN-EL</a> and <a class="id-ref" href="web-dashboard-design.html#QUES-CX">QUES-CX</a> to <a class="id-ref" href="web-dashboard-design.html#QUES-CZ">QUES-CZ</a> (cicidi/walter-worker#273)</td>
+</tr>
+<tr>
+<td>0.2.0</td>
+<td>2026-12-28</td>
+<td>After the owner&#x27;s answer and a review: allow and refuse only, a door in a tmux window only, the kinds of request by name, a file of its own that cannot take the edit gate with it (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-EB">ARD-EB</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-EC">ARD-EC</a>)</td>
+</tr>
+<tr>
+<td>0.2.1</td>
+<td>2026-12-28</td>
+<td>After the second review: requests that go away without an event, the plugin&#x27;s own check of the session, no wait for <code>live.ts</code>, the reason in the record, a tmux server that is not seen, no answer without a known call; the test plan</td>
+</tr>
+<tr>
+<td>0.3.0</td>
+<td>2026-12-28</td>
+<td>It is built. The door stands in <code>door.ts</code>; it names the subagent; the process is recorded with the first record too; folders stand above the command; rows are counted from 30 on; a killed session has ended at the next look also right after an event</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="web-dashboard-design-live-cards.html"><span class="label">Previous</span>Web Dashboard — Design: live cards</a><a class="next" href="web-dashboard-design-live-sessions.html"><span class="label">Next</span>Web Dashboard — Design: live sessions</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../../../assets/app.js"></script>
+</body>
+</html>

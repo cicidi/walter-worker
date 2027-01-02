@@ -57,7 +57,8 @@ ensure_session() {
   TOOL=""
   # shellcheck disable=SC2034  # on-pre-tool.sh reads TOOL
   { IFS= read -r sid; IFS= read -r AGENT; IFS= read -r TOOL; } < <(_parse_session "$input") || true
-  # Nothing is recorded for OpenCode: its sessions come from its own database (analytics-listener QUES-S).
+  # Nothing is recorded for OpenCode: its sessions come from its own database (analytics-listener QUES-S). The state
+  # for the Live page is written by on-opencode.sh.
   if [[ "$AGENT" == opencode ]]; then SESSION_ID="$sid"; return 0; fi
   make_ours
 
@@ -102,21 +103,51 @@ escape_yaml() {
 # `detail` are the last tool called in the turn and what the call was for.
 # Events of one session can run at the same time (parallel tool calls) and the
 # last writer wins, so a count can run low until the next Stop puts it right.
-# $1 is the event: start, prompt, wake, tool-start, tool-end, notify, stop or end.
+# $1 is the event: start, prompt, wake, tool-start, tool-end, ask, notify, stop or end.
 # wake is a turn Claude Code started itself, with a message of its own.
 # With prompt, $2 is the prompt on one line; it is kept until the next one.
 # With tool-start, $2 is the tool's name and $3 what the call is for. $4 is the
 # spec folder the call writes to; it is kept until a call writes to another.
 # With tool-end, $2 is what the user answered in a choice dialog. The dialog's
 # question is then what Claude said last, and the answer what the user said last.
+# With ask, which only OpenCode has, $2 is the tool that asks the user and $3 what for.
 # With stop, $2 is the question the reply ends with, if it ends with one; it
 # goes at the next prompt. $3 is how the reply ends, and is kept until the next.
 # $4 is what the work is ready for when the reply says it is finished; the next
 # turn clears it.
+# DOOR is how a session of OpenCode is answered: the name of its socket, or why it has none (DSGN-EJ of the web
+# dashboard). The records of the other agents have no such line.
 # Like every hook it never fails and never prints.
+DOOR=""
+# A value of the state record on one line: every sign that ends a line or cannot be seen becomes a space,
+# so that a value cannot name another field or folder.
+one_line() {
+  local v="$1"
+  v=${v//$'\n'/ }
+  v=${v//$'\r'/ }
+  v=${v//$'\v'/ }
+  v=${v//$'\f'/ }
+  v=${v//$'\x1c'/ }
+  v=${v//$'\x1d'/ }
+  v=${v//$'\x1e'/ }
+  v=${v//$'\x1f'/ }
+  v=${v//$'\xc2\x85'/ }
+  v=${v//$'\xe2\x80\xa8'/ }
+  v=${v//$'\xe2\x80\xa9'/ }
+  printf '%s' "$v"
+}
 record_state() {
-  [[ "$SESSION_ID" == "_unattributed" || "${AGENT:-}" == opencode ]] && return 0
+  [[ "$SESSION_ID" == "_unattributed" ]] && return 0
   make_ours
+  # The state file is replaced, so lock a stable inode outside the Live
+  # reader's directory. The shell holds fd 9 until the update returns.
+  mkdir -p "$OURS/locks/live" 2>/dev/null || return 0
+  _update_live "$@" 2>/dev/null 9>>"$OURS/locks/live/$SESSION_ID" || return 0
+}
+
+_update_live() {
+  # macOS has fcntl.flock but no flock command.
+  "$PY" -c 'import fcntl, signal; signal.alarm(2); fcntl.flock(9, fcntl.LOCK_EX)' || return 0
   local event="$1" dir="$BASE/live" now key value
   local state="" old="" since="" turn="" prompts=0 tools=0 tmux_name="" found="" tool="" detail="" question="" said="" reply="" ready="" spec="" agent=""
   local file="$dir/$SESSION_ID"
@@ -151,6 +182,7 @@ record_state() {
     tool-end)
       state=working
       if [[ -n "${2:-}" ]]; then reply="$detail"; said="$2"; fi ;;
+    ask) state=waiting; tool="${2:-}"; detail="${3:-}"; question="" ;;
     notify)
       # While Claude works, a notification means it needs the user. At the
       # prompt it is only a reminder, and the state stays as it was.
@@ -171,9 +203,11 @@ record_state() {
     fi
   fi
   mkdir -p "$dir" 2>/dev/null || return 0
-  printf 'state=%s\nsince=%s\nlast=%s\nturn=%s\nprompts=%s\ntools=%s\ntmux=%s\ncwd=%s\ntool=%s\ndetail=%s\nquestion=%s\nprompt=%s\nreply=%s\nready=%s\nspec=%s\nagent=%s\n' \
-    "$state" "$since" "$now" "$turn" "$prompts" "$tools" "${tmux_name//$'\n'/ }" "${PWD//$'\n'/ }" \
-    "${tool//$'\n'/ }" "${detail//$'\n'/ }" "${question//$'\n'/ }" "${said//$'\n'/ }" "${reply//$'\n'/ }" "${ready//$'\n'/ }" "${spec//$'\n'/ }" "${AGENT:-$agent}" \
-    > "$dir/.$SESSION_ID.$$" 2>/dev/null && mv -f "$dir/.$SESSION_ID.$$" "$file" 2>/dev/null
+  chmod 700 "$dir" 2>/dev/null || :
+  { printf 'state=%s\nsince=%s\nlast=%s\nturn=%s\nprompts=%s\ntools=%s\ntmux=%s\ncwd=%s\ntool=%s\ndetail=%s\nquestion=%s\nprompt=%s\nreply=%s\nready=%s\nspec=%s\nagent=%s\n' \
+    "$(one_line "$state")" "$since" "$now" "$turn" "$prompts" "$tools" "$(one_line "$tmux_name")" "$(one_line "$PWD")" \
+    "$(one_line "$tool")" "$(one_line "$detail")" "$(one_line "$question")" "$(one_line "$said")" "$(one_line "$reply")" "$(one_line "$ready")" "$(one_line "$spec")" "$(one_line "${AGENT:-$agent}")"
+    [[ -z "$DOOR" ]] || printf 'door=%s\n' "$DOOR"; } > "$dir/.$SESSION_ID.$$" 2>/dev/null &&
+    chmod 600 "$dir/.$SESSION_ID.$$" 2>/dev/null && mv -f "$dir/.$SESSION_ID.$$" "$file" 2>/dev/null
   return 0
 }

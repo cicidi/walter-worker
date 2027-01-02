@@ -78,6 +78,32 @@ teardown() {
   [ "$(cat "$HOME/project/app/AGENTS.local.md")" = mine ] && [ ! -e "$HOME/project/app/CLAUDE.local.md" ]
 }
 
+@test "a failed removal keeps the manifest for retry and still attempts later files" {
+  [ "$(id -u)" -ne 0 ] || skip "root can remove files in a read-only directory"
+  first="$HOME/.coworker/scripts/thing.sh"
+  second="$HOME/.coworker/second"
+  manifest="$HOME/.coworker/install-manifest.json"
+  touch "$second"
+  python3 - "$manifest" "$first" "$second" <<'PYTHON'
+import json, sys
+with open(sys.argv[1], "w") as stream:
+    json.dump({"schema_version": 2, "files": sys.argv[2:], "owned_dirs": []}, stream)
+PYTHON
+  chmod u-w "$HOME/.coworker/scripts"
+  run bash "$REPO_ROOT/setup/uninstall.sh" <<< y
+  chmod u+w "$HOME/.coworker/scripts"
+  [ "$status" -ne 0 ]
+  [[ "$output" == *"$first"* && "$output" != *"Uninstall complete"* ]]
+  [ -f "$first" ]
+  [ ! -f "$second" ]
+  [ -f "$manifest" ]
+
+  run bash "$REPO_ROOT/setup/uninstall.sh" <<< y
+  [ "$status" -eq 0 ]
+  [ ! -f "$first" ]
+  [ ! -f "$manifest" ]
+}
+
 @test "restore-pristine no longer copies the old snapshot over settings.json" {
   # Nothing takes the snapshot any more and it was never pristine: other tools'
   # hooks were already in it. Copying it back brought stale hooks in and discarded
@@ -274,4 +300,20 @@ PYEOF
   grep -q '"matcher": "mine"' "$HOME/.claude/settings.json"
   run grep -q 'named-in-manifest' "$HOME/.claude/settings.json"
   [ "$status" -eq 1 ]
+}
+
+@test "unsupported and malformed manifests stay in place even with confirmation" {
+  manifest="$HOME/.coworker/install-manifest.json"
+  for input in '{"schema_version":3}' '{' '[]'; do
+    printf '%s' "$input" > "$manifest"
+    run bash "$REPO_ROOT/setup/uninstall.sh" <<< y
+    [ "$status" -ne 0 ]
+    if [[ "$input" == *schema_version* ]]; then
+      [[ "$output" == *"Unsupported schema_version"* ]]
+    else
+      [[ "$output" == *"Invalid install manifest"* ]]
+    fi
+    [ "$(cat "$manifest")" = "$input" ]
+    [ -f "$HOME/.coworker/scripts/thing.sh" ]
+  done
 }
