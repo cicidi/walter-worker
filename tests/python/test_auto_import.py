@@ -1663,6 +1663,45 @@ def test_cli_import_session_quiet_without_transcript(auto_db):
     assert auto_db.execute("SELECT COUNT(*) FROM sessions").fetchone()[0] == 0
 
 
+@pytest.mark.parametrize("command", ["import-session", "summarize-session"])
+@pytest.mark.parametrize("path", [123, True, ["rollout.jsonl"], {"file": "rollout.jsonl"}, None, ""])
+def test_analytics_hook_skips_invalid_transcript_path(monkeypatch, command, path):
+    from click.testing import CliRunner
+    from ww.analytics import auto_import, outcome
+    from ww.cli import main
+
+    def unexpected(*_):
+        pytest.fail("invalid transcript path reached the database or summary service")
+
+    monkeypatch.setattr(auto_import, "get_db", unexpected)
+    monkeypatch.setattr(outcome, "after_end", unexpected)
+    payload = json.dumps({"session_id": "demo", "transcript_path": path})
+    result = CliRunner().invoke(main, ["analytics", command], input=payload)
+    assert result.exit_code == 0, result.exception
+    assert result.output == ""
+
+
+def test_cli_summarize_session_dispatches_string_transcript(tmp_path, monkeypatch):
+    from click.testing import CliRunner
+    from ww.analytics import outcome
+    from ww.cli import main
+
+    transcript = tmp_path / "rollout.jsonl"
+    transcript.touch()
+    calls = []
+
+    def after_end(session, path):
+        calls.append((session, path))
+        return ["fixture summary"]
+
+    monkeypatch.setattr(outcome, "after_end", after_end)
+    payload = json.dumps({"session_id": "demo", "transcript_path": str(transcript)})
+    result = CliRunner().invoke(main, ["analytics", "summarize-session"], input=payload)
+    assert result.exit_code == 0, result.exception
+    assert result.output.endswith(" fixture summary\n")
+    assert calls == [("demo", transcript)]
+
+
 def test_import_claude_jsonl_keeps_every_prompt_the_user_wrote(auto_db, tmp_path):
     """Only promptSource "typed" was kept, which dropped what the user wrote
     while a turn was running ("queued"), accepted suggestions, and claude -p
