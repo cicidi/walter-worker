@@ -231,6 +231,71 @@ SETTLE='["wait",300]'
   [ -z "$(ls "$TEST_TMP/elsewhere")" ]
 }
 
+@test "a door that cannot set the rights of its socket closes it and removes its socket" {
+  cat > "$PLUGIN/door-stub.ts" <<'TS'
+import { createServer as make } from "net"
+import { chmodSync as realChmod } from "fs"
+export const closes: string[] = []
+export function createServer(listener: any): any {
+  const server = make(listener)
+  const close = server.close.bind(server)
+  server.close = ((callback?: any) => {
+    closes.push("close")
+    return close(callback)
+  }) as any
+  return server
+}
+export function chmodSync(path: any, mode: any) {
+  if (process.env.FAIL_CHMOD === "1" && mode === 0o600) throw new Error("EIO")
+  return realChmod(path, mode)
+}
+TS
+  python3 - "$PLUGIN/door.ts" <<'PY'
+import sys
+path = sys.argv[1]
+text = open(path, encoding="utf-8").read()
+text = text.replace(
+    'import { chmodSync, lstatSync, mkdirSync, readdirSync, realpathSync, unlinkSync } from "fs"',
+    'import { lstatSync, mkdirSync, readdirSync, realpathSync, unlinkSync } from "fs"\nimport { chmodSync } from "./door-stub"',
+)
+text = text.replace(
+    'import { createServer, type Socket } from "net"',
+    'import { createServer } from "./door-stub"\nimport type { Socket } from "net"',
+)
+open(path, "w", encoding="utf-8").write(text)
+PY
+  cat > "$TEST_TMP/door-fail.ts" <<'TS'
+const plugin = process.argv[2]
+const stub = await import(plugin + "/door-stub.ts")
+const { openDoor } = await import(plugin + "/door.ts")
+const client = { _client: { get: async () => ({ data: { version: "1.19.5" } }) } }
+const desk = { open: async () => [], reply: async () => "" }
+let stop: (() => void) | undefined
+const said = await openDoor(client, desk, (close: () => void) => (stop = close))
+console.log("said:" + said)
+console.log("closed:" + stub.closes.length)
+console.log("stop:" + (stop ? "yes" : "no"))
+if (stop && process.env.REPEAT === "1") {
+  stop()
+  stop()
+}
+console.log("closed2:" + stub.closes.length)
+TS
+  run env FAIL_CHMOD=1 bun "$TEST_TMP/door-fail.ts" "$PLUGIN"
+  echo "$output"
+  [ "$status" = 0 ]
+  grep -qx "said:its socket could not be opened" <<< "$output"
+  grep -qx "closed:1" <<< "$output"
+  grep -qx "stop:no" <<< "$output"
+  [ -z "$(find "$WW/opencode" -name '*.sock' 2>/dev/null)" ]
+  run env REPEAT=1 bun "$TEST_TMP/door-fail.ts" "$PLUGIN"
+  echo "$output"
+  [ "$status" = 0 ]
+  grep -qE '^said:[0-9]+-[0-9a-f]{12}\.sock$' <<< "$output"
+  grep -qx "closed:0" <<< "$output"
+  grep -qx "closed2:1" <<< "$output"
+}
+
 @test "the door gives the open requests and passes on allow once and reject" {
   _drive "$SETTLE,$(_prompt ses_1 hello),$(_says ses_sub "do it" general),$(_ask bash_workdir ses_1 per_1 c1),$(_ask subagent ses_sub per_2 c1),$(_ask write ses_1 per_gone c3),$(_prompt ses_2 two),$(_ask edit ses_2 per_4 c1),$SETTLE,$(_knock ses_1),$(_knock "ses_1 once per_1"),$(_knock "ses_1 reject per_2"),$(_knock "ses_1 once per_gone"),$(_knock "ses_1 once per_gone"),$(_knock "ses_2")"
   said="$(grep '"open"' <<< "$output" | head -1)"
