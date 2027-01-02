@@ -421,7 +421,7 @@ def draw(data: dict, home: Path, cost: float | None, size: int | None) -> str:
     return "\n".join(line for row in status_rows(data, home, cost, size) for line in fold(row, columns()))
 
 
-def status_rows(data: dict, home: Path, cost: float | None, size: int | None) -> list[list[str]]:
+def status_rows(data: dict, home: Path, cost: float | None, size: int | None, *, codex_footer=False) -> list[list[str]]:
     """Logical rows shared by the terminal renderer and the Codex MCP provider."""
     global _git_used
     _git_used = 0.0
@@ -494,4 +494,6 @@ def status_rows(data: dict, home: Path, cost: float | None, size: int | None) ->
     ]
     if not is_codex:
         rows[3][:2] = ["      ".join(rows[3][:2])]
+    if codex_footer and top == "":
+        rows[2][0] = item("🌿 branch", paint("no Git repository", "gray"), "green")
     return rows

@@ -63,6 +63,8 @@ Use the Claude Code output of `ww statusline draw` at the same revision as the r
 
 Keep the icons, labels, units, emphasis, label and value colors, context bar and state-dependent colors. Preserve conditional fields and placeholders. Extra Codex fields such as remaining quota and token counts must leave these fields available. Keep context usage separate from quota, API calls separate from prompts, and session edits separate from worktree changes.
 
+The default Codex footer gives each of the four groups one line. A field that exceeds the available width is omitted whole from its line. Quotas and additional Codex usage fields follow the shared usage fields. When the host gives the footer fewer than four lines, the visible lines retain their positions and the trailing lines are hidden. Outside a Git repository, the repository line reports that state.
+
 Prefer host-reported USD. Label a token-based estimate with its price basis, count each response once at its recorded model and applicable input, cache and output rates, and identify partial coverage. Unknown cost must remain distinct from zero. Show the same session after resume or a thread switch.
 
 When a host limits space or data, document the tested version, reproduction and affected fields. Provide and test a full view for overflow. Mark unavailable values explicitly. A fallback does not establish visual parity in the default footer. Report any omitted or reordered item and its reason.

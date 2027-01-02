@@ -61,6 +61,8 @@ def test_claude_fields_in_codex_resource(workspace, monkeypatch, pct, cost, bar,
         for field in group:
             if not field or any(k in field for k in ("start:", "turns:", "elapsed:", "avg_api:", "claude_change:")):
                 continue
+            if repo == "none" and "branch:" in field:
+                continue
             for ref in footer.styled_line(field)["children"]:
                 if isinstance(ref, dict):
                     assert ref in nodes, field
@@ -70,6 +72,8 @@ def test_claude_fields_in_codex_resource(workspace, monkeypatch, pct, cost, bar,
     assert labels.index("🤖 model:") < labels.index("🧠 effort:") < labels.index("💭 ctx:") < labels.index("💰 cost:")
     assert labels.index("🌿 branch:") < labels.index("🐙 github:") < labels.index("🪪 session name:")
     assert "📂 folder:" in labels if repo != "none" else "📂 folder:" not in labels
+    if repo == "none":
+        assert "no Git repository" in text(actual["children"][2])
     assert nodes[labels.index("Sol")]["props"] == {"color": "#ffaf87", "weight": "bold"}
     for value, color in [("$%.2f" % cost, money), ("█" * (pct // 5) + "░" * (20 - pct // 5), bar), ("#9 stale", "gray")]:
         assert nodes[labels.index(value)]["props"]["color"] == footer.xterm_color(draw.COLORS[color])
@@ -82,17 +86,30 @@ def test_terminal_width_and_overflow(workspace, monkeypatch, width, plain):
         monkeypatch.setenv("NO_COLOR", "1")
     else:
         monkeypatch.delenv("NO_COLOR", raising=False)
-    subprocess.run(["git", "init", "-q", "-b", "check", str(workspace)], check=True)
-    (workspace / "new").touch()
+    project = workspace / ("很长的路径" * 7)
+    subprocess.run(["git", "init", "-q", "-b", "check", str(project)], check=True)
+    (project / "new").touch()
     monkeypatch.setattr(footer, "available_width", lambda: width - 6)
+    folder = project / "nested"
+    folder.mkdir()
     thread = dict(id="12345678-test", name="会话 ABC " * 20, model={"display_name": "GPT-6.3 Astra"},
+                  workspace={"cwd": str(folder)},
                   usage={"context": {"used_tokens": 70, "context_window_size": 100}, "cost": {"total_cost_usd": 12}})
-    rows = resource({"thread": thread})["children"]
-    assert len(rows) == 3
+    account = {"rate_limits": [{"limit_id": "codex",
+                              "primary_limit": {"used_percent": 17, "window_minutes": 300},
+                              "secondary_limit": {"used_percent": 34, "window_minutes": 10080}}]}
+    rows = resource({"thread": thread, "account": account})["children"]
+    assert len(rows) == 4
     for row in rows:
         assert draw.seen(text(row)) <= width - 6
-    for field in ("💰 cost: $12.00", "💭 ctx:", "70%", "🪪 session name:", "session ID: 12345678"):
-        assert field in text(rows[0]) + text(rows[1]) + text(rows[2])
+        assert row["props"]["maxLines"] == 1
+    for line, expected in zip(map(text, rows), (
+        ("project path:", "feature:"),
+        ("model: GPT-6.3 Astra", "ctx:", "70%", "cost: $12.00"),
+        ("branch: check", "local_change:"),
+        ("session name:", "session ID: 12345678"),
+    ), strict=True):
+        assert all(field in line for field in expected)
     default = "\n".join(map(text, rows))
     full = footer.full_view(thread["id"])
     assert "12345678-test" in full
@@ -103,6 +120,14 @@ def test_terminal_width_and_overflow(workspace, monkeypatch, width, plain):
     assert "branch: check" in default and "model:" in default
     for label in labels:
         assert label in full
+    group_labels = (labels[:6], labels[6:13] + ("5h 83% left", "Week 66% left", "70/100"),
+                    labels[13:19], labels[19:])
+    for index, expected in enumerate(group_labels):
+        visible = [label for label in expected if label in default]
+        assert all(label in text(rows[index]) for label in visible)
+        assert visible == sorted(visible, key=text(rows[index]).index)
+    if width >= 153:
+        assert "5h 83% left" in text(rows[1]) and "Week 66% left" in text(rows[1])
     visible = [label for label in labels if label in default]
     assert visible == sorted(visible, key=default.index)
 

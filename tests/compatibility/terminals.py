@@ -16,6 +16,7 @@ import uuid
 
 TITLE = "跨客户端验证 Long multilingual session with spaces and wide characters"
 WIDTHS = (80, 120, 153, 200)
+CODEX_ROWS = ("project path:", "model:", "branch:", "session ID:")
 
 
 def adapter(client):
@@ -95,8 +96,15 @@ status_line_provider = {{server = "ww", tool = "statusline"}}
 
     tmux("-f", "/dev/null", "new-session", "-d", "-x", "80", "-y", "45", "-s", "sample", "-c", str(work), *client_command(client, env))
     try:
+        if client == "codex":
+            # An idle, empty composer can reserve a line for navigation hints.
+            for _ in range(30):
+                if "📁 project path:" in tmux("capture-pane", "-p"):
+                    break
+                time.sleep(0.4)
+            tmux("send-keys", "-l", "fixture draft")
         for width in WIDTHS:
-            tmux("resize-window", "-x", str(width))
+            tmux("resize-window", "-x", str(width), "-y", "45")
             time.sleep(1.6)
             for _ in range(20):
                 screen = tmux("capture-pane", "-p")
@@ -127,6 +135,21 @@ status_line_provider = {{server = "ww", tool = "statusline"}}
                 sid = screen.split("session ID:", 1)[1].split()[0]
                 if sid not in expanded or any(label not in expanded for label in missing):
                     raise RuntimeError(f"{name}: missing same-thread overflow")
+                high = [" ".join(line.split()) for line in screen.splitlines() if any(label in line for label in CODEX_ROWS)]
+                if len(high) != 4 or any(label not in line for label, line in zip(CODEX_ROWS, high, strict=True)):
+                    raise RuntimeError(f"{name}: expected four fixed footer lines")
+                tmux("resize-window", "-y", "10")
+                time.sleep(1.6)
+                low_screen = tmux("capture-pane", "-p")
+                low = [" ".join(line.split()) for line in low_screen.splitlines() if any(label in line for label in CODEX_ROWS)]
+                (target / (name + "-low")).write_text(tmux("capture-pane", "-pe"))
+                print(name, "low window footer lines", len(low), flush=True)
+                prefix = high[:len(low)]
+                # Codex can append a vertical overflow marker to the last visible line.
+                if low and low[-1] == prefix[-1] + "…":
+                    low[-1] = prefix[-1]
+                if not 0 < len(low) < 4 or low != prefix:
+                    raise RuntimeError(f"{name}: expected the same leading lines in a low window")
             usage = next(line for line in raw.splitlines() if "💭" in line)
             red = "38;5;131m" if client == "claude" else "38;2;175;95;95m"
             if color and (red + "█" not in usage or (width >= 120 and red + "$4.00" not in usage)):
