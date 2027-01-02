@@ -588,3 +588,40 @@ def test_without_agents_a_claude_file_may_be_made(with_agents, name):
     (box.repo / "AGENTS.md").touch()
     (box.home / ".ww/project.yaml").write_text("projects: []\n")
     assert not denied(box.call("Write", file_path=box.repo / name)), "outside the catalog"
+
+
+def test_an_empty_folder_git_is_no_checkout(tmp_path):
+    """A sandbox of Codex leaves empty .git folders as mount points, also in /tmp; git takes them for no repository."""
+    from ww import handoff
+    from ww.analytics.hooks import feature_gate
+    from ww.dashboard import spec_progress
+
+    inside = tmp_path / "scratch" / "deep"
+    inside.mkdir(parents=True)
+    (tmp_path / ".git").mkdir()
+    assert feature_gate.checkout_of(str(inside)) == ""
+    assert spec_progress.checkout_of(inside) == inside
+    assert handoff.diary_path(str(inside)) is None
+    (tmp_path / ".git" / "HEAD").write_text("ref: refs/heads/main\n")
+    assert feature_gate.checkout_of(str(inside)) == str(tmp_path) and spec_progress.checkout_of(inside) == tmp_path
+    assert handoff.diary_path(str(inside)) == tmp_path / handoff.DIARY
+
+
+def test_a_git_folder_that_cannot_be_entered_or_a_linked_head_is_no_error(tmp_path):
+    """HEAD was a link in old repositories, one that dangles on a new branch; a .git of another user cannot be entered."""
+    from ww import handoff
+    from ww.analytics.hooks import feature_gate
+    from ww.dashboard import spec_progress
+
+    linked, closed = tmp_path / "linked", tmp_path / "closed"
+    (linked / ".git").mkdir(parents=True)
+    (linked / ".git" / "HEAD").symlink_to("refs/heads/unborn")
+    assert feature_gate.checkout_of(str(linked)) == str(linked) and spec_progress.checkout_of(linked) == linked
+    assert handoff.diary_path(str(linked)) == linked / handoff.DIARY
+    (closed / ".git").mkdir(parents=True)
+    (closed / ".git").chmod(0)
+    try:
+        assert feature_gate.checkout_of(str(closed)) == "" and spec_progress.checkout_of(closed) == closed
+        assert handoff.diary_path(str(closed)) is None
+    finally:
+        (closed / ".git").chmod(0o700)

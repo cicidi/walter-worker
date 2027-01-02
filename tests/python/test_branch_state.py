@@ -6,6 +6,7 @@ import shutil
 import signal
 import stat
 import subprocess
+import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -559,18 +560,22 @@ def test_nothing_is_asked_for_a_branch_that_is_not_on_github(shop, github):
 
 
 def test_the_bar_does_not_wait_for_a_slow_gh(shop, github, tmp_path):
+    def drawn():
+        """The bar as the program of this checkout draws it, and how long that took. A `ww` on PATH can be another one."""
+        began = time.monotonic()
+        said = subprocess.run([sys.executable, "-c", "from ww.start import main; main()", "statusline", "draw"],
+                              input=json.dumps({"workspace": {"current_dir": str(shop)}}), capture_output=True, text=True,
+                              env={**os.environ, "PYTHONPATH": str(Path(__file__).resolve().parents[2] / "src")}).stdout
+        return bare(said), time.monotonic() - began
+
     answered(shop)
     aged(100)
-    began = time.monotonic()
     settings.set_user("statusline.github", False)
-    colored(shop)
-    usual = time.monotonic() - began
+    usual = drawn()[1]  # a busy machine starts the program slowly
     settings.set_user("statusline.github", True)
     github.script(f'echo $$ > "{tmp_path}/pid"\nexec sleep 10')
-    began = time.monotonic()
-    said = bare(subprocess.run(["ww", "statusline", "draw"], input=json.dumps({"workspace": {"current_dir": str(shop)}}),
-                               capture_output=True, text=True).stdout)
-    assert "github: " in said and time.monotonic() - began < usual + 5, "its output is closed too, or Claude Code would wait for it"
+    said, took = drawn()
+    assert "github: " in said and took < usual + 5, "its output is closed too, or Claude Code would wait for it"
     until = time.monotonic() + 10
     while not (tmp_path / "pid").exists() or not (tmp_path / "pid").read_text().strip():
         assert time.monotonic() < until
