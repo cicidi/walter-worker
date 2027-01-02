@@ -13,6 +13,7 @@ import shutil
 import tempfile
 import time
 import uuid
+from contextlib import suppress
 from pathlib import Path
 
 from . import places
@@ -85,12 +86,17 @@ def snapshot(paths, label: str, *, trim: bool = True, quiet: bool = False) -> Pa
         if not _runs(left.name.split(".")[1]):
             shutil.rmtree(left, ignore_errors=True)
     making = BACKUP_ROOT / f".{os.getpid()}.{uuid.uuid4().hex[:8]}.tmp"
+    from . import settings
+
+    own = settings.target()
     try:
         for p in found:
             target = making / _mirror(p)
             places.mkdir(target.parent)
             if p.is_dir():
                 shutil.copytree(p, target, dirs_exist_ok=True)
+            elif p.resolve() == own:
+                _copy_settings(p, target)
             else:
                 shutil.copy2(p, target)
         places.mkdir(dest)
@@ -120,6 +126,20 @@ def snapshot(paths, label: str, *, trim: bool = True, quiet: bool = False) -> Pa
         print(f"  pruned {len(dropped)} older backup(s)")
 
     return dest
+
+
+def _copy_settings(file: Path, copy: Path) -> None:
+    """The copy of the settings file holds no key that the file holds (core-cli DSGN-AB): it is written without one
+    from the start, mode 600. A file that is no JSON is copied as it is, also mode 600."""
+    from . import settings
+
+    data = file.read_bytes()
+    with suppress(ValueError, RecursionError):
+        held = json.loads(data)
+        if isinstance(held, dict) and (clean := settings.without_keys(held)) != held:
+            data = (json.dumps(clean, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    with open(os.open(copy, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as out:
+        out.write(data)
 
 
 #: Timestamped backups kept per label. Only labels that exceed this are
@@ -286,6 +306,24 @@ def _is_settings(file: Path) -> bool:
         return False
 
 
+def _settings_back(copy: Path, now: Path) -> None:
+    """Put the copy of the settings file back in one step, with the keys that the file holds now (core-cli DSGN-AB).
+    The file keeps its mode; a new one is mode 600."""
+    from . import config, settings
+
+    text = copy.read_text(encoding="utf-8")  # _put_back checked that it is a whole settings file
+    try:
+        held = json.loads(now.read_text(encoding="utf-8"))
+    except (OSError, ValueError, RecursionError):
+        held = {}
+    back, kept = settings.keeping_keys(json.loads(text), held if isinstance(held, dict) else {})
+    if back != json.loads(text):
+        text = json.dumps(back, indent=2, ensure_ascii=False) + "\n"
+    config.write_whole(now, text, new_mode=0o600)
+    for name in kept:
+        print(f"restore: {name} stays as {now} holds it now: a copy holds no key")
+
+
 def _put_back(bd: Path, own: Path) -> list[Path]:
     # mirror back: prepend '/' to the path relative to the backup dir
     pairs = [(f, Path("/") / f.relative_to(bd)) for f in bd.rglob("*") if not f.is_dir()]
@@ -302,12 +340,7 @@ def _put_back(bd: Path, own: Path) -> list[Path]:
             continue
         places.mkdir(orig.parent)
         if orig == own:  # in one step: a hook that reads half a file would take every default
-            whole = orig.with_name(f".{orig.name}.{uuid.uuid4().hex[:8]}.tmp")
-            try:
-                shutil.copy2(f, whole)
-                os.replace(whole, orig)
-            finally:
-                whole.unlink(missing_ok=True)
+            _settings_back(f, orig)
         else:
             shutil.copy2(f, orig)
         restored.append(orig)

@@ -36,7 +36,7 @@ The settings file does not replace `~/.ww/coworker.yaml`, which holds the config
 |---|---|
 | **PRD-O** | Every setting of walter-worker can be written in one file on the machine, `~/.ww/walter-worker.json`. A project of the catalog, the list of projects that `ww project` keeps, may set some of them for itself in a file of its own. A setting that the file does not name keeps its default or the value set in its older place. |
 | **PRD-P** | `ww config show` lists every setting, the value in effect, and where that value came from. If a value in a file is not used, the command names it and gives the reason. |
-| **PRD-Q** | A secret is never written as text in a settings file. The file names an environment variable or a command that gives the secret, and no command prints the secret. |
+| **PRD-Q** | A secret is never written as text in a settings file, except the key of the stand-in in the user's own file ([ARD-AC](../decision-history/core-cli-decision-history-02-settings-page.md#ard-ac)). The file names an environment variable or a command that gives the secret, and no command prints the secret. |
 
 Four settings can send data to another machine: `llm.fallback` (a cloud model), `llm.base_url` (the address of that model), `memory.qdrant_url` (a server for the memory store) and `memory.telemetry` (usage figures of the memory library to its maker, off by default). Only the user's own file may set them, never a project's.
 
@@ -64,3 +64,4 @@ What a setting does is a requirement of the feature that reads it: the model swi
 | 0.1.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.2.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.3.0 | 2026-12-28 | Out of Scope: the settings page has a part of its own (ARD-Q) |
+| 0.4.0 | 2027-01-01 | PRD-Q leaves out the key of the stand-in in the user's file (ARD-AC) |
