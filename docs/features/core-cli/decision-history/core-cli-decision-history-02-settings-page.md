@@ -17,6 +17,7 @@ The entries ARD-T to ARD-W were rewritten in place on 2026-12-28 after the revie
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-AC | 2027-01-01 | The stand-in's key may be text in the user's settings file, or a file it names. The owner. |
 | ARD-AB | 2026-12-28 | The rule that forbids the folder of the secrets comes before the cleaning of results. A new form of a secret is written only one release after the version that reads it. The plugin's options go last. The lead. |
 | ARD-AA | 2026-12-28 | While the settings file cannot be read or is gone, no model is asked, nothing is sent out and no protection is off, and it is said. The lead. |
 | ARD-Z | 2026-12-28 | The first version is smaller: no changes from other machines, no cleaning of the database, no address and port in the file, no model for each kind of work, no new name for a project's file; and the move is one task. The lead. |
@@ -29,6 +30,23 @@ The entries ARD-T to ARD-W were rewritten in place on 2026-12-28 after the revie
 | ARD-Q | 2026-12-28 | Every setting is in one file, `ww-config.json`, and one page in the web dashboard and in the terminal changes it. Every model can be chosen there. The owner. |
 
 ## Evidence Appendix
+
+<a id="ard-ac"></a>
+
+### ARD-AC — The stand-in's key may be text in the user's settings file, or a file it names. The owner.
+
+**Changes.** ARD-W, this sentence: "Whether a key may be text in the file is one line, which waits for the owner."
+
+**Reason.** The owner's answer to QUES-AK on 2027-01-01, as the lead passed it on: "can be ww-config.json. this one support both api key and file path." A path stays what is offered first.
+The lead added on the same day: the file that holds a key as text is readable only by its user (mode 600), a key as text is never taken from a file that can be in git, and no page, log, error or copy that others can read holds it.
+
+**Rejected.** Text refused for another release.
+
+**Not covered.** The lead decided that walter-worker's record of tool calls leaves the key out and is mode 600.
+Still open: a session can read the file, its model sees what a tool read, and the tools' own session files keep it.
+The not-in-git check is by path only: it finds a checkout above the file, not a copy or link of it in one.
+
+**Depends on:** ARD-Q
 
 ### ARD-AB
 
@@ -58,6 +76,8 @@ The lead on 2026-12-28, for the owner to widen (QUES-AM for the changes from oth
 The owner asked for a path or a value in the file, and that no model can read the values. The trials show that the second cannot be had for a key that `ww` sends ([DSGN-AA](../design/core-cli-design-secrets.md#dsgn-aa)). The owner decides under QUES-AK and QUES-AL. The design describes the text form too, so a yes changes one line in the code and one row in the table of [DSGN-Z](../design/core-cli-design-secrets.md#dsgn-z).
 A path was chosen because the settings file is read by hooks and by sessions, so no rule can forbid it; the file of a key can be forbidden by name. A password is only compared, so a hash is enough, and it is the one secret that no session can read back.
 Not the default: a value in `ww-config.json`, because every session that opens the settings would see it, and so would everybody who gets the file. Rejected: the key store as the only way (a second program got the value without a question, and the services run when nobody is logged in to open the store, which is an inference); encrypting the file with a key that lies beside it (whoever reads one reads the other); saying that the rule in the tool is enough (10 of 21 commands got past it).
+
+**后来的修改。** [ARD-AC](#ard-ac): The stand-in's key may be text in the user's settings file, or a file it names. The owner.
 
 ### ARD-V
 
@@ -110,3 +130,6 @@ The owner on 2026-12-28 in cicidi/walter-worker#302; the words stand in the [PRD
 | 0.1.0 | 2026-12-28 | ARD-Q to ARD-W recorded (cicidi/walter-worker#302) |
 | 0.2.0 | 2026-12-28 | After a review: ARD-Z, ARD-AA and ARD-AB added (the lead's); ARD-T to ARD-W rewritten, never published |
 | 0.2.1 | 2026-12-28 | ARD-V: a file from another machine can have the list |
+| 0.3.0 | 2027-01-01 | ARD-AC: the owner's answer to QUES-AK; it changes a sentence of ARD-W |
+| 0.3.1 | 2027-01-01 | ARD-AC says what is not covered |
+| 0.3.2 | 2027-01-02 | ARD-AC: the git check is by path only |

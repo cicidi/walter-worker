@@ -146,6 +146,15 @@ def test_codex_bootstrap_runs_once_per_recent_startup(profile, tmp_path, monkeyp
     assert attempts == [Path.home()]
 
 
+def test_codex_bootstrap_reads_offline_from_the_new_private_file(profile, tmp_path, monkeypatch):
+    """walter-worker IMPL-W: each reader reads both names."""
+    profile.write_text('[plugins."walter-worker@walter-worker"]\nenabled = true\n')
+    (tmp_path / ".git").mkdir()
+    (tmp_path / "AGENTS.local.md").write_text("offline: true\n")
+    monkeypatch.setattr(codex, "sync_dependencies", lambda home: pytest.fail("offline"))
+    assert codex.bootstrap_dependencies(Path.home(), tmp_path) == []
+
+
 def test_codex_bootstrap_keeps_disabled_companions(profile, tmp_path, monkeypatch):
     entries = {"walter-worker": True, **dict.fromkeys(codex._dependencies(), False)}
     profile.write_text("".join(

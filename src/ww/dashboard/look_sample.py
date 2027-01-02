@@ -41,7 +41,7 @@ SPECS = [
           decisions=12, questions=(3, 2, 0), tests=(5, 4, 1, 0)),
 ]
 # What an open card says of a feature: the spec, the rule file, and the state each document gives itself.
-FEATURES = [{"spec": spec, "rules": {"local": 38}, "documents": {d["type"]: "final" if d["type"] == "prd" else "draft" for d in spec["documents"]}} for spec in SPECS]
+FEATURES = [{"spec": spec, "rules": {"local": 38, "name": "AGENTS.local.md"}, "documents": {d["type"]: "final" if d["type"] == "prd" else "draft" for d in spec["documents"]}} for spec in SPECS]
 BY_NAME = {feature["spec"]["feature"]: feature for feature in FEATURES}
 
 
@@ -57,7 +57,7 @@ def _session(sid: str, state: str, seconds: float, *, project: str | None = "sho
             "tool": None, "detail": None, "background": False, "project": project, "cwd": checkout, "branch": "main", "checkout": checkout,
             "above_checkouts": False, "tab": folder.split("-")[0] if state not in ("unknown", "ended") else None, "place": live.place(project, checkout), "team": None, "agent_name": None, "lead": False, "lead_session": None, "task": None, "prompts": None,
             "tool_count": None, "active_min": None, "by_script": False, "asks": card(asks, state, MADE), "spec": known.get("spec"),
-            "documents": known.get("documents"), "rules": {"local": 38, "folder": checkout, "url": None}, **over}
+            "documents": known.get("documents"), "rules": {"local": 38, "name": "AGENTS.local.md", "folder": checkout, "url": None}, **over}
 
 
 def _ask(kind: str, question: str = "", answers: tuple = (), **over) -> dict:
