@@ -13,8 +13,9 @@ A value is looked for in this order, and the first place that has it wins:
 
 `ww config show` prints each value and which of these it came from.
 
-A secret is never written in the file. It is a reference, {"env": "NAME"} or
-{"command": "..."}, read when it is needed; a secret written as plain text is
+A secret is a reference, {"env": "NAME"} or {"command": "..."}, read when it is
+needed. Only the key of the stand-in, llm.auth, may also be {"text": "<key>"} or
+{"path": "<file>"} in the user's file (core-cli ARD-AC, DSGN-Z); any other text is
 refused.
 
 Only the standard library is imported here, so a hook can ask for a value
@@ -28,6 +29,7 @@ import json
 import os
 import re
 import shlex
+import stat
 import subprocess
 import sys
 from contextlib import contextmanager
@@ -116,6 +118,8 @@ class Key:
     #: The smallest and the largest number the setting takes.
     between: tuple[int, int] | None = None
     secret: bool = False
+    #: The forms a secret may have in the file (core-cli DSGN-Z): one line decides it.
+    forms: tuple[str, ...] = ("env", "command")
     #: The project's file may not set it: it decides where data goes, or is this machine's alone.
     user_only: bool = False
     old: Callable[[], tuple[Any, str] | None] | None = None
@@ -200,7 +204,7 @@ KEYS: tuple[Key, ...] = (
         title="Address of the stand-in", group="Models", who=TERMINAL, empty="the service's own",
         asks="Content is sent to this address, and the key too."),
     Key("llm.auth", None, "The fallback model's key. Default: DEEPSEEK_API_KEY or GEMINI_API_KEY.",
-        secret=True, user_only=True,
+        secret=True, user_only=True, forms=("env", "command", "text", "path"),
         title="Key of the stand-in", group="Models", who=TERMINAL, empty="the service's own variable"),
     Key("ask.seats", SEATS, "The models `ww ask` can ask, by a short name: {\"astra\": \"codex:gpt-6.3-astra@high\"}. "
         "Those that come with walter-worker stay beside yours.", user_only=True, merged=True, inside=_seats_inside,
@@ -375,8 +379,10 @@ def _checked(key: Key, raw: Any, env: bool = False) -> Any:
             return {"env": places.env_name(key.env)}
         kind, held = next(iter(raw.items())) if isinstance(raw, dict) and len(raw) == 1 else ("", None)
         # What cannot be the name of a variable may be the secret itself, and a name is printed.
-        if isinstance(held, str) and (kind == "command" or kind == "env" and re.fullmatch(r"\w+", held)):
+        if kind in key.forms and isinstance(held, str) and (kind != "env" or re.fullmatch(r"\w+", held)) and (held or kind == "command"):
             return raw
+        if "text" in key.forms:
+            raise Refused('a secret is written as {"env": "NAME"}, {"command": "..."}, {"path": "<file>"} or {"text": "<key>"}')
         raise Refused('a secret is written as a reference, {"env": "NAME"} or {"command": "..."}, never as text')
     kind = type(key.default)
     if kind is bool:
@@ -619,6 +625,11 @@ def secret_or_why(name: str) -> tuple[str, str]:
     if "env" in ref:
         found = os.environ.get(ref["env"], "")
         return found, "" if found else f"the environment variable {ref['env']} is not set"
+    if "text" in ref:
+        why = _exposed(target())
+        return ("", f"its key is not used: {why}") if why else _a_key(ref["text"].strip(), "its text")
+    if "path" in ref:
+        return _key_file(Path(os.path.expanduser(ref["path"])))
     try:
         done = subprocess.run(shlex.split(ref["command"]), stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=SECRET_SECONDS)
     except subprocess.TimeoutExpired:
@@ -629,6 +640,69 @@ def secret_or_why(name: str) -> tuple[str, str]:
         return "", f"its command ended with exit code {done.returncode}"
     found = done.stdout.strip()
     return found, "" if found else "its command printed nothing"
+
+
+def _exposed(path: Path) -> str:
+    """Why a key in this file can get to others, or "": a mode other than 600, or a git checkout around it."""
+    try:
+        mode = path.stat().st_mode
+    except OSError as exc:
+        return f"{path} cannot be read: {os.strerror(exc.errno) if exc.errno else exc}"
+    if mode & 0o077:
+        return f"{path} can be read by others; chmod 600 {path}"
+    found = next((above for above in path.parents if _is_checkout(above)), None)
+    return f"{path} is in the git checkout {found}, where a key can be committed" if found else ""
+
+
+def _is_checkout(folder: Path) -> bool:
+    """Whether git takes the folder for the top of a checkout: a .git folder with HEAD, or a .git file that names one."""
+    marker = folder / ".git"
+    try:
+        return (marker / "HEAD").is_file() or marker.is_file() and marker.read_text(errors="replace").startswith("gitdir:")
+    except OSError:
+        return False
+
+
+#: Of a key as text or in a file: the fewest characters, fewer can be a word that the cleaning would replace
+#: everywhere (DSGN-Z); and the most bytes of a key file.
+KEY_LEAST, KEY_FILE_MOST = 16, 4096
+
+
+def _a_key(found: str, where: str) -> tuple[str, str]:
+    """`found` when it can be a key; else why not, without it."""
+    if found == REMOVED:
+        return "", f"{where} is {REMOVED}, which a copy of the settings holds in place of a key; write the key again"
+    if len(found) < KEY_LEAST or any(c.isspace() for c in found):
+        return "", f"{where} is no key: that is one word of at least {KEY_LEAST} characters" if found else f"{where} is empty"
+    return found, ""
+
+
+def _key_file(path: Path) -> tuple[str, str]:
+    """The key alone in a plain file of its own, spaces and line ends around it left out. A relative path counts from
+    the settings file's folder. The path is named only once a file is there: a path that leads nowhere may be the key."""
+    if not path.is_absolute():
+        path = user_file().parent / path
+    try:
+        path = path.resolve(strict=True)
+        fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK)  # a pipe would wait for a writer
+    except (OSError, RuntimeError):
+        return "", "the file that it names is not there, or cannot be opened"
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            return "", f"its file {path} is no plain file"
+        if why := _exposed(path):
+            return "", f"its key is not used: {why}"
+        data = os.read(fd, KEY_FILE_MOST + 1)
+    except OSError:
+        return "", f"its file {path} cannot be read"
+    finally:
+        os.close(fd)
+    if len(data) > KEY_FILE_MOST:
+        return "", f"its file {path} holds more than {KEY_FILE_MOST} bytes, more than a key"
+    try:
+        return _a_key(data.decode("utf-8").strip(), f"what its file {path} holds")
+    except ValueError:
+        return "", f"its file {path} cannot be read as text"
 
 
 def _why_unusable(name: str, problems: list[str]) -> str:
@@ -653,6 +727,71 @@ def _drop(data: dict, name: str) -> None:
             del data[part]
         elif isinstance(data[part], dict):
             _drop(data[part], name[len(part) + 1:])
+
+
+def _spots(data: dict, name: str) -> list[tuple[dict, str]]:
+    """Where the setting stands in `data`: each section that holds it, with the name there."""
+    found = []
+    for part in [p for p in data if name == p or name.startswith(p + ".")]:
+        if part == name:
+            found.append((data, part))
+        elif isinstance(data[part], dict):
+            found += _spots(data[part], name[len(part) + 1:])
+    return found
+
+
+#: What a copy of the file holds in place of a key written as text (core-cli DSGN-AB).
+REMOVED = "[secret removed]"
+
+
+def _a_reference(raw: Any) -> bool:
+    """Whether a secret's value only points at the secret: a variable's name or a command. Any other can hold it."""
+    kind, held = next(iter(raw.items())) if isinstance(raw, dict) and len(raw) == 1 else ("", None)
+    return isinstance(held, str) and (kind == "command" or kind == "env" and bool(re.fullmatch(r"\w+", held)))
+
+
+def without_keys(data: dict) -> dict:
+    """The file's data for a copy: a secret in any form but a reference, allowed or not, is replaced."""
+    data = json.loads(json.dumps(data))
+    for key in (k for k in KEYS if k.secret):
+        for at, name in _spots(data, key.name):
+            if not _a_reference(at[name]):
+                at[name] = REMOVED
+    return data
+
+
+def keeping_keys(copy: dict, now: dict) -> tuple[dict, list[str]]:
+    """What going back to `copy` writes, and the secrets whose value is the one there now in place of the copy's.
+
+    A secret that the copy had removed is the one the file holds now, or none. One that the file holds now and that
+    is no reference stays too, in place of the copy's: it is in no copy, and going back would lose it. It stands
+    where the copy had the secret, under the flat name or in sections.
+    """
+    copy, kept = json.loads(json.dumps(copy)), []
+    for key in (k for k in KEYS if k.secret):
+        spots = _spots(copy, key.name)
+        held = [at[name] for at, name in _spots(now, key.name)]
+        removed = any(at[name] == REMOVED for at, name in spots)
+        keep = bool(held) and (removed or not _a_reference(held[0]))
+        gone = [(at, name) for at, name in spots if keep or at[name] == REMOVED]
+        for at, name in gone:
+            del at[name]
+        if keep:
+            at, name = gone[0] if gone else _place(copy, key.name)
+            at[name] = held[0]
+            kept.append(key.name)
+    return copy, kept
+
+
+def _place(data: dict, name: str) -> tuple[dict, str]:
+    """Where a new value of the setting goes in `data`: in its sections, or under the flat name when one is no section."""
+    at = data
+    *sections, last = name.split(".")
+    for section in sections:
+        if not isinstance(at.setdefault(section, {}), dict):
+            return data, name
+        at = at[section]
+    return at, last
 
 
 #: Seconds a page waits for another program that holds the file. A command waits config.LOCK_PATIENCE and says so.
@@ -794,6 +933,12 @@ def set_user(name: str, raw: Any, *, was: Any = _NOT_SAID, patience: float | Non
     something, until the caller has the user's yes and says `confirmed`.
     """
     value = _checked(BY_NAME[name], raw)
+    if BY_NAME[name].secret and isinstance(value, dict) and "text" in value:
+        raise Refused(f"a key as text is written into {user_file()} by hand: on the command line it would stand in "
+                      "the shell's history")
+    if BY_NAME[name].secret and isinstance(value, dict) and "path" in value:
+        raise Refused(f"a key file is named in {user_file()} by hand for now: a form is written only one release "
+                      "after the first one that reads it, since an older dashboard may still run")
     if _deeper(value, DEEP) or not _can_be_written(json.dumps(value, ensure_ascii=False)):
         raise Refused("the value holds half a character, or objects in objects without end")
     if BY_NAME[name].inside:
@@ -828,6 +973,10 @@ def shown(value: Value) -> Any:
     if "env" in value.value:
         name = value.value["env"]
         return f"env {name} ({'set' if os.environ.get(name) else 'not set'})"
+    if "text" in value.value:
+        return f"text in the file ({'used' if secret(value.key) else 'not used'})"
+    if "path" in value.value:  # the path is not shown: one that leads nowhere may be the key
+        return f"a file of its own ({'used' if secret(value.key) else 'not used'})"
     return "command (not run)"
 
 
