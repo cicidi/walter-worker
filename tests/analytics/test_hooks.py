@@ -948,3 +948,25 @@ def test_codex_waits_for_a_permission_and_is_idle_after_an_interrupt(tmp_path, m
     assert [record["state"] for record in seen] == ["working", "waiting", "working", "idle"]
     assert {record["agent"] for record in seen} == {"codex"}
     assert "secret" not in str(seen)
+
+
+def test_concurrent_codex_tools_both_reach_live(tmp_path, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+
+    monkeypatch.setenv("AGENT", "codex")
+    _event("prompt", tmp_path)
+    # Hold the first replacement until another process can read the old file.
+    move = tmp_path / "mv"
+    move.write_text("""#!/bin/sh
+if mkdir "$HOME/first" 2>/dev/null; then
+    sleep 0.3
+fi
+exec /bin/mv "$@"
+""")
+    move.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path}:{os.environ['PATH']}")
+    with ThreadPoolExecutor(2) as pool:
+        events = [pool.submit(_event, "tool-start", tmp_path) for _ in range(2)]
+        for event in events:
+            assert event.result()["agent"] == "codex"
+    assert _live(tmp_path)["tools"] == "2"
