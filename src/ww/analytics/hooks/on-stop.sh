@@ -43,23 +43,44 @@ fi
 # the first. Never fails or prints: a hook must not get in the way.
 printf '%s' "$raw" | "$CW" analytics import-session >/dev/null 2>&1 || true
 
-# Dedupe index entry — skip if this session is already indexed
-INDEX="$BASE/index.jsonl"
-if [[ -f "$INDEX" ]] && grep -qF "\"$SESSION_ID\"" "$INDEX" 2>/dev/null; then
-  exit 0
-fi
+# Keep the duplicate check and append together. Never hold the index lock
+# during curation or import, which must run even for a repeated Stop.
+"$PY" - "$BASE/index.jsonl" "$SESSIONS/$SESSION_ID" "$SESSION_ID" "$AGENT" 2>/dev/null <<'PYTHON' || exit 0
+import fcntl, json, signal, sys
+from pathlib import Path
 
-# Counted only when the file exists. `wc -l < missing 2>/dev/null` suppresses
-# nothing: the shell opens the file for the redirection before wc runs, so the
-# "No such file or directory" came from bash itself and reached stderr anyway,
-# twice, for every session that had no messages or no tools.
-msg_file="$SESSIONS/$SESSION_ID/messages.jsonl"
-tool_file="$SESSIONS/$SESSION_ID/tools.jsonl"
-msg_count=0
-tool_count=0
-[[ -f "$msg_file" ]] && msg_count=$(wc -l < "$msg_file")
-[[ -f "$tool_file" ]] && tool_count=$(wc -l < "$tool_file")
-created=$(grep "created:" "$SESSIONS/$SESSION_ID/session.yaml" 2>/dev/null | head -1 | cut -d'"' -f2)
+path, folder, sid, agent = sys.argv[1:]
+session = Path(folder)
 
-printf '{"session_id":"%s","created":"%s","ide":"%s","message_count":%s,"tool_count":%s}\n' \
-  "$(escape_json "$SESSION_ID")" "$(escape_json "$created")" "$AGENT" "$msg_count" "$tool_count" >> "$INDEX"
+
+def count(name):
+    try:
+        with (session / name).open("rb") as lines:
+            return sum(1 for line in lines if line.endswith(b"\n"))
+    except FileNotFoundError:
+        return 0
+
+
+with open(path, "a+", encoding="utf-8", errors="replace") as index:
+    signal.signal(signal.SIGALRM, lambda *_: sys.exit(0))
+    signal.alarm(2)
+    fcntl.flock(index, fcntl.LOCK_EX)
+    signal.alarm(0)
+    index.seek(0)
+    for line in index:
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(entry, dict) and entry.get("session_id") == sid:
+            sys.exit(0)
+    created = ""
+    with (session / "session.yaml").open(encoding="utf-8") as metadata:
+        for line in metadata:
+            if line.startswith("created:"):
+                created = line.partition(":")[2].strip().strip('"')
+                break
+    entry = {"session_id": sid, "created": created, "ide": agent,
+             "message_count": count("messages.jsonl"), "tool_count": count("tools.jsonl")}
+    index.write(json.dumps(entry, separators=(",", ":")) + "\n")
+PYTHON
