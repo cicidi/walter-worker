@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import sys
 import time
 from datetime import datetime, timedelta, timezone
 
@@ -10,6 +11,22 @@ import pytest
 
 
 # ── Pure function tests ────────────────────────────────────────────────────────
+
+
+@pytest.mark.parametrize("prefix", ["", "Model notes: "])
+def test_parse_summary_rejects_oversized_integers(prefix):
+    from ww.analytics.knowledge import _parse_summary
+
+    previous_limit = sys.get_int_max_str_digits()
+    limit = sys.int_info.str_digits_check_threshold
+    sys.set_int_max_str_digits(limit)
+    try:
+        oversized = '{"n":' + "9" * (limit + 1) + "}"
+        assert _parse_summary(prefix + oversized) == {}
+        assert _parse_summary(prefix + '{"n":42}') == {"n": 42}
+        assert _parse_summary(prefix + '{"n":}') == {}
+    finally:
+        sys.set_int_max_str_digits(previous_limit)
 
 
 def test_semantic_key_basic():
