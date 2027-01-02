@@ -19,6 +19,7 @@ from __future__ import annotations
 import json
 import os
 import sqlite3
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -47,8 +48,9 @@ def _opencode_hook_duplicates(conn) -> list[str]:
 
     A start within two minutes only makes a candidate. It is removed only when
     other identity clues confirm the same session: the same project and
-    working folder, and either a shared tool call, or a shared message text
-    while the candidate has no call or message absent from the native session.
+    working folder, and either a shared tool call, or shared messages whose
+    every occurrence also appears in the native session, while the candidate
+    has no call absent from it.
     A candidate without enough evidence is kept. Also removes those of an
     unnamed agent whose calls all stand in a session of opencode.db, for the
     hooks once wrote neither the agent nor a start."""
@@ -79,7 +81,7 @@ def _opencode_hook_duplicates(conn) -> list[str]:
             "cwd": (directory or "").rstrip("/"),
             "start": (created or 0) / 1000,
             "calls": calls,
-            "messages": {"\n".join(chunks) for chunks in texts.values()},
+            "messages": Counter("\n".join(chunks) for chunks in texts.values()),
         })
     oc_ids = {n["id"] for n in native}
     oc.close()
@@ -94,8 +96,9 @@ def _opencode_hook_duplicates(conn) -> list[str]:
         t = datetime.fromisoformat(iso.replace("Z", "+00:00")).timestamp()
         calls = {r[0] for r in conn.execute(
             "SELECT call_id FROM tool_calls WHERE session_id = ?", (sid,))}
-        messages = {(r[0] or "").strip() for r in conn.execute(
-            "SELECT content FROM messages WHERE session_id = ?", (sid,)) if (r[0] or "").strip()}
+        messages = Counter(t for (r,) in conn.execute(
+            "SELECT content FROM messages WHERE session_id = ?", (sid,))
+            for t in [(r or "").strip()] if t)
         candidate_project = project_from_cwd(cwd) if cwd else (project or "")
         candidate_cwd = (cwd or "").rstrip("/")
         for n in native:
@@ -108,7 +111,9 @@ def _opencode_hook_duplicates(conn) -> list[str]:
                 break
             if calls - n["calls"]:
                 continue
-            if not (messages & n["messages"]) or (messages - n["messages"]):
+            if not (messages & n["messages"]):
+                continue
+            if any(count > n["messages"][text] for text, count in messages.items()):
                 continue
             dups.append(sid)
             break
