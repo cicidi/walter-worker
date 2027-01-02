@@ -419,7 +419,8 @@ def test_write_knowledge_skips_duplicate(knowledge_db, monkeypatch):
     (("DNS", "TTL"), ("DNS", "TCP")),
     (("DNS", "Check TTL"), ("CPU", "Check RAM")),
     (("缓存", "用 Redis 存"), ("队列", "用 Redis 排")),
-], ids=["acronyms", "chinese", "same-title", "shared-word", "shared-word-chinese"])
+    (("Run npm", "Check npm"), ("Run git", "Check git")),
+], ids=["acronyms", "chinese", "same-title", "shared-word", "shared-word-chinese", "short-title-edit-limit"])
 def test_codex_knowledge_keeps_distinct_short_cards(knowledge_db, monkeypatch, kind, first, second):
     from ww.analytics import knowledge
 
