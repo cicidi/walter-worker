@@ -60,7 +60,7 @@
 
 - 在同一台机器上记录单端和四端并发的冷启动和预热表现。比较 hook 延迟、写入、查询、状态栏及页面更新的 p50、p95 和最大值，并记录 CPU、内存、SQLite 锁等待及重试。模型响应和网络时间单独记。
 - 状态栏先按 PRD 的半秒响应目标验收。两版 Live 的轮询基线是 3 秒，单独测从原始事件到 SQLite、再到界面显示的延迟。模拟慢 GitHub、断线和数据库写锁，确认其他会话仍可继续工作。
-- 2027-01-02 的结果和预算建议见[验收清单](features/install-and-uninstall/test-plan/install-and-uninstall-test-plan-compatibility.md#并发与性能结果2027-01-02)。Claude Code、Codex、OpenCode 的重放并发通过；状态栏在三端同时跑时超过半秒；四端总结论因 [#341](https://github.com/cicidi/walter-worker/issues/341) 阻塞。预算待维护者批准。
+- 2027-01-02 的结果和预算建议见[验收清单](features/install-and-uninstall/test-plan/install-and-uninstall-test-plan-compatibility.md#并发与性能结果2027-01-02)。Claude Code、Codex、OpenCode 的重放并发在数据库、归属、审批和门禁上通过。Live 有一项失败：Claude Code 和 Codex 重放的 prompt 和工具调用在回复之前算两次。状态栏在三端同时跑时能否半秒内画完未定，几次测量有的超过、有的没有。四端总结论因 [#341](https://github.com/cicidi/walter-worker/issues/341) 阻塞。预算待维护者批准。
 - 丢事件、重复计数、错误归属、错发回复或门禁失效均阻止放行。没有真实客户端证据的项记为阻塞。平台限制只有在规格记录原因且替代流程验过后才能关闭。
 
 ## 定时审计与修理入口
@@ -114,3 +114,4 @@ journalctl --user -u walter-worker-compatibility-audit.service -n 30
 | 2027-01-02 | Claude Code / Codex | `on-correction.py` 收到不是对象的合法 JSON 时抛 `AttributeError`，退出码 1；目前没有客户端会发这种数据 | `printf '[1, 2]' \| python3 src/ww/analytics/hooks/on-correction.py`；测试里是 strict xfail，修好会变红 | #335 并发测试 |
 | 2027-01-02 | 四端 | 客户端升级后重新录 `tests/fixtures/client-events-v1.json`：并发套件只证明录制时的版本 | `claude --version`、`codex --version`、`opencode --version` 对照文件里的 `recorded` | #335 并发测试 |
 | 2027-01-02 | Claude Code / Codex | `common.sh` 的 `_update_live` 等锁时同样不取消 2 秒闹钟。在时限前最后几毫秒拿到锁时，进程仍可能被杀，这个事件不进 Live 记录，计数少一；`tools.jsonl` 里有这一条。隔离探针里拿到锁 43 次，漏 16 次；拿到锁后加 `signal.alarm(0)`，63 次中漏 0 次 | 另一进程持锁，在闹钟响前 0.5 到 15 ms 放开，再看 Live 记录的 `tools` 有没有加一 | #335 隔离探针 |
+| 2027-01-02 | Claude Code / Codex | 同一个 prompt 或工具调用的事件到两次时，Live 在回复之前算两次：`common.sh` 的 `record_state` 每个事件加 1，不看 ID。回复之后和数据库里都是 1 | `pytest tests/compatibility/test_clients_together.py -k twice`；前两端是 strict xfail，修好会变红 | #335 评审 |
