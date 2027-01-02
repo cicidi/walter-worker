@@ -1,0 +1,1297 @@
+{
+ "version": 1,
+ "about": "What each client sends around a turn, an approval, a rejection, an interrupt and its end, as the real clients sent it on 2027-01-02 against a model on this machine. @NAMES@ stand for what differs between sessions. Times of a transcript are filled in when its line is written.",
+ "recorded": {
+  "claude-code": "2.1.349",
+  "codex": "0.180.0",
+  "opencode": "1.19.5"
+ },
+ "by_hand": "The calls Edit, apply_patch and edit follow tests/hooks/on-pre-tool.bats and src/ww/analytics/hooks/feature_gate.py; the clients were not made to send them. `refused` is an approval that was declined, `stopped` a command that was running; Codex writes the same lines for both. The source `resume` of a session that starts again was not recorded.",
+ "claude-code": {
+  "size": [
+   120,
+   40
+  ],
+  "hooks": {
+   "SessionStart": {
+    "session_id": "@SID@",
+    "transcript_path": "@TRANSCRIPT@",
+    "cwd": "@CWD@",
+    "hook_event_name": "SessionStart",
+    "source": "startup",
+    "model": "claude-opus-5-5"
+   },
+   "UserPromptSubmit": {
+    "session_id": "@SID@",
+    "transcript_path": "@TRANSCRIPT@",
+    "cwd": "@CWD@",
+    "prompt_id": "@TURN@",
+    "permission_mode": "default",
+    "hook_event_name": "UserPromptSubmit",
+    "prompt": "@PROMPT@"
+   },
+   "PreToolUse": {
+    "session_id": "@SID@",
+    "transcript_path": "@TRANSCRIPT@",
+    "cwd": "@CWD@",
+    "prompt_id": "@TURN@",
+    "permission_mode": "default",
+    "effort": {
+     "level": "medium"
+    },
+    "model": "claude-opus-5-5",
+    "context_window": {
+     "context_window_size": 1000000
+    },
+    "hook_event_name": "PreToolUse",
+    "tool_name": "@TOOL@",
+    "tool_input": "@INPUT@",
+    "tool_use_id": "@CALL@"
+   },
+   "PermissionRequest": {
+    "session_id": "@SID@",
+    "transcript_path": "@TRANSCRIPT@",
+    "cwd": "@CWD@",
+    "prompt_id": "@TURN@",
+    "permission_mode": "default",
+    "effort": {
+     "level": "medium"
+    },
+    "model": "claude-opus-5-5",
+    "context_window": {
+     "context_window_size": 1000000
+    },
+    "hook_event_name": "PermissionRequest",
+    "tool_name": "@TOOL@",
+    "tool_input": "@INPUT@",
+    "permission_suggestions": []
+   },
+   "Notification": {
+    "session_id": "@SID@",
+    "transcript_path": "@TRANSCRIPT@",
+    "cwd": "@CWD@",
+    "prompt_id": "@TURN@",
+    "hook_event_name": "Notification",
+    "message": "Claude needs your permission",
+    "notification_type": "permission_prompt"
+   },
+   "PostToolUse": {
+    "session_id": "@SID@",
+    "transcript_path": "@TRANSCRIPT@",
+    "cwd": "@CWD@",
+    "prompt_id": "@TURN@",
+    "permission_mode": "default",
+    "effort": {
+     "level": "medium"
+    },
+    "model": "claude-opus-5-5",
+    "context_window": {
+     "context_window_size": 1000000
+    },
+    "hook_event_name": "PostToolUse",
+    "tool_name": "@TOOL@",
+    "tool_input": "@INPUT@",
+    "tool_response": {
+     "stdout": "@OUTPUT@",
+     "stderr": "",
+     "interrupted": false,
+     "isImage": false,
+     "noOutputExpected": false
+    },
+    "tool_use_id": "@CALL@",
+    "duration_ms": 70
+   },
+   "Stop": {
+    "session_id": "@SID@",
+    "transcript_path": "@TRANSCRIPT@",
+    "cwd": "@CWD@",
+    "prompt_id": "@TURN@",
+    "permission_mode": "default",
+    "effort": {
+     "level": "medium"
+    },
+    "model": "claude-opus-5-5",
+    "context_window": {
+     "context_window_size": 1000000
+    },
+    "hook_event_name": "Stop",
+    "stop_hook_active": false,
+    "last_assistant_message": "@REPLY@",
+    "background_tasks": [],
+    "session_crons": []
+   },
+   "SessionEnd": {
+    "session_id": "@SID@",
+    "transcript_path": "@TRANSCRIPT@",
+    "cwd": "@CWD@",
+    "prompt_id": "@TURN@",
+    "hook_event_name": "SessionEnd",
+    "reason": "prompt_input_exit"
+   }
+  },
+  "transcript": {
+   "prompt": [
+    {
+     "parentUuid": "@PARENT@",
+     "isSidechain": false,
+     "promptId": "@TURN@",
+     "type": "user",
+     "message": {
+      "role": "user",
+      "content": "@PROMPT@"
+     },
+     "uuid": "@UUID@",
+     "timestamp": "@AT@",
+     "permissionMode": "default",
+     "origin": {
+      "kind": "human"
+     },
+     "promptSource": "typed",
+     "userType": "external",
+     "entrypoint": "cli",
+     "cwd": "@CWD@",
+     "sessionId": "@SID@",
+     "version": "2.1.349",
+     "gitBranch": "@BRANCH@"
+    }
+   ],
+   "call": [
+    {
+     "parentUuid": "@PARENT@",
+     "isSidechain": false,
+     "message": {
+      "id": "@MESSAGE@",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-opus-5-5",
+      "content": [
+       {
+        "type": "tool_use",
+        "id": "@CALL@",
+        "name": "@TOOL@",
+        "input": "@INPUT@"
+       }
+      ],
+      "stop_reason": "tool_use",
+      "stop_sequence": null,
+      "usage": {
+       "input_tokens": 100,
+       "cache_creation_input_tokens": 0,
+       "cache_read_input_tokens": 0,
+       "output_tokens": 10,
+       "output_tokens_details": {
+        "thinking_tokens": 0
+       },
+       "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+       },
+       "service_tier": "standard",
+       "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+       },
+       "inference_geo": "",
+       "iterations": [],
+       "speed": "standard",
+       "fallback_credit": null
+      },
+      "stop_details": null
+     },
+     "type": "assistant",
+     "uuid": "@UUID@",
+     "timestamp": "@AT@",
+     "userType": "external",
+     "entrypoint": "cli",
+     "cwd": "@CWD@",
+     "sessionId": "@SID@",
+     "version": "2.1.349",
+     "gitBranch": "@BRANCH@"
+    }
+   ],
+   "result": [
+    {
+     "parentUuid": "@PARENT@",
+     "isSidechain": false,
+     "promptId": "@TURN@",
+     "type": "user",
+     "message": {
+      "role": "user",
+      "content": [
+       {
+        "tool_use_id": "@CALL@",
+        "type": "tool_result",
+        "content": "@OUTPUT@",
+        "is_error": false
+       }
+      ]
+     },
+     "uuid": "@UUID@",
+     "timestamp": "@AT@",
+     "toolUseResult": {
+      "stdout": "@OUTPUT@",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false
+     },
+     "sourceToolAssistantUUID": "@PARENT@",
+     "userType": "external",
+     "entrypoint": "cli",
+     "cwd": "@CWD@",
+     "sessionId": "@SID@",
+     "version": "2.1.349",
+     "gitBranch": "@BRANCH@"
+    }
+   ],
+   "reply": [
+    {
+     "parentUuid": "@PARENT@",
+     "isSidechain": false,
+     "message": {
+      "id": "@MESSAGE@",
+      "type": "message",
+      "role": "assistant",
+      "model": "claude-opus-5-5",
+      "content": [
+       {
+        "type": "text",
+        "text": "@REPLY@"
+       }
+      ],
+      "stop_reason": "end_turn",
+      "stop_sequence": null,
+      "usage": {
+       "input_tokens": 100,
+       "cache_creation_input_tokens": 0,
+       "cache_read_input_tokens": 0,
+       "output_tokens": 10,
+       "output_tokens_details": {
+        "thinking_tokens": 0
+       },
+       "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+       },
+       "service_tier": "standard",
+       "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+       },
+       "inference_geo": "",
+       "iterations": [],
+       "speed": "standard",
+       "fallback_credit": null
+      },
+      "stop_details": null
+     },
+     "type": "assistant",
+     "uuid": "@UUID@",
+     "timestamp": "@AT@",
+     "userType": "external",
+     "entrypoint": "cli",
+     "cwd": "@CWD@",
+     "sessionId": "@SID@",
+     "version": "2.1.349",
+     "gitBranch": "@BRANCH@"
+    }
+   ],
+   "refused": [
+    {
+     "parentUuid": "@PARENT@",
+     "isSidechain": false,
+     "promptId": "@TURN@",
+     "type": "user",
+     "message": {
+      "role": "user",
+      "content": [
+       {
+        "type": "tool_result",
+        "content": "The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written to the file). STOP what you are doing and wait for the user to tell you how to proceed.",
+        "is_error": true,
+        "tool_use_id": "@CALL@"
+       }
+      ]
+     },
+     "uuid": "@UUID@",
+     "timestamp": "@AT@",
+     "toolUseResult": "User rejected tool use",
+     "toolDenialKind": "user-rejected",
+     "toolDenialBeforeRun": true,
+     "sourceToolAssistantUUID": "@PARENT@",
+     "userType": "external",
+     "entrypoint": "cli",
+     "cwd": "@CWD@",
+     "sessionId": "@SID@",
+     "version": "2.1.349",
+     "gitBranch": "@BRANCH@"
+    },
+    {
+     "parentUuid": "@PARENT@",
+     "isSidechain": false,
+     "promptId": "@TURN@",
+     "type": "user",
+     "message": {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "[Request interrupted by user for tool use]"
+       }
+      ]
+     },
+     "rowSource": "harness",
+     "uuid": "@UUID@",
+     "timestamp": "@AT@",
+     "userType": "external",
+     "entrypoint": "cli",
+     "cwd": "@CWD@",
+     "sessionId": "@SID@",
+     "version": "2.1.349",
+     "gitBranch": "@BRANCH@"
+    }
+   ],
+   "stopped": [
+    {
+     "parentUuid": "@PARENT@",
+     "isSidechain": false,
+     "promptId": "@TURN@",
+     "type": "user",
+     "message": {
+      "role": "user",
+      "content": [
+       {
+        "type": "tool_result",
+        "content": "The user doesn't want to proceed with this tool use. The tool use was rejected (eg. if it was a file edit, the new_string was NOT written to the file). STOP what you are doing and wait for the user to tell you how to proceed.",
+        "is_error": true,
+        "tool_use_id": "@CALL@"
+       }
+      ]
+     },
+     "uuid": "@UUID@",
+     "timestamp": "@AT@",
+     "toolUseResult": "User rejected tool use",
+     "toolDenialKind": "user-rejected",
+     "toolCallEnded": "stopped_during_run",
+     "sourceToolAssistantUUID": "@PARENT@",
+     "userType": "external",
+     "entrypoint": "cli",
+     "cwd": "@CWD@",
+     "sessionId": "@SID@",
+     "version": "2.1.349",
+     "gitBranch": "@BRANCH@"
+    },
+    {
+     "parentUuid": "@PARENT@",
+     "isSidechain": false,
+     "promptId": "@TURN@",
+     "type": "user",
+     "message": {
+      "role": "user",
+      "content": [
+       {
+        "type": "text",
+        "text": "[Request interrupted by user for tool use]"
+       }
+      ]
+     },
+     "rowSource": "harness",
+     "uuid": "@UUID@",
+     "timestamp": "@AT@",
+     "interruptedMessageId": "@MESSAGE@",
+     "userType": "external",
+     "entrypoint": "cli",
+     "cwd": "@CWD@",
+     "sessionId": "@SID@",
+     "version": "2.1.349",
+     "gitBranch": "@BRANCH@"
+    }
+   ]
+  },
+  "screens": {
+   "stopped": "\n\u001b[38;5;174m ▐\u001b[48;5;16m▛███▛█\u001b[39m\u001b[49m   \u001b[1mClaude Code\u001b[0m \u001b[38;5;248mv2.1.349\u001b[39m\n\u001b[38;5;174m▝▜\u001b[48;5;16m█████\u001b[49m█▀\u001b[39m  \u001b[38;5;248mOpus 5.5 · API Usage Billing\u001b[39m\n\u001b[38;5;174m ▝▝   ▝▝ \u001b[39m  \u001b[38;5;248m@CWD@\u001b[39m\n\n\n\u001b[38;5;248m\u001b[48;5;236m❯ \u001b[38;5;231m@PROMPT@\u001b[39m\n\n\u001b[49m  \u001b[38;5;248mNo result recorded for \u001b[1m1\u001b[0m\u001b[38;5;248m call \u001b[39m\n\u001b[38;5;248m  ⎿  $ @COMMAND@\u001b[39m\n\u001b[38;5;248m  ⎿  Interrupted · What should Claude do instead?\u001b[39m\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u001b[38;5;244m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n\u001b[39m❯ \u001b[7m \u001b[0m\n\u001b[38;5;244m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n\u001b[39m  \u001b[38;5;220m⏵⏵ auto mode on\u001b[38;5;248m (shift+tab to cycle)\u001b[39m",
+   "ask": "\n\u001b[38;5;174m ▐\u001b[48;5;16m▛███▛█\u001b[39m\u001b[49m   \u001b[1mClaude Code\u001b[0m \u001b[38;5;248mv2.1.349\u001b[39m\n\u001b[38;5;174m▝▜\u001b[48;5;16m█████\u001b[49m█▀\u001b[39m  \u001b[38;5;248mOpus 5.5 · API Usage Billing\u001b[39m\n\u001b[38;5;174m ▝▝   ▝▝ \u001b[39m  \u001b[38;5;248m@CWD@\u001b[39m\n\n\n\u001b[38;5;248m\u001b[48;5;236m❯ \u001b[38;5;231m@PROMPT@\u001b[39m\n\n\u001b[38;5;248m\u001b[49m \u001b[39m @PURPOSE@\n\u001b[38;5;248m  ⎿  $ @COMMAND@\u001b[39m\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u001b[38;5;153m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n\u001b[39m \u001b[1m\u001b[38;5;153mBash command\u001b[0m\n \u001b[38;5;248m@PURPOSE@\u001b[39m\n\n\u001b[38;5;239m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌\n\u001b[39m @COMMAND@\n\u001b[38;5;239m╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌\n\n\u001b[39m Do you want to proceed?\n \u001b[38;5;153m❯\u001b[39m \u001b[38;5;248m1. \u001b[38;5;153mYes\u001b[39m\n   \u001b[38;5;248m2. \u001b[39mYes, and always allow access to \u001b[1m@CWD@\u001b[0m from this project\n   \u001b[38;5;248m3. \u001b[39mYes, and switch to auto mode\u001b[38;5;248m · auto mode handles these prompts for you\u001b[39m\n   \u001b[38;5;248m4. \u001b[39mNo\n\n \u001b[38;5;248mtab to amend · esc to cancel\u001b[39m",
+   "rest": "\n\u001b[38;5;174m ▐\u001b[48;5;16m▛███▛█\u001b[39m\u001b[49m   \u001b[1mClaude Code\u001b[0m \u001b[38;5;248mv2.1.349\u001b[39m\n\u001b[38;5;174m▝▜\u001b[48;5;16m█████\u001b[49m█▀\u001b[39m  \u001b[38;5;248mOpus 5.5 · API Usage Billing\u001b[39m\n\u001b[38;5;174m ▝▝   ▝▝ \u001b[39m  \u001b[38;5;248m@CWD@\u001b[39m\n\n\n\u001b[38;5;248m\u001b[48;5;236m❯ \u001b[38;5;231m@PROMPT@\u001b[39m\n\n\u001b[49m  \u001b[38;5;248mDid not run \u001b[1m1\u001b[0m\u001b[38;5;248m call \u001b[39m\n\u001b[38;5;248m  ⎿  $ @COMMAND@\u001b[39m\n\u001b[38;5;248m  ⎿  Interrupted · What should Claude do instead?\u001b[39m\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u001b[38;5;244m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n\u001b[39m❯ \u001b[7m \u001b[0m\n\u001b[38;5;244m────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\n\u001b[39m  \u001b[38;5;248m⏸ manual mode on · ? for shortcuts\u001b[39m"
+  }
+ },
+ "codex": {
+  "size": [
+   110,
+   40
+  ],
+  "hooks": {
+   "SessionStart": {
+    "session_id": "@SID@",
+    "transcript_path": "@TRANSCRIPT@",
+    "cwd": "@CWD@",
+    "hook_event_name": "SessionStart",
+    "model": "fixture-model",
+    "permission_mode": "default",
+    "source": "startup"
+   },
+   "UserPromptSubmit": {
+    "session_id": "@SID@",
+    "turn_id": "@TURN@",
+    "transcript_path": "@TRANSCRIPT@",
+    "cwd": "@CWD@",
+    "hook_event_name": "UserPromptSubmit",
+    "model": "fixture-model",
+    "permission_mode": "default",
+    "prompt": "@PROMPT@"
+   },
+   "PreToolUse": {
+    "session_id": "@SID@",
+    "turn_id": "@TURN@",
+    "transcript_path": "@TRANSCRIPT@",
+    "cwd": "@CWD@",
+    "hook_event_name": "PreToolUse",
+    "model": "fixture-model",
+    "permission_mode": "default",
+    "tool_name": "@TOOL@",
+    "tool_input": "@INPUT@",
+    "tool_use_id": "@CALL@"
+   },
+   "PermissionRequest": {
+    "session_id": "@SID@",
+    "turn_id": "@TURN@",
+    "transcript_path": "@TRANSCRIPT@",
+    "cwd": "@CWD@",
+    "hook_event_name": "PermissionRequest",
+    "model": "fixture-model",
+    "permission_mode": "default",
+    "tool_name": "@TOOL@",
+    "tool_input": "@INPUT@"
+   },
+   "PostToolUse": {
+    "session_id": "@SID@",
+    "turn_id": "@TURN@",
+    "transcript_path": "@TRANSCRIPT@",
+    "cwd": "@CWD@",
+    "hook_event_name": "PostToolUse",
+    "model": "fixture-model",
+    "permission_mode": "default",
+    "tool_name": "@TOOL@",
+    "tool_input": "@INPUT@",
+    "tool_response": "@OUTPUT@",
+    "tool_use_id": "@CALL@"
+   },
+   "Stop": {
+    "session_id": "@SID@",
+    "turn_id": "@TURN@",
+    "transcript_path": "@TRANSCRIPT@",
+    "cwd": "@CWD@",
+    "hook_event_name": "Stop",
+    "model": "fixture-model",
+    "permission_mode": "default",
+    "stop_hook_active": false,
+    "last_assistant_message": "@REPLY@"
+   },
+   "Interrupt": {
+    "session_id": "@SID@",
+    "turn_id": "@TURN@",
+    "transcript_path": "@TRANSCRIPT@",
+    "cwd": "@CWD@",
+    "hook_event_name": "Interrupt",
+    "model": "fixture-model",
+    "permission_mode": "default"
+   },
+   "SessionEnd": {
+    "session_id": "@SID@",
+    "transcript_path": "@TRANSCRIPT@",
+    "cwd": "@CWD@",
+    "hook_event_name": "SessionEnd",
+    "reason": "other"
+   }
+  },
+  "transcript": {
+   "start": [
+    {
+     "timestamp": "@AT@",
+     "type": "session_meta",
+     "payload": {
+      "session_id": "@SID@",
+      "id": "@SID@",
+      "timestamp": "@AT@",
+      "cwd": "@CWD@",
+      "originator": "codex-tui",
+      "cli_version": "0.180.0",
+      "source": "cli",
+      "thread_source": "user",
+      "model_provider": "fixture"
+     }
+    }
+   ],
+   "prompt": [
+    {
+     "timestamp": "@AT@",
+     "type": "event_msg",
+     "payload": {
+      "type": "task_started",
+      "turn_id": "@TURN@",
+      "root_turn_id": "@TURN@",
+      "started_at": 1798879368,
+      "model_context_window": 258400,
+      "collaboration_mode_kind": "default"
+     }
+    },
+    {
+     "timestamp": "@AT@",
+     "type": "turn_context",
+     "payload": {
+      "turn_id": "@TURN@",
+      "cwd": "@CWD@",
+      "approval_policy": "on-request",
+      "model": "fixture-model"
+     }
+    },
+    {
+     "timestamp": "@AT@",
+     "type": "response_item",
+     "payload": {
+      "type": "message",
+      "id": "msg_@UUID@",
+      "role": "user",
+      "content": [
+       {
+        "type": "input_text",
+        "text": "@PROMPT@"
+       }
+      ]
+     }
+    },
+    {
+     "timestamp": "@AT@",
+     "type": "event_msg",
+     "payload": {
+      "type": "item_completed",
+      "thread_id": "@SID@",
+      "turn_id": "@TURN@",
+      "item": {
+       "type": "UserMessage",
+       "id": "@UUID@",
+       "client_id": "@UUID@",
+       "content": [
+        {
+         "type": "text",
+         "text": "@PROMPT@",
+         "text_elements": []
+        }
+       ]
+      },
+      "started_at_ms": 1798879368618,
+      "completed_at_ms": 1798879368618
+     }
+    }
+   ],
+   "call": [
+    {
+     "timestamp": "@AT@",
+     "type": "response_item",
+     "payload": {
+      "type": "function_call",
+      "id": "fc_@UUID@",
+      "name": "@TOOL@",
+      "arguments": "@ARGUMENTS@",
+      "call_id": "@CALL@"
+     }
+    }
+   ],
+   "result": [
+    {
+     "timestamp": "@AT@",
+     "type": "event_msg",
+     "payload": {
+      "type": "item_completed",
+      "thread_id": "@SID@",
+      "turn_id": "@TURN@",
+      "item": {
+       "type": "CommandExecution",
+       "id": "@CALL@",
+       "process_id": "51534",
+       "command": [
+        "/bin/bash",
+        "-lc",
+        "@COMMAND@"
+       ],
+       "cwd": "file://@CWD@",
+       "parsed_cmd": [
+        {
+         "type": "unknown",
+         "cmd": "@COMMAND@"
+        }
+       ],
+       "source": "unified_exec_startup",
+       "status": "completed",
+       "aggregated_output": "@OUTPUT@",
+       "exit_code": 0,
+       "duration": {
+        "secs": 0,
+        "nanos": 18996
+       }
+      },
+      "started_at_ms": 1798879368698,
+      "completed_at_ms": 1798879516275
+     }
+    },
+    {
+     "timestamp": "@AT@",
+     "type": "response_item",
+     "payload": {
+      "type": "function_call_output",
+      "id": "fco_@UUID@",
+      "call_id": "@CALL@",
+      "output": "Chunk ID: 68e4e1\nWall time: 0.0000 seconds\nProcess exited with code 0\nOutput:\n@OUTPUT@"
+     }
+    },
+    {
+     "timestamp": "@AT@",
+     "type": "event_msg",
+     "payload": {
+      "type": "token_count",
+      "info": {
+       "total_token_usage": {
+        "input_tokens": 100,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 10,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 110
+       },
+       "last_token_usage": {
+        "input_tokens": 100,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 10,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 110
+       },
+       "last_usage_includes_reasoning": false,
+       "model_context_window": 258400
+      },
+      "rate_limits": {
+       "limit_id": "codex",
+       "limit_name": null,
+       "primary": null,
+       "secondary": null,
+       "credits": null,
+       "individual_limit": null,
+       "spend_control_reached": null,
+       "plan_type": null,
+       "rate_limit_reached_type": null
+      }
+     }
+    }
+   ],
+   "reply": [
+    {
+     "timestamp": "@AT@",
+     "type": "event_msg",
+     "payload": {
+      "type": "item_completed",
+      "thread_id": "@SID@",
+      "turn_id": "@TURN@",
+      "item": {
+       "type": "AgentMessage",
+       "id": "msg_@UUID@",
+       "content": [
+        {
+         "type": "Text",
+         "text": "@REPLY@"
+        }
+       ]
+      },
+      "started_at_ms": 1798879516416,
+      "completed_at_ms": 1798879516416
+     }
+    },
+    {
+     "timestamp": "@AT@",
+     "type": "response_item",
+     "payload": {
+      "type": "message",
+      "status": "completed",
+      "id": "msg_@UUID@",
+      "role": "assistant",
+      "content": [
+       {
+        "type": "output_text",
+        "text": "@REPLY@",
+        "annotations": []
+       }
+      ]
+     }
+    },
+    {
+     "timestamp": "@AT@",
+     "type": "event_msg",
+     "payload": {
+      "type": "token_count",
+      "info": {
+       "total_token_usage": {
+        "input_tokens": 100,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 10,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 110
+       },
+       "last_token_usage": {
+        "input_tokens": 100,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 10,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 110
+       },
+       "last_usage_includes_reasoning": false,
+       "model_context_window": 258400
+      },
+      "rate_limits": {
+       "limit_id": "codex",
+       "limit_name": null,
+       "primary": null,
+       "secondary": null,
+       "credits": null,
+       "individual_limit": null,
+       "spend_control_reached": null,
+       "plan_type": null,
+       "rate_limit_reached_type": null
+      }
+     }
+    },
+    {
+     "timestamp": "@AT@",
+     "type": "event_msg",
+     "payload": {
+      "type": "task_complete",
+      "root_turn_id": "@TURN@",
+      "turn_id": "@TURN@",
+      "last_agent_message": "@REPLY@",
+      "started_at": 1798879368,
+      "completed_at": 1798879516,
+      "duration_ms": 147877,
+      "time_to_first_token_ms": 67
+     }
+    }
+   ],
+   "stopped": [
+    {
+     "timestamp": "@AT@",
+     "type": "response_item",
+     "payload": {
+      "type": "function_call_output",
+      "id": "fco_@UUID@",
+      "call_id": "@CALL@",
+      "output": "Wall time: 7.5 seconds\naborted by user"
+     }
+    },
+    {
+     "timestamp": "@AT@",
+     "type": "event_msg",
+     "payload": {
+      "type": "token_count",
+      "info": {
+       "total_token_usage": {
+        "input_tokens": 100,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 10,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 110
+       },
+       "last_token_usage": {
+        "input_tokens": 100,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 10,
+        "reasoning_output_tokens": 0,
+        "total_tokens": 110
+       },
+       "last_usage_includes_reasoning": false,
+       "model_context_window": 258400
+      },
+      "rate_limits": {
+       "limit_id": "codex",
+       "limit_name": null,
+       "primary": null,
+       "secondary": null,
+       "credits": null,
+       "individual_limit": null,
+       "spend_control_reached": null,
+       "plan_type": null,
+       "rate_limit_reached_type": null
+      }
+     }
+    },
+    {
+     "timestamp": "@AT@",
+     "type": "response_item",
+     "payload": {
+      "type": "message",
+      "id": "msg_@UUID@",
+      "role": "user",
+      "content": [
+       {
+        "type": "input_text",
+        "text": "<turn_aborted>\nThe user interrupted the previous turn on purpose. Any running unified exec processes may still be running in the background. If any tools/commands were aborted, they may have partially executed.\n</turn_aborted>"
+       }
+      ]
+     }
+    },
+    {
+     "timestamp": "@AT@",
+     "type": "event_msg",
+     "payload": {
+      "type": "turn_aborted",
+      "root_turn_id": "@TURN@",
+      "turn_id": "@TURN@",
+      "reason": "interrupted",
+      "started_at": 1798879524,
+      "completed_at": 1798879531,
+      "duration_ms": 7567
+     }
+    }
+   ]
+  },
+  "screens": {
+   "stopped": "\n  \u001b[38;2;99;168;248m>_ \u001b[1m\u001b[39mOpenAI Codex\u001b[0;2m (v0.180.0)\u001b[0m\n     \u001b[2m@CWD@\u001b[0m\n\n\u001b[38;2;238;238;238m\u001b[48;2;68;68;68m\n\u001b[1;2m› \u001b[0m\u001b[38;2;238;238;238m\u001b[48;2;68;68;68m@PROMPT@\n\n\u001b[2m\u001b[39m\u001b[49m    ▸ Running @COMMAND@\n\u001b[0m\n■ Conversation interrupted - use /feedback if something went wrong\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u001b[2m  1 background terminal running · /ps to view · /stop to close\u001b[0m\n\n\u001b[38;2;128;128;128m──────────────────────────────────────────────────────────────────────────────────────────────────────────────\n\u001b[1m\u001b[39m›\u001b[0m \u001b[2mAsk Codex to do anything\u001b[0m\n\u001b[38;2;128;128;128m──────────────────────────────────────────────────────────────────────────────────────────────────────────────\n\u001b[39m  \u001b[38;2;246;226;183mfixture-model default\u001b[39m · \u001b[38;2;171;223;167m@CWD@\u001b[39m · \u001b[38;2;245;194;231m@PROMPT@\u001b[39m\n  \u001b[1m←\u001b[0m for agents · \u001b[1m?\u001b[0m for shortcuts                                                     ⚠ \u001b[38;2;196;167;103m1 warning\u001b[39m · \u001b[1mf2\u001b[0m to view",
+   "ask": "\n  \u001b[38;2;99;168;248m>_ \u001b[1m\u001b[39mOpenAI Codex\u001b[0;2m (v0.180.0)\u001b[0m\n     \u001b[2m@CWD@\u001b[0m\n\n\u001b[38;2;238;238;238m\u001b[48;2;68;68;68m\n\u001b[1;2m› \u001b[0m\u001b[38;2;238;238;238m\u001b[48;2;68;68;68m@PROMPT@\n\n\u001b[39m\u001b[49m\n\u001b[2m    ▸ Running @COMMAND@\n\u001b[0m\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n  \u001b[1mWould you like to run the following command?\u001b[0m\n\n  Environment: \u001b[1mlocal\u001b[0m\n\n  Reason: \u001b[3m@PURPOSE@\u001b[0m\n\n  $ \u001b[38;2;137;180;250m@COMMAND@\u001b[39m\n\n\n\u001b[1;7m› 1. Yes, proceed (y)\n\u001b[0m  2. Yes, and don't ask again for commands that start with `@COMMAND@` (\u001b[1mp\u001b[0m)\n  3. No, and tell Codex what to do differently (\u001b[1mesc\u001b[0m)\n\n  \u001b[2mPress \u001b[0;1menter\u001b[0;2m to confirm or \u001b[0;1mesc\u001b[0;2m to cancel",
+   "rest": "\n  \u001b[38;2;99;168;248m>_ \u001b[1m\u001b[39mOpenAI Codex\u001b[0;2m (v0.180.0)\u001b[0m\n     \u001b[2m@CWD@\u001b[0m\n\n\u001b[38;2;238;238;238m\u001b[48;2;68;68;68m\n\u001b[1;2m› \u001b[0m\u001b[38;2;238;238;238m\u001b[48;2;68;68;68m@PROMPT@\n\n\u001b[39m\u001b[49m\n\u001b[38;5;1m✗ \u001b[39mYou \u001b[1mcanceled\u001b[0m the request to run \u001b[2m@COMMAND@\u001b[0m\n\u001b[2m    ▸ Ran @COMMAND@ (exit 1)\n\u001b[0m\n■ Conversation interrupted - use /feedback if something went wrong\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\u001b[38;2;128;128;128m──────────────────────────────────────────────────────────────────────────────────────────────────────────────\n\u001b[1m\u001b[39m›\u001b[0m \u001b[2mAsk Codex to do anything\u001b[0m\n\u001b[38;2;128;128;128m──────────────────────────────────────────────────────────────────────────────────────────────────────────────\n\u001b[39m  \u001b[38;2;246;226;183mfixture-model default\u001b[39m · \u001b[38;2;171;223;167m@CWD@\u001b[39m · \u001b[38;2;116;199;236m@PROMPT@\u001b[39m\n  \u001b[1m←\u001b[0m for agents · \u001b[1m?\u001b[0m for shortcuts                                                    ⚠ \u001b[38;2;196;167;103m2 warnings\u001b[39m · \u001b[1mf2\u001b[0m to view"
+  }
+ },
+ "opencode": {
+  "hooks": {
+   "created": [
+    "event",
+    {
+     "event": {
+      "id": "evt_@UUID@",
+      "type": "session.created",
+      "properties": {
+       "sessionID": "@SID@",
+       "info": {
+        "id": "@SID@",
+        "slug": "calm-forest",
+        "version": "1.19.5",
+        "projectID": "global",
+        "directory": "@CWD@",
+        "path": "",
+        "title": "New session - 2027-01-02T08:45:49.772Z",
+        "agent": "build",
+        "model": {
+         "id": "fixture-model",
+         "providerID": "fixture"
+        },
+        "cost": 0,
+        "tokens": {
+         "input": 0,
+         "output": 0,
+         "reasoning": 0,
+         "cache": {
+          "read": 0,
+          "write": 0
+         }
+        },
+        "time": {
+         "created": "@MS@",
+         "updated": "@MS@"
+        }
+       }
+      }
+     }
+    },
+    {}
+   ],
+   "prompt": [
+    "chat.message",
+    {
+     "sessionID": "@SID@",
+     "agent": "build",
+     "model": {
+      "providerID": "fixture",
+      "modelID": "fixture-model"
+     }
+    },
+    {
+     "message": {
+      "id": "msg_@UUID@",
+      "role": "user",
+      "sessionID": "@SID@",
+      "time": {
+       "created": "@MS@"
+      },
+      "agent": "build",
+      "model": {
+       "providerID": "fixture",
+       "modelID": "fixture-model"
+      }
+     },
+     "parts": [
+      {
+       "type": "text",
+       "text": "@PROMPT@",
+       "messageID": "@MESSAGE@",
+       "sessionID": "@SID@",
+       "id": "prt_@UUID@"
+      }
+     ]
+    }
+   ],
+   "busy": [
+    "event",
+    {
+     "event": {
+      "id": "evt_@UUID@",
+      "type": "session.status",
+      "properties": {
+       "sessionID": "@SID@",
+       "status": {
+        "type": "busy"
+       }
+      }
+     }
+    },
+    {}
+   ],
+   "before": [
+    "tool.execute.before",
+    {
+     "tool": "@TOOL@",
+     "sessionID": "@SID@",
+     "callID": "@CALL@"
+    },
+    {
+     "args": "@INPUT@"
+    }
+   ],
+   "asked": [
+    "event",
+    {
+     "event": {
+      "id": "evt_@UUID@",
+      "type": "permission.asked",
+      "properties": {
+       "id": "@REQUEST@",
+       "sessionID": "@SID@",
+       "permission": "bash",
+       "patterns": [
+        "@COMMAND@"
+       ],
+       "metadata": {
+        "command": "@COMMAND@"
+       },
+       "always": [
+        "touch *"
+       ],
+       "tool": {
+        "messageID": "msg_@UUID@",
+        "callID": "@CALL@"
+       }
+      }
+     }
+    },
+    {}
+   ],
+   "replied": [
+    "event",
+    {
+     "event": {
+      "id": "evt_@UUID@",
+      "type": "permission.replied",
+      "properties": {
+       "sessionID": "@SID@",
+       "requestID": "@REQUEST@",
+       "reply": "@ANSWER@"
+      }
+     }
+    },
+    {}
+   ],
+   "after": [
+    "tool.execute.after",
+    {
+     "tool": "@TOOL@",
+     "sessionID": "@SID@",
+     "callID": "@CALL@",
+     "args": "@INPUT@"
+    },
+    {
+     "title": "@COMMAND@",
+     "metadata": {
+      "output": "@OUTPUT@",
+      "exit": 0,
+      "truncated": false
+     },
+     "output": "@OUTPUT@"
+    }
+   ],
+   "idle": [
+    "event",
+    {
+     "event": {
+      "id": "evt_@UUID@",
+      "type": "session.status",
+      "properties": {
+       "sessionID": "@SID@",
+       "status": {
+        "type": "idle"
+       }
+      }
+     }
+    },
+    {}
+   ],
+   "rest": [
+    "event",
+    {
+     "event": {
+      "id": "evt_@UUID@",
+      "type": "session.idle",
+      "properties": {
+       "sessionID": "@SID@"
+      }
+     }
+    },
+    {}
+   ],
+   "stopped": [
+    "event",
+    {
+     "event": {
+      "id": "evt_@UUID@",
+      "type": "session.error",
+      "properties": {
+       "sessionID": "@SID@",
+       "error": {
+        "name": "MessageAbortedError",
+        "data": {
+         "message": "Aborted"
+        }
+       }
+      }
+     }
+    },
+    {}
+   ],
+   "dispose": [
+    "dispose",
+    null,
+    null
+   ]
+  },
+  "schema": [
+   "CREATE TABLE `session` (\n`id` text PRIMARY KEY,\n`project_id` text NOT NULL,\n`workspace_id` text,\n`parent_id` text,\n`slug` text NOT NULL,\n`directory` text NOT NULL,\n`path` text,\n`title` text NOT NULL,\n`version` text NOT NULL,\n`share_url` text,\n`summary_additions` integer,\n`summary_deletions` integer,\n`summary_files` integer,\n`summary_diffs` text,\n`metadata` text,\n`cost` real DEFAULT 0 NOT NULL,\n`tokens_input` integer DEFAULT 0 NOT NULL,\n`tokens_output` integer DEFAULT 0 NOT NULL,\n`tokens_reasoning` integer DEFAULT 0 NOT NULL,\n`tokens_cache_read` integer DEFAULT 0 NOT NULL,\n`tokens_cache_write` integer DEFAULT 0 NOT NULL,\n`revert` text,\n`permission` text,\n`agent` text,\n`model` text,\n`time_created` integer NOT NULL,\n`time_updated` integer NOT NULL,\n`time_compacting` integer,\n`time_archived` integer,\nCONSTRAINT `fk_session_project_id_project_id_fk` FOREIGN KEY (`project_id`) REFERENCES `project`(`id`) ON DELETE CASCADE\n        )",
+   "CREATE TABLE `message` (\n`id` text PRIMARY KEY,\n`session_id` text NOT NULL,\n`time_created` integer NOT NULL,\n`time_updated` integer NOT NULL,\n`data` text NOT NULL,\nCONSTRAINT `fk_message_session_id_session_id_fk` FOREIGN KEY (`session_id`) REFERENCES `session`(`id`) ON DELETE CASCADE\n        )",
+   "CREATE TABLE `part` (\n`id` text PRIMARY KEY,\n`message_id` text NOT NULL,\n`session_id` text NOT NULL,\n`time_created` integer NOT NULL,\n`time_updated` integer NOT NULL,\n`data` text NOT NULL,\nCONSTRAINT `fk_part_message_id_message_id_fk` FOREIGN KEY (`message_id`) REFERENCES `message`(`id`) ON DELETE CASCADE\n        )"
+  ],
+  "rows": {
+   "prompt": [
+    {
+     "role": "user",
+     "time": {
+      "created": "@MS@"
+     },
+     "agent": "build",
+     "model": {
+      "providerID": "fixture",
+      "modelID": "fixture-model"
+     },
+     "summary": {
+      "diffs": []
+     }
+    },
+    {
+     "type": "text",
+     "text": "@PROMPT@"
+    }
+   ],
+   "result": [
+    {
+     "parentID": "@PARENT@",
+     "role": "assistant",
+     "mode": "build",
+     "agent": "build",
+     "path": {
+      "cwd": "@CWD@",
+      "root": "@CWD@"
+     },
+     "cost": 0,
+     "tokens": {
+      "total": 110,
+      "input": 100,
+      "output": 10,
+      "reasoning": 0,
+      "cache": {
+       "write": 0,
+       "read": 0
+      }
+     },
+     "modelID": "fixture-model",
+     "providerID": "fixture",
+     "time": {
+      "created": "@MS@",
+      "completed": "@MS@"
+     },
+     "finish": "tool-calls"
+    },
+    {
+     "type": "tool",
+     "tool": "@TOOL@",
+     "callID": "@CALL@",
+     "state": {
+      "status": "completed",
+      "output": "@OUTPUT@",
+      "title": "@COMMAND@",
+      "metadata": {
+       "output": "@OUTPUT@",
+       "exit": 0,
+       "truncated": false
+      },
+      "input": "@INPUT@",
+      "time": {
+       "start": "@MS@",
+       "end": "@MS@"
+      }
+     }
+    }
+   ],
+   "rejected": [
+    {
+     "parentID": "@PARENT@",
+     "role": "assistant",
+     "mode": "build",
+     "agent": "build",
+     "path": {
+      "cwd": "@CWD@",
+      "root": "@CWD@"
+     },
+     "cost": 0,
+     "tokens": {
+      "total": 110,
+      "input": 100,
+      "output": 10,
+      "reasoning": 0,
+      "cache": {
+       "write": 0,
+       "read": 0
+      }
+     },
+     "modelID": "fixture-model",
+     "providerID": "fixture",
+     "time": {
+      "created": "@MS@",
+      "completed": "@MS@"
+     },
+     "finish": "tool-calls"
+    },
+    {
+     "type": "tool",
+     "tool": "@TOOL@",
+     "callID": "@CALL@",
+     "state": {
+      "status": "error",
+      "error": "The user rejected permission to use this specific tool call.",
+      "input": "@INPUT@",
+      "time": {
+       "start": "@MS@",
+       "end": "@MS@"
+      }
+     }
+    }
+   ],
+   "stopped": [
+    {
+     "parentID": "@PARENT@",
+     "role": "assistant",
+     "mode": "build",
+     "agent": "build",
+     "path": {
+      "cwd": "@CWD@",
+      "root": "@CWD@"
+     },
+     "cost": 0,
+     "tokens": {
+      "total": 110,
+      "input": 100,
+      "output": 10,
+      "reasoning": 0,
+      "cache": {
+       "write": 0,
+       "read": 0
+      }
+     },
+     "modelID": "fixture-model",
+     "providerID": "fixture",
+     "time": {
+      "created": "@MS@",
+      "completed": "@MS@"
+     },
+     "error": {
+      "name": "MessageAbortedError",
+      "data": {
+       "message": "Aborted"
+      }
+     }
+    },
+    {
+     "type": "tool",
+     "tool": "@TOOL@",
+     "callID": "@CALL@",
+     "state": {
+      "status": "completed",
+      "output": "(no output)\n\n<shell_metadata>\nUser aborted the command\n</shell_metadata>",
+      "title": "@COMMAND@",
+      "metadata": {
+       "output": "(no output)\n\n<shell_metadata>\nUser aborted the command\n</shell_metadata>",
+       "exit": null,
+       "truncated": false
+      },
+      "input": "@INPUT@",
+      "time": {
+       "start": "@MS@",
+       "end": "@MS@"
+      }
+     }
+    }
+   ],
+   "reply": [
+    {
+     "parentID": "@PARENT@",
+     "role": "assistant",
+     "mode": "build",
+     "agent": "build",
+     "path": {
+      "cwd": "@CWD@",
+      "root": "@CWD@"
+     },
+     "cost": 0,
+     "tokens": {
+      "total": 110,
+      "input": 100,
+      "output": 10,
+      "reasoning": 0,
+      "cache": {
+       "write": 0,
+       "read": 0
+      }
+     },
+     "modelID": "fixture-model",
+     "providerID": "fixture",
+     "time": {
+      "created": "@MS@",
+      "completed": "@MS@"
+     },
+     "finish": "stop"
+    },
+    {
+     "type": "text",
+     "text": "@REPLY@",
+     "time": {
+      "start": "@MS@",
+      "end": "@MS@"
+     }
+    }
+   ]
+  }
+ }
+}

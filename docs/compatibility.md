@@ -47,12 +47,20 @@
    ```
 
 4. 一旦单端通过，跑四端并发。覆盖同 checkout、同仓库不同 worktree、不同仓库、以及一个客户端卡住或重启。交错发送 prompt、工具、审批、中断和重试。比较每端的会话 ID、事件数、字段值与可见界面。
+   三端的自动化并发和耗时测量用下面两条命令。它们重放录下的真实事件，不启动客户端，不代替真实的四端并发。
+
+   ```sh
+   WW_TEST_CLIENTS=required python -m pytest -q tests/compatibility/test_clients_together.py
+   python tests/compatibility/measure.py --json results.json
+   ```
+
 5. 留一行证据给每个用例，含客户端及版本、提交、PRD 条款、命令、预期、实际、证据、结论和 issue。用例状态为通过、失败、阻塞或经确认不适用。按 feature 检查改动及相关回归，按阶段跑全矩阵。
 
 ## 性能和放行
 
 - 在同一台机器上记录单端和四端并发的冷启动和预热表现。比较 hook 延迟、写入、查询、状态栏及页面更新的 p50、p95 和最大值，并记录 CPU、内存、SQLite 锁等待及重试。模型响应和网络时间单独记。
 - 状态栏先按 PRD 的半秒响应目标验收。两版 Live 的轮询基线是 3 秒，单独测从原始事件到 SQLite、再到界面显示的延迟。模拟慢 GitHub、断线和数据库写锁，确认其他会话仍可继续工作。
+- 2027-01-02 的结果和预算建议见[验收清单](features/install-and-uninstall/test-plan/install-and-uninstall-test-plan-compatibility.md#并发与性能结果2027-01-02)。Claude Code、Codex、OpenCode 的重放并发在数据库、归属、审批和门禁上通过。Live 有两项失败，三端都一样：已计数的 prompt 或工具调用重放后算两次；回合进行中有一次导入，也会算两次。回复入库后接口自己恢复，打开着的页面要重新打开才恢复。状态栏能否半秒内画完未定，单端和三端同时跑都有超过的测量，也有没超过的。四端总结论因 [#341](https://github.com/cicidi/walter-worker/issues/341) 阻塞。预算待维护者批准。
 - 丢事件、重复计数、错误归属、错发回复或门禁失效均阻止放行。没有真实客户端证据的项记为阻塞。平台限制只有在规格记录原因且替代流程验过后才能关闭。
 
 ## 定时审计与修理入口
@@ -102,3 +110,10 @@ journalctl --user -u walter-worker-compatibility-audit.service -n 30
 | 2027-01-01 | cicidi/walter-worker | fix: prevent correction traces from overwriting each other within one second | 按关联 issue 复现 | [issue](https://github.com/cicidi/walter-worker/issues/365) |
 | 2027-01-01 | cicidi/walter-worker | fix: serialize per-session notification rate limiting | 按关联 issue 复现 | [issue](https://github.com/cicidi/walter-worker/issues/366) |
 | 2027-01-01 | Codex | 对照 Claude 状态栏字段、图标、颜色、进度条及会话信息 | `python tests/compatibility/test_plan.py footer` | [PRD-Q](features/ui/features/claude-status-bar/prd/claude-status-bar-prd.md#codex-status-bar-parity-prd-q) |
+| 2027-01-02 | Claude Code / Codex | `on-user-prompt.sh` 的检查做完后不取消 2 秒闹钟。若正好在那时结束，进程被 SIGALRM 杀掉，bash 把整段脚本打到 stderr；退出码仍为 0，数据不丢 | 高负载下重复 `pytest tests/compatibility/test_clients_together.py -k three`，看 hook 的 stderr 有无 `Alarm clock`；修好后删掉测试里的例外 | #335 并发测试 |
+| 2027-01-02 | Claude Code / Codex | `on-correction.py` 收到不是对象的合法 JSON 时抛 `AttributeError`，退出码 1；目前没有客户端会发这种数据 | `printf '[1, 2]' \| python3 src/ww/analytics/hooks/on-correction.py`；测试里是 strict xfail，修好会变红 | #335 并发测试 |
+| 2027-01-02 | 四端 | 客户端升级后重新录 `tests/fixtures/client-events-v1.json`：并发套件只证明录制时的版本 | `claude --version`、`codex --version`、`opencode --version` 对照文件里的 `recorded` | #335 并发测试 |
+| 2027-01-02 | Claude Code / Codex | `common.sh` 的 `_update_live` 等锁时同样不取消 2 秒闹钟。在时限前最后几毫秒拿到锁时，进程仍可能被杀，这个事件不进 Live 记录，计数少一；`tools.jsonl` 里有这一条。隔离探针里拿到锁 43 次，漏 16 次；拿到锁后加 `signal.alarm(0)`，63 次中漏 0 次 | 另一进程持锁，在闹钟响前 0.5 到 15 ms 放开，再看 Live 记录的 `tools` 有没有加一 | #335 隔离探针 |
+| 2027-01-02 | Claude Code / Codex / OpenCode | 已计数的 prompt 或工具调用再到一次时，Live 算两次：`common.sh` 的 `record_state` 每个事件加 1，不看 ID。回复入库后接口和数据库里都是 1，但页面（`pages-core.js` 的 `watchLive`）只显示见过的最大值，重新打开才是 1 | `pytest tests/compatibility/test_clients_together.py -k comes_twice`；三端都是 strict xfail，修好会变红 | #335、PR #501 评审 |
+| 2027-01-02 | Claude Code / Codex / OpenCode | 回合进行中有一次导入时，Live 把这条 prompt 和工具调用算两次：`live.py` 把数据库的次数和当前回合的记录相加。#336 之后，任一 OpenCode 会话结束一轮就会导入全部有变化的会话，所以两个 OpenCode 会话同时工作就会遇到。回复入库后接口恢复，页面重新打开才恢复 | 回合中途运行 `ww analytics once`，或让另一个 OpenCode 会话结束一轮，再看卡片；`pytest tests/compatibility/test_clients_together.py -k middle_of_a_turn`，三端都是 strict xfail | PR #501 评审时发现 |
+| 2027-01-02 | 四端 | 导入失败时看不到退出码：`ww analytics once` 把错误写到标准输出（单个会话为 `fail`，OpenCode 的数据库读不了为 `cannot read`），仍以 0 退出。OpenCode 插件在回合后启动的导入，以及 SessionEnd 时补导入其他会话（`auto_import.py` 的 `catch_up`），失败时什么也不写 | 锁住数据库再运行 `ww analytics once`，看输出和退出码；`pytest tests/compatibility/test_clients_together.py -k "locked or cannot_be_read"` | PR #501 评审 |

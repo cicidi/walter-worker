@@ -1,7 +1,10 @@
 """One executable selection per section of the install/uninstall compatibility plan.
 
 Run from the repository root, for example python tests/compatibility/test_plan.py footer.
-The ordinary CI jobs already run these suites. This file also guards the mapping.
+This file also guards the mapping. In .github/workflows/ci.yml these suites run in several jobs: tests/compatibility in
+`compatibility`, the other Python tests in `test`, tests/browser in `browser`, and the .bats files in `bats`. Only
+`compatibility` has tmux, bun and Chromium, so test_clients_together.py runs there and skips in `test`. Here, as in those
+jobs, the browser tests and the clients together fail without what they need; other tests can skip, and -ra says why.
 """
 from pathlib import Path
 import argparse
@@ -28,7 +31,7 @@ CASES = {
     "terminal": ["tests/tui"],
     "history": ["tests/memory"] + python_tests("session_search handoff lead_watch team_show live_teams memory_answers"),
     "skills": python_tests("skill_factory_integration skill_import skill_flow skill_versions opencode_adapter codex_sync"),
-    "concurrency": ["tests/compatibility/test_concurrency.py"],
+    "concurrency": ["tests/compatibility/test_concurrency.py", "tests/compatibility/test_clients_together.py"],
 }
 
 
@@ -60,7 +63,7 @@ def main():
             paths.remove(directory)
             commands.append(["bats", directory])
     commands.append([sys.executable, "-m", "pytest", "-ra", *paths])
-    env = dict(os.environ, WW_BROWSER_TESTS="required", TERM="xterm-256color", COLORTERM="truecolor")
+    env = dict(os.environ, WW_BROWSER_TESTS="required", WW_TEST_CLIENTS="required", TERM="xterm-256color", COLORTERM="truecolor")
     env.pop("NO_COLOR", None)
     failed = False
     for command in commands:
