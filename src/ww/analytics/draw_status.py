@@ -213,7 +213,8 @@ def on_remote(folder: str, branch: str, state: dict[str, str], held: dict[str, s
     follows, merges = held.get(f"branch.{branch}.remote", ""), held.get(f"branch.{branch}.merge", "")
     push = held.get(f"branch.{branch}.pushremote") or held.get("remote.pushdefault") or follows
     counts, upstream, name = state.get("branch.ab", ""), state.get("branch.upstream", ""), ""
-    if state.get("branch.oid") == "(initial)":  # no commit yet
+    head = state.get("branch.oid", "")
+    if head == "(initial)":  # no commit yet
         return paint("not pushed", "yellow"), "", ""
     if follows == ".":  # a branch of this machine
         merges = upstream = ""
@@ -229,15 +230,28 @@ def on_remote(folder: str, branch: str, state: dict[str, str], held: dict[str, s
         remote = push if push == follows or push in copies or push not in names else ""
     elif copies:
         remote = min(copies, key=lambda one: (one != push, one != "origin", one))
-        both = git(folder, "rev-list", "--left-right", "--count", f"HEAD...{copies[remote]}", "--")
-        upstream, counts = remote, "+{} -{}".format(*both.split()) if both else "?"
     elif not merges:
         return paint("not pushed", "yellow"), "", ""
     else:
         remote, name = "", upstream
-    if upstream and not counts:
-        return paint("gone", "silver"), remote, state.get("branch.oid", "")
     commit = copies.get(remote, "")
+    if own and remote == follows and upstream and counts and not commit:
+        # A custom fetch refspec may leave only the captured branch's upstream.
+        commit = git(folder, "rev-parse", "--verify", "--end-of-options", f"{branch}@{{upstream}}") or ""
+        if not commit:
+            counts = "?"
+    if commit and not head and not own:
+        # A timed-out status leaves only the branch name. Resolve that branch, which can differ from HEAD now.
+        head = git(folder, "rev-parse", "--verify", "--end-of-options", f"refs/heads/{branch}") or ""
+    if commit and head == commit:
+        counts = "+0 -0"
+    elif commit or (remote and (not own or remote != follows)):
+        # Compare captured commits: the remote ref and HEAD can move after git status.
+        both = git(folder, "rev-list", "--left-right", "--count", f"{head}...{commit}", "--") if head and commit else None
+        pair = re.fullmatch(r"(\d+)\s+(\d+)", both or "")
+        counts = f"+{pair[1]} -{pair[2]}" if pair else "?"
+    if upstream and not counts:
+        return paint("gone", "silver"), remote, head
     if not (ahead_behind := re.fullmatch(r"\+(\d+) -(\d+)", counts)):
         return paint("-", "gray"), remote, commit
     ahead, behind = map(int, ahead_behind.groups())

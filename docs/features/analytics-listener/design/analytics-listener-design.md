@@ -168,6 +168,23 @@ in stdout is never searched for a result (#441). Concurrent, interrupted and
 multi-command results without a proven match leave duration unknown. Replaying
 a rollout fills confirmed durations on existing rows (#339).
 
+A Codex 0.180 exec script can return a running shell's `session_id` and later
+poll it with `write_stdin`. The launch and the polls must identify one handle
+in the same turn and rollout. The launch must name the literal command, and
+the unique native completion must occur after the launch call and before the
+terminal poll returns. Its status and exit code must agree with the terminal
+poll. The launch and successive poll output chunks, joined in order, must
+match the native aggregate. Only the launch receives the shell
+failure and native duration. The poll's timing measures the poll itself and
+does not supply the shell duration. Ambiguous or reused handles remain
+unattributed (#464).
+
+A completion for a recorded running handle stays with that handle while
+terminal evidence is pending. An overlapping wrapper running the same
+command cannot take that completion on the strength of timing alone.
+The overlapping wrapper can still match its own single unreserved completion
+using the literal command or the corroborated helper result above.
+
 A sub-agent has a file of its own, whose first line names the session it works for. Its calls and tokens count there, as PRD-O asks. A file of a review or another task that Codex starts for itself names no session and is left out.
 
 The Stop hook and `once` import a Codex session as they do a transcript: again when a file changed, and only new lines are added. A session has no price, because Codex writes none. The files are read without a switch, as those of Claude Code are.

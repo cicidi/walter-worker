@@ -71,6 +71,7 @@ def spec(tmp_path):
         (folder / kind).mkdir(parents=True)
         (folder / kind / f"search-{kind}.md").write_text(text, encoding="utf-8")
     (at / ".git").mkdir()
+    (at / ".git" / "HEAD").write_text("ref: refs/heads/main\n")
     (at / "CLAUDE.local.md").write_text("<!-- FEATURE:search START -->\n<!-- FEATURE:search END -->\n")
     return folder
 
