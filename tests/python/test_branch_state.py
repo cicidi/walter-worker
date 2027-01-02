@@ -10,6 +10,7 @@ import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import suppress
 from pathlib import Path
 
 import pytest
@@ -388,12 +389,20 @@ def files(suffix=".json"):
     return sorted((places.folder() / "analytics" / "github").glob(f"*{suffix}"))
 
 
+def answer_times():
+    times = {}
+    for file in files():
+        with suppress(FileNotFoundError):
+            times[file] = file.stat().st_mtime_ns
+    return times
+
+
 def answered(folder):
     """Draw once, wait for the process beside the bar, and give what the bar says then."""
-    before = {f: f.stat().st_mtime_ns for f in files()}
+    before = answer_times()
     colored(folder)
     until = time.monotonic() + 20
-    while {f: f.stat().st_mtime_ns for f in files()} == before:
+    while answer_times() == before:
         assert time.monotonic() < until, "nobody asked"
         time.sleep(0.02)
     return item(folder, "github")
@@ -740,6 +749,21 @@ def test_a_failed_write_leaves_nothing(shop, github, monkeypatch):
     assert sorted(files()[0].parent.iterdir()) == before
 
 
+def test_answer_times_ignores_a_file_removed_after_listing(tmp_path, monkeypatch):
+    kept = tmp_path / "kept.json"
+    gone = tmp_path / "gone.json"
+    gone.touch()
+    kept.touch()
+
+    def listed():
+        paths = sorted(tmp_path.glob("*.json"))
+        gone.unlink()
+        return paths
+
+    monkeypatch.setattr(sys.modules[__name__], "files", listed)
+    assert answer_times() == {kept: kept.stat().st_mtime_ns}
+
+
 def test_the_files_of_a_branch_nobody_shows_any_more_are_removed(shop, github):
     answered(shop)
     aged(61)
@@ -751,7 +775,11 @@ def test_the_files_of_a_branch_nobody_shows_any_more_are_removed(shop, github):
     for file, days in [(file, 8) for file in left] + [(recent, 6)]:
         os.utime(file, (time.time() - days * 86400,) * 2)
     answered(shop)
-    assert not any(file.exists() for file in left) and recent.exists() and len(list(folder.iterdir())) == 3
+    until = time.monotonic() + 20
+    while any(file.exists() for file in left):
+        assert time.monotonic() < until, "old cache files were not removed"
+        time.sleep(0.02)
+    assert recent.exists() and len(list(folder.iterdir())) == 3
 
 
 # ── speed and safety (TST-L) ────────────────────────────────────────────────
