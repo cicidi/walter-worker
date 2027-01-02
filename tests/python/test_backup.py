@@ -291,6 +291,26 @@ def test_clock_rollback_keeps_newest_snapshot_separate(fake_backup_root, tmp_pat
     assert len(list(fake_backup_root.iterdir())) == (backup.KEEP_PER_LABEL if with_history else 2)
 
 
+def test_one_run_restores_both_files_after_clock_rollback(fake_backup_root, tmp_path, monkeypatch):
+    old, first, second = (tmp_path / name for name in ("old.toml", "first.toml", "second.toml"))
+    for path in (old, first, second):
+        path.write_text("original")
+    clock = 1_800_000_000
+    monkeypatch.setattr(backup.time, "time", lambda: clock)
+    previous = backup.snapshot([old], "codex-sync")
+
+    clock -= 60
+    current = backup.snapshot([first], "codex-sync")
+    assert current != previous
+    clock += 1
+    assert backup.snapshot([second], "codex-sync") == current
+    for path in (first, second):
+        path.write_text("changed")
+
+    assert set(backup.restore("codex-sync")) == {first, second}
+    assert all(path.read_text() == "original" for path in (first, second))
+
+
 def test_a_restore_can_be_undone_at_once(fake_backup_root, tmp_path):
     f = tmp_path / "a.txt"
     f.write_text("old")

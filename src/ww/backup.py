@@ -72,10 +72,12 @@ def _publish(making: Path, mirrors: list[Path], label: str, now: float, trim: bo
     second = time.strftime(_STAMP, time.localtime(now))
     # Disjoint paths from one run share a folder even when the second changes.
     same_run = newest and newest == last and 0 <= now - at < RUN_S
-    if second < newest_second:
+    if same_run or second == newest_second:
+        stamp = newest
+    elif second < newest_second:
         stamp = f"{newest_second}.{int(newest_number or 0) + 1:03}"
     else:
-        stamp = newest if same_run or second == newest_second else second
+        stamp = second
     dest = BACKUP_ROOT / f"{stamp}-{label}"
     while any(os.path.lexists(dest / mirror) for mirror in mirrors):
         second, _, number = stamp.partition(".")
