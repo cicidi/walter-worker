@@ -681,8 +681,10 @@ def _of_kind(project, home: Path) -> list[str]:
             said.append(f"{_shown(claude, home)} lacks the lines that lead to {project_files.SHARED} and {project_files.PRIVATE}: "
                         "ww upgrade makes a branch with them")
         if agents.is_file() and not shared_file.names_claude(agents.read_bytes()):
+            how = ("makes a branch with the sentence" if project_files.tracked(agents) is not False else
+                   "adds the sentence at its end, after a copy")
             said.append(f"{_shown(agents, home)} does not name {project_files.OLD_SHARED}: an agent that reads {project_files.SHARED} "
-                        f"alone misses the company's rules. ww upgrade adds the sentence where git tracks the file")
+                        f"alone misses the company's rules. ww upgrade {how}")
     return said
 
 

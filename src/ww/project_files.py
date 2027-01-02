@@ -385,29 +385,32 @@ def _taken_out(path: Path) -> str:
             f"To see the rule: git -C {path.parent} check-ignore -v --no-index {path.name}")
 
 
-def ignore(folder, *names) -> bool:
+def ignored(folder, name) -> bool:
+    """Whether git ignores the name in the folder; a `*` in it stands for any text."""
+    said = _git(folder, "check-ignore", "-q", "--", name.replace("*", "x"))
+    return said is not None and said.returncode == 0
+
+
+def ignore(folder, *names, anchored: bool = False) -> bool:
     """Make git ignore these names in every checkout of the repository around the folder; whether it does now.
 
     By the repository's own list on this machine, so that no file of the project changes. A name with a slash in it
-    counts from the folder.
+    counts from the folder, and so does every name when `anchored`; the others count in every folder.
     """
-    def ignored(name):
-        said = _git(folder, "check-ignore", "-q", "--", name.replace("*", "x"))
-        return said is not None and said.returncode == 0
-    missing = [name for name in names if not ignored(name)]
+    missing = [name for name in names if not ignored(folder, name)]
     if not missing:
         return True
     said = _git(folder, "rev-parse", "--git-path", "info/exclude", "--show-prefix")
     if said is None or said.returncode:
         return False
     listed, prefix = said.stdout.split("\n")[:2]
-    lines = [f"/{prefix}{name}" if "/" in name else name for name in missing]
+    lines = [f"/{prefix}{name}" if anchored or "/" in name else name for name in missing]
     exclude = Path(folder, listed)
     exclude.parent.mkdir(parents=True, exist_ok=True)
     with open(exclude, "ab+") as file:  # at the end, whatever another program added in the meantime
         file.seek(max(0, file.seek(0, os.SEEK_END) - 1))
         file.write((b"" if file.read(1) in (b"", b"\n") else b"\n") + "".join(f"{line}\n" for line in lines).encode())
-    return all(map(ignored, missing))
+    return all(ignored(folder, name) for name in missing)
 
 
 def stays_visible(path: Path) -> str:

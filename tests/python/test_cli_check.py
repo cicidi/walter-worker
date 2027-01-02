@@ -1082,6 +1082,10 @@ def test_project_files_names_a_company_file_without_its_lines(tmp_path, shop):
     said = looked(tmp_path)[1]
     assert "~/project/shop/CLAUDE.md lacks the lines that lead to AGENTS.md and AGENTS.local.md: ww upgrade makes a branch with them" in said
     assert "~/project/shop/AGENTS.md does not name CLAUDE.md" in said
+    assert "ww upgrade adds the sentence at its end, after a copy" in said, "it is the user's own: git does not track it"
+    committed(shop, "AGENTS.md", "# Rules\n")
+    assert "AGENTS.md does not name CLAUDE.md: an agent that reads AGENTS.md alone misses the company's rules. ww upgrade makes a branch " \
+           "with the sentence" in looked(tmp_path)[1]
     _write(shop / "CLAUDE.md", "# Team\n" + "".join(f"{line}\n" for line in shared_file.CLAUDE_LINES))
     _write(shop / "AGENTS.md", f"# Rules\nThe user's own are in AGENTS.local.md.\n{shared_file.AGENTS_LINE}\n")
     said = looked(tmp_path)[1]

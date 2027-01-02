@@ -291,6 +291,54 @@ def make(top: Path, start: str, todo: Plan, message: str) -> tuple[str, str]:
         _drop(top, tmp)
 
 
+# ── the user's own AGENTS.md in a company project ───────────────────────────
+
+
+def linked(folders: list[Path]) -> Path | None:
+    """A checkout in which one of the two shared files is a link to the other: every agent reads the one text already."""
+    return next((folder for folder in folders if project_files.same_file(folder / OLD_SHARED, folder / SHARED)
+                 and (folder / OLD_SHARED).is_symlink() != (folder / SHARED).is_symlink()), None)
+
+
+def own_agents(name: str, folders: list[Path], at_start: dict[str, tuple[str, bytes]] | None, report, dry_run: bool) -> None:
+    """The user's own AGENTS.md in each checkout of a company project (DSGN-U). It says that CLAUDE.md is to be read too,
+    git ignores it, and it is in no commit. `at_start`: the shared files of the commit the branch starts from, or None
+    outside git."""
+    from .move_files import copy
+    done = False
+    for folder in folders:
+        claude, agents = folder / OLD_SHARED, folder / SHARED
+        if not claude.is_file() or claude.is_symlink() or agents.is_symlink():
+            continue
+        there = agents.is_file()
+        if there and at_start is not None and project_files.tracked(agents) is not False:
+            continue  # the company's: the commit on the branch adds the sentence
+        if not there and at_start is not None and SHARED in at_start:
+            continue  # git brings the team's with the next merge, and would put it in the place of a file made here
+        text = agents.read_bytes() if there else b""
+        try:
+            new = None if names_claude(text) else _appended(text, [AGENTS_LINE]).decode("utf-8")
+        except UnicodeDecodeError:
+            report.left.append(f"{name}: {agents} is not text in UTF-8, so it does not get the sentence that leads to {OLD_SHARED}")
+            continue
+        done, what = True, f"{name}: {agents} " + ("gets at its end" if there else "is made, with") + f" the sentence that leads to {OLD_SHARED}"
+        if dry_run:
+            report.changed += [what] if new is not None else []
+            continue
+        # Also one that names CLAUDE.md already: it is the user's own
+        if at_start is not None and not project_files.ignore(folder, SHARED, f".{SHARED}.*.tmp", anchored=True):
+            report.left.append(f"{name}: {agents} was not {'changed' if there else 'made'}: {project_files.stays_visible(agents) or 'git does not ignore it'}")
+            continue
+        if new is not None:
+            kept = copy([agents], "project-files") if there else None
+            config.write_whole(agents, new)
+            report.changed.append(f"{what}. Git ignores it, and it is in no commit" + (f"; the file as it was is in {kept}" if kept else ""))
+    if done:
+        report.todo.append(f"{name}: a git pull that brings an {SHARED} of the team puts it in the place of yours without a word. The start of "
+                           f"each session keeps a copy of yours in {places.folder() / 'backups' / 'own-agents-md'}, but rules that "
+                           f"must not be lost are safer in {PRIVATE}")
+
+
 # ── one project ─────────────────────────────────────────────────────────────
 
 
@@ -301,13 +349,20 @@ def _in_git(name: str, kind: str, top: Path, folders: list[Path], stay: list[Pat
     if why:
         report.todo.append(f"{name}: no branch was made, because {why}")
         return
-    todo = plan(kind, files_at(top, start))
+    found = files_at(top, start)
+    todo = plan(kind, found)
     untracked = [folder / OLD_SHARED for folder in folders if (folder / OLD_SHARED).is_file() and project_files.tracked(folder / OLD_SHARED) is False]
     if kind == "personal" and untracked and todo.change:
         todo = Plan(why_not=f"{untracked[0]} is not tracked by git: it is somebody's private file")
     if todo.why_not:
         report.left.append(f"{name}: no branch was made: {todo.why_not}")
         return
+    if kind == "company":
+        if at := linked(folders):
+            report.left.append(f"{name}: nothing was changed: in {at} one of {OLD_SHARED} and {SHARED} is a link to the other, so every "
+                               "agent reads the one text")
+            return
+        own_agents(name, folders, found, report, dry_run)
     if not todo.change:
         return
     if todo.takes_away and (stops := obstacles(folders, stay, top, start)):
@@ -344,6 +399,8 @@ def _outside_git(name: str, kind: str, folder: Path, stay: list[Path], report, d
         if file.is_symlink() or file.is_file():
             found[file.name] = (LINK, b"") if file.is_symlink() else ("100644", file.read_bytes())
     todo = plan(kind, found, agents_tracked=False)
+    if kind == "company" and not todo.why_not:
+        own_agents(name, [folder], None, report, dry_run)
     if todo.why_not or not todo.change:
         report.left += [f"{name}: nothing was changed: {todo.why_not}"] if todo.why_not else []
         return

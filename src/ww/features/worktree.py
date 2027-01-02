@@ -19,6 +19,7 @@ own CLAUDE.local.md, while paths that point at the original keep working.
 """
 from __future__ import annotations
 
+import os
 import shlex
 import subprocess
 from contextlib import suppress
@@ -182,6 +183,12 @@ def copy_notes(target: Path) -> None:
     main = main_checkout(target)
     if main is None or main == Path(target).resolve():
         return
+    # The user's own AGENTS.md of a company project, which git ignores and does not bring either (walter-worker DSGN-U).
+    own = main / project_files.SHARED
+    if own.is_file() and not own.is_symlink() and not os.path.lexists(target / own.name) and project_files.is_ours(own) \
+            and project_files.ignored(target, own.name):
+        with suppress(FileExistsError, UnicodeDecodeError):  # another command was faster; a file that is no text stays where it is
+            write_whole(target / own.name, own.read_text(encoding="utf-8"), like=own)
     if project_files.private_files(target):
         return
     for source in project_files.private_files(main):

@@ -5,7 +5,7 @@ import subprocess
 import pytest
 import yaml
 from click.testing import CliRunner
-from moving_machine import CLAUDE, NEW, OLD, SHARED, git, status, write
+from moving_machine import CLAUDE, NEW, OLD, SHARED, git, status, tree_of, write
 
 from ww import cli_check, config, move_files, places, shared_file
 from ww.cli import main
@@ -292,7 +292,7 @@ def test_only_a_tracked_agents_file_is_in_the_commit(machine):
     machine.upgrade()
     assert on_branch(without)[SHARED] == f"# Shared\n{shared_file.AGENTS_LINE}\n"
     assert on_branch(named)[SHARED] == "# Shared\nRead CLAUDE.md too.\n"
-    assert set(on_branch(untracked)) == {CLAUDE} and (untracked / SHARED).read_text() == "# my own\n"
+    assert set(on_branch(untracked)) == {CLAUDE} and (untracked / SHARED).read_text() == f"# my own\n{shared_file.AGENTS_LINE}\n"
     assert not has_branch(linked)
 
 
@@ -480,4 +480,121 @@ def test_a_company_project_outside_git_gets_the_lines(machine):
     write(folder / SHARED, "# mine\n")
     machine.listed("notes", folder, "company")
     machine.upgrade()
-    assert (folder / CLAUDE).read_text() == f"{RULES}{SENTENCE}\n{TAKE_IN}\n" and (folder / SHARED).read_text() == "# mine\n"
+    assert (folder / CLAUDE).read_text() == f"{RULES}{SENTENCE}\n{TAKE_IN}\n"
+    assert (folder / SHARED).read_text() == f"# mine\n{shared_file.AGENTS_LINE}\n", "outside git every AGENTS.md is the user's own"
+
+
+# ── the user's own AGENTS.md in a company project (TST-CL) ──────────────────
+
+OWN = f"{shared_file.AGENTS_LINE}\n"
+
+
+def in_no_commit(repo):
+    return SHARED not in git(repo, "log", "--all", "--format=", "--name-only").split()
+
+
+def test_a_company_checkout_gets_the_users_own_agents_file(machine):
+    app = machine.project(kind="company", files={CLAUDE: RULES})
+    tree = machine.worktree(app, "one")
+    mine = machine.project("mine", "personal", {CLAUDE: RULES})
+    said = machine.upgrade()
+    for checkout in (app, tree):
+        assert (checkout / SHARED).read_text() == OWN and "@" not in OWN
+        assert status(checkout) == "", "git does not show it"
+        assert f"app: {checkout / SHARED} is made, with the sentence that leads to CLAUDE.md" in said
+    assert git(app, "check-ignore", "-v", SHARED).startswith(".git/info/exclude:") and "/AGENTS.md" in (app / ".git/info/exclude").read_text()
+    assert not (mine / SHARED).exists() and set(on_branch(mine)) == {SHARED}, "a personal project gets none this way"
+    assert f"rules that must not be lost are safer in {NEW}" in said
+    before = tree_of(app, tree)
+    said = machine.upgrade()
+    assert "is made" not in said and "gets at its end" not in said, "a second run changes nothing"
+    assert tree_of(app, tree) == before and not machine.backups()
+
+
+def test_the_own_agents_file_is_in_no_commit(machine):
+    app = machine.project(kind="company", files={CLAUDE: RULES})
+    machine.upgrade()
+    git(app, "merge", "-q", BRANCH)
+    git(app, "add", ".")
+    git(app, "commit", "-qam", "more", check=False)
+    assert (app / SHARED).read_text() == OWN and in_no_commit(app)
+    assert SHARED not in git(app, "ls-files")
+
+
+@pytest.mark.parametrize("text", ["# mine\nmy rule\n", "# mine\r\nmy rule", "# mine\nRead CLAUDE.md too.\n"])
+def test_the_users_text_in_it_stays(machine, text):
+    app = machine.project(kind="company", files={CLAUDE: RULES})
+    (app / SHARED).write_bytes(text.encode())
+    said = machine.upgrade()
+    names = "CLAUDE.md" in text
+    after = (app / SHARED).read_bytes()
+    assert after.startswith(text.encode()), "the user's text stays byte for byte"
+    if names:
+        assert after == text.encode() and not machine.backups() and "gets at its end" not in said
+    else:
+        end = "\r\n" if "\r\n" in text else "\n"
+        assert after == (text + ("" if text.endswith("\n") else end) + shared_file.AGENTS_LINE + end).encode()
+        copy, = machine.backups()
+        assert (copy / str(app / SHARED).lstrip("/")).read_bytes() == text.encode()
+        assert f"app: {app / SHARED} gets at its end the sentence that leads to CLAUDE.md" in said and str(copy) in said
+    assert status(app) == "" and in_no_commit(app) and set(on_branch(app)) == {CLAUDE}
+
+
+def _tracked(machine):
+    app = machine.project(kind="company", files={CLAUDE: RULES, SHARED: "# Shared\n"})
+    return app, lambda: on_branch(app)[SHARED] == f"# Shared\n{shared_file.AGENTS_LINE}\n"
+
+
+def _only_where_it_starts(machine):
+    app, bare, seed = cloned(machine, kind="company", files={CLAUDE: RULES})
+    write(seed / SHARED, "# the team's\n")
+    git(seed, "add", SHARED)
+    git(seed, "commit", "-qm", "agents")
+    git(seed, "push", "-q", str(bare), "main")
+    git(app, "fetch", "-q")
+    return app, lambda: SHARED in on_branch(app)
+
+
+def _taken_out(machine):
+    app = machine.project(kind="company", files={CLAUDE: RULES, ".gitignore": "!AGENTS.md\n"})
+    return app, lambda: True
+
+
+def _no_claude_file(machine):
+    return machine.project(kind="company", files={"README": "x\n"}), lambda: True
+
+
+def _a_link(machine):
+    app = machine.project(kind="company", files={CLAUDE: RULES})
+    (app / SHARED).symlink_to(CLAUDE)
+    return app, lambda: not has_branch(app)
+
+
+WHERE_NONE = {"a tracked one": _tracked, "one only where the branch starts": _only_where_it_starts,
+              "a .gitignore that takes it out": _taken_out, "no CLAUDE.md": _no_claude_file, "a link": _a_link}
+
+
+@pytest.mark.parametrize("case", WHERE_NONE.values(), ids=WHERE_NONE)
+def test_no_agents_file_where_one_is_tracked(machine, case):
+    app, branch_is_right = case(machine)
+    before = tree_of(app)
+    said = machine.upgrade()
+    assert {k: v for k, v in tree_of(app).items() if "/.git/" not in k} == {k: v for k, v in before.items() if "/.git/" not in k}
+    assert branch_is_right() and "is made, with the sentence" not in said
+    if case is _taken_out:
+        assert f"app: {app / SHARED} was not made" in said and "check-ignore -v" in said
+    if case is _a_link:
+        assert "one of CLAUDE.md and AGENTS.md is a link to the other" in said
+
+
+def test_a_new_worktree_gets_the_own_agents_file(machine):
+    from ww.features.worktree import ensure_worktree
+    app = machine.project(kind="company", files={CLAUDE: RULES})
+    machine.upgrade()
+    (app / SHARED).write_text(OWN + "and my own rule\n")
+    tree, _ = ensure_worktree(app, "pay")
+    assert (tree / SHARED).read_text() == OWN + "and my own rule\n" and status(tree) == ""
+    plain = machine.project("plain", "personal", {})
+    write(plain / SHARED, "not ignored\n")
+    tree, _ = ensure_worktree(plain, "pay")
+    assert not (tree / SHARED).exists(), "only one that git ignores is the user's own"
