@@ -61,11 +61,12 @@ GIT_SECONDS = 2.0  # for all calls of one drawing together: the line is drawn ag
 _git_used = 0.0
 
 
-def git(folder: str, *args: str, leave=0.0) -> str | None:
+def git(folder: str, *args: str, leave=0.0, outside="") -> str | None:
     """What git says, "" when it fails, and None when it does not answer in time. `leave`: seconds kept for the calls after it.
 
     No call takes the lock on the index: a commit made at that moment would fail. A bare repository that git finds
     in a cloned folder is not used: its config could name a program that `git status` runs (core.fsmonitor).
+    With `outside` set, return it on Git's explicit not-a-repository diagnostic.
     """
     global _git_used
     began = time.monotonic()
@@ -73,14 +74,17 @@ def git(folder: str, *args: str, leave=0.0) -> str | None:
         return None
     try:
         said = subprocess.run(["git", "--no-optional-locks", "-c", "safe.bareRepository=explicit", "-C", folder, *args], capture_output=True, encoding="utf-8",
-                              errors="replace", timeout=max(0.05, GIT_SECONDS - _git_used - leave))
+                              errors="replace", timeout=max(0.05, GIT_SECONDS - _git_used - leave),
+                              env={**os.environ, "LC_ALL": "C"} if outside else None)
     except subprocess.TimeoutExpired:
         return None
     except OSError:
         return ""
     finally:
         _git_used += time.monotonic() - began
-    return said.stdout.strip() if said.returncode == 0 else ""
+    if said.returncode == 0:
+        return said.stdout.strip()
+    return outside if outside and said.stderr.startswith("fatal: not a git repository (") else ""
 
 
 def family(model) -> str:
@@ -429,12 +433,16 @@ def draw(data: dict, home: Path, cost: float | None, size: int | None) -> str:
     return "\n".join(line for row in status_rows(data, home, cost, size) for line in fold(row, columns()))
 
 
-def status_rows(data: dict, home: Path, cost: float | None, size: int | None) -> list[list[str]]:
+def status_rows(data: dict, home: Path, cost: float | None, size: int | None, *, codex_footer=False) -> list[list[str]]:
     """Logical rows shared by the terminal renderer and the Codex MCP provider."""
     global _git_used
     _git_used = 0.0
     folder = str(at(data, "workspace", "current_dir") or at(data, "cwd") or here())
-    top = git(folder, "rev-parse", "--show-toplevel")
+    outside = "no Git repository"
+    top = git(folder, "rev-parse", "--show-toplevel", outside=outside) if codex_footer else git(folder, "rev-parse", "--show-toplevel")
+    no_repo = top == outside
+    if no_repo:
+        top = ""
     is_codex = data.get("client") == "codex"
     count, start = (data.get("turn_count"), data.get("start", "unknown")) if is_codex else turns(data)
     elapsed, waited = number(at(data, "cost", "total_duration_ms")), number(at(data, "cost", "total_api_duration_ms"))
@@ -503,4 +511,6 @@ def status_rows(data: dict, home: Path, cost: float | None, size: int | None) ->
     ]
     if not is_codex:
         rows[3][:2] = ["      ".join(rows[3][:2])]
+    if no_repo:
+        rows[2][0] = item("🌿 branch", paint(outside, "gray"), "green")
     return rows

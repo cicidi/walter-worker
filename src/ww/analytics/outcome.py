@@ -136,16 +136,41 @@ def accept(session_id: str, name: str) -> dict:
     return {**offer, "state": _decided(session_id, name)}
 
 
+def _input(conn, session_id: str) -> str:
+    rows = conn.execute(f"""SELECT m.type, CASE WHEN m.type = 'user' THEN {PROMPT_TEXT} ELSE m.content END AS content
+                            FROM messages m WHERE m.session_id = ? AND (m.type != 'user' OR {PROMPT_SQL})
+                            ORDER BY m.seq, m.id""", (session_id,))
+    return record(rows)
+
+
+def _input_hash(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def _saved_hash(conn, session_id: str) -> str | None:
+    row = conn.execute("SELECT outcome_input_hash FROM session_summaries WHERE session_id = ?", (session_id,)).fetchone()
+    return row["outcome_input_hash"] if row else None
+
+
 def due(session_id: str, transcript: Path) -> bool:
     """Whether a session that ended has something new to summarise."""
+    if not transcript.is_file():
+        return False
     conn = get_db()
     try:
-        row = conn.execute("""SELECT (SELECT MAX(ts) FROM messages WHERE session_id = s.id) AS last,
-                (SELECT outcome_at FROM session_summaries WHERE session_id = s.id) AS at
-            FROM sessions s WHERE s.id = ?""", (session_id,)).fetchone()
+        row = conn.execute("""SELECT o.outcome_input_hash, o.outcome_at
+                              FROM sessions s LEFT JOIN session_summaries o ON o.session_id = s.id
+                              WHERE s.id = ?""", (session_id,)).fetchone()
+        if not row:
+            return False
+        if row["outcome_input_hash"]:
+            text = _input(conn, session_id)
+            return bool(text and _input_hash(text) != row["outcome_input_hash"])
+        # Older summaries have only a completion time. Avoid regenerating them all on upgrade.
+        last = conn.execute("SELECT MAX(ts) FROM messages WHERE session_id = ?", (session_id,)).fetchone()[0]
+        return bool(last and last > (row["outcome_at"] or ""))
     finally:
         conn.close()
-    return bool(row and row["last"] and row["last"] > (row["at"] or "") and transcript.is_file())
 
 
 def killed() -> list[tuple[str, Path]]:
@@ -218,9 +243,9 @@ def generate(session_id: str, llm=None, at_most: int | None = None) -> dict:
 def _generate(session_id: str, llm, at_most: int | None) -> dict:
     conn = get_db()
     try:
-        text = record(conn.execute(f"""SELECT m.type, CASE WHEN m.type = 'user' THEN {PROMPT_TEXT} ELSE m.content END AS content
-                                       FROM messages m WHERE m.session_id = ? AND (m.type != 'user' OR {PROMPT_SQL})
-                                       ORDER BY m.seq, m.id""", (session_id,)).fetchall())
+        conn.execute("BEGIN")  # Read the input and the previous summary from the same database snapshot.
+        text = _input(conn, session_id)
+        previous = _saved_hash(conn, session_id)
     finally:
         conn.close()
     if not text:
@@ -245,14 +270,21 @@ def _generate(session_id: str, llm, at_most: int | None) -> dict:
     if not isinstance(outcome, str) or not outcome.strip():
         raise Failed("the answer holds no summary")
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    covered = _input_hash(text)
     conn = get_db()
     try:
-        conn.execute("""INSERT INTO session_summaries (session_id, outcome, offers, outcome_model, outcome_at, generated_at)
-                        VALUES (?, ?, ?, ?, ?, ?)
-                        ON CONFLICT(session_id) DO UPDATE SET outcome = excluded.outcome, offers = excluded.offers,
-                            outcome_model = excluded.outcome_model, outcome_at = excluded.outcome_at""",
-                     (session_id, outcome.strip(), json.dumps(_offers(result.get("offers")), ensure_ascii=False),
-                      answer.model, now, now))
+        conn.execute("BEGIN IMMEDIATE")
+        saved = _saved_hash(conn, session_id)
+        # A different process may have written a summary while this model ran.
+        # In that case only replace it if the inputs agree or this answer covers the current input.
+        if saved in (previous, covered) or _input_hash(_input(conn, session_id)) == covered:
+            conn.execute("""INSERT INTO session_summaries (session_id, outcome, offers, outcome_model, outcome_at, generated_at, outcome_input_hash)
+                            VALUES (?, ?, ?, ?, ?, ?, ?)
+                            ON CONFLICT(session_id) DO UPDATE SET outcome = excluded.outcome, offers = excluded.offers,
+                                outcome_model = excluded.outcome_model, outcome_at = excluded.outcome_at,
+                                outcome_input_hash = excluded.outcome_input_hash""",
+                         (session_id, outcome.strip(), json.dumps(_offers(result.get("offers")), ensure_ascii=False),
+                          answer.model, now, now, covered))
         conn.commit()
     finally:
         conn.close()

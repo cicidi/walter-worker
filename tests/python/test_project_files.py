@@ -117,13 +117,13 @@ def test_each_reader_finds_the_feature(repo, monkeypatch, reader, names):
 
 
 @pytest.mark.parametrize("reader", [r for r in READERS if r not in ("the facts of other checkouts", "ww state-update")])
-def test_the_new_file_counts_and_the_old_one_fills_in(repo, monkeypatch, reader):
+@pytest.mark.parametrize("new_feature", [True, False], ids=["new-feature", "old-feature-fallback"])
+def test_the_new_file_counts_and_the_old_one_fills_in(repo, monkeypatch, reader, new_feature):
     monkeypatch.chdir(repo)
-    (repo / NEW).write_text(block("pay"))
+    # Each case gets a fresh session. A reimport retains the original feature.
+    (repo / NEW).write_text(block("pay") if new_feature else "# Notes that name no feature\n")
     (repo / OLD).write_text(block("search"))
-    assert READERS[reader](repo) == "pay"
-    (repo / NEW).write_text("# Notes that name no feature\n")
-    assert READERS[reader](repo) == "search"
+    assert READERS[reader](repo) == ("pay" if new_feature else "search")
 
 
 def test_a_tracker_issue_goes_with_its_feature(repo):

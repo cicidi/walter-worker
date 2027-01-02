@@ -34,7 +34,7 @@ Before this, the Live page showed the running sessions of Claude Code and Codex 
 
 | ID | Requirement |
 |---|---|
-| **PRD-GG** | A session of OpenCode has a card with the mark `OpenCode`, on the Live page and in `ww dashboard`. It shows the state (working, waiting, idle or ready, ended), the last prompt and reply, the tool that runs, the folder, and the name of the tmux session. |
+| **PRD-GG** | A session of OpenCode has a card with the OpenCode logo on the Live page and the text `OpenCode` in `ww dashboard`. It shows the state (working, waiting, idle or ready, ended), the last prompt and reply, the tool that runs, the folder, and the name of the tmux session. |
 | **PRD-GH** | Only a session a person talks to has a card. A subagent counts in the card of the session that started it. A call that a script makes with `opencode run`, such as a background call of walter-worker, has none. |
 | **PRD-GI** | When OpenCode has ended, in whatever way, the cards of its sessions say ended. |
 | **PRD-GJ** | A permission that a session of OpenCode in a tmux window asks for is answered from its card with "Allow once" or "Reject". The answer goes to the one request the card showed. When that request is no longer open, nothing is sent and the card says so. Everything else a session waits for is shown, and the card says "answer in the terminal". |

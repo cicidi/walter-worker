@@ -47,8 +47,9 @@ def test_a_permission_is_shown_whole_and_answered(opencode, answer, reply):
     sent = opencode("bash_workdir", "edit")
 
     async def steps(app, pilot):
-        await until(pilot, lambda: len(app.screen.query("Button.answer")) == 2)
-        assert "folder: sub" in seen(app) and "OpenCode asks to run a command" in seen(app) and "1 more after it" in seen(app)
+        # The answers are there before the board has given its parts a size; a line without one shows nothing.
+        await until(pilot, lambda: all(t in seen(app) for t in ("folder: sub", "OpenCode asks to run a command", "1 more after it")))
+        assert len(app.screen.query("Button.answer")) == 2
         assert not app.screen.query(".ask Input")
         press(app, answer)
         await until(pilot, lambda: sent == [("per_1", reply)])

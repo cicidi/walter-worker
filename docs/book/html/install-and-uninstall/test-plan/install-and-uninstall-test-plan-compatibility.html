@@ -145,14 +145,14 @@
 <tr>
 <td><strong id="TST-N"><a id="tst-n"></a><a class="id-ref" href="#TST-N">TST-N</a></strong></td>
 <td>PRD-Q</td>
-<td>Compare field order, presence, labels, icons, units, values, bold weight and colors for identical fixtures in Claude output and the Codex UI tree. Cover lead, tmux, nested folders, clean and dirty repositories, missing Git, stale checks, cost and context color transitions.</td>
+<td>Compare field order, presence, labels, icons, units, values, bold weight and colors for identical fixtures in Claude output and the Codex UI tree. Cover lead, tmux, nested folders, clean and dirty repositories, missing Git, stale checks, cost and context color transitions. Check that Codex keeps each group on its own line at all tested widths.</td>
 <td>Automated comparison required in CI. Add a regression case for each omission.</td>
 <td>see PR evidence</td>
 </tr>
 <tr>
 <td><strong id="TST-O"><a id="tst-o"></a><a class="id-ref" href="#TST-O">TST-O</a></strong></td>
 <td>PRD-Q</td>
-<td>Restart both real clients with the same WW revision. Capture the default footer at 80, 120, 153 and 200 columns in color and with NO_COLOR. Include a long multilingual session name. Check every visible field, wrapping and clipping. Open the full view for overflow.</td>
+<td>Restart both real clients with the same WW revision. Capture the default footer at 80, 120, 153 and 200 columns in color and with NO_COLOR. Include a long multilingual session name. Check every visible field, wrapping and clipping. Resize Codex to a low window and compare its visible lines to the start of the tall footer. Open the full view for overflow.</td>
 <td>Terminal captures with versions and dimensions</td>
 <td>see PR evidence</td>
 </tr>

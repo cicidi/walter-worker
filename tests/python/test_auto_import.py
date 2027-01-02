@@ -5,6 +5,7 @@ import json
 import os
 import sqlite3
 import time
+from contextlib import closing
 from datetime import datetime
 from pathlib import Path
 
@@ -745,6 +746,34 @@ def test_import_claude_hooks_fallback_matches_dedup_id(auto_db, tmp_path, monkey
 
     # Dedup recognises it, so a second pass skips rather than re-importing.
     assert ai_mod._parse_session_id(session_dir) == "fallback-1"
+
+
+@pytest.mark.parametrize("feature", ["alpha", "", None])
+def test_hook_fallback_keeps_session_imported_by_another_writer(tmp_path, monkeypatch, feature):
+    from ww.analytics import auto_import as ai_mod
+    from ww.analytics.db import get_db
+
+    db_path = str(tmp_path / "analytics.db")
+    session_dir = tmp_path / "hooks-fallback"
+    session_dir.mkdir()
+    (session_dir / "session.yaml").write_text("session_id: 'fallback-1'\nide: 'codex'\nproject: p\n")
+
+    def competing_import_then_error(*_):
+        with closing(get_db(db_path)) as writer, writer:
+            writer.execute("INSERT INTO sessions (id, ide, feature, created_at) VALUES (?, ?, ?, ?)",
+                           ("fallback-1", "codex", feature, "2027-01-01"))
+            writer.execute("INSERT INTO session_stats (session_id, message_count, updated_at) VALUES (?, ?, ?)",
+                           ("fallback-1", 7, "2027-01-01"))
+        raise RuntimeError("simulate full import failure after another writer committed")
+
+    monkeypatch.setattr("ww.analytics.import_data.import_session", competing_import_then_error)
+    with closing(get_db(db_path)) as reader:
+        ai_mod.import_claude_hooks(session_dir, reader)
+        stored = reader.execute(
+            "SELECT feature, message_count FROM sessions JOIN session_stats ON id = session_id WHERE id = ?",
+            ("fallback-1",),
+        ).fetchone()
+        assert tuple(stored) == (feature, 7)
 
 
 # ===================================================================
@@ -1661,6 +1690,45 @@ def test_cli_import_session_quiet_without_transcript(auto_db):
     r = CliRunner().invoke(main, ["analytics", "import-session"], input="{}")
     assert r.exit_code == 0
     assert auto_db.execute("SELECT COUNT(*) FROM sessions").fetchone()[0] == 0
+
+
+@pytest.mark.parametrize("command", ["import-session", "summarize-session"])
+@pytest.mark.parametrize("path", [123, True, ["rollout.jsonl"], {"file": "rollout.jsonl"}, None, ""])
+def test_analytics_hook_skips_invalid_transcript_path(monkeypatch, command, path):
+    from click.testing import CliRunner
+    from ww.analytics import auto_import, outcome
+    from ww.cli import main
+
+    def unexpected(*_):
+        pytest.fail("invalid transcript path reached the database or summary service")
+
+    monkeypatch.setattr(auto_import, "get_db", unexpected)
+    monkeypatch.setattr(outcome, "after_end", unexpected)
+    payload = json.dumps({"session_id": "demo", "transcript_path": path})
+    result = CliRunner().invoke(main, ["analytics", command], input=payload)
+    assert result.exit_code == 0, result.exception
+    assert result.output == ""
+
+
+def test_cli_summarize_session_dispatches_string_transcript(tmp_path, monkeypatch):
+    from click.testing import CliRunner
+    from ww.analytics import outcome
+    from ww.cli import main
+
+    transcript = tmp_path / "rollout.jsonl"
+    transcript.touch()
+    calls = []
+
+    def after_end(session, path):
+        calls.append((session, path))
+        return ["fixture summary"]
+
+    monkeypatch.setattr(outcome, "after_end", after_end)
+    payload = json.dumps({"session_id": "demo", "transcript_path": str(transcript)})
+    result = CliRunner().invoke(main, ["analytics", "summarize-session"], input=payload)
+    assert result.exit_code == 0, result.exception
+    assert result.output.endswith(" fixture summary\n")
+    assert calls == [("demo", transcript)]
 
 
 def test_import_claude_jsonl_keeps_every_prompt_the_user_wrote(auto_db, tmp_path):
