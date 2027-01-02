@@ -35,7 +35,7 @@
 <p>This is a part of the <a href="walter-worker-prd.html">parent PRD</a>. It says in which files a project keeps its rules and its private context, how each agent gets them, and how the files of today move there. How it works is in the <a href="../design/walter-worker-design-project-files.html">design part</a>.</p>
 <h3 id="overview">Overview</h3>
 <p>A project tells an agent two things. The shared rules are for everybody and stand in the repository. The private context is one person&#x27;s: the active feature, the tracker issue, that person&#x27;s notes and standing rules. It is never in the repository.</p>
-<p>Today both have names of one agent, Claude Code: <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> and <code>CLAUDE.local.md</code>. The owner works with Claude Code, Codex and OpenCode, and any of them can run the main session, so the names shall belong to none of them (<a href="https://github.com/cicidi/walter-worker/issues/286">cicidi/walter-worker#286</a>). The shared rules move to <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> and the private context to <code>AGENTS.local.md</code>. In a personal project no <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> and no <code>CLAUDE.local.md</code> stays, and the files are moved by walter-worker (<a href="../decision-history/walter-worker-decision-history-02-project-files.html#ard-v">ARD-V</a>). In a project of the user&#x27;s company the <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> stays and leads to the other two (<a href="../decision-history/walter-worker-decision-history-02-project-files.html#ard-af">ARD-AF</a>).</p>
+<p>Today both have names of one agent, Claude Code: <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> and <code>CLAUDE.local.md</code>. The owner works with Claude Code, Codex and OpenCode, and any of them can run the main session, so the names shall belong to none of them (<a href="https://github.com/cicidi/walter-worker/issues/286">cicidi/walter-worker#286</a>). <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> becomes the user&#x27;s file for every project. The shared rules move there. The private context moves into <code>AGENTS.local.md</code> where git has an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, and into the user&#x27;s own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, which git ignores, where it has none. In a personal project no <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> and no <code>CLAUDE.local.md</code> stays, and the files are moved by walter-worker (<a href="../decision-history/walter-worker-decision-history-02-project-files.html#ard-v">ARD-V</a>, <a href="../decision-history/walter-worker-decision-history-02-project-files.html#ard-al">ARD-AL</a>). In a project of the user&#x27;s company the team&#x27;s <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> stays as it is, and the user&#x27;s <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> leads to it (<a href="../decision-history/walter-worker-decision-history-02-project-files.html#ard-al">ARD-AL</a>).</p>
 <p>Three words are used below. A *checkout* is a folder with the files of a repository; <code>git worktree</code> gives one repository several. The *catalog* is walter-worker&#x27;s list of the user&#x27;s projects, with one checkout for each. An *older session* is a session of Claude Code or Codex that still runs the hooks of a walter-worker from before this change; hooks are the scripts an agent starts at fixed moments. <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> is *hidden* when Claude Code does not read it because of another file or a setting.</p>
 <h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -52,7 +52,7 @@
 </tr>
 <tr>
 <td>Private text stays private</td>
-<td>In no repository does <code>git status</code> show <code>AGENTS.local.md</code></td>
+<td>In no repository does <code>git status</code> show <code>AGENTS.local.md</code> or an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> into which private text was moved, and no commit holds either</td>
 </tr>
 <tr>
 <td>Work goes on during the change</td>
@@ -75,7 +75,7 @@
 <ul>
 <li>As somebody who uses several agents, I want one place for the rules and one for my notes, so that it does not matter which agent I start.</li>
 <li>As somebody with many checkouts, I want one command that moves everything and tells me what it did, so that I need not go through the folders.</li>
-<li>As a member of a team at work, I want our <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> to stay and only lead to the new files, and my own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> to count beside it, so that my colleagues notice nothing and every agent reads both.</li>
+<li>As a member of a team at work, I want our <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> to stay as it is, and my own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> with my notes to count beside it, so that my colleagues notice nothing and every agent reads both.</li>
 <li>As the owner of a repository, I want to see a change of its shared file before it goes anywhere, so that I can take it or throw it away.</li>
 </ul>
 <h3 id="functional-requirements">Functional Requirements</h3>
@@ -86,7 +86,7 @@
 </tr></thead><tbody>
 <tr>
 <td><strong id="PRD-AE"><a id="prd-ae"></a><a class="id-ref" href="#PRD-AE">PRD-AE</a></strong></td>
-<td>walter-worker makes a checkout&#x27;s private file as <code>AGENTS.local.md</code> and never makes a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> or a <code>CLAUDE.local.md</code> (R1). An old private file that is there goes on being used until <code>ww upgrade</code> moves it; no other command moves a file (design <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-P">DSGN-P</a>, <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-S">DSGN-S</a>).</td>
+<td>walter-worker makes a checkout&#x27;s private file as <code>AGENTS.local.md</code>, or as the user&#x27;s own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> where git has no <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> (<a class="id-ref" href="#PRD-AT">PRD-AT</a>), and never makes a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> or a <code>CLAUDE.local.md</code> (R1). An old private file that is there goes on being used until <code>ww upgrade</code> moves it; no other command moves a file (design <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-P">DSGN-P</a>, <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-S">DSGN-S</a>).</td>
 </tr>
 <tr>
 <td><strong id="PRD-AF"><a id="prd-af"></a><a class="id-ref" href="#PRD-AF">PRD-AF</a></strong></td>
@@ -114,11 +114,11 @@
 </tr>
 <tr>
 <td><strong id="PRD-AL"><a id="prd-al"></a><a class="id-ref" href="#PRD-AL">PRD-AL</a></strong></td>
-<td>What becomes of a committed <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> depends on whose project it is. In a personal project <code>ww upgrade</code> moves it to <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, unless a session would lose its rules by that. In a company project it stays, and gets lines that lead to <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> and <code>AGENTS.local.md</code>. The user says once which kind a project is; until then nothing is done (R9) (design <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-U">DSGN-U</a>).</td>
+<td>What becomes of a committed <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> depends on whose project it is. In a personal project <code>ww upgrade</code> moves it to <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, unless a session would lose its rules by that. In a company project it stays as it is: no commit changes it (<a class="id-ref" href="../decision-history/walter-worker-decision-history-02-project-files.html#ARD-AL">ARD-AL</a>). The user says once which kind a project is; until then nothing is done (R9) (design <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-U">DSGN-U</a>).</td>
 </tr>
 <tr>
 <td><strong id="PRD-AM"><a id="prd-am"></a><a class="id-ref" href="#PRD-AM">PRD-AM</a></strong></td>
-<td>Git ignores <code>AGENTS.local.md</code> before anything private is written under that name, in a folder above a checkout too. When git tracks a file of that name, nothing is written to it and the user is told (R12) (design <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-T">DSGN-T</a>).</td>
+<td>Git ignores <code>AGENTS.local.md</code>, or the user&#x27;s own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, before anything private is written under that name, in a folder above a checkout too. When git tracks a file of that name, nothing is written to it and the user is told (R12) (design <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-T">DSGN-T</a>).</td>
 </tr>
 <tr>
 <td><strong id="PRD-AN"><a id="prd-an"></a><a class="id-ref" href="#PRD-AN">PRD-AN</a></strong></td>
@@ -142,7 +142,11 @@
 </tr>
 <tr>
 <td><strong id="PRD-AS"><a id="prd-as"></a><a class="id-ref" href="#PRD-AS">PRD-AS</a></strong></td>
-<td>In a company project <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> is the user&#x27;s own file, unless the company has committed one. <code>ww upgrade</code> makes it with one sentence that leads to <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>; git ignores it, and it is in no commit. Claude Code, Codex and OpenCode each get both files, once, without relying on the model to open one. When git replaces the user&#x27;s file by one of the team, the user is told and finds the last copy (design <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-U">DSGN-U</a>).</td>
+<td>In a company project <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> is the user&#x27;s own file, unless the company has committed one. <code>ww upgrade</code> makes it with one sentence that leads to <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>, and it holds the user&#x27;s private text (<a class="id-ref" href="#PRD-AT">PRD-AT</a>); git ignores it, and it is in no commit. Where the company has committed an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, only the commit on the local branch adds that sentence to it. Claude Code, Codex and OpenCode each get both files, once, without relying on the model to open one. When git replaces the user&#x27;s file by one of the team, the user is told and finds the last copy (design <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-U">DSGN-U</a>).</td>
+</tr>
+<tr>
+<td><strong id="PRD-AT"><a id="prd-at"></a><a class="id-ref" href="#PRD-AT">PRD-AT</a></strong></td>
+<td>Where git has an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> for a folder, the private text of <code>CLAUDE.local.md</code> moves to <code>AGENTS.local.md</code>, and that <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> names it by the commit on the local branch. Where git has none, or the folder is in no repository, the text is appended to the user&#x27;s own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, made when missing, after git was told to ignore it and after a copy; the user&#x27;s text in it stays in front, byte for byte. A stopped run does not append twice, a second run changes nothing, and where it depends on a kind that is not answered the file stays and the project is named. After the move a writer uses the same rule, and every reader counts the user&#x27;s own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> as a private file, but never one that git tracks; no agent gets its text twice (<a class="id-ref" href="../decision-history/walter-worker-decision-history-02-project-files.html#ARD-AL">ARD-AL</a>) (design <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-P">DSGN-P</a>, <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-R">DSGN-R</a>, <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-S">DSGN-S</a>, <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-T">DSGN-T</a>).</td>
 </tr>
 </tbody></table></div>
 <h3 id="out-of-scope">Out of Scope</h3>
@@ -156,7 +160,7 @@
 <h3 id="resources-needed">Resources Needed</h3>
 <ul>
 <li><strong>Limits:</strong> Claude Code takes at most 10,000 characters from one hook (<a href="https://code.claude.com/docs/en/hooks.md">documentation</a>), and it reads <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> by itself from version 2.1.277 (<a href="https://code.claude.com/docs/en/memory.md#agents-md">documentation</a>).</li>
-<li><strong>Preferences:</strong> the migration is automatic. No Claude file stays in a personal project, and a company&#x27;s <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> stays: the owner, in the issue and on 2026-12-28.</li>
+<li><strong>Preferences:</strong> the migration is automatic. No Claude file stays in a personal project, and a company&#x27;s <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> stays unchanged: the owner, in the issue, on 2026-12-28 and on 2027-01-01 (<a class="id-ref" href="../decision-history/walter-worker-decision-history-02-project-files.html#ARD-AL">ARD-AL</a>).</li>
 <li><strong>Time:</strong> not given. The code begins after cicidi/walter-worker#272 and #275 are merged.</li>
 <li><strong>Resources:</strong> not apply.</li>
 <li><strong>Tools:</strong> Claude Code, Codex and OpenCode, to try the change in real sessions.</li>
@@ -186,6 +190,11 @@
 <td>0.4.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#PRD-AS">PRD-AS</a> and its goal; <a class="id-ref" href="#PRD-AL">PRD-AL</a> shorter: the owner&#x27;s answer to <a class="id-ref" href="../design/walter-worker-design.html#QUES-O">QUES-O</a> (<a class="id-ref" href="../decision-history/walter-worker-decision-history-02-project-files.html#ARD-AJ">ARD-AJ</a>)</td>
+</tr>
+<tr>
+<td>0.5.0</td>
+<td>2027-01-01</td>
+<td><a class="id-ref" href="#PRD-AT">PRD-AT</a>; <a class="id-ref" href="#PRD-AE">PRD-AE</a>, <a class="id-ref" href="#PRD-AL">PRD-AL</a>, <a class="id-ref" href="#PRD-AM">PRD-AM</a>, <a class="id-ref" href="#PRD-AS">PRD-AS</a>, the overview, a goal and a story changed: <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> is the user&#x27;s file for every project, and a company&#x27;s <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> is not changed (<a class="id-ref" href="../decision-history/walter-worker-decision-history-02-project-files.html#ARD-AL">ARD-AL</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -160,7 +160,7 @@ Verify:
 
 ## IMPL-AH — `AGENTS.md` is the user's file for every project
 
-Status: todo
+Status: built 2027-01-01 (3127bbc7), TST-CO to TST-CY pass, the bench's company cases with Claude Code 2.1.349 and Codex 0.180.0. Not merged before IMPL-AF has its answer, as IMPL-Z.
 
 The owner's decision of 2027-01-01 ([ARD-AL](../decision-history/walter-worker-decision-history-02-project-files.md#ard-al)) with the readings written down there (PRD-AT; design DSGN-P, DSGN-R to DSGN-W). It changes these tasks:
 
@@ -176,7 +176,7 @@ The owner's decision of 2027-01-01 ([ARD-AL](../decision-history/walter-worker-d
 
 Files: `src/ww/project_files.py`, `src/ww/move_files.py`, `src/ww/shared_file.py`, `src/ww/analytics/hooks/private_context.py`, `src/ww/analytics/hooks/feature_gate.py`, `src/ww/analytics/hooks/on-pre-tool.sh`, `src/ww/cli_check.py`, `src/ww/features/worktree.py`, `.opencode/coworker-analytics/index.ts`
 
-Verify: TST-CO to TST-CW pass, and TST-BN, TST-BO, TST-BQ, TST-BR, TST-CC, TST-CL and the cases of `ww check` pass as changed; on the bench the cases of Claude Code and Codex for a company project.
+Verify: TST-CO to TST-CY pass, and TST-BN, TST-BO, TST-BQ, TST-BR, TST-CC, TST-CL and the cases of `ww check` pass as changed; on the bench the cases of Claude Code and Codex for a company project.
 
 ## IMPL-AC — The words
 
@@ -229,3 +229,4 @@ Verify: before the merge, `ww check` names no old private file in any checkout o
 | 0.8.0 | 2027-01-01 | IMPL-AB is built |
 | 0.9.0 | 2027-01-01 | IMPL-AG is built |
 | 0.10.0 | 2027-01-01 | IMPL-AH for the owner's decision ARD-AL; IMPL-AC waits for it |
+| 0.11.0 | 2027-01-01 | IMPL-AH built (3127bbc7) |

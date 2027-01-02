@@ -425,7 +425,7 @@
 <td>each finding is named with its path and what to do; with two versions the older one counts. Only a hand-over that cannot take place, with a file to hand over, fails the check; the rest is listed. The setting <code>claude-md-and-agents-md</code> is recommended and not set. No file on the machine has changed. The clean project and the user&#x27;s own file give no finding</td>
 <td>check: the tests whose name begins with <code>test_project_files_</code>, one for each finding, and <code>test_project_files_changes_nothing</code></td>
 <td>fails</td>
-<td>pass 2026-12-28 for all but the kinds of a project and the text of a company project, which come with <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AB">IMPL-AB</a></td>
+<td>pass 2026-12-28 for all but the kinds of a project and the text of a company project, which come with <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AB">IMPL-AB</a>. Changed by <a class="id-ref" href="../decision-history/walter-worker-decision-history-02-project-files.html#ARD-AL">ARD-AL</a>: the finding for a company <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> without its lines is gone, and an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> that git does not track is the user&#x27;s own, whose ignoring rule is <code>/AGENTS.md</code>: check <code>test_project_files_names_a_users_agents_file_that_does_not_name_claude</code>; the fixture&#x27;s <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> is committed; run again: pass 2027-01-01</td>
 </tr>
 <tr>
 <td id="TST-BM"><a id="tst-bm"></a><a class="id-ref" href="#TST-BM">TST-BM</a></td>
@@ -481,7 +481,7 @@
 <td>every file has the new name and the same bytes, and no old name is left. No question was asked. The report lists each as old path and new path, and the exit code is 0. <code>~/.ww/backups/&lt;time&gt;-project-files/</code> holds the old bytes, and only the user can read it</td>
 <td>upgrade: <code>test_every_private_file_gets_its_new_name</code>, <code>test_the_copies_are_the_users_alone</code></td>
 <td>fails</td>
-<td>pass 2027-01-01</td>
+<td>pass 2027-01-01. Changed by <a class="id-ref" href="../decision-history/walter-worker-decision-history-02-project-files.html#ARD-AL">ARD-AL</a>: the checkouts of the project have a tracked <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> and their files get the new name; the subfolder, the folders above and the home folder get their text in <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>; run again: pass 2027-01-01</td>
 </tr>
 <tr>
 <td id="TST-BO"><a id="tst-bo"></a><a class="id-ref" href="#TST-BO">TST-BO</a></td>
@@ -490,7 +490,7 @@
 <td>the old one is removed after a copy; nothing is changed and the report gives the command that shows the difference; nothing is changed and the link is named with where it leads; nothing is changed; an error of its own, the exit code is 1 and the old file stays; nothing is changed and the reason is given</td>
 <td>upgrade: <code>test_each_row_of_the_table</code>, once for each row</td>
 <td>fails</td>
-<td>pass 2027-01-01</td>
+<td>pass 2027-01-01. Changed by <a class="id-ref" href="../decision-history/walter-worker-decision-history-02-project-files.html#ARD-AL">ARD-AL</a>: each folder has a tracked <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, so the text goes to <code>AGENTS.local.md</code> as the table says; run again: pass 2027-01-01</td>
 </tr>
 <tr>
 <td id="TST-BP"><a id="tst-bp"></a><a class="id-ref" href="#TST-BP">TST-BP</a></td>
@@ -627,7 +627,7 @@
 <td>the commit adds the two lines at the end, and the bytes before them are the same. The second run makes no commit. A line that is there is not added again. Without a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> nothing is done. The obstacles stop nothing. The tracked <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> that does not name <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> gets the sentence at its end in the same commit, the other tracked one is the same. An untracked one is in no commit. With a link there is no commit. No text is moved, and <code>.gitignore</code> is the same in the commit and in the checkout</td>
 <td>shared: <code>test_a_company_file_only_gets_the_two_lines</code>, <code>test_a_second_run_adds_no_line</code>, <code>test_a_company_project_has_no_obstacles</code>, <code>test_only_a_tracked_agents_file_is_in_the_commit</code></td>
 <td>fails</td>
-<td>pass 2027-01-01; <code>ww check</code> names a company file without its lines: check <code>test_project_files_names_a_company_file_without_its_lines</code></td>
+<td>pass 2027-01-01; <code>ww check</code> names a company file without its lines: check <code>test_project_files_names_a_company_file_without_its_lines</code>. Changed by <a class="id-ref" href="../decision-history/walter-worker-decision-history-02-project-files.html#ARD-AL">ARD-AL</a>: <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> gets no lines and no commit; only a tracked <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> gets its sentence (<a class="id-ref" href="#TST-CS">TST-CS</a>); run again: pass 2027-01-01</td>
 </tr>
 <tr>
 <td id="TST-CD"><a id="tst-cd"></a><a class="id-ref" href="#TST-CD">TST-CD</a></td>
@@ -654,7 +654,7 @@
 <td>the file has the new name, the backup holds the old one, and the report says so</td>
 <td>shared: <code>test_a_project_outside_git_is_copied_and_changed</code></td>
 <td>fails</td>
-<td>pass 2027-01-01; a company project outside git in <code>test_a_company_project_outside_git_gets_the_lines</code></td>
+<td>pass 2027-01-01; a company project outside git in <code>test_a_company_project_outside_git_gets_the_lines</code>. Changed by <a class="id-ref" href="../decision-history/walter-worker-decision-history-02-project-files.html#ARD-AL">ARD-AL</a>: the company&#x27;s <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> outside git stays as it is: <code>test_a_company_project_outside_git_keeps_its_claude_file</code>; run again: pass 2027-01-01</td>
 </tr>
 <tr>
 <td id="TST-CG"><a id="tst-cg"></a><a class="id-ref" href="#TST-CG">TST-CG</a></td>
@@ -681,7 +681,7 @@
 <td>in the first each checkout gets an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> that holds the sentence alone and no <code>@</code>; <code>git status --porcelain</code> shows nothing and no commit holds it. The second run changes nothing. The user&#x27;s own text stays byte for byte, and the sentence stands behind it only where <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> was not named, after a copy. In the next five no file is made or changed in the checkout. The new worktree has the file of the checkout it was made from. In the personal project none is made this way. The uninstaller names the user&#x27;s own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> files and removes none</td>
 <td>shared: <code>test_a_company_checkout_gets_the_users_own_agents_file</code>, <code>test_the_own_agents_file_is_in_no_commit</code>, <code>test_the_users_text_in_it_stays</code>, <code>test_no_agents_file_where_one_is_tracked</code>, <code>test_a_new_worktree_gets_the_own_agents_file</code>; <a href="../../../../../tests/setup/test_uninstall.bats"><code>tests/setup/test_uninstall.bats</code></a>: &quot;the uninstaller names the user&#x27;s own AGENTS.md&quot;</td>
 <td>fails</td>
-<td>pass 2027-01-01; <code>test_the_users_text_in_it_stays</code> also with CRLF and without a last line end, and <code>test_no_agents_file_where_one_is_tracked</code> with a case for each of the five; <code>test_only_a_tracked_agents_file_is_in_the_commit</code> and <code>test_a_company_project_outside_git_gets_the_lines</code> of <a class="id-ref" href="#TST-CC">TST-CC</a> and <a class="id-ref" href="#TST-CF">TST-CF</a> now expect the sentence in the user&#x27;s own file. Before the code the three where nothing is made passed, the rest failed</td>
+<td>pass 2027-01-01; <code>test_the_users_text_in_it_stays</code> also with CRLF and without a last line end, and <code>test_no_agents_file_where_one_is_tracked</code> with a case for each of the five; <code>test_only_a_tracked_agents_file_is_in_the_commit</code> and <code>test_a_company_project_outside_git_gets_the_lines</code> of <a class="id-ref" href="#TST-CC">TST-CC</a> and <a class="id-ref" href="#TST-CF">TST-CF</a> now expect the sentence in the user&#x27;s own file. Before the code the three where nothing is made passed, the rest failed. Changed by <a class="id-ref" href="../decision-history/walter-worker-decision-history-02-project-files.html#ARD-AL">ARD-AL</a>: the user&#x27;s own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> also holds the moved private text (<a class="id-ref" href="#TST-CS">TST-CS</a>); run again: pass 2027-01-01</td>
 </tr>
 <tr>
 <td id="TST-CM"><a id="tst-cm"></a><a class="id-ref" href="#TST-CM">TST-CM</a></td>
@@ -700,6 +700,117 @@
 <td>start: &quot;the user&#x27;s own AGENTS.md is copied when it changed&quot;, &quot;a team&#x27;s AGENTS.md in its place is told once&quot;</td>
 <td>fails</td>
 <td>pass 2027-01-01; the copy is <code>~/.ww/backups/own-agents-md/&lt;path of the checkout&gt;/AGENTS.md</code>, readable by the user only. Both failed before the code</td>
+</tr>
+</tbody></table></div>
+<a id="impl-ah--agentsmd-is-the-users-file-for-every-project-ard-al"></a><h4 id="IMPL-AH"><a id="impl-ah"></a><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AH">IMPL-AH</a> — <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> is the user&#x27;s file for every project (<a class="id-ref" href="../decision-history/walter-worker-decision-history-02-project-files.html#ARD-AL">ARD-AL</a>)</h4>
+<p>These cases follow version 0.10.0 of the design part. Cases of the tasks before that <a class="id-ref" href="../decision-history/walter-worker-decision-history-02-project-files.html#ARD-AL">ARD-AL</a> changes say so in their own row: <a class="id-ref" href="#TST-BN">TST-BN</a>, <a class="id-ref" href="#TST-BO">TST-BO</a>, <a class="id-ref" href="#TST-BQ">TST-BQ</a>, <a class="id-ref" href="#TST-BR">TST-BR</a>, <a class="id-ref" href="#TST-BL">TST-BL</a>, <a class="id-ref" href="#TST-CC">TST-CC</a>, <a class="id-ref" href="#TST-CF">TST-CF</a> and <a class="id-ref" href="#TST-CL">TST-CL</a>.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Covers</th>
+<th>Given</th>
+<th>Expect</th>
+<th>How it runs</th>
+<th>Before the code</th>
+<th>Result</th>
+</tr></thead><tbody>
+<tr>
+<td><a class="id-ref" href="walter-worker-test-plan-dev-tooling.html#TST-CO">TST-CO</a></td>
+<td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AT">PRD-AT</a>, <a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AM">PRD-AM</a></td>
+<td><code>ww upgrade</code> with a <code>CLAUDE.local.md</code> at the top of a project that has no shared file, in its subfolder, in the folder above and in a folder outside git</td>
+<td>each has become an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> with the same bytes and mode, and no old file is left. <code>info/exclude</code> has <code>/AGENTS.md</code> and <code>/docs/AGENTS.md</code>; <code>git status --porcelain</code> shows nothing and no commit holds the file</td>
+<td>upgrade: <code>test_without_an_agents_file_in_git_the_text_goes_into_agents_md</code></td>
+<td>fails</td>
+<td>pass 2027-01-01</td>
+</tr>
+<tr>
+<td id="TST-CP"><a id="tst-cp"></a><a class="id-ref" href="#TST-CP">TST-CP</a></td>
+<td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AT">PRD-AT</a></td>
+<td>an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> of the user&#x27;s own beside the old file: with a last line end, without one, with CRLF</td>
+<td>the user&#x27;s text is in front byte for byte, the old bytes follow it, the copy holds both files as they were</td>
+<td>upgrade: <code>test_the_users_text_in_agents_md_stays_in_front</code></td>
+<td>fails</td>
+<td>pass 2027-01-01</td>
+</tr>
+<tr>
+<td id="TST-CQ"><a id="tst-cq"></a><a class="id-ref" href="#TST-CQ">TST-CQ</a></td>
+<td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AT">PRD-AT</a>, <a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AO">PRD-AO</a></td>
+<td>a run stopped after the append, before the old file goes; then the next run; then a third</td>
+<td>the next run appends nothing and removes the old file; the third changes nothing</td>
+<td>upgrade: <code>test_a_run_stopped_after_the_append_does_not_append_twice</code></td>
+<td>fails</td>
+<td>pass 2027-01-01</td>
+</tr>
+<tr>
+<td id="TST-CR"><a id="tst-cr"></a><a class="id-ref" href="#TST-CR">TST-CR</a></td>
+<td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AT">PRD-AT</a></td>
+<td>a project whose <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> git tracks; one whose <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> stands only in the default branch of its remote; a personal project with a tracked <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a></td>
+<td>the text goes to <code>AGENTS.local.md</code> in each, as before. The commit of the personal project adds the sentence that names <code>AGENTS.local.md</code> to its <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>; a personal project without a private file gets no such sentence</td>
+<td>upgrade: <code>test_where_git_has_agents_md_the_text_goes_to_agents_local_md</code>; shared: <code>test_the_commit_names_agents_local_md_where_a_checkout_has_it</code></td>
+<td>fails</td>
+<td>pass 2027-01-01</td>
+</tr>
+<tr>
+<td id="TST-CS"><a id="tst-cs"></a><a class="id-ref" href="#TST-CS">TST-CS</a></td>
+<td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AL">PRD-AL</a>, <a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AS">PRD-AS</a>, <a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AT">PRD-AT</a></td>
+<td>a company project with a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> and a <code>CLAUDE.local.md</code>; one with a tracked <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> too; a second run</td>
+<td><a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> is the same bytes in the checkout and in every commit, and no branch is made for the first. Its checkout&#x27;s <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> holds the moved text and then the sentence that leads to <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>, and git ignores it. In the second the private text is in <code>AGENTS.local.md</code> and the commit adds the sentence to the tracked <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, which then names <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> and <code>AGENTS.local.md</code>. The second run changes nothing</td>
+<td>shared: <code>test_a_company_claude_file_is_not_changed</code>, <code>test_a_tracked_company_agents_file_names_both_by_the_commit</code></td>
+<td>fails</td>
+<td>pass 2027-01-01</td>
+</tr>
+<tr>
+<td id="TST-CT"><a id="tst-ct"></a><a class="id-ref" href="#TST-CT">TST-CT</a></td>
+<td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AT">PRD-AT</a></td>
+<td>a project without a kind whose <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> git tracks, with an old private file at the top and one in a subfolder</td>
+<td>the one at the top keeps its name, and the report names the project with <code>ww project edit app --kind</code>; the one in the subfolder goes into the subfolder&#x27;s <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a></td>
+<td>upgrade: <code>test_where_the_kind_decides_and_is_not_known_the_file_stays</code></td>
+<td>fails</td>
+<td>pass 2027-01-01</td>
+</tr>
+<tr>
+<td id="TST-CU"><a id="tst-cu"></a><a class="id-ref" href="#TST-CU">TST-CU</a></td>
+<td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AT">PRD-AT</a></td>
+<td>after the switch, a writer in: a folder with a tracked <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>; one without; one with the user&#x27;s own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>; one with an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> only on the remote&#x27;s default branch; a folder outside git. Before the switch the same folders</td>
+<td>after the switch: <code>AGENTS.local.md</code>, <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, <code>AGENTS.local.md</code>, <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>; git ignores each at its place before it is written. Before the switch the old name, as in <a class="id-ref" href="#TST-BE">TST-BE</a></td>
+<td>files: <code>test_after_the_switch_a_writer_picks_the_file_by_git</code></td>
+<td>fails</td>
+<td>pass 2027-01-01</td>
+</tr>
+<tr>
+<td id="TST-CV"><a id="tst-cv"></a><a class="id-ref" href="#TST-CV">TST-CV</a></td>
+<td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AT">PRD-AT</a>, <a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AF">PRD-AF</a></td>
+<td>a feature in the user&#x27;s own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>; the same text in an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> that git tracks; an edit of either without a feature, by an edit tool and by a patch of Codex</td>
+<td>the readers find the feature in the first and not in the second; the edit gate lets the edit of the first through and refuses the second</td>
+<td>files: <code>test_the_users_own_agents_file_is_a_private_file</code>, <code>test_the_users_own_agents_file_counts_between_the_two_names</code>; gate: <code>test_an_edit_of_the_users_own_agents_file_needs_no_feature</code></td>
+<td>fails</td>
+<td>pass 2027-01-01</td>
+</tr>
+<tr>
+<td id="TST-CW"><a id="tst-cw"></a><a class="id-ref" href="#TST-CW">TST-CW</a></td>
+<td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AT">PRD-AT</a>, <a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AG">PRD-AG</a></td>
+<td>the user&#x27;s own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> with a word of its own: in a company project, where <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> hides it, in Claude Code at the top and from a subfolder; in a project without a shared file, in Claude Code, hidden by a <code>CLAUDE.local.md</code> above and not hidden; in Codex at the top, and in a folder above the checkout</td>
+<td>the word is in the texts of the hand-over once where the agent does not read the file itself: by the third text in the company project and not in the first; by the first text where a file above hides it; not at all where Claude Code loads it and in Codex at the top; in the second text for Codex from the folder above</td>
+<td>files: <code>test_the_users_own_agents_file_is_handed_over_once</code>; bench: <code>company-own</code>, <code>company-own-codex</code></td>
+<td>fails</td>
+<td>pass 2027-01-01; on the bench with Claude Code 2.1.349 and Codex 0.180.0, with <code>company</code>, <code>company-subagent</code>, <code>company-subfolder</code>, <code>company-old-private</code>, <code>both-claude</code>, <code>both-codex</code>, <code>twice</code> and <code>below</code>, now with a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> without lines. <a href="../../../../../tests/hooks/on-private-context.bats"><code>tests/hooks/on-private-context.bats</code></a>: the third text names the user&#x27;s own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> as theirs</td>
+</tr>
+<tr>
+<td id="TST-CX"><a id="tst-cx"></a><a class="id-ref" href="#TST-CX">TST-CX</a></td>
+<td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AT">PRD-AT</a></td>
+<td>the old file or <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> is a link; a text that is not UTF-8; a <code>.gitignore</code> rule <code>!AGENTS.md</code></td>
+<td>nothing is changed and the report says why, with the command that shows the rule</td>
+<td>upgrade: <code>test_what_cannot_be_appended_is_left</code></td>
+<td>fails</td>
+<td>pass 2027-01-01</td>
+</tr>
+<tr>
+<td id="TST-CY"><a id="tst-cy"></a><a class="id-ref" href="#TST-CY">TST-CY</a></td>
+<td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AT">PRD-AT</a></td>
+<td>a new worktree of a checkout whose user&#x27;s own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> holds a feature block and notes</td>
+<td>the worktree&#x27;s <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> has the notes without the feature block, and the other private file of the checkout is copied too</td>
+<td><code>test_feature_worktree.py</code>: <code>test_a_new_worktree_gets_the_users_agents_file_without_its_feature</code></td>
+<td>fails</td>
+<td>pass 2027-01-01</td>
 </tr>
 </tbody></table></div>
 <a id="impl-ac-impl-ad-and-impl-ae--the-words-the-owners-machine-this-repository"></a><h4 id="IMPL-AC"><a id="impl-ac"></a><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a>, <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AD">IMPL-AD</a> and <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AE">IMPL-AE</a> — the words, the owner&#x27;s machine, this repository</h4>
@@ -839,6 +950,12 @@
 <td>all pass</td>
 </tr>
 <tr>
+<td>7a</td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AH">IMPL-AH</a></td>
+<td><a class="id-ref" href="walter-worker-test-plan-dev-tooling.html#TST-CO">TST-CO</a> to <a class="id-ref" href="#TST-CY">TST-CY</a>, and the cases it changes</td>
+<td>all pass</td>
+</tr>
+<tr>
 <td>8</td>
 <td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a></td>
 <td><a class="id-ref" href="#TST-CH">TST-CH</a>, and every case above once more</td>
@@ -933,7 +1050,11 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AS">PRD-AS</a></td>
-<td><a class="id-ref" href="#TST-CG">TST-CG</a>, <a class="id-ref" href="#TST-CK">TST-CK</a>, <a class="id-ref" href="#TST-CL">TST-CL</a>, <a class="id-ref" href="#TST-CM">TST-CM</a>, <a class="id-ref" href="#TST-CN">TST-CN</a></td>
+<td><a class="id-ref" href="#TST-CG">TST-CG</a>, <a class="id-ref" href="#TST-CK">TST-CK</a>, <a class="id-ref" href="#TST-CL">TST-CL</a>, <a class="id-ref" href="#TST-CM">TST-CM</a>, <a class="id-ref" href="#TST-CN">TST-CN</a>, <a class="id-ref" href="#TST-CS">TST-CS</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AT">PRD-AT</a></td>
+<td><a class="id-ref" href="walter-worker-test-plan-dev-tooling.html#TST-CO">TST-CO</a> to <a class="id-ref" href="#TST-CY">TST-CY</a></td>
 </tr>
 </tbody></table></div>
 <p>The seven goals of the PRD part: one pair of files, <a class="id-ref" href="#TST-BC">TST-BC</a>; nothing a person wrote is lost, <a class="id-ref" href="#TST-BR">TST-BR</a> and <a class="id-ref" href="#TST-BO">TST-BO</a>; private text stays private, <a class="id-ref" href="#TST-BP">TST-BP</a> and <a class="id-ref" href="#TST-BG">TST-BG</a>; work goes on, <a class="id-ref" href="#TST-BT">TST-BT</a> and <a class="id-ref" href="#TST-BS">TST-BS</a>; nobody loses rules without being told, <a class="id-ref" href="#TST-BJ">TST-BJ</a>, <a class="id-ref" href="#TST-BK">TST-BK</a> and <a class="id-ref" href="#TST-BB">TST-BB</a>; a company&#x27;s file is never taken for the user&#x27;s own, <a class="id-ref" href="#TST-BZ">TST-BZ</a> and <a class="id-ref" href="#TST-CD">TST-CD</a>; both files count in a company project, <a class="id-ref" href="#TST-CK">TST-CK</a>.</p>
@@ -992,6 +1113,16 @@
 <td>0.8.0</td>
 <td>2027-01-01</td>
 <td><a class="id-ref" href="#TST-CG">TST-CG</a> and <a class="id-ref" href="#TST-CK">TST-CK</a> to <a class="id-ref" href="#TST-CN">TST-CN</a> run (<a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AG">IMPL-AG</a>); the bench has the cases of a company project, OpenCode among them; <a class="id-ref" href="#TST-CC">TST-CC</a> and <a class="id-ref" href="#TST-CF">TST-CF</a> expect the sentence in the user&#x27;s own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a></td>
+</tr>
+<tr>
+<td>0.9.0</td>
+<td>2027-01-01</td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AH">IMPL-AH</a> for <a class="id-ref" href="../decision-history/walter-worker-decision-history-02-project-files.html#ARD-AL">ARD-AL</a>: <a class="id-ref" href="walter-worker-test-plan-dev-tooling.html#TST-CO">TST-CO</a> to <a class="id-ref" href="#TST-CY">TST-CY</a>, none run; <a class="id-ref" href="#TST-BN">TST-BN</a>, <a class="id-ref" href="#TST-BO">TST-BO</a>, <a class="id-ref" href="#TST-CC">TST-CC</a> and <a class="id-ref" href="#TST-CL">TST-CL</a> changed</td>
+</tr>
+<tr>
+<td>0.10.0</td>
+<td>2027-01-01</td>
+<td><a class="id-ref" href="walter-worker-test-plan-dev-tooling.html#TST-CO">TST-CO</a> to <a class="id-ref" href="#TST-CY">TST-CY</a> run and pass; <a class="id-ref" href="#TST-BL">TST-BL</a>, <a class="id-ref" href="#TST-BN">TST-BN</a>, <a class="id-ref" href="#TST-BO">TST-BO</a>, <a class="id-ref" href="#TST-CC">TST-CC</a>, <a class="id-ref" href="#TST-CF">TST-CF</a> and <a class="id-ref" href="#TST-CL">TST-CL</a> run again and pass; the bench has <code>company-own</code> and <code>company-own-codex</code>, and its company cases start from a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> without lines</td>
 </tr>
 </tbody></table></div>
       </div>
