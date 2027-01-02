@@ -18,18 +18,23 @@ const IMPORT_GAP = 10_000
 
 let since = 0            // when the last import started; 0 when none is running
 let owed: string | null = null  // the session whose turn ended inside the gap, and has no import yet
+let timer: ReturnType<typeof setTimeout> | null = null  // the timer of the current gap
+let windowID = 0         // the import that owns the timer; a late timer of an earlier one does nothing
 
 function start(sessionID: string): void {
   const coworker = coworkerBin()
   if (!coworker) return
   since = Date.now()
   owed = null
+  if (timer) clearTimeout(timer)
+  const mine = ++windowID
+  timer = setTimeout(() => { if (mine === windowID) importWhatIsOwed() }, IMPORT_GAP)
+  timer.unref?.() // the gap holds nobody back from quitting
   const child = spawn(coworker, ["analytics", "import-session"], { detached: true, stdio: ["pipe", "ignore", "ignore"] })
   child.on("error", () => {}) // nothing walter-worker lacks stops OpenCode
   child.stdin.on("error", () => {}) // the importer ended without reading it all
   child.stdin.end(JSON.stringify({ agent: "opencode", session_id: sessionID }))
   child.unref()
-  setTimeout(importWhatIsOwed, IMPORT_GAP).unref?.() // the gap holds nobody back from quitting
 }
 
 // The session the user talks to ended a turn. A subagent's turn is its parent's, and is not named here.
