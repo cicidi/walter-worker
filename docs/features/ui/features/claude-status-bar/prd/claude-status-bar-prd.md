@@ -48,7 +48,7 @@ Claude Code can show the output of a command under its prompt. walter-worker shi
 | **PRD-N** | The bar shows how long ago the last commit was, not its date. |
 | **PRD-O** | An item that git did not say in time shows `-`. Drawing never makes a commit fail that is made at the same moment. |
 | **PRD-P** | A setting switches the questions to GitHub off. Then nothing is sent, and the pull request is not shown. |
-| **PRD-Q** | Codex preserves the Claude Code fields, order and visual cues below. Record each difference using [TST-N through TST-P](../test-plan/claude-status-bar-test-plan.md#test-cases). |
+| **PRD-Q** | Codex preserves the Claude Code fields, order and visual cues below. Record each difference using [TST-N through TST-P](../../../../install-and-uninstall/test-plan/install-and-uninstall-test-plan-compatibility.md#codex-status-bar-parity). |
 
 ## Codex status bar parity (PRD-Q)
 

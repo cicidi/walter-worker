@@ -33,7 +33,7 @@
    python -m pip install -e '.[test,browser-test]'
    python -m playwright install chromium
    bats tests/setup/ tests/hooks/
-   python -m pytest tests/analytics/ tests/python/
+   python -m pytest tests/analytics/ tests/python/ tests/compatibility/
    WW_BROWSER_TESTS=required python -m pytest tests/browser/
    env -u NO_COLOR TERM=xterm-256color COLORTERM=truecolor python -m pytest tests/tui/
    ```
@@ -72,7 +72,7 @@ systemctl --user list-timers walter-worker-compatibility-audit.timer
 journalctl --user -u walter-worker-compatibility-audit.service -n 30
 ```
 
-详细字段和已有证据见[四端验收清单](features/walter-worker/test-plan/walter-worker-cli-compatibility-checklist.md)。功能源清单见 [Walter Worker PRD](features/walter-worker/prd/walter-worker-prd-feature-list.md)。发布门槛跟踪在 [#335](https://github.com/cicidi/walter-worker/issues/335)。
+详细字段和已有证据见[四端验收清单](features/install-and-uninstall/test-plan/install-and-uninstall-test-plan-compatibility.md)。功能源清单见 [Walter Worker PRD](features/walter-worker/prd/walter-worker-prd-feature-list.md)。发布门槛跟踪在 [#335](https://github.com/cicidi/walter-worker/issues/335)。
 
 ## 维护点
 
@@ -88,3 +88,17 @@ journalctl --user -u walter-worker-compatibility-audit.service -n 30
 | 2027-01-01 | Cursor | 本机只有 Cursor 编辑器（`cursor 3.36.19`），没有 Cursor Agent CLI（`agent`、`cursor-agent` 都不在 PATH）；编辑器版本不能当作 CLI 验收证据 | `command -v agent cursor-agent` | 2027-01-01 安装检查 |
 | 2027-01-01 | 四端 | 版本对齐：`ww` 的构建、Claude 插件缓存、`~/.ww/src/walter-worker`（OpenCode 插件与 hooks 的来源）是三处，升级后互相对不上；`ww check` 的 `opencode plugin` 行会点名版本不一致 | `ww check`；`ww --help` 看构建 | 2027-01-01 安装检查 |
 | 2027-01-01 | walter-worker | 定时审计 352：fix: distinguish unsupported and malformed uninstall manifests from legacy manifests（细节见 issue） | 见 issue | #352 |
+| 2027-01-01 | cicidi/walter-worker | fix: Stop the OpenCode idle socket timer after receiving a complete request | 按关联 issue 复现 | [issue](https://github.com/cicidi/walter-worker/issues/354) |
+| 2027-01-01 | cicidi/walter-worker | fix: preserve the uninstall manifest when file removal fails | 按关联 issue 复现 | [issue](https://github.com/cicidi/walter-worker/issues/355) |
+| 2027-01-01 | cicidi/walter-worker | fix: discard buffered OpenCode hook output on timeout or cancellation | 按关联 issue 复现 | [issue](https://github.com/cicidi/walter-worker/issues/357) |
+| 2027-01-01 | cicidi/walter-worker | fix: switch into the repair worktree before editing and committing | 按关联 issue 复现 | [issue](https://github.com/cicidi/walter-worker/issues/360) |
+| 2027-01-01 | cicidi/the-super-lab | fix: recognize protected blocks at the start of UTF-8 BOM files | 按关联 issue 复现 | [issue](https://github.com/cicidi/the-super-lab/issues/155) |
+| 2027-01-01 | cicidi/walter-worker | fix: validate Codex plugin table types before dependency checks | 按关联 issue 复现 | [issue](https://github.com/cicidi/walter-worker/issues/361) |
+| 2027-01-01 | cicidi/walter-worker | fix: serialize concurrent managed MCP registry updates | 按关联 issue 复现 | [issue](https://github.com/cicidi/walter-worker/issues/362) |
+| 2027-01-01 | cicidi/the-super-lab | fix: handle directory targets in Markdown anchor validation | 按关联 issue 复现 | [issue](https://github.com/cicidi/the-super-lab/issues/156) |
+| 2027-01-01 | cicidi/the-super-lab | fix: keep spec cleanup dry runs free of filesystem changes | 按关联 issue 复现 | [issue](https://github.com/cicidi/the-super-lab/issues/157) |
+| 2027-01-01 | cicidi/walter-worker | fix: preserve sub-agent messages containing the api-request-blob literal | 按关联 issue 复现 | [issue](https://github.com/cicidi/walter-worker/issues/364) |
+| 2027-01-01 | cicidi/the-super-lab | fix: validate tracker counts for each question status | 按关联 issue 复现 | [issue](https://github.com/cicidi/the-super-lab/issues/158) |
+| 2027-01-01 | cicidi/walter-worker | fix: prevent correction traces from overwriting each other within one second | 按关联 issue 复现 | [issue](https://github.com/cicidi/walter-worker/issues/365) |
+| 2027-01-01 | cicidi/walter-worker | fix: serialize per-session notification rate limiting | 按关联 issue 复现 | [issue](https://github.com/cicidi/walter-worker/issues/366) |
+| 2027-01-01 | Codex | 对照 Claude 状态栏字段、图标、颜色、进度条及会话信息 | `python tests/compatibility/test_plan.py footer` | [PRD-Q](features/ui/features/claude-status-bar/prd/claude-status-bar-prd.md#codex-status-bar-parity-prd-q) |
