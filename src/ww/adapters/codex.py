@@ -178,19 +178,23 @@ def bootstrap_dependencies(home: Path, checkout: Path) -> list[str]:
 
 
 def parity_gaps(home: Path) -> list[str] | None:
-    if not config_path(home).is_file():
+    path = config_path(home)
+    if not path.is_file():
         return None
-    _, settings = _read(config_path(home))
+    _, settings = _read(path)
     from ..codex_skills import skill_gaps
 
-    claude = {name for name, server in claude_servers(home).items() if _from_claude(server) is not None}
-    codex = {name for name, server in settings.get("mcp_servers", {}).items()
-             if isinstance(server, dict) and server.get("enabled", True)}
     messages = []
-    if missing := claude - codex:
-        messages.append(f"MCP missing in Codex: {', '.join(sorted(missing))} (ww sync --tool codex --from claude)")
-    if missing := codex - claude:
-        messages.append(f"MCP missing in Claude Code: {', '.join(sorted(missing))} (configure with claude mcp add)")
+    servers = settings.get("mcp_servers", {})
+    if not isinstance(servers, dict):
+        messages.append(f"mcp_servers in {path} must be a table")
+    else:
+        claude = {name for name, server in claude_servers(home).items() if _from_claude(server) is not None}
+        codex = {name for name, server in servers.items() if isinstance(server, dict) and server.get("enabled", True)}
+        if missing := claude - codex:
+            messages.append(f"MCP missing in Codex: {', '.join(sorted(missing))} (ww sync --tool codex --from claude)")
+        if missing := codex - claude:
+            messages.append(f"MCP missing in Claude Code: {', '.join(sorted(missing))} (configure with claude mcp add)")
     needs_codex, needs_claude = skill_gaps(home)
     if needs_codex:
         messages.append(f"Claude skills missing in Codex: {', '.join(sorted(needs_codex))} (ww sync --tool codex)")
