@@ -50,7 +50,7 @@ function speak(script: string, payload: object, stop: AbortSignal | undefined, l
       child.stdio[3]?.destroy()
       done({ text: ok ? text : "", killed })
     }
-    const giveUp = () => end(false)
+    const giveUp = () => end(false, false)
     timer = setTimeout(giveUp, limit * 1000)
     stop?.addEventListener("abort", giveUp)
     child.stdout!.setEncoding("utf8").on("data", (part) => (text += part))
