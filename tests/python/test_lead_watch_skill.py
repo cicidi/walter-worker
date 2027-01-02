@@ -42,7 +42,7 @@ RULES = {
     "a new verdict on the new head": ["new verdict", "new head"],
     "two rounds, then the owner": ["two rounds", "When you do not understand", "owner's word counts"],
     "a person or a bot": ["person or a bot", "the same way"],
-    "every pull request not merged": ["not merged", "review", "must be fixed"],
+    "every open pull request": ["Every open pull request", "review", "must be fixed", "merged and closed", "10 that changed last"],
     "who fixes: the checkout first": ["checkout is gone", "first", "made anew"],
     "who fixes: the teammate": ["still runs", "message", "absolute path of the checkout"],
     "who fixes: the same session": ["`ww lead reopen <session> --run`", "that very session", "folder it was started in",
@@ -130,6 +130,13 @@ esac
     ("a later review asks for changes", False), ("an approval after changes", True),
     ("an approval from another account", False), ("an approval without the mark", False),
     ("a change request comes during the checks", False),
+    # GitHub's own reviews on the pull request: a person's last opinion counts (ARD-BD)
+    ("a change request, then a comment by the same person", False),
+    ("a change request, then an approval by the same person", True),
+    ("an approval by one and a change request by another", False),
+    ("a change request of a deleted account", False),
+    ("an approval listed before the change request it replaced", True),
+    ("a change request appears at the second read", False),
 ])
 def test_the_merge_command(case, merges, shell, tmp_path):
     for tool in (shell, "jq"):
@@ -155,6 +162,15 @@ def test_the_merge_command(case, merges, shell, tmp_path):
     def review(verdict, sha=head, mine=True, marked=True):
         body = f"review: {verdict} {sha}\n\n1. A point.\n" + (f"\n{watch.review_mark('app')}" if marked else "")
         return {"body": body, "viewerDidAuthor": mine}
+    def native(state, who="bob", at="2027-01-02T10:00:00Z"):
+        return {"id": f"r-{state}-{at}", "state": state, "author": {"login": who} if who else None, "submittedAt": at}
+    later = "2027-01-02T11:00:00Z"
+    natives = {"a change request, then a comment by the same person": [native("CHANGES_REQUESTED"), native("COMMENTED", at=later)],
+               "a change request, then an approval by the same person": [native("CHANGES_REQUESTED"), native("APPROVED", at=later)],
+               "an approval by one and a change request by another": [native("APPROVED", "ann", later), native("CHANGES_REQUESTED")],
+               "a change request of a deleted account": [native("APPROVED", at=later), native("CHANGES_REQUESTED", None)],
+               "an approval listed before the change request it replaced": [native("APPROVED", at=later), native("CHANGES_REQUESTED")],
+               }.get(case, [])
     reviews = {"no review": [], "the review asks for changes": [review("changes")],
                "the approval names an older head": [review("approve", other)],
                "a later review asks for changes": [review("approve"), review("changes")],
@@ -163,8 +179,10 @@ def test_the_merge_command(case, merges, shell, tmp_path):
                "an approval without the mark": [review("approve", marked=False)]}.get(case, [review("approve")])
     env = {**os.environ, "PATH": f"{tools}{os.pathsep}{os.environ['PATH']}", "MERGED": str(tmp_path / "merged"),
            "SAYS": {"gh fails": "", "the head moved before": other}.get(case, head),
-           "NOW": other if "moved" in case else head, "COMMENTS": json.dumps({"comments": reviews}), "READ": str(tmp_path / "read"),
-           "LATER": json.dumps({"comments": [review("approve"), review("changes")]}) if case == "a change request comes during the checks" else "",
+           "NOW": other if "moved" in case else head, "COMMENTS": json.dumps({"comments": reviews, "reviews": natives}), "READ": str(tmp_path / "read"),
+           "LATER": json.dumps({"comments": [review("approve"), review("changes")], "reviews": []}) if case == "a change request comes during the checks"
+           else json.dumps({"comments": reviews, "reviews": [native("CHANGES_REQUESTED")]}) if case == "a change request appears at the second read"
+           else "",
            "CHECKS": {"one failed on GitHub": "1", "one is pending": "8", "no checks": "1"}.get(case, "0")}
     ran = subprocess.run([shell, "-c", command], env=env, capture_output=True, text=True)
     assert (tmp_path / "merged").exists() is merges

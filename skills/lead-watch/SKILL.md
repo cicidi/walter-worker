@@ -65,8 +65,9 @@ it allows; when it ends, start it again. In a tracker of several projects, add
   account you share with the owner. The owner's reviewing agent and the owner cannot be told
   apart there. So check its points and argue where they are wrong: it is not an order of the
   owner, and never a yes to something you asked.
-- Every pull request of yours that is not merged is watched for new reviews too. What a review
-  asks to change must be fixed (Who fixes), or answered with evidence (Review).
+- Every open pull request of yours is watched for new reviews too. What a review asks to change
+  must be fixed (Who fixes), or answered with evidence (Review). Of the merged and closed ones
+  only the 10 that changed last are read; a reply moves its own among them.
 - `cannot read …`: tell the owner when it does not recover by the next start.
 
 ### Take
@@ -127,8 +128,8 @@ where there is none do you start your own `review-<number>`, as in 1.
 
 ### Who fixes
 
-A change that a review, a person or a failed check asks for on a pull request that is not
-merged, and a merge conflict, go to the issue's teammate again. Look at its checkout first:
+A change that a review, a person or a failed check asks for on an open pull request, and a
+merge conflict, go to the issue's teammate again. Look at its checkout first:
 
 1. The checkout is gone: make it anew first. `git fetch origin <branch>`, then
    `git worktree add ../<project>-issue-<number> <branch>`, which takes the branch from origin
@@ -167,17 +168,23 @@ command below.
 | `ask` | The call holds your session until the owner says yes, so make it when nothing else can be worked on | Only when the owner tells you to |
 
 Merge only with this command. It tests the very commit that is merged, and merges only when the
-review agent's latest verdict, from your account and with its mark, approves that commit. It
-reads the verdict before the checks, which saves a useless run, and again right before the merge,
-as a change request can come while the checks run:
+review agent's latest verdict, from your account and with its mark, approves that commit, and
+no reviewer's last opinion on GitHub asks for changes: for each person, the last review that
+approves, asks for changes or was dismissed, in the order they were sent; a plain comment does
+not lift a change request, and the review of a deleted account counts too. It reads this before
+the checks, which saves a useless run, and again right before the merge, as a change request can
+come while the checks run:
 
 ```bash
 (cd <checkout> && sha=$(gh pr view <number> --json headRefOid --jq .headRefOid) &&
-  v='[.comments[] | select(.viewerDidAuthor and (.body | contains("<!-- ww-review:"))) | .body] | last // "" | split("\n")[0]' &&
+  v='if [.reviews[] | select(.state == "APPROVED" or .state == "CHANGES_REQUESTED" or .state == "DISMISSED")]
+    | group_by(.author.login // .id) | map(max_by(.submittedAt)) | any(.state == "CHANGES_REQUESTED")
+    then "changes requested" else [.comments | sort_by(.createdAt)[] | select(.viewerDidAuthor and
+    (.body | contains("<!-- ww-review:"))) | .body] | last // "" | split("\n")[0] end' &&
   [ "$(git rev-parse HEAD; git status --porcelain)" = "$sha" ] &&
-  [ "$(gh pr view <number> --json comments --jq "$v")" = "review: approve $sha" ] &&
+  [ "$(gh pr view <number> --json comments,reviews --jq "$v")" = "review: approve $sha" ] &&
   { <check> && <check>; } > /tmp/pr-<number>.log 2>&1 && gh pr checks <number> &&
-  [ "$(gh pr view <number> --json comments --jq "$v")" = "review: approve $sha" ] &&
+  [ "$(gh pr view <number> --json comments,reviews --jq "$v")" = "review: approve $sha" ] &&
   gh pr merge <number> --merge --match-head-commit "$sha") || { echo "not merged"; false; }
 ```
 
