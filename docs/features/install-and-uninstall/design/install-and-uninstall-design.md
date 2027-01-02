@@ -158,6 +158,8 @@ walter-worker writes no `CLAUDE.md` file (PRD-L, ARD-K). `ww` writes only marked
 
 The global rules template stays in the repository as a reference file that a user may copy by hand; `ww upgrade` no longer merges it.
 
+Planned: the private file becomes `AGENTS.local.md`, and `ww upgrade` moves it ([walter-worker DSGN-T](../../walter-worker/design/walter-worker-design-project-files.md#dsgn-t)). The uninstaller will say where these files are ([DSGN-V](../../walter-worker/design/walter-worker-design-project-files.md#dsgn-v)).
+
 ### DSGN-G Install, update, uninstall, purge and services
 
 **Claude Code** (ARD-B, ARD-S):
@@ -446,3 +448,5 @@ Each step can be undone. A user can uninstall the plugins and go back to the old
 | 0.50.2 | 2026-12-28 | The table of the hooks: where the model is asked, and that it opens no file |
 | 0.50.3 | 2026-12-28 | DSGN-B: `ww` begins with `-I` |
 | 0.50.4 | 2027-01-01 | DSGN-B: the launcher `ww-codex`, written with `-I` before the link |
+| 0.50.5 | 2026-12-28 | DSGN-F: the planned names of the two files (cicidi/walter-worker#286) |
+| 0.50.6 | 2026-12-28 | DSGN-F: what the uninstaller will say (cicidi/walter-worker#286) |

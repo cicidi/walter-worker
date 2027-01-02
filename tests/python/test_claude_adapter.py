@@ -33,9 +33,10 @@ from ww.models import (
 # ── _resolve_local_md ─────────────────────────────────────────────────────────
 
 
-def test_resolve_local_md_with_project_dir():
-    path = claude._resolve_local_md(Path("/tmp/myproject"))
-    assert path == Path("/tmp/myproject/CLAUDE.local.md")
+def test_resolve_local_md_with_project_dir(tmp_path):
+    # Not under /tmp: the writer asks git, and a stray /tmp/.git that other runs leave would answer for it.
+    path = claude._resolve_local_md(tmp_path / "myproject")
+    assert path == tmp_path / "myproject" / "CLAUDE.local.md"
 
 
 def test_resolve_local_md_without_project_dir(monkeypatch):

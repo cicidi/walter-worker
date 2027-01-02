@@ -21,12 +21,16 @@ from __future__ import annotations
 
 import shlex
 import subprocess
+from contextlib import suppress
 from pathlib import Path
+
+from .. import project_files
+from ..config import write_whole
 
 
 def _git(cwd: Path, *args: str, timeout: int = 60) -> subprocess.CompletedProcess:
     return subprocess.run(
-        ["git", "-C", str(cwd), *args], capture_output=True, text=True, timeout=timeout
+        ["git", "-c", "safe.bareRepository=explicit", "-C", str(cwd), *args], capture_output=True, text=True, timeout=timeout
     )
 
 
@@ -39,12 +43,13 @@ def main_checkout(project_dir: Path) -> Path | None:
     """
     project_dir = Path(project_dir).resolve()
     top = _git(project_dir, "rev-parse", "--show-toplevel")
-    if top.returncode != 0 or Path(top.stdout.strip()).resolve() != project_dir:
+    # Only the line end goes: a folder named ".git" and a tab is not ".git".
+    if top.returncode != 0 or Path(top.stdout.removesuffix("\n")).resolve() != project_dir:
         return None
     common = _git(project_dir, "rev-parse", "--path-format=absolute", "--git-common-dir")
     if common.returncode != 0:
         return None
-    git_dir = Path(common.stdout.strip())
+    git_dir = Path(common.stdout.removesuffix("\n"))
     return git_dir.parent if git_dir.name == ".git" else None
 
 
@@ -149,7 +154,7 @@ def left_over(repos: list[Path], feature: str, had_block: set[Path]) -> tuple[li
     """What a removed feature leaves in these repos: lines that name it, and the commands that remove it.
 
     Its worktrees are the folder `ensure_worktree` makes, the checkouts of its
-    branch, and those whose CLAUDE.local.md named it (`had_block`). The original
+    branch, and those whose private file named it (`had_block`). The original
     checkout is none. Of the branches only the feature's own is named: another
     one that held the feature may hold other work.
     """
@@ -170,17 +175,19 @@ def left_over(repos: list[Path], feature: str, had_block: set[Path]) -> tuple[li
 def copy_notes(target: Path) -> None:
     """Give a worktree the project notes of the original checkout.
 
-    CLAUDE.local.md is not tracked, so git does not carry it over. The feature
-    block stays behind: the original's feature is not the worktree's.
+    A private file is not tracked, so git does not carry it over. The copy has the name the
+    file has there. The feature block stays behind: the original's feature is not the worktree's.
     """
     from ..templates.local_claude_md import drop_feature_blocks
 
     main = main_checkout(target)
     if main is None or main == Path(target).resolve():
         return
-    source, copy = main / "CLAUDE.local.md", target / "CLAUDE.local.md"
-    if source.exists() and not copy.exists():
-        copy.write_text(drop_feature_blocks(source.read_text(encoding="utf-8")), encoding="utf-8")
+    if project_files.private_files(target):
+        return
+    for source in project_files.private_files(main):
+        with suppress(FileExistsError):  # another command was faster
+            write_whole(target / source.name, drop_feature_blocks(source.read_text(encoding="utf-8")), like=source)
 
 
 def current_branch(path: Path) -> str | None:
