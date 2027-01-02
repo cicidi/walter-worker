@@ -336,3 +336,18 @@ def test_legacy_talk_keeps_tools_between_messages(home):
     one.said("modern", "answer")
     assert [msg for msg in codex.talk(one.path) if msg[0] in ("user", "assistant")] == [
         ("user", "modern"), ("assistant", "answer")]
+
+
+def test_memory_sql_counts_only_literal_tool_prefixes(home, conn):
+    from ww.analytics.lookups import LOOKUP_SQL, questions, register
+
+    one = Rollout(home)
+    one.said("check memory")
+    tools = ["mcp__memory_search", "memory-graph_search", "mcpXXmemory_search",
+             "memory-graphXsearch", "MCP__memory_search"]
+    for name in tools:
+        one.command(name, "fixture", name=name, key="query")
+    assert codex.import_file(one.path, conn)
+    register(conn)
+    selected = rows(conn, f"SELECT tool FROM tool_calls tc WHERE {LOOKUP_SQL} ORDER BY tool")
+    assert selected == sorted((name,) for name in tools if questions(name, {"query": "fixture"}))
