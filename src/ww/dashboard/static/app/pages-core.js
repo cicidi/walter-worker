@@ -319,7 +319,7 @@ function age(seconds) {
   return Math.floor(s / 3600) + "h " + String(Math.floor((s % 3600) / 60)).padStart(2, "0") + "m";
 }
 
-// A place the watcher fills: `field` is state, name, project, team, task, tmux, prompt, reply, doing, spec, context, prompts, tool_count or active_min.
+// A place the watcher fills: `field` is state, name, project, agent, team, task, tmux, prompt, reply, doing, spec, context, prompts, tool_count or active_min.
 export const liveSlot = (field, id, text) => h("span", { "data-live": field, "data-sid": id }, text);
 
 // Plays a short movement of app.css again, even while its last run is still going.
@@ -510,15 +510,21 @@ const statusLine = (id, line) => h("div", { class: "sl-line" }, line.map(([sign,
 // A part a folded card hides. While folded it is inert: Tab does not reach it and a screen reader does not read it.
 const folding = (id, n, ...parts) => h("div", { class: "live-more", id: `live-more-${id}-${n}`, inert: "" }, h("div", null, ...parts));
 
+const liveFieldLabel = (label) => h("span", { class: "live-field-label" }, label);
+const liveField = (label, value, tag = "span") =>
+  h(tag, { class: tag === "div" ? "live-head live-field" : "live-field" }, liveFieldLabel(label), " ", value);
+
 // Every card has the same order (ui PRD-I): the terminal's tab, the project or its worktree, the session's name, what was
 // said last, and then what its status line shows.
 // The name is the button that opens and folds the card (the W3C disclosure pattern, DSGN-DD).
 const liveItem = (id) => h("li", { class: "live-item", "data-sid": id },
-  h("div", { class: "live-head" }, liveSlot("tab", id), " ", liveSlot("state", id)),
-  h("div", { class: "live-head" }, liveSlot("place", id), " ", liveSlot("tmux", id)),
-  h("div", { class: "live-head" },
+  h("div", { class: "live-head" }, liveField("tab", liveSlot("tab", id)), " ", liveSlot("state", id)),
+  liveField("project", liveSlot("place", id), "div"),
+  liveField("tmux", liveSlot("tmux-name", id), "div"),
+  liveField("tmux position", liveSlot("tmux-position", id), "div"),
+  h("div", { class: "live-head" }, liveFieldLabel("session"), " ",
     h("button", { type: "button", class: "live-toggle", "aria-expanded": "false", "aria-controls": `live-more-${id}-1 live-more-${id}-2` },
-      h("strong", null, liveSlot("name", id))), " ", liveSlot("team", id)),
+      h("strong", null, liveSlot("name", id))), " ", liveSlot("agent", id), " ", liveSlot("team", id)),
   h("div", { class: "live-talk" },
     h("div", { class: "live-you" }, liveSlot("prompt", id)),
     h("hr"),
@@ -597,7 +603,27 @@ function suggest(button, text) {
 
 // What a waiting session asks, with its answers: buttons on this machine, text elsewhere (DSGN-DG).
 const ASK_KIND = { choice: "choice", permission: "permission", text: "question" };
-const AGENT_CHIP = { codex: "Codex", opencode: "OpenCode" }; // the mark on a card; Claude Code has none
+const LOGOS = new Map([
+  ["claude-code", ["Claude Code", "claude"]],
+  ["codex", ["Codex", "openai"]],
+  ["opencode", ["OpenCode", "opencode"]],
+]);
+
+function showAgent(el, agent) {
+  if (el.dataset.agent === agent) return;
+  el.dataset.agent = agent;
+  const [name, file] = LOGOS.get(agent) || [agent];
+  el.textContent = name;
+  if (!file || !CSS.supports("mask-image", "url(x)")) return;
+  // Keep the text until the browser has decoded the local file.
+  const image = new Image();
+  image.onload = () => {
+    if (el.dataset.agent !== agent) return;
+    el.replaceChildren(h("span", { class: "agent-logo", role: "img", title: name, "aria-label": name,
+      style: { maskImage: `url(/agents/${file}.svg)` } }));
+  };
+  image.src = `/agents/${file}.svg`;
+}
 const NEW_PROMPT_MS = 1500; // how long a permission prompt that follows another question takes no click
 function askParts(s, canSend, follows) {
   const { ask } = s;
@@ -774,16 +800,28 @@ function glide(board, seen, laid) {
   }
 }
 
-const liveGroup = (key) => h("section", { class: "live-project" },
-  h("h3", null, h("span", { class: "live-name" }, key), " ", h("span", { class: "live-count" })), h("ul", null));
+const liveGroup = (key, byState) => {
+  const name = h("span", { class: "live-name" }, key || "no project");
+  return h("section", { class: "live-project" },
+    h("h3", null, byState || !key ? name : liveField("project", name), " ", h("span", { class: "live-count" })), h("ul", null));
+};
 
 // By project, the sessions of one checkout stand together under its folder's name and the branch there
 // (walter-worker-swarm DSGN-L). The key of such a group is the project and the checkout, a line break between them.
-const liveCheckout = () => h("li", { class: "live-checkout" },
-  h("h4", null, h("span", { class: "live-folder" }), " ", h("span", { class: "live-branch" }), " ", h("span", { class: "live-count" })),
-  h("ul", null));
 const projectOf = (key) => key.split("\n")[0];
-const folderOf = (key) => key.split("\n")[1].replace(/\/+$/, "").split("/").pop() || "no folder";
+const checkoutOf = (key) => key.split("\n")[1];
+const folderOf = (key) => {
+  const checkout = checkoutOf(key);
+  return checkout.replace(/\/+$/, "").split("/").pop() || checkout || "no folder";
+};
+const liveCheckout = (key) => {
+  const checkout = checkoutOf(key);
+  const folder = h("span", { class: "live-folder", title: checkout }, folderOf(key));
+  return h("li", { class: "live-checkout" },
+    h("h4", null, checkout ? liveField("folder", folder) : folder, " ",
+      liveField("branch", h("span", { class: "live-branch" })), " ", h("span", { class: "live-count" })),
+    h("ul", null));
+};
 
 // How many sessions are in each state, in words: "2 working · 1 idle".
 const tally = (sessions) => Object.keys(LIVE_SHORT).map((state) => [sessions.filter((s) => s.state === state).length, LIVE_SHORT[state]])
@@ -850,15 +888,17 @@ export function watchLive(root, ask = () => api("v2/sessions/live")) {
       el.textContent = s.tab || "";
       el.title = s.tab ? "The terminal's tab it is open in" : "";
     } else if (field === "place") {
-      el.textContent = s.place || "no project";
+      el.textContent = s.place || "";
     } else if (field === "project") {
       el.textContent = s.project || "no project";
+    } else if (field === "agent") {
+      showAgent(el, s.agent || "claude-code");
     } else if (field === "team") {
       // A lead says how many of its teammates run; a teammate, its name in the team and whose team it is.
       const mates = s.lead ? data.sessions.filter((m) => m.lead_session === s.id && m.state !== "ended").length : 0;
       const lead = data.sessions.find((m) => m.id === s.lead_session);
       el.textContent = (s.lead ? `lead · ${mates} teammate${mates === 1 ? "" : "s"}`
-        : s.team ? `teammate ${s.agent_name || "?"} of ${lead ? called(lead) : s.lead_session ? "session " + s.lead_session.slice(0, 8) : s.team}` : AGENT_CHIP[s.agent] || "");
+        : s.team ? `teammate ${s.agent_name || "?"} of ${lead ? called(lead) : s.lead_session ? "session " + s.lead_session.slice(0, 8) : s.team}` : "");
       el.title = s.lead ? "It leads a team; the count is of the teammates that run now" : s.team ? "The team " + s.team : "";
       el.closest(".live-item")?.classList.toggle("is-teammate", !!s.team && !s.lead);
     } else if (field === "task") {
@@ -919,18 +959,22 @@ export function watchLive(root, ask = () => api("v2/sessions/live")) {
       if (el.dataset.sign === sign) return;
       el.dataset.sign = sign;
       el.replaceChildren(...specParts(s));
-    } else if (field === "tmux") {
+    } else if (field === "tmux" || field === "tmux-name" || field === "tmux-position") {
       const sign = JSON.stringify([s.tmux, s.tmux_position]);
       if (el.dataset.sign === sign) return;
       el.dataset.sign = sign;
       const place = s.tmux ? tmuxPlace(s.tmux, s.tmux_position) : null;
-      el.replaceChildren(...(place ? [tmuxTag(place.name), place.where ? " · " + place.where : ""] : []));
+      if (!place) el.replaceChildren();
+      else if (field === "tmux-position") el.textContent = place.where;
+      else if (field === "tmux-name") el.replaceChildren(tmuxTag(place.name));
+      else el.replaceChildren(tmuxTag(place.name), place.where ? " · " + place.where : "");
       el.title = place ? place.title : "";
     } else if (field === "prompt") {
       el.textContent = s.prompt ? "you: " + s.prompt : "";
       el.title = s.prompt || ""; // the whole of what is kept shows on hover
     } else if (field === "reply") {
-      el.textContent = s.reply ? (AGENT_CHIP[s.agent] || "Claude").toLowerCase() + ": " + plain(s.reply) : "";
+      const speaker = !s.agent || s.agent === "claude-code" ? "claude" : s.agent.toLowerCase();
+      el.textContent = s.reply ? speaker + ": " + plain(s.reply) : "";
       el.title = plain(s.reply || "");
       // A question is read whole, with its answers; another reply keeps to a few lines.
       el.parentNode.classList.toggle("is-question", !!s.question);
@@ -1004,7 +1048,7 @@ export function watchLive(root, ask = () => api("v2/sessions/live")) {
     for (const s of data.sessions) {
       if (s.state === "ended" && (byState || !(now - s.since < LINGER_S))) continue;
       if (s.by_script && ++ran && !scripts) continue;
-      const due = !byState ? (s.project || "no project") + "\n" + (s.checkout || "") : grouped.has(s.state) ? s.state : "idle";
+      const due = !byState ? (s.project || "") + "\n" + (s.checkout || "") : grouped.has(s.state) ? s.state : "idle";
       const key = held.has(s.id) && placed.has(s.id) ? placed.get(s.id) : due;
       placed.set(s.id, key);
       grouped.set(key, [...(grouped.get(key) || []), s]);
@@ -1013,8 +1057,9 @@ export function watchLive(root, ask = () => api("v2/sessions/live")) {
     }
     const quiet = !drawn; // what is there when the page opens does not come in with a movement
     const seen = new Map([...board.querySelectorAll(".live-item")].map((el) => [el.dataset.sid, el.getBoundingClientRect()]));
-    const tops = byState ? COLUMNS : [...new Set([...grouped.keys()].map(projectOf))].sort((a, b) => a.localeCompare(b));
-    sync(board, groups, tops, liveGroup, quiet);
+    const tops = byState ? COLUMNS : [...new Set([...grouped.keys()].map(projectOf))]
+      .sort((a, b) => (a || "no project").localeCompare(b || "no project"));
+    sync(board, groups, tops, (key) => liveGroup(key, byState), quiet);
     for (const key of items.keys()) if (!grouped.has(key)) items.delete(key);
     for (const top of byState ? [] : tops) {
       // A project's checkouts go by the name of their folder, A to Z, after the folder that holds them;
@@ -1040,9 +1085,7 @@ export function watchLive(root, ask = () => api("v2/sessions/live")) {
       sync(group.lastChild, items.get(key), ids, liveItem, quiet);
       if (byState) group.dataset.column = key;
       else {
-        const [, folder] = key.split("\n");
-        group.querySelector(".live-folder").textContent = folderOf(key);
-        group.querySelector(".live-folder").title = folder;
+        const folder = checkoutOf(key);
         group.querySelector(".live-branch").textContent = sessions.find((s) => (s.checkout || "") === folder && s.branch)?.branch || "";
       }
       group.querySelector(".live-count").textContent = String(sessions.length);

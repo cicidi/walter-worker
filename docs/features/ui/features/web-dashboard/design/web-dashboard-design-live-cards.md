@@ -65,7 +65,7 @@ A card ends with what the session's status line shows in the terminal, with the 
 | 3 | 📂 | The session's folder, with the home folder written as `~` | The small file the hooks keep for each session |
 | 3 | 🪪 session | The name, `#`, and the first eight characters of the id | The list of running sessions that `claude agents --json` prints |
 
-The tmux place, which says in which terminal window the session runs, stands beside the project on the card and not in the block (DSGN-DD). The tmux session's name is a small label with a background color of its own: every card of one tmux session has the same color, and another tmux session has a different one. The color comes from the name, so it is the same on every load (ARD-CZ).
+The tmux session name and its window and screen position have separate labeled rows below the project on the card (DSGN-DD). The tmux session's name is a small label with a background color of its own: every card of one tmux session has the same color, and another tmux session has a different one. The color comes from the name, so it is the same on every load (ARD-CZ).
 
 The status line script hands the two times to the hook of DSGN-CX, which keeps them in the same file as the cost. Claude Code counts both times for one run of its process, and in a resumed session they can start again from zero. The hook therefore adds the times of the earlier runs, as DSGN-CX already does for the cost and the lines, so elapsed, start, and avg_api cover the whole session (ARD-CX). The branch is read from the session's folder at every poll, including in a worktree, which is a second checkout of the same repository. When no branch is checked out, the card shows the first eight characters of the commit instead.
 
@@ -153,3 +153,4 @@ When a card opens, its hidden parts grow from no height to their full height and
 | 0.6.2 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.7.0 | 2026-12-28 | DSGN-DC: a background, a side and a bar for each box, and the line between them (ui ARD-E) |
 | 0.8.0 | 2026-12-28 | DSGN-DD: the models that a session asked (cicidi/walter-worker#277) |
+| 0.9.0 | 2027-01-02 | DSGN-DB: separate labels for the tmux session and position (cicidi/walter-worker#332) |

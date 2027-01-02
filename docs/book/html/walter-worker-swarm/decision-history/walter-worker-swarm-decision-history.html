@@ -41,6 +41,16 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-BI">ARD-BI</a></td>
+<td>2027-01-02</td>
+<td>A session of its own, the review lead, reviews the pull requests of a repository. Each review is made by a new agent of the other provider, in the pull request&#x27;s checkout, with a model and an effort that fit its size. Labels carry the state, and after three rounds on one point a person decides. What is approved is merged, and its branch and checkout are deleted. The owner. It changes points 1 and 2 of <a class="id-ref" href="#ARD-BD">ARD-BD</a>.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-BD">ARD-BD</a></td>
+<td>2027-01-01</td>
+<td>Every pull request of a lead that watches a source is reviewed by another agent before it is merged. The lead also watches its pull requests that are not merged for new reviews, and what a review asks for is fixed or argued against with evidence. The fix goes to the session that did the issue, resumed if need be, else to a new one in the same checkout, else in a new checkout with the earlier context. The owner. It changes one point of <a class="id-ref" href="#ARD-AW">ARD-AW</a>.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-BH">ARD-BH</a></td>
 <td>2026-12-28</td>
 <td>The lead session, after the test plan: a run needs a <code>main</code>, the provider counts, a session whose model wrote an answer does not judge, and key files are never sent. With these, all that the test plan had left open is settled in the appendix. It changes points 6, 9, 11 and 12 of <a class="id-ref" href="#ARD-BF">ARD-BF</a> and adds to <a class="id-ref" href="#ARD-BG">ARD-BG</a>.</td>
@@ -61,7 +71,7 @@
 <td>Decided for the lead session: ten details of a team of models, listed in the appendix (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AH">QUES-AH</a> to <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AL">QUES-AL</a>). It answers what <a class="id-ref" href="#ARD-BB">ARD-BB</a>, point 9, left to cicidi/walter-worker#279.</td>
 </tr>
 <tr>
-<td><a class="id-ref" href="#ARD-BD">ARD-BD</a></td>
+<td><a class="id-ref" href="#ARD-BJ">ARD-BJ</a></td>
 <td>2026-12-28</td>
 <td>Decided for the lead session: of <code>model-team</code> only four commands are built, <code>ww team start</code>, <code>ask</code>, <code>blind</code> and <code>reveal</code>. No program carries out rounds.</td>
 </tr>
@@ -337,8 +347,46 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
-<a id="ard-bh"></a>
-<a id="ard-bh--what-the-test-plan-of-a-team-of-models-had-left-open"></a><h4 id="ARD-BH"><a class="id-ref" href="#ARD-BH">ARD-BH</a> — What the test plan of a team of models had left open</h4>
+<a id="ard-bi"></a>
+<a id="ard-bi--a-review-lead-labels-for-the-state-three-rounds"></a><h4 id="ARD-BI"><a class="id-ref" href="#ARD-BI">ARD-BI</a> — A review lead, labels for the state, three rounds</h4>
+<p><strong>Status.</strong> The owner, 2027-01-02, in a session and by two answers there. The details marked as the session&#x27;s were proposed by it.</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-BD">ARD-BD</a>, <a class="id-ref" href="#ARD-AW">ARD-AW</a></p>
+<p><strong>Reason.</strong> The owner wants every review made by a new agent with Opus 5.6, or Codex with Astra, that goes to the pull request&#x27;s checkout and can read its spec; at most three rounds when a point is argued against, then a label that asks for a person; labels for the state and for the model; and a simple model for a small task, a strong one with more effort for a complex one. The details:</p>
+<ol>
+<li>The reviewer is sent by a session of its own, not by the lead that fixed the issue (the owner&#x27;s choice). So whoever writes does not choose who judges, and pull requests of every agent are covered.</li>
+<li>The timer <code>ww-pr-review</code> on the owner&#x27;s machine is turned off once this is in use (the owner&#x27;s choice), because two reviewers would repeat each other. It also merged, so the review lead merges what is approved (the session&#x27;s).</li>
+<li>The reviewer comes from the other provider than the author (the session&#x27;s): models of one family tend to miss the same things. This is an inference. In one trial on 2027-01-02, with cicidi/walter-worker#444 at <code>5257a226</code>, <code>gpt-6.2-sol</code> reported a blocking point that <code>claude-sonnet-5-6</code> did not.</li>
+<li>Exactly one state label at a time. <code>review complete</code> says that a review was posted, not that it approves: the verdict stays bound to a commit in the comment, which a label cannot do (the session&#x27;s).</li>
+<li>Rounds are counted for each point, from the numbered comments (the session&#x27;s). A count for the whole pull request would end a discussion because of other points.</li>
+<li>The reviewer has no tool that writes, and the review lead posts for it (the session&#x27;s). In the trial, a Claude reviewer with Bash ran the tests although only <code>git show</code> and <code>git log</code> were allowed in the call, because the owner&#x27;s settings allow every command.</li>
+<li>An approved pull request is merged without a question in the PR mode <code>auto</code>, and then its branch, here and on GitHub, and its checkout are deleted (the owner). The command refuses where work would be lost or a session still runs (the session&#x27;s).</li>
+<li>After a merge the main checkout is pulled, each new checkout starts from the newest default branch, and a merge in walter-worker or the-super-lab also updates the plugins on this machine (the owner). On 2027-01-02 the two main checkouts here were 370 and 48 commits behind <code>origin/master</code>.</li>
+<li>After the first day of use, with more than 20 merges (the session&#x27;s): an approved pull request gets no more pushes, an approval can be taken back, a checkout that is only behind may go, its ignored notes are kept, and one of another lead&#x27;s teammate is left to that lead.</li>
+</ol>
+<p><strong>Rejected:</strong> each lead sends reviewers for its own pull requests only (the owner: pull requests of other agents would have none); two rounds, as in <a class="id-ref" href="#ARD-BD">ARD-BD</a> (the owner); a part of <code>ww lead watch</code> for pull requests, because one <code>gh</code> command does it (the session).</p>
+<a id="ard-bd"></a>
+<a id="ard-bd--a-review-before-every-merge-and-the-same-session-fixes"></a><h4 id="ARD-BD"><a class="id-ref" href="#ARD-BD">ARD-BD</a> — A review before every merge, and the same session fixes</h4>
+<p><strong>Status.</strong> The owner, 2027-01-01, three rules given to the issue lead of the-super-lab. The details below were decided by that lead session, not by the owner. Points 1, 3 and 4 were changed by it on the same day, after it found that the owner already runs an agent that reviews pull requests.</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-AH">ARD-AH</a>, <a class="id-ref" href="#ARD-AW">ARD-AW</a></p>
+<p><strong>Reason.</strong> The owner&#x27;s three rules, in translation:</p>
+<ol>
+<li>&quot;Every PR needs a review by another agent before it is merged. Where a review point is unreasonable, the lead may argue against it, giving evidence.&quot;</li>
+<li>&quot;Do not only scan the GitHub issues: also look at every PR that is not merged yet for new reviews. When a review asks for changes, they must be fixed.&quot;</li>
+<li>&quot;The fix is assigned to the session that did that issue before, which does it again. If that session cannot be opened, start a new session but in the same worktree. If the worktree is gone too, make a new worktree and prepare all the earlier context and feed it in: the feature spec, handoff, etc.&quot;</li>
+</ol>
+<p>The details:</p>
+<ol>
+<li>When the owner has an agent that reviews the repository&#x27;s pull requests, its review is the one needed and the lead starts no second reviewer. The lead knows of it when the owner says so, or when earlier pull requests carry such reviews. walter-worker names no such agent of the owner: it is a general tool. Only where there is none is the reviewer a fresh agent, <code>review-&lt;number&gt;</code>, neither the teammate nor the lead. It posts a comment whose first line is <code>review: approve &lt;head sha&gt;</code> or <code>review: changes &lt;head sha&gt;</code>, then numbered points, and ends with <code>&lt;!-- ww-review:&lt;folder&gt; --&gt;</code>.</li>
+<li>The lead answers point by point, <code>fixed in &lt;sha&gt;</code> or <code>disagree:</code> with evidence; no disagreement without evidence. It resolves a line thread only when its point is fixed or withdrawn. After each push the reviewer gives a new verdict. A point that still stands after two rounds goes to the owner, whose word counts.</li>
+<li>The owner&#x27;s reviewer may merge by itself; the lead then does not merge, a pull request found merged counts as merged, and the lead cleans up. When it does not merge, the lead asks the owner. The lead merges only where it started the reviewer, with the merge command, which in both PR modes merges only when the latest <code>ww-review</code> verdict approves the head commit. Change requests from a person or a bot are handled the same way.</li>
+<li><code>ww lead watch</code> also names a change request without words, a bot&#x27;s review or line remark, and the review agent&#x27;s verdict. A review of the owner&#x27;s account without a mark is named <code>review … from the owner&#x27;s account</code>, apart from a plain comment: it cannot be told from the owner, so the lead checks its points and argues where they are wrong, and never takes it for an order or a yes of the owner.</li>
+<li>Who fixes: first the checkout; when it is gone, it is made again from the branch on origin, and whoever gets the work is told so. Then the running teammate by a message; else its ended session, resumed with <code>ww lead reopen --run</code> in the teammates&#x27; tmux session; else a new teammate <code>issue-&lt;n&gt;-2</code> in the same checkout, with the handoff and the spec documents in the brief. A teammate&#x27;s session resumes in the lead&#x27;s folder, where it was started, so each message names the absolute path of the checkout, and <code>--run</code> prints the teammate name, under which Claude Code lists the session (tried 2027-01-02). When a resumed session gives no answer, the lead looks at the list of sessions and its window, names the window to the owner, and goes on with a new teammate in the same checkout once the old session does not work on.</li>
+<li>After the owner&#x27;s reviewer read cicidi/walter-worker#435: <code>ww lead watch</code> reads every pull request that is not merged, open or closed, page by page, and all line threads of one that has more than it reads; only the 10 merged ones that changed last are a limit. The merge command reads the verdict again right before the merge, and stops too when a person&#x27;s last approving, change-requesting or dismissed review on GitHub asks for changes.</li>
+<li>After the fifth review of #435: each list of a pull request or an issue that has more than was read is read whole; a review counts from when it was sent; a mark counts only as the whole last line, any reviewer&#x27;s as a review, and in the merge only that of the reviewer filled in; <code>--run</code> starts a session by a name only in its own checkout.</li>
+</ol>
+<p><strong>Rejected:</strong> a merge after the lead&#x27;s own look at the diff (the owner, rule 1); a new teammate for every fix after the first one ended, as <a class="id-ref" href="#ARD-AW">ARD-AW</a> had it (the owner, rule 3).</p>
+<p><strong>Later changed.</strong> Since 2027-01-02 a review lead is the usual reviewer, three rounds count instead of two, and labels carry the state (<a href="#ard-bi">ARD-BI</a>). &lt;a id=&quot;ard-bh&quot;&gt;&lt;/a&gt;</p>
+<a id="ard-bh--what-the-test-plan-of-a-team-of-models-had-left-open"></a><h4 id="ARD-BH"><a id="ard-bh"></a><a class="id-ref" href="#ARD-BH">ARD-BH</a> — What the test plan of a team of models had left open</h4>
 <p><strong>Status.</strong> Points 1 to 8 and 15 were decided by the lead session of cicidi/walter-worker#279 on 2026-12-28, the others by the session that wrote the documents, under the lead&#x27;s rule to take the simpler way. The owner has not seen the points and can overturn each (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AI">QUES-AI</a>, <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AJ">QUES-AJ</a>, <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AL">QUES-AL</a>).</p>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-BG">ARD-BG</a>, <a class="id-ref" href="#ARD-BF">ARD-BF</a>, <a class="id-ref" href="#ARD-BE">ARD-BE</a></p>
 <ol>
@@ -374,7 +422,7 @@
 <a id="ard-bf"></a>
 <a id="ard-bf--what-the-review-changed-in-a-team-of-models"></a><h4 id="ARD-BF"><a class="id-ref" href="#ARD-BF">ARD-BF</a> — What the review changed in a team of models</h4>
 <p><strong>Status.</strong> Decided for the lead session of cicidi/walter-worker#279 on 2026-12-28, after the review by Fable, by its rule to take what is simplest and safest. The owner has not seen the points and can overturn each (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AI">QUES-AI</a>, <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AJ">QUES-AJ</a>, <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AL">QUES-AL</a>).</p>
-<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-BE">ARD-BE</a>, <a class="id-ref" href="#ARD-BD">ARD-BD</a>, <a class="id-ref" href="#ARD-BB">ARD-BB</a></p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-BE">ARD-BE</a>, <a class="id-ref" href="#ARD-BJ">ARD-BJ</a>, <a class="id-ref" href="#ARD-BB">ARD-BB</a></p>
 <ol>
 <li><strong>Each step compares the session with the author again.</strong> Reason: another session can go on with a run, and would be criticized by its own model. <strong>Rejected:</strong> the comparison at the start alone.</li>
 <li><strong><code>--role main=</code> does not switch off the comparison with the critics.</strong> Reason: otherwise a session of Fable that calls itself Opus gets Fable as its critic. <strong>Rejected:</strong> believing the caller in everything.</li>
@@ -393,7 +441,7 @@
 <a id="ard-be"></a>
 <a id="ard-be--ten-details-of-a-team-of-models"></a><h4 id="ARD-BE"><a class="id-ref" href="#ARD-BE">ARD-BE</a> — Ten details of a team of models</h4>
 <p><strong>Status.</strong> Decided for the lead session of cicidi/walter-worker#279 on 2026-12-28 by the session that wrote the documents. The owner has not seen the points and can overturn each (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AH">QUES-AH</a> to <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AL">QUES-AL</a>).</p>
-<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-BD">ARD-BD</a>, <a class="id-ref" href="#ARD-AO">ARD-AO</a>, <a class="id-ref" href="#ARD-AR">ARD-AR</a>, <a class="id-ref" href="#ARD-AX">ARD-AX</a>, <a class="id-ref" href="#ARD-BB">ARD-BB</a></p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-BJ">ARD-BJ</a>, <a class="id-ref" href="#ARD-AO">ARD-AO</a>, <a class="id-ref" href="#ARD-AR">ARD-AR</a>, <a class="id-ref" href="#ARD-AX">ARD-AX</a>, <a class="id-ref" href="#ARD-BB">ARD-BB</a></p>
 <ol>
 <li><strong>A run has a limit of texts, twelve by default.</strong> Reason: a session that asks on and on must come to an end, and the owner sees the number before the first text. <strong>Rejected:</strong> a limit in money (one of three tools has it, and the length of an answer is not known before); no limit.</li>
 <li><strong>The start is refused when the session&#x27;s model is not the team&#x27;s main one, not only when its tool differs.</strong> Reason: with the team <code>claude</code>, a session opened with Fable would be criticized by Fable. <strong>Rejected:</strong> the tool alone, as cicidi/walter-worker#279 has it; a remark instead of a refusal, which nobody has to read.</li>
@@ -407,8 +455,8 @@
 <li><strong>The rule for Codex gets no form for <code>ww team</code>.</strong> Reason: the owner agreed to one narrow form of <code>ww ask</code>, and <code>ww team ask</code> writes into a folder that the caller names, which that form forbids (<a class="id-ref" href="#ARD-AX">ARD-AX</a>). <strong>Rejected:</strong> a second form now.</li>
 </ol>
 <p><strong>后来的修改。</strong> <a href="#ard-bf">ARD-BF</a> changes point 2 (compared at each step), 4 (no model named directly), 6 (the name of the file), 7 (keys are taken out before the parts are joined) and 8 (which names).</p>
-<a id="ard-bd"></a>
-<a id="ard-bd--four-commands-and-no-rounds-in-the-program"></a><h4 id="ARD-BD"><a class="id-ref" href="#ARD-BD">ARD-BD</a> — Four commands, and no rounds in the program</h4>
+<a id="ard-bj"></a>
+<a id="ard-bj--four-commands-and-no-rounds-in-the-program"></a><h4 id="ARD-BJ"><a class="id-ref" href="#ARD-BJ">ARD-BJ</a> — Four commands, and no rounds in the program</h4>
 <p><strong>Status.</strong> Decided for the lead session of cicidi/walter-worker#279 on 2026-12-28 by the session that wrote the documents, under the lead&#x27;s rule that nothing is built twice. The owner has not seen it and can overturn it (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AL">QUES-AL</a>).</p>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-AS">ARD-AS</a>, <a class="id-ref" href="#ARD-AQ">ARD-AQ</a>, <a class="id-ref" href="#ARD-AZ">ARD-AZ</a></p>
 <p><strong>Reason.</strong> The draft in cicidi/walter-worker#279 names six commands. <code>ww team show</code> exists. <code>ww team check</code> would be <code>ww ask --check</code> with two comparisons, and belongs to the start of a run. <code>ww team note</code> would be <code>ww session asked-note</code>. So the start, the sending to a role, the copies without names and the way back remain. The rounds stay with the skill, because after each document the owner decides (cicidi/the-super-lab#133, R10), and because a program without a loop cannot spend money on its own.</p>
@@ -493,6 +541,7 @@
 <li>A merge is made only with one command that tests the result of every check itself, on the very commit that is merged. On 2026-12-28 a lead merged a pull request although a check had failed, because <code>set -e</code> did not stop its shell command. A failed check is looked into before the merge, also when it is known to fail now and then.</li>
 </ol>
 <p><strong>Rejected:</strong> the lead does one small piece itself, as the skill said before (the owner).</p>
+<p><strong>Later changed.</strong> Since 2027-01-01 the agent that reads the diff posts its verdict on the pull request, and the merge waits for its approval of the head commit (point 1); a fix goes to the same session again, not to a new teammate (<a href="#ard-bd--a-review-before-every-merge-and-the-same-session-fixes">ARD-BD</a>).</p>
 <a id="ard-ax"></a>
 <a id="ard-ax--the-owners-four-answers"></a><h4 id="ARD-AX"><a class="id-ref" href="#ARD-AX">ARD-AX</a> — The owner&#x27;s four answers</h4>
 <p><strong>Status.</strong> The owner, 2026-12-28, in the lead session of cicidi/walter-worker#272, asked as the design&#x27;s <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-Q">QUES-Q</a>, <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-V">QUES-V</a>, <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-W">QUES-W</a> and <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-X">QUES-X</a>. The details of the rule were answered for the owner.</p>
@@ -959,28 +1008,48 @@
 </tr>
 <tr>
 <td>0.26.0</td>
-<td>2026-12-28</td>
-<td><a class="id-ref" href="#ARD-BD">ARD-BD</a> and <a class="id-ref" href="#ARD-BE">ARD-BE</a>: a team of models (cicidi/walter-worker#279)</td>
+<td>2027-01-01</td>
+<td><a class="id-ref" href="#ARD-BD">ARD-BD</a>: a review before every merge, and the same session fixes</td>
 </tr>
 <tr>
 <td>0.27.0</td>
-<td>2026-12-28</td>
-<td><a class="id-ref" href="#ARD-BF">ARD-BF</a>: what the review by Fable changed in a team of models; a line in <a class="id-ref" href="#ARD-BE">ARD-BE</a></td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#ARD-BD">ARD-BD</a> point 7: whole lists, sent times, whole marks, names in one checkout</td>
 </tr>
 <tr>
 <td>0.28.0</td>
-<td>2026-12-28</td>
-<td><a class="id-ref" href="#ARD-BG">ARD-BG</a>: the model of the running answer, after the second look; a line in <a class="id-ref" href="#ARD-BF">ARD-BF</a></td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#ARD-BI">ARD-BI</a>: a review lead, labels for the state, three rounds, clean-up after the merge; a line in <a class="id-ref" href="#ARD-BD">ARD-BD</a> (one edit over the limit, agreed by the user: SDD ARD-ED)</td>
 </tr>
 <tr>
 <td>0.29.0</td>
 <td>2026-12-28</td>
+<td><a class="id-ref" href="#ARD-BJ">ARD-BJ</a> and <a class="id-ref" href="#ARD-BE">ARD-BE</a>: a team of models (cicidi/walter-worker#279)</td>
+</tr>
+<tr>
+<td>0.30.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#ARD-BF">ARD-BF</a>: what the review by Fable changed in a team of models; a line in <a class="id-ref" href="#ARD-BE">ARD-BE</a></td>
+</tr>
+<tr>
+<td>0.31.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#ARD-BG">ARD-BG</a>: the model of the running answer, after the second look; a line in <a class="id-ref" href="#ARD-BF">ARD-BF</a></td>
+</tr>
+<tr>
+<td>0.32.0</td>
+<td>2026-12-28</td>
 <td><a class="id-ref" href="#ARD-BH">ARD-BH</a>: what the test plan of a team of models had left open; a line in <a class="id-ref" href="#ARD-AT">ARD-AT</a>, <a class="id-ref" href="#ARD-BF">ARD-BF</a> and <a class="id-ref" href="#ARD-BG">ARD-BG</a></td>
 </tr>
 <tr>
-<td>0.29.1</td>
+<td>0.32.1</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#ARD-BH">ARD-BH</a>, point 15: no seat judges a set that its own model wrote in</td>
+</tr>
+<tr>
+<td>0.32.2</td>
+<td>2027-01-02</td>
+<td>The decision on the four commands of a team of models is called <a class="id-ref" href="#ARD-BJ">ARD-BJ</a>: master has an <a class="id-ref" href="#ARD-BD">ARD-BD</a> of its own since 2027-01-01 (cicidi/walter-worker#279)</td>
 </tr>
 </tbody></table></div>
       </div>

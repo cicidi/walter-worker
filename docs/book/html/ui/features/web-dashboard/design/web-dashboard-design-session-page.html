@@ -99,7 +99,7 @@
 <p>Four rules follow. Every prompt is sent in full; the largest recorded prompt is 28,899 characters. A reply&#x27;s first sentence ends at its first full stop, question mark, or exclamation mark, in Chinese or Western punctuation, or at its first line break. Claude often writes several pieces of text in one turn, between tool calls, and each piece counts as a reply. The short progress notes are therefore sent too, and they trace what the session did. The input is sent in one request; DeepSeek&#x27;s <a href="https://api-docs.deepseek.com/quick_start/pricing">pricing page</a>, read on 2026-12-12, lists a context length of 1M tokens, and the largest recorded input is 186,726 characters. An input that does not fit fails with the 502 of <a class="id-ref" href="#DSGN-H">DSGN-H</a>. Summarising it in consecutive parts is not built, because the largest input on 2026-12-14, 352,366 characters, is about a third of the limit even at one token per character.</p>
 <p>What counts as a prompt is the same as on every page (<a href="web-dashboard-design.html">design</a>, the rule in <code>analytics/prompts.py</code>): a command with a request is sent as it was typed, and notices, the summary after a compaction, and settings such as <code>/model</code> are left out. Keys, tokens, and passwords of known forms are taken out of the text before it is sent (<code>redact.py</code>).</p>
 <p>One property of the owner&#x27;s sessions matters here. The owner&#x27;s global instructions make Claude open each answer by restating the prompt, so the first piece of a turn repeats the question and the later pieces carry the answer. This was seen in session <code>b433a4a3</code>. Counting each piece as a reply is what keeps the answers in the input.</p>
-<p>The outcome is stored with the session&#x27;s existing summary, together with the time it was generated and the model that wrote it. The four existing values stay, and writing either half of the row leaves the other unchanged. A session with no outcome shows &quot;No summary yet&quot; and the Regenerate button (<a class="id-ref" href="#DSGN-H">DSGN-H</a>); it never shows an empty outcome as if the session did nothing.</p>
+<p>The outcome is stored with the session&#x27;s existing summary, together with the generation time, the model and a hash of the input sent to the model. The four existing values stay, and writing either half of the row leaves the other unchanged. A session with no outcome shows &quot;No summary yet&quot; and the Regenerate button (<a class="id-ref" href="#DSGN-H">DSGN-H</a>). An outcome with no stored input hash uses the generation time to check for new messages until it is regenerated.</p>
 <p>The model is Claude Haiku; DeepSeek or Gemini is asked only when the user allowed that model as a fallback (<a href="../../../../memory-platform/design/memory-platform-design.html">memory-platform DSGN-H</a>). Before that, the model was <code>deepseek-flash</code>, the name DeepSeek gave its newest Flash model, which was V4.1 on 2026-12-14 (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-05-session-history.html#ARD-CP">ARD-CP</a>). Two real sessions summarised with it on 2026-12-14 took about four seconds each and gave a Chinese paragraph and one offer each.</p>
 <p>This clause covers <a class="id-ref" href="../prd/web-dashboard-prd-session-history.html#PRD-FZ">PRD-FZ</a>.</p>
 <p>The timeline marks the tool calls that a sub-agent made (<a class="id-ref" href="../prd/web-dashboard-prd-session-history.html#PRD-FE">PRD-FE</a>).</p>
@@ -110,8 +110,12 @@
 <th>Result</th>
 </tr></thead><tbody>
 <tr>
-<td>The model answers and the answer can be read</td>
+<td>The model answers and the answer can be read, subject to the concurrent update below</td>
 <td>The stored summary is replaced and the new one is returned</td>
+</tr>
+<tr>
+<td>Another process saves a summary while the model runs, its input differs from the previously stored input, and this answer covers neither the saved input nor the current input</td>
+<td>The stored summary is returned. This can happen even if this answer covers more messages than the stored summary, because the input hashes establish equality and the session may have changed again. The current input is still due for summarization if it differs from what was saved</td>
 </tr>
 <tr>
 <td>The session id is unknown, or the session holds no prompt</td>
@@ -130,7 +134,7 @@
 <td>409; the running one continues</td>
 </tr>
 </tbody></table></div>
-<p>The old summary is not kept; the owner chose to overwrite it (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-05-session-history.html#ARD-H">ARD-H</a>). While a request runs the button is disabled and says so. After it finishes the page shows the new summary with its generation time and model.</p>
+<p>On replacement, only the new summary is kept (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-05-session-history.html#ARD-H">ARD-H</a>). While a request runs the button is disabled and says so. After a successful request the page shows the returned summary with its generation time and model.</p>
 <p>Each press costs one model call. The model gets the seconds of <code>llm.timeout</code>, but 300 at most, so that a high setting does not hold the request for an hour. The model is chosen as above: Claude Haiku, and a cloud model such as DeepSeek only when the user allowed it.</p>
 <p>The function behind the command, <code>summarize_session</code>, also stores any knowledge cards the model returns. Regenerate does not (<a class="id-ref" href="web-dashboard-design.html#QUES-M">QUES-M</a>).</p>
 <a id="dsgn-i"></a>
@@ -204,7 +208,7 @@
 </tr>
 <tr>
 <td>It was resumed and ends again</td>
-<td>It is summarised again when it has new messages, and the new summary replaces the old</td>
+<td>It is summarised again when the current input hash differs from the stored hash. Older outcomes without a hash use their generation time. If the input changes while the model runs, the new messages remain due</td>
 </tr>
 <tr>
 <td>Nobody wrote in it</td>
@@ -371,6 +375,16 @@
 <td>0.19.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-H">DSGN-H</a>: a request waits for the model five minutes at most (cicidi/walter-worker#301)</td>
+</tr>
+<tr>
+<td>0.20.0</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#DSGN-G">DSGN-G</a>, <a class="id-ref" href="#DSGN-H">DSGN-H</a> and <a class="id-ref" href="#DSGN-CY">DSGN-CY</a> describe summary input coverage, concurrent writes and retry behavior (#446).</td>
+</tr>
+<tr>
+<td>0.20.1</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#DSGN-H">DSGN-H</a> specifies how Regenerate handles a concurrent save of the same input (#446).</td>
 </tr>
 </tbody></table></div>
       </div>

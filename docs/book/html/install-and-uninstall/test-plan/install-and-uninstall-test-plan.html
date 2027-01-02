@@ -71,10 +71,10 @@
 <tr>
 <td id="TST-D"><a id="tst-d"></a><a class="id-ref" href="#TST-D">TST-D</a></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-J">PRD-J</a></td>
-<td>an installed build; then a session of an older plugin version starts; then the build key changes</td>
-<td>the older session does not rebuild; a fresh session of the installed version rebuilds once; resume, clear and compact never rebuild; an editable install is never rebuilt</td>
+<td>an installed build and plugin updates that change the build key. The Claude plugin export has no Git history and the build’s checkout is stale. Test a full marketplace, a depth-one marketplace at or beyond the candidate commit, and an unreachable marketplace origin. Also start Claude from an older export and depth-one marketplace after Codex has upgraded the shared build.</td>
+<td>the older session does not rebuild. Local proof that the Claude export is older also skips the fetch and warning. A fresh session rebuilds once from the new Claude export or Codex checkout when Git proves the upgrade. The depth-one marketplace stays shallow, and a failed fetch keeps the prior build and reports the explicit install command. Resume, clear and compact never rebuild. An editable install is never rebuilt.</td>
 <td>pytest on the installer</td>
-<td>通过：pytest <a href="../../../../../tests/python/test_installer.py"><code>tests/python/test_installer.py</code></a>（2026-12-16）</td>
+<td>通过：pytest <a href="../../../../../tests/python/test_installer.py"><code>tests/python/test_installer.py</code></a>（2027-01-02，含全量和浅克隆、marketplace 已前进、远端不可达及 Codex 先升级场景）</td>
 </tr>
 <tr>
 <td id="TST-E"><a id="tst-e"></a><a class="id-ref" href="#TST-E">TST-E</a></td>
@@ -500,6 +500,11 @@
 <td>0.23.1</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#TST-FZ">TST-FZ</a>: the cases of a review; passes</td>
+</tr>
+<tr>
+<td>0.23.2</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#TST-D">TST-D</a>: verify the shared build refresh after a plugin update in Codex and Claude Code (#463)</td>
 </tr>
 </tbody></table></div>
       </div>

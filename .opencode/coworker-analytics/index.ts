@@ -4,11 +4,13 @@ import { dirname, isAbsolute, join, resolve } from "path"
 import { hook, isOn, LIMIT, Unchecked } from "./hook-scripts"
 import { loaded, stillHere } from "./mark"
 import { coworkerBin, summarise } from "./session-end"
+import { importTurn, importWhatIsOwed } from "./after-turn"
 
 // The only file that knows OpenCode's names (walter-worker DSGN-N). Tried with OpenCode 1.19.5.
 //
 // What was said and done is not written here: `ww analytics` reads it from
-// OpenCode's own opencode.db (analytics-listener QUES-S).
+// OpenCode's own opencode.db (analytics-listener QUES-S). A turn that ended starts that reading
+// (after-turn.ts), as the Stop hook does for Claude Code.
 
 // A tool call under the names of Claude Code, which the hook scripts know; null when they have nothing to say to it.
 // Paths are made absolute here, as OpenCode does it: a ~ is a name like any other, and the scripts would expand it.
@@ -129,6 +131,15 @@ export default {
         tell("before", tool, sessionID, callID, args)
       },
 
+      // What `ww ask` reads to know its caller (walter-worker-swarm DSGN-AD): the session the user talks to, also in a
+      // command of a subagent. Nothing when OpenCode does not say whose the session is; a terminal of the user has none.
+      async "shell.env"({ sessionID }, output) {
+        try {
+          const top = sessionID && isOn() ? await topOf(sessionID) : null
+          if (top) output.env.WW_OPENCODE_SESSION = top
+        } catch {}
+      },
+
       async "tool.execute.after"({ sessionID, callID }, output) {
         tell("after", sessionID, callID)
         const said = notes.get(sessionID)
@@ -175,6 +186,7 @@ export default {
           }
           if (event.type === "session.idle" && !subagents.has(event.properties.sessionID)) {
             toSummarise.add(event.properties.sessionID)
+            importTurn(event.properties.sessionID)
           }
           if (event.type === "session.error" && event.properties.error?.name === "MessageAbortedError") {
             const id = event.properties.sessionID ?? ""
@@ -187,6 +199,7 @@ export default {
 
       async dispose() {
         tell("stop")
+        importWhatIsOwed()
         for (const id of toSummarise) {
           try {
             summarise(id, input.directory)

@@ -82,7 +82,7 @@
 <p>Files: a new <a href="../../../../../src/ww/asks.py"><code>src/ww/asks.py</code></a>, <a href="../../../../../src/ww/ask.py"><code>src/ww/ask.py</code></a>, <a href="../../../../../src/ww/cli_ask.py"><code>src/ww/cli_ask.py</code></a>, <a href="../../../../../src/ww/ask_check.py"><code>src/ww/ask_check.py</code></a>, <a href="../../../../../src/ww/ask_tool.py"><code>src/ww/ask_tool.py</code></a>, <a href="../../../../../src/ww/ask_claude.py"><code>src/ww/ask_claude.py</code></a>, <a href="../../../../../src/ww/ask_codex.py"><code>src/ww/ask_codex.py</code></a>, <a href="../../../../../src/ww/ask_opencode.py"><code>src/ww/ask_opencode.py</code></a>, <a href="../../../../../scripts/try_ask_tools.py"><code>scripts/try_ask_tools.py</code></a> (that Codex sets the two variables), and tests. Documents: the part on asking other models in the PRD (the fields of <code>facts.json</code>, the options, and <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AV">PRD-AV</a>, which calls this record one that a session cannot avoid; it can still delete the file) and in the design.</p>
 <p>Verify: <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BD">PRD-BD</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BE">PRD-BE</a> for the file, <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BF">PRD-BF</a> except the id of OpenCode, <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BH">PRD-BH</a> except <code>broken off</code>, and <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BI">PRD-BI</a> are met with stand-ins. Among the tests are one in which each writing hangs and one in which it raises an error that is none of the operating system while another seat still runs. The test of the lock runs on Linux, and on a Mac when one is at hand; <a class="id-ref" href="../design/walter-worker-swarm-design-call-record.html#DSGN-AE">DSGN-AE</a> then says so.</p>
 <a id="impl-aq--the-session-of-opencode"></a><h3 id="IMPL-AQ"><a id="impl-aq"></a><a class="id-ref" href="#IMPL-AQ">IMPL-AQ</a> — The session of OpenCode</h3>
-<p>Status: todo</p>
+<p>Status: done 2027-01-02 (branch <code>feat/277-rest</code>, not merged)</p>
 <p>The plugin gives each command the id of the topmost session (<a class="id-ref" href="../design/walter-worker-swarm-design-call-record.html#DSGN-AD">DSGN-AD</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-AP">IMPL-AP</a></p>
 <p>Blocks: <a class="id-ref" href="#IMPL-AV">IMPL-AV</a></p>
@@ -153,6 +153,11 @@
 <td>0.4.1</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#IMPL-AP">IMPL-AP</a> and <a class="id-ref" href="#IMPL-AS">IMPL-AS</a> block the first and the fourth task of the <a href="walter-worker-swarm-impl-plan-04-model-team.html">team of models</a></td>
+</tr>
+<tr>
+<td>0.5.0</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#IMPL-AQ">IMPL-AQ</a> is built and tried with the real OpenCode 1.19.5 (cicidi/walter-worker#273 is merged). A lock that is no plain file counts as gone, so the import closes its seat</td>
 </tr>
 </tbody></table></div>
       </div>

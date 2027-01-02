@@ -35,7 +35,7 @@ Developer tooling is everything in the repository that checks or supports the co
 
 | ID | Requirement |
 |---|---|
-| **PRD-J** | Every pull request and every push to `master` runs these checks on clean Linux machines: the Python tests and the shell tests, the dashboard's pages in a real browser, the lint check, a build and install of the package, and a lint of the shell scripts. The tests are run on the system the work is done on: on Linux for work done on Linux, on the Mac for work done on a Mac. No pull request waits for the other system. After a push to `master`, the test files that once failed on a Mac because of the tests also run on one (ARD-AG). |
+| **PRD-J** | Every pull request and every push to `master` runs these checks on clean Linux machines: the Python tests and the shell tests, the dashboard's pages in a real browser, the lint check, a build and install of the package, and a lint of the shell scripts. A new run for a pull request cancels unfinished runs for that same request. Every push to `master` keeps its own run. The tests are run on the system the work is done on: on Linux for work done on Linux, on the Mac for work done on a Mac. No pull request waits for the other system. After a push to `master`, the test files that once failed on a Mac because of the tests also run on one (ARD-AG). |
 | **PRD-K** | The Python tests pass on a machine that has only the `test` extra, no provider key, and no checkout of the-super-lab. A test that needs one of those skips when it is absent, and has a marker by which it can be selected or left out. |
 | **PRD-L** | No test reads or changes the developer's real `~/.claude` or `~/.ww`: each test has a home folder of its own. Only a run that asks for the tests of real services uses the real one. |
 | **PRD-M** | Code passes the lint check before it is committed. The versions of the lint tools are fixed, so that a new release of the tool cannot fail an unchanged repository. |
@@ -67,3 +67,4 @@ GitHub Actions; Python 3.11 with pytest; ruff 0.15.21; `bats` and `shellcheck` f
 | 0.4 | 2026-12-26 | PRD-L: a home folder for each test (QUES-F). PRD-M: no format check (QUES-G) |
 | 0.5.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.6.0 | 2026-12-28 | PRD-J: a few test files run on a Mac after a push to `master` (ARD-AG) |
+| 0.6.1 | 2027-01-02 | PRD-J: cancel superseded pull request runs (#482) |

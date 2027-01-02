@@ -35,7 +35,7 @@
 <p>This is a part of the <a href="walter-worker-swarm-prd.html">PRD</a>. It says what the commands <code>ww team start</code>, <code>ww team ask</code>, <code>ww team blind</code> and <code>ww team reveal</code> do (cicidi/walter-worker#279). The skill <code>model-team</code> of the-super-lab calls them (cicidi/the-super-lab#133). The test plan is written from this page and the <a href="../decision-history/walter-worker-swarm-decision-history.html">decision history</a> alone, as for <a href="../decision-history/walter-worker-swarm-decision-history.html#ard-ap">asking other models</a>, so everything a test can observe stands here. How it is built is in the <a href="../design/walter-worker-swarm-design-model-team.html">design</a>.</p>
 <h3 id="overview">Overview</h3>
 <p>One model writes a document, another one criticizes it, and sometimes three write a test plan each and the best is chosen. The skill <code>model-team</code> says who does what and when. This part gives it the commands, so that the steps come out the same each time.</p>
-<p>Most of what is needed exists. <code>ww ask</code> checks seats and sends a text to several of them at once, <code>ww team show</code> prints a team, and every call leaves a record (<a href="walter-worker-swarm-prd-asking-models.html">asking other models</a>, <a href="walter-worker-swarm-prd-call-record.html">the record</a>). Four things are new, and only these are built (<a href="../decision-history/walter-worker-swarm-decision-history.html#ard-bd">ARD-BD</a>):</p>
+<p>Most of what is needed exists. <code>ww ask</code> checks seats and sends a text to several of them at once, <code>ww team show</code> prints a team, and every call leaves a record (<a href="walter-worker-swarm-prd-asking-models.html">asking other models</a>, <a href="walter-worker-swarm-prd-call-record.html">the record</a>). Four things are new, and only these are built (<a href="../decision-history/walter-worker-swarm-decision-history.html#ard-bj">ARD-BJ</a>):</p>
 <ol>
 <li>A table of who has which role, fixed for one piece of work and checked before anything is sent.</li>
 <li>Sending to a role instead of to seats, with an upper limit for the whole piece of work.</li>
@@ -387,6 +387,11 @@
 <td>0.7.1</td>
 <td>2027-01-02</td>
 <td><a class="id-ref" href="#PRD-BQ">PRD-BQ</a>: the <code>.bak</code> copy of a key file, and Claude Code&#x27;s drafts of <code>.claude.json</code> (decision of the lead)</td>
+</tr>
+<tr>
+<td>0.7.2</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BD">ARD-BD</a> is called <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BJ">ARD-BJ</a>, because master has an <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BD">ARD-BD</a> of its own</td>
 </tr>
 </tbody></table></div>
       </div>

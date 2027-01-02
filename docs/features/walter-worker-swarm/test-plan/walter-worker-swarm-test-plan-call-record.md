@@ -4,7 +4,7 @@ type: test-plan
 state: draft
 health: active
 owner: cicidi
-last_verified: 2026-12-28
+last_verified: 2027-01-02
 ---
 
 # walter-worker Swarm — Test Plan: the record of asked models
@@ -188,7 +188,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** The call is not refused because of the labels, and its record has them.
 - **Runs:** automated, `tests/python/test_ask_from_codex.py`: `test_the_allowed_form_takes_the_labels`. It runs with whichever of IMPL-AP and IMPL-AN is built later.
 - **Before the code:** fails: neither the form nor the options exist.
-- **Result:** pass 2026-12-28
+- **Result:** pass 2026-12-28; again 2027-01-02, on the rule as merged
 
 ### IMPL-AQ — The session of OpenCode
 
@@ -198,9 +198,9 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Start.** The installed OpenCode, a home folder of its own, the stand-in service on the machine, and stand-in seats. Once with walter-worker's plugin and once without.
 - **Action.** The service makes the main session run `ww ask`, and then makes an agent that the session started run it.
 - **Check.** With the plugin, both records name OpenCode and the id of the main session. Without it, both have no caller. The time that the plugin adds to the first and to a later command is written down and not judged. The plugin's tests for its other hooks pass as before.
-- **Runs:** installed tool, by hand: `python scripts/try_ask_tools.py`, with the version of OpenCode in the result. The plugin's own part is automated in `tests/hooks/`.
+- **Runs:** installed tool, by hand: `python scripts/try_ask_tools.py`, with the version of OpenCode in the result. The plugin's own part is automated in `tests/hooks/opencode-rules.bats`: `a command knows the session the user talks to, also in a subagent, for ww ask`.
 - **Before the code:** fails: the plugin gives a command no id.
-- **Result:** not run
+- **Result:** pass 2027-01-02, OpenCode 1.19.5, `opencode run`. It was run with a trial script outside the repository, because `try_ask_tools.py` does not do this case yet; the times are in the design, DSGN-AD. The test in `tests/hooks/` failed before the code with an environment without the id.
 
 ### IMPL-AR — The table, the import and `ww session asked`
 
@@ -303,11 +303,11 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 #### TST-EX — A bad file, and an end that is written meanwhile
 
 - **Covers:** PRD-BH, PRD-BI, PRD-BJ
-- **Start.** Beside a good record and one that is due to be removed, one bad thing at a time, 2 hours and 49 hours old: a name with a 13th month; a folder, a pipe or a link to nothing with the name of a record; a folder or a pipe with the name of a lock; a record with a number too large for the database, a negative one, a text for a number, a number for a text, or a time that is none. Then a running record whose call writes its end after a reader read it and before that reader looks at the lock.
+- **Start.** Beside a good record and one that is due to be removed, one bad thing at a time, 2 hours and 49 hours old: a name with a 13th month; a folder, a pipe or a link to nothing with the name of a record; a folder, a pipe or a link to nothing with the name of a lock; a record with a number too large for the database, a negative one, a text for a number, a number for a text, or a time that is none. Then a running record whose call writes its end after a reader read it and before that reader looks at the lock.
 - **Action.** The dashboard, the import and `ww session asked` read the folder. A call is made with a folder that is open to others.
-- **Check.** Each reader ends without an error and does not hang, and gives the good record; the one that is due is stored and removed. No control character of a record is printed. The end that was written meanwhile is shown, stands on the card and is stored, and the seat is never broken off. The folder has mode 0700.
+- **Check.** Each reader ends without an error and does not hang, and gives the good record; the one that is due is stored and removed. No control character of a record is printed. The end that was written meanwhile is shown, stands on the card and is stored, and the seat is never broken off. The folder has mode 0700. The seat of a record whose lock is no plain file is stored as broken off, and nothing is made where the link leads.
 - **Runs:** automated, `tests/python/test_asks_bad_files.py`
-- **Before the code:** 32 of its 41 tests fail. Those for the end that is written meanwhile pass and guard: each fails when its second reading is taken out.
+- **Before the code:** 32 of its 41 tests fail. Of the tests for a lock that is no file, those for a folder and for a link failed before 2027-01-02: for a folder the import left the seat running, and through a link it made a file where the link led. Those for the end that is written meanwhile pass and guard: each fails when its second reading is taken out.
 - **Result:** pass 2026-12-28
 
 ### IMPL-AS — `ww session asked-note`
@@ -340,7 +340,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** Both commands end with code 1 and say that they cannot write there. The file of rules names `ww ask` and no command of this part.
 - **Runs:** automated, `tests/python/test_session_asked.py`: `test_both_commands_need_to_write`; `tests/python/test_ask_from_codex.py`: `test_the_rule_names_no_command_of_the_record`
 - **Before the code:** fails: there are no commands. The second test waits for IMPL-AN.
-- **Result:** pass 2026-12-28
+- **Result:** pass 2026-12-28; again 2027-01-02, on the rule as merged
 
 ### IMPL-AT — The lines on the web page
 
@@ -536,3 +536,4 @@ Not covered by a program, because no program can show it here:
 | 0.4.0 | 2026-12-28 | TST-EI to TST-EP: run and passed; TST-EI has four more tests; the file of TST-EN and TST-EO has another name, because pytest takes no two test files of one name |
 | 0.5.0 | 2026-12-28 | After the review of the code: TST-EX is new; TST-EI: a card gets only what it shows; TST-EG: a number that is too large; the samples of TST-EM and TST-EP do not depend on how long the run takes |
 | 0.6.0 | 2026-12-28 | TST-DT and the second part of TST-EH: run and passed, because the rule for Codex is built |
+| 0.7.0 | 2027-01-02 | TST-DU: run and passed; TST-EX: a link in place of the lock, and the import closes such a seat; TST-DT and TST-EH run again on the rule as merged (cicidi/walter-worker#432, #459) and passed |

@@ -15,7 +15,7 @@ This is a part of the [parent test plan](walter-worker-test-plan.md), which ends
 
 | ID | Covers | Case | How it runs | Result |
 |---|---|---|---|---|
-| **TST-J** | PRD-J | A pull request starts the six jobs, and each reports a result | by hand: look at the checks of a pull request; no test reads the workflow file | pass 2026-12-26 (pull request 205) |
+| **TST-J** | PRD-J | A pull request reports its required checks. A new run cancels unfinished runs for that PR. Runs for separate PRs and pushes to `master` can finish independently. | `test_ci_workflow.py` checks the workflow policy. In GitHub Actions, inspect two runs for one PR, a run for a different PR, and two pushes to `master`. | checks observed 2026-12-26 (pull request 205); live concurrency check pending |
 | **TST-K** | PRD-J | The shell tests of the uninstall script, the hooks and the OpenCode plugin pass | `bats tests/setup/ tests/hooks/`, 91 tests | pass 2026-12-25 |
 | **TST-CO** | PRD-J | The test files that once failed on a Mac pass there, and each skipped test names its reason | CI job `macos`, after a push to `master` | pass 2026-12-28 on Apple Silicon, macOS 26 (run 52446214546 at `b9883133`): 233 passed, 4 skipped, each with its reason, and 19 of 19 in bats. On Intel, where the job runs now: not run |
 | **TST-L** | PRD-K | With only the `test` extra and no key, the suite has no failure | CI job `test`. By hand: the whole suite apart from `test_llm.py`, with `-m "not real"`, no keys and a temporary home folder | pass 2026-12-26: by hand without `tests/browser`, without keys and started with an empty home folder: 3,023 passed, 33 skipped, none failed |
@@ -68,3 +68,4 @@ Every case must pass. A skipped test counts as not run.
 | 0.7.0 | 2026-12-27 | TST-AF added |
 | 0.8.0 | 2026-12-28 | TST-CO added |
 | 0.8.1 | 2026-12-28 | TST-CO passes on Apple Silicon |
+| 0.8.2 | 2027-01-02 | TST-J: verify pull request cancellation and independent pushes (#482) |

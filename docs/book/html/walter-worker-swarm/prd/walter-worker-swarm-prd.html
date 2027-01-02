@@ -263,6 +263,10 @@
 <td><strong id="PRD-BB"><a id="prd-bb"></a><a class="id-ref" href="#PRD-BB">PRD-BB</a></strong></td>
 <td>The lead merges a pull request only when every check has passed. A check that failed is looked into first, also when it is known to fail now and then (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AW">ARD-AW</a>).</td>
 </tr>
+<tr>
+<td><strong id="PRD-BW"><a id="prd-bw"></a><a class="id-ref" href="#PRD-BW">PRD-BW</a></strong></td>
+<td>The owner can name a session the review lead of a repository. Every open pull request that is no draft then gets a review by a new agent of another provider than its author, which reads the code and the spec in the pull request&#x27;s own checkout. A small change gets a cheaper model and less effort, a complex one a strong model and high effort. Labels on the pull request say which model wrote it and whether it waits for a review, was reviewed or needs a person. A point that is argued against is discussed for at most three rounds, then a person decides. An approved pull request is merged, and its branch and its checkout are deleted, unless work there would be lost or a session still runs in it. The main checkout is then brought up to date, and so are the plugins on this machine that come from the repository (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BI">ARD-BI</a>).</td>
+</tr>
 </tbody></table></div>
 <h4 id="tasks-for-more-than-one-kind-of-agent">Tasks for more than one kind of agent</h4>
 <div class="table-wrap"><table><thead><tr>
@@ -282,7 +286,7 @@
 <p><a class="id-ref" href="walter-worker-swarm-prd-asking-models.html#PRD-AL">PRD-AL</a> to <a class="id-ref" href="walter-worker-swarm-prd-asking-models.html#PRD-AX">PRD-AX</a> and <a class="id-ref" href="walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a> are in the part <a href="walter-worker-swarm-prd-asking-models.html">asking other models</a>: a session of Claude Code, Codex or OpenCode gives a text to other models by a short name and gets their answers back (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AJ">ARD-AJ</a>, <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AK">ARD-AK</a>).</p>
 <h4 id="the-record-of-asked-models">The record of asked models</h4>
 <p><a class="id-ref" href="walter-worker-swarm-prd-call-record.html#PRD-BD">PRD-BD</a> to <a class="id-ref" href="walter-worker-swarm-prd-call-record.html#PRD-BL">PRD-BL</a> are in the part <a href="walter-worker-swarm-prd-call-record.html">the record of asked models</a>: each call is recorded, and a session&#x27;s card shows the models it asked (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AZ">ARD-AZ</a>).</p>
-<p><a class="id-ref" href="walter-worker-swarm-prd-model-team.html#PRD-BM">PRD-BM</a> to <a class="id-ref" href="walter-worker-swarm-prd-model-team.html#PRD-BV">PRD-BV</a> are in the part <a href="walter-worker-swarm-prd-model-team.html">a team of models</a>: a text goes to a role instead of a seat, within limits that are shown before (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BD">ARD-BD</a>).</p>
+<p><a class="id-ref" href="walter-worker-swarm-prd-model-team.html#PRD-BM">PRD-BM</a> to <a class="id-ref" href="walter-worker-swarm-prd-model-team.html#PRD-BV">PRD-BV</a> are in the part <a href="walter-worker-swarm-prd-model-team.html">a team of models</a>: a text goes to a role instead of a seat, within limits that are shown before (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BJ">ARD-BJ</a>).</p>
 <h4 id="trace">Trace</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
@@ -432,8 +436,18 @@
 </tr>
 <tr>
 <td>0.21.0</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#PRD-BW">PRD-BW</a>: a review lead reviews and merges the pull requests of a repository (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BI">ARD-BI</a>) (one edit over the limit, agreed by the user: SDD ARD-ED)</td>
+</tr>
+<tr>
+<td>0.22.0</td>
 <td>2026-12-28</td>
 <td>The part on a team of models, <a class="id-ref" href="walter-worker-swarm-prd-model-team.html#PRD-BM">PRD-BM</a> to <a class="id-ref" href="walter-worker-swarm-prd-model-team.html#PRD-BV">PRD-BV</a> (cicidi/walter-worker#279)</td>
+</tr>
+<tr>
+<td>0.22.1</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BD">ARD-BD</a> is called <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BJ">ARD-BJ</a>, because master has an <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BD">ARD-BD</a> of its own</td>
 </tr>
 </tbody></table></div>
       </div>

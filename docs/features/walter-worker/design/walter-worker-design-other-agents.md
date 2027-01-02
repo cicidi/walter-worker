@@ -4,7 +4,7 @@ type: design
 state: draft
 health: active
 owner: cicidi
-last_verified: 2026-12-28
+last_verified: 2027-01-02
 ---
 
 # walter-worker — Design: agents beside Claude Code
@@ -51,6 +51,7 @@ OpenCode starts the plugin in `.opencode/coworker-analytics/` inside its own pro
 |---|---|---|
 | `tool.execute.before`, for a tool that changes files, `bash`, or a tool named after a pull request | `on-pre-tool.sh` | Throws the refusal, which ends the call and reaches the model. It keeps a note for `tool.execute.after`, which puts it behind the output of the session's next tool that succeeds |
 | `command.execute.before`, for the command `pr-mode` | `on-user-prompt.sh` | Shows the answer as a notice and stops the command (feature-system DSGN-R) |
+| `shell.env`, before each command of the shell tool or of a `!` line | None | Puts the id of the session at the top into `WW_OPENCODE_SESSION`, where `ww ask` looks for its caller ([walter-worker-swarm](../../walter-worker-swarm/design/walter-worker-swarm-design-call-record.md) DSGN-AD). A terminal that the user opens names no session and gets nothing, and so does every command while walter-worker is off in OpenCode |
 | `experimental.chat.system.transform`, before each request to the model | `on-session-start.sh` | Adds the text to the system prompt. The text is added every time, so it is still there after OpenCode shortened the conversation. The script runs once for a session, and again when a `CLAUDE.local.md` of its folder or of one above changed, for example because a feature was activated |
 
 **What the start tells.** It is the text of DSGN-M with three differences. OpenCode reads `CLAUDE.md` when there is no `AGENTS.md`, so it is not told to. No automatic handoff is promised, because none is written when a session of OpenCode ends. A line for the user, such as the result of the health check, is not shown.
@@ -60,6 +61,8 @@ OpenCode starts the plugin in `.opencode/coworker-analytics/` inside its own pro
 **A stopped call.** OpenCode makes an edit also when the user stopped the session while the script ran. The plugin hears of the stop as the event `session.error` with the name `MessageAbortedError`. It then ends the script and throws, so the edit is not made. The user's next message is not touched by it.
 
 **Little recorded.** The scripts record nothing of what is said and done in OpenCode, because its sessions come from its own database ([analytics-listener](../../analytics-listener/design/analytics-listener-design.md) QUES-S). Three things are kept: the log of changed files, which the gate reads itself, and for the Live page the state of the session and its process (web-dashboard [DSGN-EH](../../ui/features/web-dashboard/design/web-dashboard-design-live-opencode.md#dsgn-eh)). The part of the plugin that has these two written is a file of its own. The plugin does not wait for it, and the rules here hold whatever goes wrong in it.
+
+**The import after a turn.** The sessions come from OpenCode's own database, and until 2027-01-01 nothing read it but a hand-run `ww analytics once`. The plugin now starts `ww analytics import-session` with `agent: opencode` when a session of the user's ends a turn (`session.idle`; `after-turn.ts`), detached as the summary on quit is, and the importer reads every session of OpenCode that changed since the last import ([analytics-listener](../../analytics-listener/design/analytics-listener-design.md) DSGN-C). Turns that end within ten seconds share one import, and one still owed when OpenCode quits is started by `dispose`. A subagent's turn is its parent's and starts nothing. When the program is not built, nothing is started.
 
 **Never in the way.** No failure leaves the plugin; only a refusal does. A script has 60 seconds. After that it is stopped with everything it started, and the work goes on as if it had said nothing. The edit gate waits up to 33 seconds for a checkout that is new, so a patch into two new worktrees can take longer than 60 and then goes on unchecked. It is stopped too when OpenCode ends, also when OpenCode is killed. When the program is not built, or `opencode.enabled` in `~/.ww/coworker.yaml` is not on, no script is started. The switch is read each time, so it holds at once.
 
@@ -93,3 +96,5 @@ PRD-AD is a rule for documents and is checked in the review of each feature. TST
 | 0.3.0 | 2026-12-28 | DSGN-O (cicidi/walter-worker#275) |
 | 0.3.1 | 2026-12-28 | DSGN-N: the state and the process of a session are kept for the Live page (cicidi/walter-worker#273) |
 | 0.3.2 | 2026-12-28 | DSGN-M: DSGN-P will replace the table (cicidi/walter-worker#286) |
+| 0.3.3 | 2027-01-01 | DSGN-N: the import after a turn (`after-turn.ts`) |
+| 0.3.4 | 2027-01-02 | DSGN-N: `shell.env` gives a command the session at the top (cicidi/walter-worker#277) |

@@ -142,8 +142,8 @@
 </tr>
 <tr>
 <td>3</td>
-<td>The session&#x27;s name; the mark of a lead or a teammate</td>
-<td>Claude Code&#x27;s list</td>
+<td>The session&#x27;s name, agent and any lead or teammate mark. The web shows a local logo with the agent name on hover and for screen readers. A missing logo and the terminal use text</td>
+<td>Live record and team roster</td>
 </tr>
 <tr>
 <td>4</td>
@@ -156,7 +156,7 @@
 <td>web-dashboard DSGN-DB, DSGN-DG; walter-worker-swarm DSGN-AG</td>
 </tr>
 </tbody></table></div>
-<p>The order is the same whether the cards stand by project or by state, and whether a card is folded or open. In the terminal, line 1 is the upper border of the card. When the line is too short, the smaller part of the clock is dropped first, and then the tab&#x27;s name is cut; the state is never cut. The place in tmux stands in the lower border in the terminal, and beside the project on the web page. The two parts that belong to a state, its sign and its clock, stay in line 1, because they are what the owner looks for first.</p>
+<p>The order is the same whether the cards stand by project or by state, and whether a card is folded or open. On the web, the tab, project, tmux session, tmux position and session name each have a field label on their own row. Rows for unavailable values are hidden, and state stays visible when the tab is unknown. Project groups label the project, checkout folder and branch when available. Groups without a project or folder show &quot;no project&quot; or &quot;no folder&quot; as the heading. In the terminal, line 1 is the upper border of the card. When the line is too short, the smaller part of the clock is dropped first, and then the tab&#x27;s name is cut; the state is never cut. The place in tmux stands in the lower border. The two parts that belong to a state, its sign and its clock, stay in line 1, because they are what the owner looks for first.</p>
 <p>The tab is found through the terminal it shows. <code>wezterm cli list</code> gives each tab&#x27;s terminal and name, and <code>tmux list-clients</code> gives the terminals in which a tmux session is open; a session outside tmux runs in the tab&#x27;s terminal itself. iTerm2 is asked with AppleScript, whose <a href="https://iterm2.com/documentation-scripting.html">sessions have a <code>tty</code> and a <code>name</code></a>. macOS asks the user once whether that is allowed. When iTerm2 gives nothing, it is left alone for five minutes. A tab without a name of its own shows the title of what runs in it, as WezTerm does. The programs are asked at most every five seconds, on this machine only; one call to WezTerm took 6 milliseconds on 2026-12-26. A session whose tmux session is open in no tab has no name in line 1, and neither does a session in another terminal program. This implements <a class="id-ref" href="../prd/ui-prd.html#PRD-I">PRD-I</a>.</p>
 <h4 id="sub-problem-ownership-子问题归属">Sub-problem ownership (子问题归属)</h4>
 <div class="table-wrap"><table><thead><tr>
@@ -303,6 +303,11 @@
 <td>0.8.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-G">DSGN-G</a>: the models that a session asked stand in line 5 (cicidi/walter-worker#277)</td>
+</tr>
+<tr>
+<td>0.9.0</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#DSGN-G">DSGN-G</a>: labels for Live card fields and project groups (cicidi/walter-worker#332)</td>
 </tr>
 </tbody></table></div>
       </div>

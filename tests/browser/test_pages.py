@@ -481,8 +481,11 @@ def test_the_tmux_place_is_said_in_words(page, board):
     for sid, at in (("a", "lab"), ("b", "lab:0.1"), ("c", "lab:2.0"), ("d", "shop:0.0")):
         board.live.put(sid, name=f"in {sid}", tmux=at)
     go(page, board, "live")
-    for sid, text in (("a", "lab"), ("b", "lab · screen 2"), ("c", "lab · window 3 screen 1"), ("d", "shop · screen 1")):
-        expect(item(page, f"in {sid}").locator("[data-live=tmux]")).to_have_text(text)
+    for sid, name, position in (("a", "lab", ""), ("b", "lab", "screen 2"),
+                                ("c", "lab", "window 3 screen 1"), ("d", "shop", "screen 1")):
+        card = item(page, f"in {sid}")
+        expect(card.locator("[data-live=tmux-name]")).to_have_text(name)
+        expect(card.locator("[data-live=tmux-position]")).to_have_text(position)
     # TST-EU: the name of the tmux session is a label of its own color, the same on every card of that session.
     color = {sid: item(page, f"in {sid}").locator(".tmux-tag").evaluate("(el) => getComputedStyle(el).backgroundColor")
              for sid in "abcd"}
@@ -955,7 +958,7 @@ def test_a_row_shows_what_the_status_line_shows(page, board):
     go(page, board, "live")
     shown = item(page, "first").locator(".live-status")
     # The status line's items with its signs; the user, the uncommitted change and the last commit are left out.
-    expect(item(page, "first").locator(".live-head [data-live=tmux]")).to_have_text("main")  # beside the name
+    expect(item(page, "first").locator(".live-head [data-live=tmux-name]")).to_have_text("main")
     for text in ("🎯 feature: none", "🔧 tool calls: 37", "🤖 model: Opus 5.5", "🧠 effort: high", "💭 ctx: 25%", "💰 cost: $2.50",
                  "🔄 turns: 4", "⏱️ elapsed: 45m", "⚡ avg_api: 5.0s", "🌿 branch: main", "✏️ claude_change: +12/−3",
                  f"📂 {board.repo}", "🪪 session: first#alpha-1"):
@@ -1065,7 +1068,7 @@ def test_a_folded_card_shows_where_to_go_next(page, board):
                    tool="Edit", detail="index.py", spec=f"{board.repo}/docs/features/search")
     go(page, board, "live")
     card = item(page, "build search")
-    for at in ("[data-live=state]", "[data-live=name]", ".live-head [data-live=tmux]", ".live-you", ".live-claude",
+    for at in ("[data-live=state]", "[data-live=name]", ".live-head [data-live=tmux-name]", ".live-you", ".live-claude",
                "[data-live=doing]", "[data-live=prompts]", "[data-live=tool_count]"):
         expect(card.locator(at).first).to_be_in_viewport()
     first = card.locator(".live-status > .sl-line")  # model, effort, context, cost, turns, tool calls: never folded
@@ -1185,9 +1188,9 @@ def test_a_project_holds_a_group_for_each_checkout(page, board):
     board.live.put("new-3", name="fixer", cwd=str(root / "shop-worktrees/shop-fix"))
     go(page, board, "live", "Live")
     expect(page.locator(".live-project")).to_have_count(1)
-    expect(page.locator(".live-project > h3")).to_have_text("shop 2 working · 1 idle")
+    expect(page.locator(".live-project > h3")).to_have_text("project shop 2 working · 1 idle")
     checkouts = page.locator(".live-project .live-checkout")
-    expect(checkouts.locator("h4")).to_have_text(["shop master 2", "shop-fix fix/9-cart 1"])
+    expect(checkouts.locator("h4")).to_have_text(["folder shop branch master 2", "folder shop-fix branch fix/9-cart 1"])
     expect(checkouts.nth(0).locator("[data-live=name]")).to_have_text(["main one", "main two"])
     expect(checkouts.nth(1).locator("[data-live=name]")).to_have_text(["fixer"])
     expect(checkouts.nth(1).locator(".live-folder")).to_have_attribute("title", str(root / "shop-worktrees/shop-fix"))
@@ -2479,7 +2482,8 @@ def test_a_session_of_opencode_has_its_card(page, board, monkeypatch):
     del board.live.alive["oc-1"]  # Claude Code's list does not have it
     go(page, board, "live")
     card = page.locator('.live-item[data-sid="oc-1"]')
-    for text in ("OpenCode", "working", "you: Build it", "opencode: I look at it", "read", "/a.py", "shop", "oc-pane"):
+    expect(card.get_by_role("img", name="OpenCode")).to_be_visible()
+    for text in ("working", "you: Build it", "opencode: I look at it", "read", "/a.py", "shop", "oc-pane"):
         expect(card).to_contain_text(text)
     board.live.put("oc-1", "waiting", **said, tool="bash", detail="list")
     del board.live.alive["oc-1"]

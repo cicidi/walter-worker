@@ -48,7 +48,9 @@ def tmux(board, monkeypatch):
 
 def ask_box(page, board):
     go(page, board, "live")
-    return page.locator(".live-item", has_text="Codex").locator(".live-ask")
+    card = page.locator('.live-item[data-sid="cx-1"]')
+    expect(card.get_by_role("img", name="Codex", exact=True)).to_be_visible()
+    return card.locator(".live-ask")
 
 
 def test_an_approval_is_shown_with_its_command_and_allowed(page, board, tmux):
@@ -63,6 +65,47 @@ def test_an_approval_is_shown_with_its_command_and_allowed(page, board, tmux):
 def test_the_line_names_codex(page, board, tmux):
     box = ask_box(page, board)
     expect(box.locator(".live-free")).to_have_attribute("placeholder", "No, and tell Codex what to do instead")
+
+
+def test_codex_card_labels_each_location_and_hides_missing_rows(page, board, tmux):
+    (board.repo / ".git/HEAD").write_text("ref: refs/heads/main\n")
+    tmux.panes["cx-1"].update(tmux="cx:1.2", tmux_position=(1, 2, False), tab="my tab", name="check search")
+    ask_box(page, board)
+    card = page.locator('.live-item[data-sid="cx-1"]')
+    for label, value in (("tab", "my tab"), ("project", "shop"), ("tmux", "cx"),
+                         ("tmux position", "window 1 screen 2"), ("session", "check search")):
+        row = card.locator(".live-head").filter(has=page.get_by_text(label, exact=True))
+        expect(row).to_be_visible()
+        expect(row).to_contain_text(value)
+    expect(page.locator(".live-project > h3")).to_contain_text("project shop")
+    expect(page.locator(".live-checkout > h4")).to_contain_text("folder shop")
+    expect(page.locator(".live-checkout > h4")).to_contain_text("branch main")
+    expect(card.get_by_role("button", name="check search", exact=True)).to_be_visible()
+
+    tmux.panes["cx-1"].update(tmux="cx", tmux_position=None, tab=None)
+    position = card.locator(".live-head").filter(has=page.get_by_text("tmux position", exact=True))
+    expect(position).to_be_hidden(timeout=10_000)
+    expect(card.get_by_text("tab", exact=True)).to_be_hidden()
+    expect(card.get_by_text("tmux", exact=True)).to_be_visible()
+    expect(card.locator("[data-live=state]")).to_be_visible()
+
+
+def test_codex_card_without_a_folder_or_tmux_hides_location_labels(page, board, tmux):
+    tmux.panes = {}
+    board.live.put("cx-1", "working", agent="codex", cwd="")
+    del board.live.alive["cx-1"]
+    go(page, board, "live")
+
+    card = page.locator('.live-item[data-sid="cx-1"]')
+    expect(card.get_by_role("img", name="Codex", exact=True)).to_be_visible()
+    for label in ("tab", "project", "tmux", "tmux position"):
+        expect(card.get_by_text(label, exact=True)).to_be_hidden()
+    project = page.locator(".live-project > h3")
+    folder = page.locator(".live-checkout > h4")
+    expect(project).to_contain_text("no project")
+    expect(folder).to_contain_text("no folder")
+    expect(project.get_by_text("project", exact=True)).to_be_hidden()
+    expect(folder.get_by_text("folder", exact=True)).to_be_hidden()
 
 
 @pytest.mark.parametrize(("pane_base", "first", "position"), [
@@ -84,8 +127,9 @@ def test_codex_tmux_position_uses_the_servers_indices(page, board, tmux, monkeyp
     monkeypatch.setattr(live, "_codex_panes", tmux.discover)
     monkeypatch.setattr(live, "_run", run)
     go(page, board, "live")
-    place = page.locator(".live-item [data-live=tmux]")
-    expect(place).to_have_text(f"cx · {position}")
+    expect(page.locator(".live-item [data-live=tmux-name]")).to_have_text("cx")
+    place = page.locator(".live-item [data-live=tmux-position]")
+    expect(place).to_have_text(position)
     expect(place).to_have_attribute("title", re.compile(r"tmux writes cx:1\.2\."))
 
 

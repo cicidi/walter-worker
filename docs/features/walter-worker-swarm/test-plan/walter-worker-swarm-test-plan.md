@@ -56,6 +56,10 @@ The cases for a team of models, TST-JA to TST-LR, are a part: [a team of models]
 | **TST-AQ** | PRD-AE | The hook's script, given what Claude Code passes for a new task, lets through a title that begins with the id of an open task of the plan, also with a second number (`impl-k-2`), with a step after a colon (`impl-k: write the tests`) and in capitals; a task whose status is in the standard's other spelling, or that has no status line, counts as open, and the plan may be in several part files. A title that begins with `lead:` or with `issue-` and a number passes, even while a question blocks. It refuses, with a message that names the rule: a title without such a label, `impl-a` when the plan has only IMPL-AA, the id of a task that is done or dropped, a plan task while the design has a question marked blocking, and a plan task when the plan or the table cannot be read; `lead:` passes then too. Without any plan file every title passes, unless a question blocks; with a plan and no design the titles are still checked. When the script itself fails, every task is refused. The start command's settings name the hook, with and without `--print`, and not with `--no-task-hook` | `tests/python/test_task_gate.py`, `tests/python/test_lead_start.py` | pass 2026-12-28 |
 | **TST-AU** | PRD-AG, PRD-AH, PRD-AI | `ww lead watch` names an issue on which no claim holds, with a remark when it still has the label `claimed`, an issue this lead gave back, and one on which a person wrote after the lead's last comment. A comment of another account is a person's, also when it copies a session's word or mark, this lead's own included, and a label is found whatever its capitals. It does not name a claimed one, one that this lead claimed more than 24 hours ago, one that it left to an old claim until 24 hours later or a give-back, one whose only later comments were written by the owner's sessions or by bots, or one that lacks a label asked for. A line says when the writer is not the owner, and a title cannot make a second line. The mode of `/pr-mode` is said first and when it changes. A reply on a pull request the lead signed, in any of the three places GitHub has for it, and on a closed issue waits until the lead answers there. Each is printed once while it waits. A failure to read GitHub is said once, and so is its end | `tests/python/test_lead_watch.py` | pass 2026-12-28 |
 | **TST-AV** | PRD-AG, PRD-AH, PRD-AI, PRD-BA, PRD-BB | The skill `lead-watch` states the rules of DSGN-P, for the lead and for the teammate. Its merge command, taken from the text and run in bash and zsh with a stand-in for `gh`, merges only when all passed: not when a check failed, is pending or is missing, `gh` fails, the head moved or a file is not committed. The hook of the PR mode sees that merge. Its mark is the one the command looks for, and the command and options it names exist. The skill `worktree-lead` leads to it | `tests/python/test_lead_watch_skill.py` | pass 2026-12-28 |
+| **TST-FA** | PRD-AG, PRD-AH, PRD-AI | On a pull request the lead signed, `ww lead watch` names a review that requests changes without a word, and a bot's review or line remark; a bot's plain comment still waits for nothing. A comment of the owner's account with the review agent's mark is named `review … by the review agent`; the same mark from another account is a person's answer. A review or line remark of the owner's account without a mark is named `review … from the owner's account`, a plain comment of it still `answer … (owner)`. GitHub is asked for the state of a review. Every pull request that is not merged is read, open or closed, also on a second page and beside 10 merged ones that changed later, and a reply in a line thread older than the last 30 is found; merged ones are still read. A list of comments, reviews, threads or a thread's remarks that has more than was read, and the comments of an issue, are read whole; a review sent after the lead's answer waits though drafted before, and a draft is not shown; a review followed by a plain comment is named as the review, not after the lead's answer; a quoted mark, also as the last line, and a mark behind a word in the last line are not taken for one, and the mark of any reviewer, the owner's review lead's included, is a review (ARD-BD) | `tests/python/test_lead_watch.py` | pass 2027-01-02 |
+| **TST-FB** | PRD-F, PRD-N | `ww lead reopen <session> --run` makes the teammates' tmux session `<project>-<folder>-swarm`, or takes a new window in the one that is there, resumes the session in its folder and prints its teammate name, or its title when it was no teammate. It types into no pane, says when tmux failed, refuses a session that runs now, and keeps values from the database one argument each. By a name it refuses a session only another checkout has, a name two sessions of this checkout have, and a session whose transcript moved to another checkout; a whole id still works (ARD-BD) | `tests/python/test_lead_reopen.py` | pass 2027-01-02 |
+| **TST-FC** | PRD-AG, PRD-AH, PRD-AI | The skill `lead-watch` states the review before every merge, that the owner's reviewer is the one needed and may merge by itself, how the lead learns of it, the answers with evidence, when a line thread is resolved, the rounds, how a review of the owner's account is read, and who fixes, the checkout first. Its merge command, run with a stand-in for `gh` that applies the command's own jq expression, merges only when the last comment of the owner's account with the review agent's mark approves the head commit: not without a review, after a change request, for an older head, from another account or without the mark, nor when a change request comes while the checks run, nor on a GitHub review that asks for changes: also after a plain comment of the same person, beside another person's approval, from a deleted account, also two with an empty login, or only at the second read; a change request its author replaced by an approval does not stop it, whatever the order of the list; the verdict is read before the checks and again before the merge. The mark of the reviewer filled in as `<reviewer>` is taken; an approval with another reviewer's mark, one that quotes the mark, one whose mark is not at the end, is quoted in the last line or stands behind a word there, and one whose verdict is not the first line are refused; a marked note after an approval is no verdict. The skill also says what the lead does when a resumed session gives no answer (ARD-BD) | `tests/python/test_lead_watch_skill.py` | pass 2027-01-02 |
+| **TST-LS** | PRD-BW | The skill `lead-watch` states the part of the review lead: the three state labels and who sets each, the label of the model, who reviews whom and with which model and effort, a new reviewer each time, the checkout and the spec, the numbered points, and the three rounds. Its watch command, run in bash and zsh with a stand-in for `gh`, prints a pull request when it is new or changed, also by a comment between two readings that show the same label, no draft, and nothing twice. Its two reviewer commands name options that the tools have and leave the reviewer no tool that writes. Its clean-up command, run in bash and zsh in real repositories with stand-ins for `gh` and `lsof`, deletes the checkout and both branches after the merge, also when the checkout is only behind, with its ignored files kept elsewhere, and nothing when `lsof` fails, the pull request is not merged, a file or a commit is not in it, a program runs in the checkout, or another pull request builds on it; the branch on GitHub stays when it moved on (ARD-BI) | `tests/python/test_lead_watch_skill.py` | pass 2027-01-02 |
 | **TST-AY** | PRD-AJ | With a stand-in for GitHub: the list, a claim by Codex that Claude Code in the same checkout is refused, two claims at once, a claim older than a day, the same words from a colleague and from a stranger, a colleague whose branch and folder have the same names, a closed and a blocked task, done before and after the plan says so, and giving back; the todo keeps its other lines. `ww lead watch` and `ww task list` agree on each kind of claim, also when 120 comments follow it | `tests/python/test_tasks.py`, `tests/hooks/on-session-start.bats` | pass 2026-12-28 |
 | **TST-AZ** | PRD-AK | With a stand-in for `codex`: what it is told and with which options, its report in the issue without keys or home folder, a run that fails, one that is stopped with all it started, and what is refused | `tests/python/test_tasks.py`; by hand with the real `codex exec` 0.154.0 and a stand-in for its model, and with the real `claude -p`, from the claim to the close | pass 2026-12-28 |
 
@@ -136,7 +140,7 @@ Every automated case passes. Every field and by-hand case has been run and passe
 | PRD-C | TST-C |
 | PRD-D | TST-D |
 | PRD-E | TST-N, TST-T |
-| PRD-F | TST-J, TST-AO |
+| PRD-F | TST-J, TST-AO, TST-FB |
 | PRD-G | TST-X, TST-Y |
 | PRD-H | TST-P, TST-AA |
 | PRD-I | TST-H, TST-O, TST-Z, TST-AS, TST-AT |
@@ -144,7 +148,7 @@ Every automated case passes. Every field and by-hand case has been run and passe
 | PRD-K | TST-Q |
 | PRD-L | TST-E, TST-F |
 | PRD-M | TST-I |
-| PRD-N | TST-F, TST-J, TST-R, TST-AH, TST-AJ, TST-AO |
+| PRD-N | TST-F, TST-J, TST-R, TST-AH, TST-AJ, TST-AO, TST-FB |
 | PRD-O | TST-K, TST-U, TST-S, TST-AN |
 | PRD-P | TST-L, TST-U, TST-S |
 | PRD-Q | TST-M, TST-U, TST-S |
@@ -163,11 +167,12 @@ Every automated case passes. Every field and by-hand case has been run and passe
 | PRD-AB | TST-AH, TST-AM |
 | PRD-AC | TST-AG |
 | PRD-AF | TST-AR |
-| PRD-AG | TST-AU, TST-AV, TST-AW |
-| PRD-AH | TST-AU, TST-AV, TST-AW |
-| PRD-AI | TST-AU, TST-AV |
+| PRD-AG | TST-AU, TST-AV, TST-AW, TST-FA, TST-FC |
+| PRD-AH | TST-AU, TST-AV, TST-AW, TST-FA, TST-FC |
+| PRD-AI | TST-AU, TST-AV, TST-FA, TST-FC |
 | PRD-BA | TST-AV |
 | PRD-BB | TST-AV |
+| PRD-BW | TST-LS |
 | PRD-AJ | TST-AY |
 | PRD-AK | TST-AZ |
 
@@ -219,6 +224,9 @@ PRD-BM to PRD-BV are traced in the [part on a team of models](walter-worker-swar
 | 1.23.0 | 2026-12-28 | A part for asking other models is linked, for PRD-AL to PRD-AX and PRD-BC |
 | 1.24.0 | 2026-12-28 | A part for the record of asked models is linked: TST-DE to TST-EV, for PRD-BD to PRD-BL |
 | 1.24.1 | 2027-01-02 | TST-X covers the Codex startup snapshot for checkout containers and registered non-Git projects (cicidi/walter-worker#478) |
-| 1.25.0 | 2026-12-28 | A part for a team of models is linked: TST-JA to TST-LO, for PRD-BM to PRD-BV |
-| 1.25.1 | 2026-12-28 | TST-LP and TST-LQ in that part (ARD-BH) |
-| 1.25.2 | 2026-12-28 | TST-LR in that part (ARD-BH) |
+| 1.25.0 | 2027-01-01 | TST-FA, TST-FB and TST-FC: the review before every merge and who fixes (ARD-BD) |
+| 1.26.0 | 2027-01-02 | TST-FA, TST-FB and TST-FC: whole lists, sent times, whole marks, a name of another checkout (ARD-BD) |
+| 1.27.0 | 2027-01-02 | TST-LS: the review lead (ARD-BI) (one edit over the limit, agreed by the user: SDD ARD-ED) |
+| 1.28.0 | 2026-12-28 | A part for a team of models is linked: TST-JA to TST-LO, for PRD-BM to PRD-BV |
+| 1.28.1 | 2026-12-28 | TST-LP and TST-LQ in that part (ARD-BH) |
+| 1.28.2 | 2026-12-28 | TST-LR in that part (ARD-BH) |

@@ -12,6 +12,7 @@ import queue
 import re
 import secrets
 import sqlite3
+import stat
 import threading
 from collections import Counter
 from collections.abc import Callable, Iterator
@@ -309,10 +310,21 @@ def _open_seats(record: dict) -> list[dict]:
     return [seat for seat in record["seats"] if seat["state"] == "running"]
 
 
+def _no_lock_file(lock: Path) -> bool:
+    """Whether something else than a plain file stands where the lock belongs, such as a folder or a link. The lock file of
+    the call is gone then, and nobody can hold its lock there."""
+    try:
+        return not stat.S_ISREG(os.lstat(lock).st_mode)
+    except FileNotFoundError:
+        return False
+
+
 def _lives(file: Path) -> bool:
     """Whether the call of a record still holds its lock."""
+    if _no_lock_file(file.with_suffix(".lock")):
+        return False
     try:
-        held = os.open(file.with_suffix(".lock"), os.O_RDONLY | os.O_NONBLOCK)  # it does not wait for a pipe
+        held = os.open(file.with_suffix(".lock"), os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)  # it does not wait for a pipe
         try:
             fcntl.flock(held, fcntl.LOCK_SH | fcntl.LOCK_NB)
         finally:
@@ -421,17 +433,24 @@ def look() -> list[dict]:
 def _close(file: Path, found: str) -> dict | None:
     """Write down that a call was broken off, when nobody holds its lock. The record as the file then has it."""
     lock = file.with_suffix(".lock")
-    with open(os.open(lock, os.O_RDWR | os.O_CREAT, 0o600), "rb") as held:
+    if _no_lock_file(lock):  # nothing to hold, and nothing is opened through a link
+        return _broken_off(file, found)
+    with open(os.open(lock, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600), "rb") as held:
         try:
             fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError:  # somebody looks at it just now, or closes it too
             return _read(file)
-        record = _read(file)
-        if record and _open_seats(record):
-            for seat in _open_seats(record):
-                seat |= {"state": "failed", "reason": BROKEN_OFF, "found": found}
-            _put(file, _json(record))
+        record = _broken_off(file, found)
         lock.unlink(missing_ok=True)
+    return record
+
+
+def _broken_off(file: Path, found: str) -> dict | None:
+    record = _read(file)
+    if record and _open_seats(record):
+        for seat in _open_seats(record):
+            seat |= {"state": "failed", "reason": BROKEN_OFF, "found": found}
+        _put(file, _json(record))
     return record
 
 

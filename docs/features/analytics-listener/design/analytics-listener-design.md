@@ -75,6 +75,8 @@ One damaged line does not make a whole session fail to import. A line of a trans
 
 The records of asked models, `~/.ww/analytics/asks/*.json`, are taken in by `once` and `import-session` at their end, and by the commands `ww session asked` and `ww session asked-note`. How is in [walter-worker-swarm](../../walter-worker-swarm/design/walter-worker-swarm-design-call-record.md), DSGN-AF. `repair` leaves the table as it is.
 
+A session of OpenCode has no transcript and no Stop hook, so no hook imported it: until 2027-01-01 it reached the database only when somebody ran `once` by hand, and nothing starts `daemon`. Its plugin now starts `ww analytics import-session` with `{agent: opencode, session_id}` when a turn ends (`session.idle` of a session of the user's, `after-turn.ts`), detached as the summary is, and the command runs `import_opencode`, which reads every session that changed since the last import. Turns that end within ten seconds share one import; one that is still owed when OpenCode quits is started by `dispose`. `ww check` has the check `opencode data` for this: a session of the user's that is not stored, or changed after what is stored of it, and has not changed for two hours since has no import coming, and the line names `ww analytics once`. Found on a machine on 2027-01-01: nine sessions of two weeks were missing while the dashboard said 0 sessions for today.
+
 The importers look for the files where the programs keep them: the transcripts under `CLAUDE_CONFIG_DIR` when it is set, and `opencode.db` under `XDG_DATA_HOME` when that is set. The paths below are the usual ones.
 
 | Command | Behavior |
@@ -82,13 +84,19 @@ The importers look for the files where the programs keep them: the transcripts u
 | `create-db` | Creates the database with its schema |
 | `import` | The same pass as `once`, with a line for each session |
 | `once` | One pass: Claude Code transcripts under `~/.claude/projects/`, then sessions of Codex (DSGN-G), then hook directories, then OpenCode sessions from `opencode.db`. A transcript or an OpenCode session is imported again when it changed after its last import; a hook directory is skipped when its session is in the database, has a transcript, or comes from OpenCode (`run_once` in `auto_import.py`) |
-| `repair` | Copies the database beside itself, removes invented and duplicate rows and whatever a session copied from the session it continues ([web dashboard](../../ui/features/web-dashboard/design/web-dashboard-design-usage-pages.md), DSGN-CO), imports every source again, and fills the relations between sessions; `--db` names another database |
+| `repair` | Reserves a fresh file beside the database and backs up to it with SQLite before repairing any rows. It then removes invented and duplicate rows and whatever a session copied from the session it continues ([web dashboard](../../ui/features/web-dashboard/design/web-dashboard-design-usage-pages.md), DSGN-CO), imports every source again, and fills the relations between sessions. `--db` names another database. |
 | `daemon` | Runs `once` every 30 minutes, forever; nothing starts it automatically |
-| `import-session` | Imports the one transcript named in a hook payload on standard input; quiet with exit 0 when there is none. The Stop hook runs it after every reply (`cli_analytics.py:49-73` at `634adf1`) |
+| `import-session` | Imports the one transcript named in a hook payload on standard input; quiet with exit 0 when there is none. The Stop hook runs it after every reply (`cli_analytics.py:49-73` at `634adf1`). With `agent: opencode` in the payload it names no transcript: every session of OpenCode that changed since the last import is read from `opencode.db` (below) |
 
 Importing a hook session (the path used by `import`, and by `once` for hook directories) infers the project from the working folder, the git branch, and the active feature from the project's `CLAUDE.local.md` or the branch prefix. It takes message text from the matching Claude Code transcript when one exists, keeping the user's typed prompts and the assistant's text whole (ARD-F), and falls back to the hook's `messages.jsonl` otherwise. It pairs before and after tool records by call id and records which files Read, Write, Edit, and Glob touched. OpenCode (another AI coding tool, see Terms) sessions are read from `~/.local/share/opencode/opencode.db` with their messages, tool calls, results up to 2,000 characters, durations, tokens, and cost. The tool calls and tokens of a sub-agent count in the session that started it (`import_opencode` in `auto_import.py`).
 
-When the next prompt comes, OpenCode deletes the messages and tool calls that `/undo` took back, so the next import takes them out of the database too. Their token use stays, because it was paid for (ARD-G). A hook session without a working folder gets no branch and no feature, because git and `CLAUDE.local.md` would answer for the folder the import runs in.
+For feature attribution, a recorded YAML feature comes first, followed by the Codex SessionStart snapshot (including an empty snapshot), then the value already stored for the session (including an unknown feature). The write checks for an existing attribution in the same SQL statement that replaces the row. Only a session with none of these records uses the checkout's active feature or branch prefix.
+
+If the full hook import fails, the automatic importer rolls it back and writes minimal metadata only when the session is still absent. A session another importer saved in the meantime keeps its metadata and statistics.
+
+When the next prompt comes, OpenCode deletes the messages and tool calls that `/undo` took back, so the next import takes them out of the database too. Their token use stays, because it was paid for (ARD-G). A hook session without a working folder gets no branch or feature inferred from the importer's working directory.
+
+`repair` removes an OpenCode session that `opencode.db` does not have only when it has an agent (an unnamed hook session is matched the same way) and, when known, its start is within 120 seconds of a native session family whose root is stored in the analytics database, the project and working folder agree (an empty one is unknown, not a contradiction), and every tool call of the duplicate matches a call of that one native session family (a root with its sub-agents, which the importer stores as one) by callID, by a time within 5 seconds, and by the tool and arguments, which both sides must hold. The stored root must already hold the matched calls, so with OpenCode support off or a failed import the hook copy stays; a pass after the import removes it once the native rows are there. An empty argument object on the native side and no arguments on the hook side neither prove nor contradict while another call of the same session matches in full. One equal callID, a call with a missing tool or arguments, a call with an empty id, calls split across two native families, and equal messages are not enough, because no importer can bring the rows back (PRD-M, TST-Q). For an unnamed hook session its start, folder and project come from what the hook stored; an empty one is unknown, not a contradiction.
 
 The transcript importer, which the Stop hook and `once` run, stores less. Since PR #22 it stores a typed prompt, which Claude Code stores as a plain string, and skips strings Claude Code added itself (`auto_import.py:36-47` at `634adf1`). Since 2026-12-14 it also stores a prompt the user sent while Claude was working: the transcript holds it as an attachment of the type `queued_command`, and only one with the origin `human` is the user's. Sessions imported before that get these prompts with `ww analytics repair` or their next reply. It takes the project from the working folder in the transcript, and from the encoded folder name only when there is none. Since 2026-12-14 it stores the session's name. It takes the time of the last line as the closed time and leaves the branch and feature empty. It stores the time from a tool call to its result as the call's duration (since 2026-12-14; a duration already stored stays). It stores a result only when the call failed or asked the memory (analytics-dashboard, DSGN-CW) (`auto_import.py:143-147,180-184`). Because `once` then skips the hook directory with the same id, the hook's tool results never arrive (QUES-D, QUES-K). Running `import` on that directory does not fill them in, because it adds only new tool calls; reproduced in a scratch database on 2026-11-24 (QUES-I). Every typed prompt now reaches the database at the next `Stop`, which meets the PRD's first success metric for prompts; tool results stay missing on this path (QUES-I). A last turn the user interrupts fires no `Stop`, so it is imported when a session ends (`catch_up`, below). Transcript times are UTC with a `Z` suffix, unlike the hooks' local times.
 
@@ -162,6 +170,23 @@ in stdout is never searched for a result (#441). Concurrent, interrupted and
 multi-command results without a proven match leave duration unknown. Replaying
 a rollout fills confirmed durations on existing rows (#339).
 
+A Codex 0.180 exec script can return a running shell's `session_id` and later
+poll it with `write_stdin`. The launch and the polls must identify one handle
+in the same turn and rollout. The launch must name the literal command, and
+the unique native completion must occur after the launch call and before the
+terminal poll returns. Its status and exit code must agree with the terminal
+poll. The launch and successive poll output chunks, joined in order, must
+match the native aggregate. Only the launch receives the shell
+failure and native duration. The poll's timing measures the poll itself and
+does not supply the shell duration. Ambiguous or reused handles remain
+unattributed (#464).
+
+A completion for a recorded running handle stays with that handle while
+terminal evidence is pending. An overlapping wrapper running the same
+command cannot take that completion on the strength of timing alone.
+The overlapping wrapper can still match its own single unreserved completion
+using the literal command or the corroborated helper result above.
+
 A sub-agent has a file of its own, whose first line names the session it works for. Its calls and tokens count there, as PRD-O asks. A file of a review or another task that Codex starts for itself names no session and is left out.
 
 The Stop hook and `once` import a Codex session as they do a transcript: again when a file changed, and only new lines are added. A session has no price, because Codex writes none. The files are read without a switch, as those of Claude Code are.
@@ -211,7 +236,7 @@ The dashboard, session summaries, knowledge cards, and hook registration are spe
 
 ## Further Notes
 
-The installer also registers an OpenCode analytics plugin when the directory `.opencode/coworker-analytics` exists in the checkout and the file `~/.config/opencode/config.json` exists (`setup/install.sh:712-713` at `634adf1`). The directory is part of the repository again. Where it is missing, no plugin is registered, and OpenCode sessions still reach the database, from `opencode.db` (DSGN-C). The plugin records nothing of what is said and done: it starts the session summary when OpenCode quits, asks for `ww state-update` before a compaction, and holds the rules of a session (walter-worker DSGN-N). For the Live page it has the state of each session written, and its process into `~/.ww/analytics/sessions/<id>/`, without a `session.yaml`, so the importer passes that folder over (web-dashboard DSGN-EH). Folders it wrote before 2026-12-26 have `ide: "opencode"` in their `session.yaml`, and `once` still skips them (QUES-S).
+The installer also registers an OpenCode analytics plugin when the directory `.opencode/coworker-analytics` exists in the checkout and the file `~/.config/opencode/config.json` exists (`setup/install.sh:712-713` at `634adf1`). The directory is part of the repository again. Where it is missing, no plugin is registered, and OpenCode sessions still reach the database, from `opencode.db` (DSGN-C). The plugin records nothing of what is said and done: it starts an import when a turn ends (DSGN-C), starts the session summary when OpenCode quits, asks for `ww state-update` before a compaction, and holds the rules of a session (walter-worker DSGN-N). For the Live page it has the state of each session written, and its process into `~/.ww/analytics/sessions/<id>/`, without a `session.yaml`, so the importer passes that folder over (web-dashboard DSGN-EH). Folders it wrote before 2026-12-26 have `ide: "opencode"` in their `session.yaml`, and `once` still skips them (QUES-S).
 
 ## Alternatives Considered
 
@@ -314,3 +339,7 @@ Removing the hook entries from `~/.claude/settings.json`, or running the uninsta
 | 0.27.3 | 2026-12-28 | DSGN-H: how the Live page answers Codex, and what 0.180.0 changes (cicidi/walter-worker#275) |
 | 0.28.0 | 2026-12-28 | DSGN-C, DSGN-E: the records of asked models (cicidi/walter-worker#277) |
 | 0.28.1 | 2026-12-28 | Further Notes and QUES-S: the OpenCode plugin has the state and the process written for the Live page (cicidi/walter-worker#273) |
+| 0.28.2 | 2027-01-02 | DSGN-C: each repair reserves its own backup file (#490) |
+| 0.28.3 | 2026-12-30 | DSGN-C: when `repair` counts an OpenCode session as a duplicate (cicidi/walter-worker#420) |
+| 0.28.4 | 2027-01-02 | DSGN-C: unnamed sessions compare their stored folder and project; a session family, empty call ids, empty arguments and a stored root holding the calls (cicidi/walter-worker#420) |
+| 0.29.0 | 2027-01-01 | DSGN-C: the OpenCode plugin imports after each turn, and `ww check` says when sessions of OpenCode do not reach the database |

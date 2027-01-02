@@ -40,10 +40,11 @@
 <p><strong>The time limit.</strong> The calls share the two seconds of <a class="id-ref" href="claude-status-bar-design.html#DSGN-A">DSGN-A</a>. An item that git did not answer in time shows <code>-</code>. The state of the files is the slowest answer in a big repository, so it leaves half a second for the others: there the name of the branch still stands in the bar.</p>
 <p><strong>📡 remote</strong> compares the commit that is checked out with one branch on the remote (<a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-I">PRD-I</a>). Which branch that is, is decided in this order (<a href="../decision-history/claude-status-bar-decision-history.html#ard-f">ARD-F</a>):</p>
 <ol>
-<li>the branch it follows, when that has the same name;</li>
+<li>when it follows a branch of the same name, the known copy on the configured push remote comes first. If the push remote is the upstream remote, use its copy, including an upstream mapped to a different local tracking ref. If the push destination is an address with no named remote, the count is unknown and shows <code>-</code>;</li>
 <li>a branch of the same name that git knows on a remote: the one the branch is pushed to, then <code>origin</code>, then any other. A branch pushed without <code>-u</code> follows nothing or still follows <code>origin/master</code>, and is on the remote all the same;</li>
 <li>the branch it follows under another name. That name then stands behind the value in brackets, because <code>↑2</code> against <code>origin/master</code> does not say that something was pushed.</li>
 </ol>
+<p>When the status call times out, a branch without a same-name upstream can still show counts against a known remote copy. Resolve the local branch by the captured name and compare the two commits within the remaining Git time.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Value</th>
 <th>When</th>

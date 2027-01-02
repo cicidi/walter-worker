@@ -15,7 +15,7 @@ This is a part of the [PRD](walter-worker-swarm-prd.md). It says what the comman
 
 One model writes a document, another one criticizes it, and sometimes three write a test plan each and the best is chosen. The skill `model-team` says who does what and when. This part gives it the commands, so that the steps come out the same each time.
 
-Most of what is needed exists. `ww ask` checks seats and sends a text to several of them at once, `ww team show` prints a team, and every call leaves a record ([asking other models](walter-worker-swarm-prd-asking-models.md), [the record](walter-worker-swarm-prd-call-record.md)). Four things are new, and only these are built ([ARD-BD](../decision-history/walter-worker-swarm-decision-history.md#ard-bd)):
+Most of what is needed exists. `ww ask` checks seats and sends a text to several of them at once, `ww team show` prints a team, and every call leaves a record ([asking other models](walter-worker-swarm-prd-asking-models.md), [the record](walter-worker-swarm-prd-call-record.md)). Four things are new, and only these are built ([ARD-BJ](../decision-history/walter-worker-swarm-decision-history.md#ard-bj)):
 
 1. A table of who has which role, fixed for one piece of work and checked before anything is sent.
 2. Sending to a role instead of to seats, with an upper limit for the whole piece of work.
@@ -300,3 +300,4 @@ In Codex's sandbox `ww team start` and `ww team ask` end as `ww ask` does there,
 | 0.6.0 | 2027-01-02 | PRD-BQ: walter-worker's settings files, their backups and drafts, and the file that a setting names as a key's own are never sent, also not by `ww ask --input` (decision of the lead) |
 | 0.7.0 | 2027-01-02 | After the review of 19fec45a: PRD-BQ adds the tools' login files, `coworker.yaml`, `mcp-managed.json`, `.bak` copies and the draft of a key (decision of the lead), judges `--input -` when it is a file, and says what the list does not see; PRD-BR names two more limits |
 | 0.7.1 | 2027-01-02 | PRD-BQ: the `.bak` copy of a key file, and Claude Code's drafts of `.claude.json` (decision of the lead) |
+| 0.7.2 | 2027-01-02 | ARD-BD is called ARD-BJ, because master has an ARD-BD of its own |
