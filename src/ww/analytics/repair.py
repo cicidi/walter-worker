@@ -46,57 +46,32 @@ def _opencode_hook_duplicates(conn) -> list[str]:
     """OpenCode sessions not from opencode.db that duplicate a session there.
 
     A start within two minutes only makes a candidate. It is removed only when
-    other identity clues confirm the same session: the same project and
-    working folder, and either a shared tool call, or at least two messages
-    whose known roles and order match messages of the native session, while
-    the candidate has no call absent from it. A missing message or role is an
-    unknown role, never a guessed one, and is not evidence; the candidate is
-    kept. Also removes those of an unnamed agent whose calls all stand in a
-    session of opencode.db, for the hooks once wrote neither the agent nor a
-    start."""
+    identity evidence confirms the same session: the same project and working
+    folder and a tool call whose callID is shared with the native session.
+    Messages, even identical ones in the same roles and order, do not identify
+    a session; without a shared call the candidate is kept. Also removes those
+    of an unnamed agent whose calls all stand in a session of opencode.db, for
+    the hooks once wrote neither the agent nor a start."""
     if not auto_import.OPCODE_DB.exists():
         return []
     oc = sqlite3.connect(f"file:{auto_import.OPCODE_DB}?mode=ro", uri=True)
     native = []
     for nid, directory, created in oc.execute("SELECT id, directory, time_created FROM session"):
         calls = set()
-        roles: dict[str, str] = {}
-        times: dict[str, int] = {}
-        for mid, msg_created, data in oc.execute(
-                "SELECT id, time_created, data FROM message WHERE session_id = ?", (nid,)):
-            try:
-                d = json.loads(data) if data else {}
-            except (TypeError, ValueError):
-                d = {}
-            role = d.get("role") if isinstance(d, dict) else None
-            roles[mid] = role.strip() if isinstance(role, str) and role.strip() else None
-            times[mid] = msg_created or 0
-        texts: dict[str, list[str]] = {}
-        for pid, mid, data in oc.execute(
-                "SELECT id, message_id, data FROM part WHERE session_id = ? "
-                "ORDER BY time_created, id", (nid,)):
+        for pid, data in oc.execute(
+                "SELECT id, data FROM part WHERE session_id = ?", (nid,)):
             try:
                 d = json.loads(data) if data else {}
             except (TypeError, ValueError):
                 continue
-            if not isinstance(d, dict):
-                continue
-            if d.get("type") == "tool":
+            if isinstance(d, dict) and d.get("type") == "tool":
                 calls.add(d.get("callID") or pid)
-            elif d.get("type") == "text":
-                text = (d.get("text") or "").strip()
-                if text and not d.get("synthetic"):
-                    texts.setdefault(mid, []).append(text)
-        messages = [(roles.get(mid), "\n".join(chunks))
-                    for mid, chunks in sorted(texts.items(),
-                                              key=lambda kv: (times.get(kv[0], 0), kv[0]))]
         native.append({
             "id": nid,
             "project": project_from_cwd(directory or ""),
             "cwd": (directory or "").rstrip("/"),
             "start": (created or 0) / 1000,
             "calls": calls,
-            "messages": messages,
         })
     oc_ids = {n["id"] for n in native}
     oc.close()
@@ -111,10 +86,6 @@ def _opencode_hook_duplicates(conn) -> list[str]:
         t = datetime.fromisoformat(iso.replace("Z", "+00:00")).timestamp()
         calls = {r[0] for r in conn.execute(
             "SELECT call_id FROM tool_calls WHERE session_id = ?", (sid,))}
-        messages = [((typ or "").strip() or None, (content or "").strip())
-                    for typ, content in conn.execute(
-                        "SELECT type, content FROM messages WHERE session_id = ? ORDER BY seq", (sid,))
-                    if (content or "").strip()]
         candidate_project = project_from_cwd(cwd) if cwd else (project or "")
         candidate_cwd = (cwd or "").rstrip("/")
         for n in native:
@@ -123,14 +94,6 @@ def _opencode_hook_duplicates(conn) -> list[str]:
             if candidate_project != n["project"] or candidate_cwd != n["cwd"]:
                 continue
             if calls & n["calls"]:
-                dups.append(sid)
-                break
-            if calls - n["calls"]:
-                continue
-            if len(messages) < 2 or any(role is None for role, _ in messages):
-                continue
-            remaining = iter(message for message in n["messages"] if message[0] is not None)
-            if all(candidate in remaining for candidate in messages):
                 dups.append(sid)
                 break
     for (sid,) in conn.execute("""SELECT s.id FROM sessions s WHERE s.ide = '' AND EXISTS (SELECT 1 FROM tool_calls WHERE session_id = s.id)

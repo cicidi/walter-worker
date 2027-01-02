@@ -187,8 +187,8 @@ def test_opencode_hook_duplicates_need_corroborating_identity(monkeypatch, tmp_p
     conn.close()
 
 
-@pytest.mark.parametrize("seconds,duplicate", [(0, True), (30, True), (119, True), (120, False)])
-def test_opencode_hook_duplicates_need_ordered_role_matched_messages(monkeypatch, tmp_path, seconds, duplicate):
+@pytest.mark.parametrize("seconds", [0, 30, 119])
+def test_opencode_hook_duplicates_keep_matching_messages_without_shared_call(monkeypatch, tmp_path, seconds):
     from ww.analytics import auto_import, repair as rep
     from ww.analytics.db import init_db
 
@@ -213,8 +213,51 @@ def test_opencode_hook_duplicates_need_ordered_role_matched_messages(monkeypatch
                  "('hook-dup', 1, 'user', 'second prompt', ?)", (created, created))
     conn.commit()
 
-    assert rep._opencode_hook_duplicates(conn) == (["hook-dup"] if duplicate else [])
+    assert rep._opencode_hook_duplicates(conn) == []
     conn.close()
+
+
+def test_repair_keeps_independent_session_with_same_two_rounds_of_text(monkeypatch, tmp_path):
+    from ww.analytics import auto_import, repair as rep
+    from ww.analytics.db import init_db
+
+    base_ms = 1783027804208
+    _opencode_native_db(tmp_path / "opencode.db", base_ms)
+    oc = sqlite3.connect(tmp_path / "opencode.db")
+    oc.execute("DELETE FROM part WHERE id = 'p1'")
+    oc.execute("UPDATE message SET data = ? WHERE id = 'm1'", ('{"role":"user"}',))
+    oc.execute("UPDATE message SET data = ? WHERE id = 'm2'", ('{"role":"assistant"}',))
+    oc.execute("UPDATE part SET data = ? WHERE id = 'p2'", ('{"type":"text","text":"继续"}',))
+    oc.execute("INSERT INTO message VALUES ('m3', 'ses_native', ?, '{\"role\":\"user\"}')", (base_ms + 2,))
+    oc.execute("INSERT INTO part VALUES ('p3', 'm3', 'ses_native', ?, ?)",
+               (base_ms + 2, '{"type":"text","text":"确认"}'))
+    oc.execute("INSERT INTO message VALUES ('m4', 'ses_native', ?, '{\"role\":\"assistant\"}')", (base_ms + 3,))
+    oc.execute("INSERT INTO part VALUES ('p4', 'm4', 'ses_native', ?, ?)",
+               (base_ms + 3, '{"type":"text","text":"native only follow-up"}'))
+    oc.commit()
+    oc.close()
+    monkeypatch.setattr(auto_import, "OPCODE_DB", tmp_path / "opencode.db")
+    monkeypatch.setattr("ww.config.opencode_enabled", lambda: True)
+    monkeypatch.setattr(auto_import, "CLAUDE_PROJECTS", tmp_path / "none")
+    monkeypatch.setattr(auto_import, "SESSIONS", tmp_path / "none")
+    db = tmp_path / "analytics.db"
+    conn = init_db(db)
+    created = utc_iso(base_ms + 30000)
+    conn.execute("INSERT INTO sessions (id, ide, project, cwd, created_at) VALUES "
+                 "('hook-other', 'opencode', 'repo', '/work/proj/repo', ?)", (created,))
+    conn.execute("INSERT INTO messages (session_id, seq, type, content, ts) VALUES "
+                 "('hook-other', 0, 'user', '继续', ?), ('hook-other', 1, 'assistant', '确认', ?)",
+                 (created, created))
+    conn.commit()
+    conn.close()
+
+    rep.repair(db, verbose=False)
+
+    c = sqlite3.connect(db)
+    assert c.execute("SELECT 1 FROM sessions WHERE id = 'hook-other'").fetchone() == (1,)
+    assert c.execute("SELECT seq, type, content FROM messages WHERE session_id = 'hook-other' "
+                     "ORDER BY seq").fetchall() == [(0, "user", "继续"), (1, "assistant", "确认")]
+    c.close()
 
 
 def test_opencode_hook_duplicates_keep_single_identical_prompt(monkeypatch, tmp_path):
