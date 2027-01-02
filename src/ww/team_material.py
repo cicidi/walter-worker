@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 from . import asks, never_sent
-from .ask import text_of
+from .ask import DRAFT_END, text_of
 from .ask_tool import as_text
 from .redact import redact_for_review
 from .settings import Refused
@@ -20,7 +20,7 @@ from .settings import Refused
 #: The most materials of a step, the most bytes of its whole text, and the longest name of a file in a line that begins it.
 MOST, LONGEST, NAME = 26, 500_000, 40
 #: The key of a set of blind copies and the file with its choice, also as the draft of a command that was killed.
-OF_A_SET = re.compile(r"\.?blind-\d+(\.chosen)?\.json(\.\d+)?")
+OF_A_SET = re.compile(rf"\.?blind-\d+(\.chosen)?\.json({DRAFT_END})?")
 
 
 class Part(NamedTuple):
@@ -42,10 +42,27 @@ def _here() -> Path:
         return Path.cwd()
 
 
+NEVER = "this file is never sent, because it can hold keys, or says who wrote a blind copy"
+
+
+def _of_a_set(found: os.stat_result, run: Path) -> bool:
+    """Whether the file is the key or the choice of a set of this run, or a draft of one."""
+    return any(file.exists() and os.path.samestat(found, file.stat()) for file in run.iterdir() if OF_A_SET.fullmatch(file.name))
+
+
 def _is_never_sent(path: Path, real: Path, run: Path) -> bool:
-    if never_sent.holds(path):
+    return never_sent.holds(path) or _of_a_set(real.stat(), run)
+
+
+def _input_is_never_sent(run: Path) -> bool:
+    """The same for the standard input, when it is a file. A pipe cannot be judged, and is not."""
+    if never_sent.holds_input():
         return True
-    return any(file.exists() and file.samefile(real) for file in run.iterdir() if OF_A_SET.fullmatch(file.name))
+    try:
+        found = os.fstat(sys.stdin.fileno())
+    except (OSError, ValueError):
+        return False
+    return stat.S_ISREG(found.st_mode) and _of_a_set(found, run)
 
 
 def _open(given: str, run: Path) -> tuple[Path, str]:
@@ -55,7 +72,7 @@ def _open(given: str, run: Path) -> tuple[Path, str]:
     try:
         real = Path(os.path.realpath(path))
         if real.exists() and _is_never_sent(path, real, run):
-            raise Refused(f"{shown}: this file is never sent, because it can hold keys, or says who wrote a blind copy")
+            raise Refused(f"{shown}: {NEVER}")
         # Links count only in the project: not on the way to the run or to the current folder, and not directly in /.
         start = max((p for p in (here / run, here, Path.cwd(), Path(*path.parts[:2])) if path.is_relative_to(p)), key=lambda p: len(p.parts))
         if real != Path(os.path.normpath(start.resolve() / path.relative_to(start))):
@@ -87,6 +104,8 @@ def read(run: Path, file: str, given: tuple[str, ...]) -> list[Part]:
     if len(given) > MOST:
         raise Refused(f"{len(given)} materials are more than {MOST}")
     if file == "-":
+        if _input_is_never_sent(run):
+            raise Refused(f"the standard input: {NEVER}")
         parts = [Part("the standard input", "text", text_of(sys.stdin.buffer.read(), "the standard input"))]
     else:
         real, text = _open(file, run)

@@ -12,7 +12,7 @@ import pytest
 
 from ask_world import LEVELS, model, real_list
 
-from ww import places
+from ww import ask, places
 
 WRITERS = ("astra", "glm", "deepseek")
 KEY = "sk-ant-api03-" + "a" * 40
@@ -333,7 +333,9 @@ def test_files_that_are_never_sent(three, kind):
 # ── the settings and the key file (PRD-BQ, the lead's decision of 2027-01-02) ──
 
 
-KEPT = ("settings", "old folder", "a backup copy", "a draft", "the key file", "WW_CONFIG", "the key file of WW_CONFIG")
+KEPT = ("settings", "old folder", "a backup copy", "a draft", "the key file", "WW_CONFIG", "the key file of WW_CONFIG",
+        "Claude's login", "Claude's .claude.json", "a .bak copy of it", "OpenCode's login", "Codex's login", "coworker.yaml", "mcp-managed.json",
+        "a .bak copy of mcp-managed.json")
 
 
 def _kept(team, which, monkeypatch) -> Path:
@@ -350,9 +352,13 @@ def _kept(team, which, monkeypatch) -> Path:
     file = {"settings": home / ".ww/walter-worker.json", "old folder": home / places.OLD_FOLDER / "walter-worker.json",
             "a backup copy": home / f".ww/backups/20270102-090000-config{home}/.ww/walter-worker.json",
             "a draft": home / ".ww/.walter-worker.json.0123abcd.tmp", "the key file": home / "keys/key.txt",
-            "WW_CONFIG": team.world.top / "conf/mine.json", "the key file of WW_CONFIG": team.world.top / "conf/k.txt"}[which]
+            "WW_CONFIG": team.world.top / "conf/mine.json", "the key file of WW_CONFIG": team.world.top / "conf/k.txt",
+            "Claude's login": home / ".claude/.credentials.json", "Claude's .claude.json": home / ".claude.json",
+            "a .bak copy of it": home / ".claude.json.bak", "OpenCode's login": home / ".local/share/opencode/auth.json",
+            "Codex's login": home / ".codex/auth.json", "coworker.yaml": home / ".ww/coworker.yaml", "mcp-managed.json": home / ".ww/mcp-managed.json",
+            "a .bak copy of mcp-managed.json": home / ".ww/mcp-managed.json.bak"}[which]
     if not file.exists():
-        put(team, file, f"{MARKER}\n")
+        put(team, file, json.dumps({"note": MARKER}) + "\n")  # a file that a tool's check reads stays one it can read
     return file
 
 
@@ -374,6 +380,23 @@ def test_the_settings_and_the_key_are_never_sent(three, which, monkeypatch):
     hand(three, "notes.md")
     three.world.forget()
     assert three.world.ww("ask", "fable", "--input", "notes.md", "--out", "out").code == 0
+
+
+def test_the_standard_input_is_judged_when_it_is_a_file(three, monkeypatch):
+    """A file given as the standard input is judged as one given by name; a pipe cannot be, and goes on (PRD-BQ)."""
+    file = _kept(three, "settings", monkeypatch)
+    put(three, "notes.md", f"{MARKER}\n")
+    for args in (("team", "ask", "critic", "--run", "run", "--input", "-", "--seat", "fable"), ("ask", "fable", "--input", "-", "--out", "out")):
+        for given, good in ((file, False), (three.work / "notes.md", True)):
+            three.world.forget()
+            with open(given, "rb") as opened:
+                call = three.world.start(*args, stdin=opened)
+                out, err = call.communicate(timeout=60)
+            if good:
+                assert call.returncode == 0, err
+            else:
+                assert call.returncode == 2 and "never sent" in err and MARKER not in out + err, out + err
+                assert three.world.record() == []
 
 
 # ── TST-JR, with materials ──────────────────────────────────────────────────
@@ -459,3 +482,7 @@ def test_the_key_and_the_choice_are_never_sent(judged):
             never_sent(link.name)
             os.link(file, judged.work / f"hard-{when}-{file.name}.md")
             never_sent(f"hard-{when}-{file.name}.md")
+    for file in (key, chosen):  # the draft that a killed command leaves, named as the program names it
+        draft = ask._draft(judged.run, file.name)
+        draft.write_bytes(file.read_bytes())
+        never_sent(draft)

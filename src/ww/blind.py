@@ -43,10 +43,14 @@ def key_of(folder: Path) -> dict | None:
 
 
 def chosen_of(folder: Path) -> dict | None:
+    """The choice kept for a set, or None when none is kept. A file that holds no choice gives {"chosen": None}: it counts as kept."""
     try:
-        return json.loads(folder.with_name(f"{folder.name}.chosen.json").read_bytes())
-    except (OSError, ValueError, RecursionError):
+        held = json.loads(folder.with_name(f"{folder.name}.chosen.json").read_bytes())
+    except FileNotFoundError:
         return None
+    except (OSError, ValueError, RecursionError):
+        held = None
+    return held if isinstance(held, dict) and isinstance(held.get("chosen"), str) else {"chosen": None}
 
 
 def _sets(run: Path) -> Iterator[tuple[Path, dict]]:
@@ -221,7 +225,9 @@ def reveal(given: str, chosen: str | None, named: str | None, began: float, out:
     check_judge(session, writers(key))
     with _alone(run):
         if was := chosen_of(folder):
-            if was.get("chosen") != chosen:
+            if was["chosen"] is None:
+                raise Refused(f"{folder.name}.chosen.json holds no choice that can be read, so no name is shown")
+            if was["chosen"] != chosen:
                 raise Refused(f"the choice for {folder} is {was.get('chosen')!r} and final, because the names are known by now")
         else:
             _known_elsewhere(run, folder, _files(key))

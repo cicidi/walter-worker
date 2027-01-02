@@ -193,6 +193,14 @@ def test_no_name_without_a_kept_choice(three):
     assert sorted(asked(three).values()) == [False, False, True]
 
 
+def test_a_choice_that_holds_no_choice_names_nobody(three):
+    for held in ("[]", '"A"', "{}", '{"chosen": 1}'):
+        (three.run / "blind-1.chosen.json").write_text(held)
+        said = three.reveal("A", good=False)
+        assert said.code == 2 and "holds no choice" in said.err and "Traceback" not in said.err, said.out + said.err
+        no_name(said)
+
+
 def test_a_folder_without_a_key_names_nobody(three):
     shutil.copytree(three.run / "blind-1", three.run / "blind-2")
     said = three.reveal("A", "blind-2", good=False)

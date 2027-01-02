@@ -44,6 +44,8 @@ def _read(file: str) -> str:
     from . import ask, never_sent
 
     if file == "-":
+        if never_sent.holds_input():
+            raise Refused(f"the standard input: {never_sent.WHY}")
         return ask.text_of(sys.stdin.buffer.read(), "the standard input")
     if never_sent.holds(Path(file)):
         raise Refused(f"{file}: {never_sent.WHY}")

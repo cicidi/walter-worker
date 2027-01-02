@@ -78,6 +78,10 @@ def _make(file: Path, data: bytes) -> None:
         held.write(data)
 
 
+#: What `_draft` puts behind a name, as a pattern: a file that ends so is a draft of the file with that name.
+DRAFT_END = r"\.[0-9a-f]+"
+
+
 def _draft(folder: Path, name: str) -> Path:
     return folder / f".{name}.{secrets.token_hex(8)}"
 

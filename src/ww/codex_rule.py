@@ -85,11 +85,8 @@ SHELL_FILES = {"zsh": (".zshenv", ".zprofile", ".zshrc", ".zlogin", ".zlogout"),
 
 def _steering(at: Places) -> list[Path]:
     """What steers the tools beside our own files: a session that changed it could lead a text, a login or a program elsewhere."""
-    env, home = os.environ.get, Path.home()
-    claude, data = env("CLAUDE_CONFIG_DIR"), Path(env("XDG_DATA_HOME") or home / ".local/share")
-    named = [Path(value) for name in ("SSL_CERT_FILE", "SSL_CERT_DIR", "NODE_EXTRA_CA_CERTS", "SHELL") if (value := env(name))]
-    return [Path(claude or home / ".claude", ".credentials.json"), Path(claude or home, ".claude.json"), data / "opencode/auth.json",
-            Path(at.codex_home, "auth.json"), Path(at.codex_home, ".env"), *named]
+    named = [Path(value) for name in ("SSL_CERT_FILE", "SSL_CERT_DIR", "NODE_EXTRA_CA_CERTS", "SHELL") if (value := os.environ.get(name))]
+    return [*never_sent.logins(Path(at.codex_home)), Path(at.codex_home, ".env"), *named]
 
 
 def _start_files() -> list[tuple[Path, str]]:

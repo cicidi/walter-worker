@@ -6,10 +6,12 @@ import os
 import signal
 import subprocess
 import time
+from pathlib import Path
 
 import pytest
 
 from team_world import ASTRA, FABLE, NO_CLAUDE, OPUS, THREE, Session, at_once
+from ww.ask import _draft
 
 
 def names(table):
@@ -277,7 +279,8 @@ def test_a_killed_start_leaves_no_half_run(team):
     assert set(at_once(killed, range(50))) == {True, False}
 
 
-@pytest.mark.parametrize("left", [[], [".gitignore"], [".gitignore", ".team.json.4242"], ["..gitignore.4242"]], ids=["nothing", "gitignore", "a draft", "the first draft"])
+@pytest.mark.parametrize("left", [[], [".gitignore"], [".gitignore", _draft(Path(), "team.json").name], [_draft(Path(), ".gitignore").name]],
+                         ids=["nothing", "gitignore", "a draft", "the first draft"])
 def test_the_folder_of_a_killed_start_is_used_again(team, left):
     def make(name, mode=0o700):
         run = team.work / name

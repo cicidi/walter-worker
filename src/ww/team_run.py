@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 
 from . import asks, model_list, team_session, teams
-from .ask import Call, Say, save_answer
+from .ask import DRAFT_END, Call, Say, save_answer
 from .ask_tool import reason
 from .settings import Refused
 
@@ -66,7 +66,7 @@ def _is_left_by_a_start(run: Path) -> bool:
     about = run.lstat()
     if run.is_symlink() or not run.is_dir() or about.st_mode & 0o777 != 0o700 or about.st_uid != os.getuid():
         return False
-    return all(file.is_file() and not file.is_symlink() and (re.fullmatch(rf"\.({re.escape(IGNORE)}|{re.escape(TABLE)})\.\d+", file.name)
+    return all(file.is_file() and not file.is_symlink() and (re.fullmatch(rf"\.({re.escape(IGNORE)}|{re.escape(TABLE)}){DRAFT_END}", file.name)
                or file.name == IGNORE and file.read_bytes() == b"*\n") for file in run.iterdir())
 
 

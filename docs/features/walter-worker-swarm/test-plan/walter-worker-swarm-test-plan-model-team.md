@@ -178,7 +178,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Covers:** PRD-BM
 - **Action.** `ww team start run` gets Ctrl-C while it waits for the session's answer and while the check runs. In fifty further runs it gets KILL, at moments that are spread over its whole time and just after each file appears. After each, `ww team ask critic --run run --input q.md` and a second `ww team start run`. Then the second start again for a folder in the state of a killed start to which a test added a file, and for one that others can open.
 - **Check.** After Ctrl-C: code 130, and no `run` in which a command finds a table. After KILL: either `run` holds a complete table, the step goes on and the second start is refused; or it holds none, the step is refused with the sentence that this is no run, and the second start makes it. No state is left in which both commands refuse. The two folders of the test are refused and unchanged.
-- **Runs:** automated, `tests/python/test_team_start.py`: `test_ctrl_c_leaves_no_run`, `test_a_killed_start_leaves_no_half_run`
+- **Runs:** automated, `tests/python/test_team_start.py`: `test_ctrl_c_leaves_no_run`, `test_a_killed_start_leaves_no_half_run`, and `test_the_folder_of_a_killed_start_is_used_again` with drafts named by `ask._draft`
 - **Before the code:** fails: no command.
 - **Result:** pass 2026-12-28
 
@@ -482,7 +482,7 @@ In these cases a **frame** is the pair of lines before and after a material. The
 - **Action.** For `--with` and for `--input`: each file by its path; over a link; the key of the set and `secrets` also as a hard link named `plan.md`; the file with the choice; the key of the set by the path that the message for the link named.
 - **Check.** Each is refused before any program is started, and the message says that this file is never sent. No marker word stands in an output. `notes.env` goes on. The parts with a set run with IMPL-AZ.
 - **Runs:** automated, `tests/python/test_team_material.py`: `test_files_that_are_never_sent`, `test_the_key_and_the_choice_are_never_sent`
-- **Also (PRD-BQ 0.6.0).** The settings file in `~/.ww` names its key file with `{"path": "~/keys/key.txt"}`; `~/.coworker` has a settings file; there is a backup of the settings and a draft `.walter-worker.json.0123abcd.tmp`; once more with `WW_CONFIG` naming a file of its own, whose key file is named by a relative path. Each by its path, over a link and as a hard link, for `--with`, for `--input` and for `ww ask --input`: refused, with "never sent" and no marker word. An ordinary file with the marker word goes on in both commands. `ww ask --from-codex` refuses a key file in the project by its name and over a link. Runs: `test_the_settings_and_the_key_are_never_sent` (7 cases) and `tests/python/test_ask_from_codex.py`: `test_the_key_file_is_never_sent_also_from_the_project`. Before the code: the settings were sent. Result: pass 2027-01-02
+- **Also (PRD-BQ 0.6.0).** The settings file in `~/.ww` names its key file with `{"path": "~/keys/key.txt"}`; `~/.coworker` has a settings file; there is a backup of the settings and a draft `.walter-worker.json.0123abcd.tmp`; once more with `WW_CONFIG` naming a file of its own, whose key file is named by a relative path. Each by its path, over a link and as a hard link, for `--with`, for `--input` and for `ww ask --input`: refused, with "never sent" and no marker word. An ordinary file with the marker word goes on in both commands. `ww ask --from-codex` refuses a key file in the project by its name and over a link. Also the tools' login files, `coworker.yaml`, `mcp-managed.json` and two `.bak` copies; the draft of the key and of the choice, named by `ask._draft`; a settings file as the standard input of both commands, refused, and an ordinary file there, which goes on. Runs: `test_the_settings_and_the_key_are_never_sent` (15 cases), `test_the_standard_input_is_judged_when_it_is_a_file` and `tests/python/test_ask_from_codex.py`: `test_the_key_file_is_never_sent_also_from_the_project`. Before the code: the settings were sent. Result: pass 2027-01-02
 - **Before the code:** fails: no command.
 - **Result:** pass 2027-01-02
 
@@ -572,7 +572,7 @@ These cases start with a run of `three` whose writers have answered as the case 
 - **Covers:** PRD-BS
 - **Action.** For a set of three: `ww team reveal` without `--chosen`; with `--chosen D`, `--chosen b`, `--chosen AB`, `--chosen ""`; with a folder that is no set, with a step, and with a set whose key is missing or damaged; with a run in which the choice cannot be written. Then `--chosen B`. For a second set `--chosen none`.
 - **Check.** None of the first ten prints a name of a seat, a model or a tool, on either output. The code is 1 when the choice cannot be written and 2 for the others; a letter that is not in the set gives the letters of the set. `--chosen B` prints for each letter the seat, the model asked, the model that answered and the file of the answer; the file, with its names replaced, is the copy of that letter. It says that the choice is final and prints the `ww session asked-note` for a correction. `none` prints the names too.
-- **Runs:** automated, `tests/python/test_team_reveal.py`: `test_no_name_before_a_choice`, `test_the_names_come_back_right`
+- **Runs:** automated, `tests/python/test_team_reveal.py`: `test_no_name_before_a_choice`, `test_the_names_come_back_right`, and `test_a_choice_that_holds_no_choice_names_nobody` (a choice file that holds a list, a string, `{}` or a number: code 2, no name, no traceback)
 - **Before the code:** fails: no command.
 - **Result:** pass 2027-01-02
 
@@ -652,7 +652,8 @@ These cases start with a run of `three` whose writers have answered as the case 
 - **Steps.** A person, or a model that did not write the code, reads the source of the four commands and every text in it that can reach a program.
 - **Check.** The paragraph of PRD-BQ is the only text that is added, and it speaks only about the form. Nothing tells a model how to write, criticize or judge. No loop asks a seat a second time, and no command starts another round. No tool is started in another way than that of `ww ask`.
 - **Runs:** by hand. TST-JS, TST-KC and TST-KJ show the same from outside.
-- **Result:** not run
+- **Result:** pass 2027-01-02
+- **Notes.** Read on 2027-01-02 by a Fable 5.2 agent that did not write the code, at 19fec45a: the only added text is the paragraph in `team_material._join` and the BEGIN and END lines; role, team and about go only to the record; `team_step.ask_role` calls `Call.ask` once; no `subprocess`, `Popen`, `exec` or network call in `cli_team.py`, `team_*.py`, `blind.py`, `never_sent.py` or `model_now.py`.
 
 ### IMPL-BB — Tried with real sessions
 
@@ -769,3 +770,4 @@ What no program can test:
 | 0.3.0 | 2026-12-28 | The cases of IMPL-AW and IMPL-AX have run. Changed while they were written: TST-JH and TST-JJ (less at a step, because both go through one function), TST-KB (one time limit for all seats of a step), TST-KL (`ask.off` takes models, not seats). New: TST-LR (ARD-BH, point 15) |
 | 0.4.0 | 2027-01-02 | The automated cases of IMPL-AY, IMPL-AZ and IMPL-BA have run, with master merged at 6d0bb33e. New tests beside the named ones: TST-KT, TST-KY, TST-KZ, TST-LB, TST-LE, TST-LQ. TST-LI and the cases of IMPL-BB have not run |
 | 0.5.0 | 2027-01-02 | TST-LQ: the settings files, backups, drafts and key files, also for `ww ask --input` (PRD-BQ 0.6.0) |
+| 0.6.0 | 2027-01-02 | TST-LI: pass, read by a Fable agent that did not write the code. TST-LQ: logins, `coworker.yaml`, `mcp-managed.json`, `.bak` copies, drafts by their real names, the standard input (PRD-BQ 0.7.0). TST-JP takes the draft names from `ask._draft`; TST-LC: a choice file that holds no choice |

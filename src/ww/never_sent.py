@@ -1,17 +1,31 @@
 """Files that are never sent to a model, whatever name they are given (walter-worker-swarm PRD-BQ, DSGN-AM).
 
 They are the ones that can hold keys: a .env file, the secrets, walter-worker's settings files in both folders and the
-one that WW_CONFIG names, their backups and drafts, and the files that the settings name as a key's own.
+one that WW_CONFIG names, the files that the settings name as a key's own, walter-worker's coworker.yaml and
+mcp-managed.json, the tools' own logins, and the backups, drafts and .bak copies of these.
 """
 from __future__ import annotations
 
 import glob
 import os
+import stat
+import sys
 from pathlib import Path
 
 from . import places, settings
+from .analytics import codex
 
 WHY = "this file is never sent, because it can hold keys"
+#: walter-worker's own files beside its settings that can hold keys: the servers of coworker.yaml have `env`.
+OWN = (settings.FILE_NAME, "coworker.yaml", "mcp-managed.json")
+
+
+def logins(codex_home: Path) -> list[Path]:
+    """The files in which Claude Code, OpenCode and Codex keep their logins."""
+    env, home = os.environ.get, Path.home()
+    claude, data = env("CLAUDE_CONFIG_DIR"), Path(env("XDG_DATA_HOME") or home / ".local/share")
+    return [Path(claude or home / ".claude", ".credentials.json"), Path(claude or home, ".claude.json"), data / "opencode/auth.json",
+            Path(codex_home, "auth.json")]
 
 
 def _is_env(name: str) -> bool:
@@ -28,16 +42,35 @@ def _folders() -> list[Path]:
 
 
 def _files() -> list[Path]:
-    """The settings files, the drafts that a write of one left beside it (config.write_whole), and the keys' own files."""
-    found = [Path(os.path.realpath(file)) for file in (*(top / settings.FILE_NAME for top in _tops()), settings.user_file())]
-    drafts = [draft for file in found for draft in file.parent.glob(f".{glob.escape(file.name)}.*.tmp")]
-    return [*found, *drafts, *settings.key_files()]
+    """The files, after their links, with what a write of one left beside it (config.write_whole) and its .bak copies."""
+    found = [Path(os.path.realpath(file)) for file in (*(top / name for top in _tops() for name in OWN), settings.user_file(),
+                                                        *logins(codex.folder()))]
+    beside = [other for file in found for like in (f".{glob.escape(file.name)}.*.tmp", f"{glob.escape(file.name)}.bak*")
+              for other in file.parent.glob(like)]
+    return [*found, *beside, *settings.key_files()]
 
 
 def _walk(folder: Path):
     for at, _, names in os.walk(folder):
         for name in names:
             yield Path(at, name)
+
+
+def _is_one(real: Path | None, found: os.stat_result) -> bool:
+    """`real` is None when the path of the file is not known; then every file of the folders is compared."""
+    folders, files = _folders(), _files()
+    if real and any(real.is_relative_to(os.path.realpath(folder)) for folder in folders):
+        return True
+
+    def same(file: Path) -> bool:
+        try:
+            return os.path.samestat(found, file.stat())
+        except OSError:
+            return False
+
+    if any(same(file) for file in (*files, *folders)):  # a folder can be a file: ~/.ww/secrets
+        return True
+    return (real is None or found.st_nlink > 1) and any(same(file) for folder in folders for file in _walk(folder))
 
 
 def holds(path: Path) -> bool:
@@ -50,16 +83,22 @@ def holds(path: Path) -> bool:
         found = real.stat()
     except OSError:
         return False
-    folders, files = _folders(), _files()
-    if any(real.is_relative_to(os.path.realpath(folder)) for folder in folders):
-        return True
+    return _is_one(real, found)
 
-    def same(file: Path) -> bool:
-        try:
-            return os.path.samestat(found, file.stat())
-        except OSError:
-            return False
 
-    if any(same(file) for file in (*files, *folders)):  # a folder can be a file: ~/.ww/secrets
+def holds_input() -> bool:
+    """Whether the standard input is a file that is never sent. A pipe cannot be judged, and is not."""
+    try:
+        fd = sys.stdin.fileno()
+        found = os.fstat(fd)
+    except (OSError, ValueError, AttributeError):  # no file behind it, as in a test's runner
+        return False
+    if not stat.S_ISREG(found.st_mode):
+        return False
+    try:
+        real = Path(os.readlink(f"/proc/self/fd/{fd}"))
+    except OSError:  # no /proc, as on a Mac
+        real = None
+    if real and _is_env(real.name):
         return True
-    return found.st_nlink > 1 and any(same(file) for folder in folders for file in _walk(folder))
+    return _is_one(real, found)
