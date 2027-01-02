@@ -7,6 +7,7 @@ session it works for. As with the other agents, it is no session here: its calls
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 from bisect import bisect_right
@@ -206,6 +207,106 @@ def _duration(item: dict) -> int | None:
     return None
 
 
+_EXEC_CALL = re.compile(r"\s*text\(\s*await\s+tools\.exec_command\(\{.+\}\)\s*\)\s*;?\s*", re.S)
+_STDIN_POLL = re.compile(
+    r"""\s*text\(\s*await\s+tools\.write_stdin\(\{([^{}]*)\}\)\s*\)\s*;?\s*""", re.S,
+)
+_POLL_ARG = re.compile(r"""\s*(["']?)(session_id|chars|yield_time_ms|max_output_tokens)\1\s*:\s*([0-9]{1,10}|""|'')\s*""")
+_POLL_HEADER = re.compile(r"Script completed\nWall time:? [0-9.]+ seconds\nOutput:")
+
+
+def _poll_output(parts):
+    if not isinstance(parts, list) or len(parts) != 2 or not all(
+        isinstance(part, dict) and part.get("type") == "input_text" and isinstance(part.get("text"), str) for part in parts
+    ):
+        return None
+    if not _POLL_HEADER.fullmatch(parts[0]["text"].strip()):
+        return None
+
+    try:
+        result = json.loads(parts[1]["text"], object_pairs_hook=_unique_fields)
+    except (ValueError, RecursionError):
+        return None
+    if not isinstance(result, dict) or result.keys() - {"chunk_id", "wall_time_seconds", "exit_code", "session_id", "original_token_count", "output"}:
+        return None
+    wall = result.get("wall_time_seconds")
+    if type(wall) not in (int, float) or not 0 <= wall < math.inf or not isinstance(result.get("output"), str):
+        return None
+    return result
+
+
+def _poll_handle(arguments):
+    fields = {}
+    for arg in arguments.rstrip().removesuffix(",").split(","):
+        match = _POLL_ARG.fullmatch(arg)
+        if not match or match[2] in fields:
+            return None
+        fields[match[2]] = match[3]
+    handle = fields.get("session_id", "")
+    if fields.get("chars", '""') in ('""', "''") and re.fullmatch(r"[1-9][0-9]{0,9}", handle):
+        return handle
+    return None
+
+
+def _polled_commands(calls, outputs, unmatched, results, wrapper_outputs) -> set[int]:
+    """Attribute confirmed polls and reserve completions for recorded running handles."""
+    launches, polls, children = defaultdict(list), defaultdict(list), defaultdict(list)
+    for call, (payload, turn, start) in calls.items():
+        if not turn or payload.get("type") != "custom_tool_call" or payload.get("name") != "exec":
+            continue
+        script = payload.get("input")
+        if not isinstance(script, str):
+            continue
+        response = _poll_output(wrapper_outputs.get(call))
+        if match := _STDIN_POLL.fullmatch(script):
+            if handle := _poll_handle(match[1]):
+                polls[turn, handle].append((start, outputs.get(call), response))
+        elif _EXEC_CALL.fullmatch(script) and script.count("tools.") == 1 and response and "exit_code" not in response:
+            handle = response.get("session_id")
+            if type(handle) is int and 0 < handle <= 2_147_483_647:
+                launches[turn, str(handle)].append((call, start, outputs[call], _literal_command(script), response["output"]))
+
+    for turn, completions in unmatched.items():
+        for line, item in completions:
+            handle = item.get("process_id")
+            if isinstance(handle, str):
+                children[turn, handle].append((line, item))
+
+    reserved = set()
+    for key, driving_calls in launches.items():
+        continuations, completed_here = polls.get(key), children.get(key, ())
+        first_launch = min(call[1] for call in driving_calls)
+        reserved.update(line for line, _ in completed_here if line > first_launch)
+        if len(driving_calls) != 1 or not continuations or len(completed_here) != 1:
+            continue
+        (launch, launched_at, previous, command, initial_output), = driving_calls
+        (when, child), = completed_here
+        if command is None or "ms" in results[launch]:
+            continue
+        chunks = [initial_output]
+        for start, end, response in continuations[:-1]:
+            if (end is None or not previous < start < end or not response or "exit_code" in response
+                    or type(response.get("session_id")) is not int or str(response["session_id"]) != key[1]):
+                break
+            previous = end
+            chunks.append(response["output"])
+        else:
+            start, end, response = continuations[-1]
+            if (end is None or not previous < start < end or not launched_at < when < end
+                    or not response or "session_id" in response):
+                continue
+            chunks.append(response["output"])
+            exit_code = response.get("exit_code")
+            argv = child.get("command")
+            if (type(exit_code) is int and type(child.get("exit_code")) is int and exit_code == child["exit_code"]
+                    and child.get("status") == ("failed" if exit_code else "completed")
+                    and "".join(chunks) == child.get("aggregated_output")
+                    and isinstance(argv, list) and len(argv) == 3 and argv[1] in ("-c", "-lc") and argv[2] == command
+                    and (duration := _duration(child)) is not None):
+                results[launch].update(error=int(bool(exit_code)), ms=duration)
+    return reserved
+
+
 def _unique_fields(pairs):
     fields = dict(pairs)
     if len(fields) != len(pairs):
@@ -241,7 +342,7 @@ def _helper_matches(parts, child: dict) -> bool:
             and seconds - 0.00005 <= wall <= seconds + 0.00005)
 
 
-def _command_results(calls, outputs, completed, results, helper_outputs):
+def _command_results(calls, outputs, completed, results, wrapper_outputs):
     """Resolve native completion IDs within one rollout; skip ambiguous child executions."""
     aliases: dict[str, set[str]] = defaultdict(set)
     for key, (payload, _, _) in calls.items():
@@ -259,6 +360,7 @@ def _command_results(calls, outputs, completed, results, helper_outputs):
         elif not matched and item.get("source") == "unified_exec_startup":
             inferred[turn].append((line, item))
 
+    reserved = _polled_commands(calls, outputs, inferred, results, wrapper_outputs)
     wrappers: dict[str, list] = defaultdict(list)
     for key, (payload, turn, start) in calls.items():
         if turn and payload.get("type") == "custom_tool_call" and payload.get("name") == "exec":
@@ -266,16 +368,18 @@ def _command_results(calls, outputs, completed, results, helper_outputs):
     for call, (payload, turn, start) in calls.items():
         if call not in outputs or not turn or payload.get("type") != "custom_tool_call" or payload.get("name") != "exec":
             continue
-        children = [(line, i) for line, i in inferred[turn] if start < line < outputs[call]]
+        children = [(line, item) for line, item in inferred[turn] if line not in reserved and start < line < outputs[call]]
         if len(children) != 1:
             continue
         (when, child), = children
+        if "ms" in results.get(call, {}):
+            continue
         overlapping = sum(began < when < outputs.get(other, float("inf")) for other, _, began in wrappers[turn])
         command = child.get("command")
         if (overlapping != 1 or child.get("status") not in {"completed", "failed"}
                 or not isinstance(command, list) or len(command) != 3 or command[1] not in {"-c", "-lc"}
                 or not isinstance(command[2], str) or not isinstance(script := payload.get("input"), str)
-                or (duration := _duration(child)) is None or "ms" in results.get(call, {})):
+                or (duration := _duration(child)) is None):
             continue
         if _COMMAND_KEY.search(script):
             if _literal_command(script) != command[2]:
@@ -285,7 +389,7 @@ def _command_results(calls, outputs, completed, results, helper_outputs):
             if any(other != call and began < outputs[call] and start < outputs.get(other, float("inf"))
                    for other, _, began in wrappers[turn]):
                 continue
-            if not _helper_matches(helper_outputs.get(call), child):
+            if not _helper_matches(wrapper_outputs.get(call), child):
                 continue
         results.setdefault(call, {}).update(error=int(bool(child.get("exit_code"))), ms=duration)
 
@@ -306,7 +410,7 @@ def import_session(sid: str, found: list[Path], conn) -> bool:
         agent = None if file == own else metas[file]["id"]
         models: dict[str, str] = {}  # of each turn
         native_calls, outputs, completed, results = {}, {}, [], {}
-        helper_outputs = {}
+        wrapper_outputs = {}
         turn = None
         for line_no, line in enumerate(file.read_text(encoding="utf-8", errors="replace").splitlines()):
             entry = _entry(line)
@@ -355,15 +459,15 @@ def import_session(sid: str, found: list[Path], conn) -> bool:
                 text = _output(payload.get("output"))
                 key = payload.get("call_id")
                 if key in outputs:
-                    helper_outputs.pop(key, None)
+                    wrapper_outputs.pop(key, None)
                 elif (sort == "custom_tool_call_output" and key in native_calls and native_calls[key][1] == turn
                       and native_calls[key][0].get("name") == "exec"):
-                    helper_outputs[key] = payload.get("output")
+                    wrapper_outputs[key] = payload.get("output")
                 outputs[key] = line_no
                 known = results.setdefault(key, {})
                 known.setdefault("error", int(bool(_FAILED.search(text))))
                 known["text"] = text[:RESULT_LIMIT]
-        _command_results(native_calls, outputs, completed, results, helper_outputs)
+        _command_results(native_calls, outputs, completed, results, wrapper_outputs)
         result_groups.append(results)
     counts = Counter(call[1] for call in calls)
     results = {key: value for group in result_groups for key, value in group.items() if counts[key] == 1}
