@@ -224,8 +224,8 @@ def on_remote(folder: str, branch: str, state: dict[str, str], held: dict[str, s
         remote, name = "", upstream
     commit = copies.get(remote, "")
     if own and remote == follows and upstream and counts and not commit:
-        # A clone with a custom fetch refspec may have only the upstream ref.
-        commit = git(folder, "rev-parse", "--verify", "@{upstream}") or ""
+        # A custom fetch refspec may leave only the captured branch's upstream.
+        commit = git(folder, "rev-parse", "--verify", "--end-of-options", f"{branch}@{{upstream}}") or ""
         if not commit:
             counts = "?"
     if commit and head == commit:

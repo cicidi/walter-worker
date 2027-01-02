@@ -201,7 +201,7 @@ def test_same_name_upstream_and_push_remote_use_the_selected_copy(shop, tmp_path
     check("↑1", "origin", earlier)
 
     def upstream_unavailable(folder, *args, **kwargs):
-        if args == ("rev-parse", "--verify", "@{upstream}"):
+        if args[0] == "rev-parse" and args[-1].endswith("@{upstream}"):
             return None
         return real_git(folder, *args, **kwargs)
 
@@ -241,6 +241,39 @@ def test_tracking_ref_updated_after_status_uses_the_selected_tip(shop, monkeypat
     rows = draw_status.status_rows({"client": "codex", "cwd": str(shop)}, Path.home(), None, None)
     assert "📡 remote: in sync" in [bare(field) for field in rows[2]]
     assert compared == [("origin", new_tip), ("origin", new_tip)]
+
+
+def test_custom_upstream_stays_on_the_branch_seen_by_status(shop, tmp_path, monkeypatch):
+    git(tmp_path, "init", "-q", "--bare", "fork.git")
+    git(shop, "remote", "add", "fork", str(tmp_path / "fork.git"))
+    git(shop, "switch", "-q", "-c", "side")
+    commit(shop, "side only")
+    git(shop, "push", "-q", "-u", "fork", "side")
+    git(shop, "switch", "-q", "cart")
+    cart_tip = git(shop, "rev-parse", "HEAD")
+    git(shop, "config", "remote.origin.fetch", "+refs/heads/cart:refs/remotes/origin/mirror")
+    git(shop, "update-ref", "refs/remotes/origin/mirror", cart_tip)
+    git(shop, "update-ref", "-d", "refs/remotes/origin/cart")
+
+    real_git = draw_status.git
+    compared = []
+    monkeypatch.setattr(branch_state, "question", lambda held, remote, branch: remote)
+    monkeypatch.setattr(draw_status, "github", lambda remote, folder, tip: compared.append((remote, tip)) or "")
+
+    def switch_after_status(folder, *args, **kwargs):
+        result = real_git(folder, *args, **kwargs)
+        if args[0] == "status":
+            assert "# branch.head cart" in result
+            assert "# branch.upstream origin/mirror" in result
+            git(shop, "switch", "-q", "side")
+        return result
+
+    monkeypatch.setattr(draw_status, "git", switch_after_status)
+    assert item(shop, "remote") == "in sync"
+    git(shop, "switch", "-q", "cart")
+    rows = draw_status.status_rows({"client": "codex", "cwd": str(shop)}, Path.home(), None, None)
+    assert "📡 remote: in sync" in [bare(field) for field in rows[2]]
+    assert compared == [("origin", cart_tip), ("origin", cart_tip)]
 
 
 def test_a_worktree_and_a_folder_inside_show_their_branch(shop, tmp_path):
