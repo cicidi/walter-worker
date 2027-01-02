@@ -119,6 +119,7 @@ def test_a_teammates_name_means_the_one_of_this_checkout(reopen, tmp_path, monke
     run, _, ran = reopen
     for name, day in (("here", 20), ("there", 24)):
         (tmp_path / name / ".git").mkdir(parents=True)
+        (tmp_path / name / ".git" / "HEAD").write_text("ref: refs/heads/main\n")
         get_db().execute("INSERT INTO sessions (id, ide, cwd, created_at, agent_name) VALUES (?, 'claude-code', ?, ?, 'impl-k')",
                          (f"sid-{name}", str(tmp_path / name), f"2026-12-{day}T10:00:00Z"))
     monkeypatch.chdir(tmp_path / "here")
@@ -135,6 +136,7 @@ def test_the_sessions_of_this_checkout_come_first(tmp_path):
     here, there = tmp_path / "here", tmp_path / "there"
     for folder in (here, there):
         (folder / ".git").mkdir(parents=True)
+        (folder / ".git" / "HEAD").write_text("ref: refs/heads/main\n")
     (here / "docs").mkdir()
     conn = sqlite3.connect(":memory:")
     conn.executescript(SCHEMA)
