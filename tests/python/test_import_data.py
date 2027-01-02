@@ -1208,3 +1208,26 @@ def test_a_session_without_a_folder_gets_no_branch_or_feature_of_the_current_one
     (d / "session.yaml").write_text('session_id: "s1"\nproject: "repo"\n')
     import_session(d, import_db)
     assert tuple(import_db.execute("SELECT branch, feature FROM sessions").fetchone()) == ("", "")
+
+
+@pytest.mark.parametrize("field", ["", "session_id:", "session_id:   ", 'session_id: ""', 'session_id: "   "'])
+def test_codex_import_keeps_sessions_with_blank_ids_separate(tmp_path, import_db, field):
+    from ww.analytics.import_data import import_session
+
+    for name in ("fixture-a", "fixture-b"):
+        folder = tmp_path / name
+        folder.mkdir()
+        (folder / "session.yaml").write_text(f"{field}\nide: codex\n")
+        import_session(folder, import_db)
+        import_session(folder, import_db)
+
+    rows = import_db.execute("SELECT id FROM sessions WHERE ide = 'codex' ORDER BY id")
+    assert [row["id"] for row in rows] == ["fixture-a", "fixture-b"]
+
+
+def test_codex_import_preserves_recorded_id(tmp_path, import_db):
+    from ww.analytics.import_data import import_session
+
+    (tmp_path / "session.yaml").write_text('session_id: "thread-123"\nide: codex\n')
+    import_session(tmp_path, import_db)
+    assert import_db.execute("SELECT id FROM sessions").fetchone()["id"] == "thread-123"

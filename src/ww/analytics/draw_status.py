@@ -64,14 +64,15 @@ _git_used = 0.0
 def git(folder: str, *args: str, leave=0.0) -> str | None:
     """What git says, "" when it fails, and None when it does not answer in time. `leave`: seconds kept for the calls after it.
 
-    No call takes the lock on the index: a commit made at that moment would fail.
+    No call takes the lock on the index: a commit made at that moment would fail. A bare repository that git finds
+    in a cloned folder is not used: its config could name a program that `git status` runs (core.fsmonitor).
     """
     global _git_used
     began = time.monotonic()
     if _git_used >= GIT_SECONDS:
         return None
     try:
-        said = subprocess.run(["git", "--no-optional-locks", "-C", folder, *args], capture_output=True, encoding="utf-8",
+        said = subprocess.run(["git", "--no-optional-locks", "-c", "safe.bareRepository=explicit", "-C", folder, *args], capture_output=True, encoding="utf-8",
                               errors="replace", timeout=max(0.05, GIT_SECONDS - _git_used - leave))
     except subprocess.TimeoutExpired:
         return None

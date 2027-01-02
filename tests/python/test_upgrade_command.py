@@ -124,6 +124,30 @@ def test_repair_skill_stages_only_in_its_worktree(tmp_path):
     assert git("status", "--porcelain") == "?? sample"
     assert (main_dir / "sample").read_text() == "main"
     assert git("branch", "--show-current") == "master"
+    repair = tmp_path / "main repo-worktrees" / "360-example"
+    distribution = skill.read_text().split("### 5. Distribute")[1].split('git -C "$WW" pull')[0]
+    resolve = distribution.split("```bash\n")[1].split("```")[0]
+
+    def target(initial):
+        check = initial + "\n" + resolve + '\ngit -C "$WW" rev-parse --show-toplevel'
+        return subprocess.run(["bash", "-c", check, "fixture", str(main_dir)], cwd=repair,
+                              text=True, capture_output=True)
+
+    for initial in ('WW=$1', 'unset WW', 'WW=$PWD'):
+        result = target(initial)
+        assert result.returncode == 0 and result.stdout.strip() == str(main_dir), result.stderr
+
+    marker = Path(subprocess.check_output(
+        ["git", "rev-parse", "--absolute-git-dir"], cwd=repair, text=True,
+    ).strip()) / "ww-main"
+    unrelated = tmp_path / "unrelated"
+    git("init", str(unrelated))
+    for invalid in ("", str(repair), str(unrelated), str(tmp_path / "missing")):
+        marker.write_text(invalid + "\n")
+        assert target("WW=$1").returncode != 0
+    marker.unlink()
+    assert target("WW=$1").returncode != 0
+
     # A second creation of the same branch must stop before staging.
     assert subprocess.run(["bash", "-c", script, "fixture", str(main_dir)], cwd=tmp_path).returncode != 0
     assert git("status", "--porcelain") == "?? sample"
