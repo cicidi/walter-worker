@@ -146,6 +146,73 @@ def test_with_several_remotes_the_one_it_is_pushed_to_counts(shop, tmp_path):
     assert item(shop, "remote") == "in sync"
 
 
+def test_same_name_upstream_and_push_remote_use_the_selected_copy(shop, tmp_path, monkeypatch):
+    git(tmp_path, "init", "-q", "--bare", "fork.git")
+    git(shop, "remote", "add", "fork", str(tmp_path / "fork.git"))
+    git(shop, "push", "-q", "fork", "cart")
+    earlier = git(shop, "rev-parse", "HEAD")
+    commit(shop, "two")
+    latest = git(shop, "rev-parse", "HEAD")
+    git(shop, "push", "-q", "origin", "cart")
+    git(shop, "config", "branch.cart.pushRemote", "fork")
+
+    selected = []
+    monkeypatch.setattr(branch_state, "question", lambda held, remote, branch: remote)
+
+    def github(remote, folder, commit):
+        selected.append((remote, commit))
+        return ""
+
+    monkeypatch.setattr(draw_status, "github", github)
+
+    def check(expected, remote, tip):
+        assert item(shop, "remote") == expected
+        rows = draw_status.status_rows({"client": "codex", "cwd": str(shop)}, Path.home(), None, None)
+        assert f"📡 remote: {expected}" in [bare(field) for field in rows[2]]
+        assert selected[-2:] == [(remote, tip), (remote, tip)]
+
+    check("↑1", "fork", earlier)
+    git(shop, "update-ref", "refs/remotes/origin/cart", earlier)
+    git(shop, "push", "-q", "fork", "cart")
+    check("in sync", "fork", latest)
+    git(shop, "reset", "-q", "--hard", earlier)
+    check("↓1", "fork", latest)
+
+    real_git = draw_status.git
+
+    def unavailable(folder, *args, **kwargs):
+        if args[0] == "rev-list":
+            return None
+        return real_git(folder, *args, **kwargs)
+
+    monkeypatch.setattr(draw_status, "git", unavailable)
+    check("-", "fork", latest)
+    git(shop, "config", "branch.cart.pushRemote", "origin")
+    check("in sync", "origin", earlier)
+
+    monkeypatch.setattr(draw_status, "git", real_git)
+    address = "https://example.invalid/other/cart.git"
+    git(shop, "config", "branch.cart.pushRemote", address)
+    check("-", address, "")
+    git(shop, "config", "branch.cart.pushRemote", "origin")
+    git(shop, "config", "remote.origin.fetch", "+refs/heads/cart:refs/remotes/origin/mirror")
+    git(shop, "reset", "-q", "--hard", latest)
+    git(shop, "update-ref", "refs/remotes/origin/mirror", latest)
+    check("↑1", "origin", earlier)
+
+    git(shop, "update-ref", "-d", "refs/remotes/origin/cart")
+    git(shop, "update-ref", "refs/remotes/origin/mirror", earlier)
+    check("↑1", "origin", earlier)
+
+    def upstream_unavailable(folder, *args, **kwargs):
+        if args[0] == "rev-parse" and args[-1].endswith("@{upstream}"):
+            return None
+        return real_git(folder, *args, **kwargs)
+
+    monkeypatch.setattr(draw_status, "git", upstream_unavailable)
+    check("-", "origin", "")
+
+
 def test_a_remote_whose_name_has_a_slash(shop, tmp_path):
     git(shop, "remote", "rename", "origin", "team/a")
     git(shop, "switch", "-q", "-c", "fix/b", "--no-track")
@@ -154,6 +221,63 @@ def test_a_remote_whose_name_has_a_slash(shop, tmp_path):
     assert item(shop, "remote") == "↑1"
     git(shop, "switch", "-q", "cart")
     assert item(shop, "remote") == "in sync"
+
+
+def test_tracking_ref_updated_after_status_uses_the_selected_tip(shop, monkeypatch):
+    old_tip = git(shop, "rev-parse", "HEAD")
+    commit(shop, "new local commit")
+    new_tip = git(shop, "rev-parse", "HEAD")
+    real_git = draw_status.git
+    compared = []
+    monkeypatch.setattr(branch_state, "question", lambda held, remote, branch: remote)
+    monkeypatch.setattr(draw_status, "github", lambda remote, folder, tip: compared.append((remote, tip)) or "")
+
+    def fetch_after_status(folder, *args, **kwargs):
+        result = real_git(folder, *args, **kwargs)
+        if args[0] == "status":
+            assert "# branch.ab +1 -0" in result
+            git(shop, "update-ref", "refs/remotes/origin/cart", new_tip)
+        return result
+
+    monkeypatch.setattr(draw_status, "git", fetch_after_status)
+    assert item(shop, "remote") == "in sync"
+    git(shop, "update-ref", "refs/remotes/origin/cart", old_tip)
+    rows = draw_status.status_rows({"client": "codex", "cwd": str(shop)}, Path.home(), None, None)
+    assert "📡 remote: in sync" in [bare(field) for field in rows[2]]
+    assert compared == [("origin", new_tip), ("origin", new_tip)]
+
+
+def test_custom_upstream_stays_on_the_branch_seen_by_status(shop, tmp_path, monkeypatch):
+    git(tmp_path, "init", "-q", "--bare", "fork.git")
+    git(shop, "remote", "add", "fork", str(tmp_path / "fork.git"))
+    git(shop, "switch", "-q", "-c", "side")
+    commit(shop, "side only")
+    git(shop, "push", "-q", "-u", "fork", "side")
+    git(shop, "switch", "-q", "cart")
+    cart_tip = git(shop, "rev-parse", "HEAD")
+    git(shop, "config", "remote.origin.fetch", "+refs/heads/cart:refs/remotes/origin/mirror")
+    git(shop, "update-ref", "refs/remotes/origin/mirror", cart_tip)
+    git(shop, "update-ref", "-d", "refs/remotes/origin/cart")
+
+    real_git = draw_status.git
+    compared = []
+    monkeypatch.setattr(branch_state, "question", lambda held, remote, branch: remote)
+    monkeypatch.setattr(draw_status, "github", lambda remote, folder, tip: compared.append((remote, tip)) or "")
+
+    def switch_after_status(folder, *args, **kwargs):
+        result = real_git(folder, *args, **kwargs)
+        if args[0] == "status":
+            assert "# branch.head cart" in result
+            assert "# branch.upstream origin/mirror" in result
+            git(shop, "switch", "-q", "side")
+        return result
+
+    monkeypatch.setattr(draw_status, "git", switch_after_status)
+    assert item(shop, "remote") == "in sync"
+    git(shop, "switch", "-q", "cart")
+    rows = draw_status.status_rows({"client": "codex", "cwd": str(shop)}, Path.home(), None, None)
+    assert "📡 remote: in sync" in [bare(field) for field in rows[2]]
+    assert compared == [("origin", cart_tip), ("origin", cart_tip)]
 
 
 def test_a_worktree_and_a_folder_inside_show_their_branch(shop, tmp_path):
@@ -655,6 +779,31 @@ def test_a_repository_with_too_many_files_still_shows_the_branch(shop, tmp_path,
     said = bare(colored(shop))
     assert "github: asking " in said, "the pull request does not depend on the files"
     assert "branch: cart " in said and "local_change: - " in said and "remote: - " in said and "last_commit: one " in said
+
+
+def test_a_pushed_branch_without_upstream_keeps_its_count_after_status_timeout(shop, monkeypatch):
+    git(shop, "branch", "--unset-upstream")
+    commit(shop, "two")
+    tip = git(shop, "rev-parse", "refs/remotes/origin/cart")
+    real_git = draw_status.git
+    selected = []
+
+    def timeout(folder, *args, **kwargs):
+        if args[0] == "status":
+            return None
+        return real_git(folder, *args, **kwargs)
+
+    def github(remote, folder, commit):
+        selected.append((remote, commit))
+        return ""
+
+    monkeypatch.setattr(draw_status, "git", timeout)
+    monkeypatch.setattr(branch_state, "question", lambda held, remote, branch: remote)
+    monkeypatch.setattr(draw_status, "github", github)
+    assert item(shop, "remote") == "↑1"
+    rows = draw_status.status_rows({"client": "codex", "cwd": str(shop)}, Path.home(), None, None)
+    assert "📡 remote: ↑1" in [bare(field) for field in rows[2]]
+    assert selected == [("origin", tip), ("origin", tip)]
 
 
 def test_a_commit_at_the_same_moment_does_not_fail(shop):
