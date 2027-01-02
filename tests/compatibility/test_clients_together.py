@@ -311,9 +311,12 @@ def drawn(browser, one) -> tuple[int, int]:
     before = browser("evaluate", asked)
     wait_for(lambda: browser("evaluate", asked) >= before + 2, "the next two times that the page asks")  # the first can be under way
     time.sleep(0.5)
-    return tuple(browser("evaluate", f"""['prompts', 'tool_count'].map((name) => {{
+    counts = browser("evaluate", f"""['prompts', 'tool_count'].map((name) => {{
         const at = document.querySelector('.live-item[data-sid="{one.sid}"] [data-live=' + name + ']');
-        return at?.checkVisibility() ? Number(at.innerText) : null; }})"""))
+        return at?.checkVisibility() ? at.innerText : ''; }})""")
+    # No CountedTwice: a page that shows nothing is no defect that is known.
+    assert all(text.isdigit() for text in counts), f"the card of {one.name} shows no count: {counts}; the page: {browser('inner_text', 'body')}"
+    return tuple(map(int, counts))
 
 
 @pytest.mark.xfail(strict=True, raises=CountedTwice, reason="record_state of hooks/common.sh adds one for each event, and the page never goes back (found for #335)")
