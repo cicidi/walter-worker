@@ -98,8 +98,10 @@ it allows; when it ends, start it again. In a tracker of several projects, add
    `ww task worker <number>`, with `--repo <owner/name>` when it is not in your feature's
    tracker. One issue has one working session, and this names the last one. It runs now: send it
    a message. It has ended: open it with `ww lead reopen <session> --run`, as in Who fixes, 3.
-   Only when `ww task worker` says that a new session takes the issue does one, in the same checkout
-   when that still exists. A subagent of your own session: you know whether it runs. Wait for it, or
+   Only when `ww task worker` says that a new session takes the issue, or the reopening says
+   "was not started", does one, in the same checkout
+   when that still exists. It is you: give the issue to a teammate of your own, as you repair
+   nothing yourself. A subagent of your own session: you know whether it runs. Wait for it, or
    go on with it by a message, and only when that fails give the issue to a new one. When either command says that it cannot be told, give the owner the
    reason and start no second one: both would change the same files.
 5. A session of Codex or OpenCode is opened the same way. No message reaches it, so give it the
@@ -155,9 +157,10 @@ where there is none do you start your own `review-<number>`, as in 1.
    the loop` (At most three rounds); the owner's word counts.
 5. A change request from a person or a bot reviewer is handled the same way: fixed, or
    answered with evidence.
-6. The reviewer you started runs `ww task whoami --as reviewer`, puts what it prints into the second line,
-   below the verdict, and writes in English. For one that a review lead sent, that lead writes the
-   line (Send a reviewer, 5). A session speaks in one role on a pull request: who
+6. A reviewer that posts its own comment, as in 1, runs `ww task whoami --as reviewer`, puts what it prints into the second line,
+   below the verdict, and writes in English. One that runs with a command of Send a reviewer can
+   neither post nor sign. Whoever started it, you too, follows step 5 there: you post its review
+   with the id and the model of the reviewer, never with your own line. A session speaks in one role on a pull request: who
    wrote the code never signs as its reviewer.
 
 ### Who fixes
@@ -186,10 +189,10 @@ session while that one can go on. Look at its checkout first:
    arrived, and it answered, still knowing its work. tmux only says that a window was made. When no
    answer comes, look whether the session is in the list of sessions and what its window shows
    (`tmux capture-pane -p -t <window>` reads it and types nothing), and name the window to the
-   owner. Then go on with 4 in the same checkout, but first make sure that the old session does
-   not work on: it has ended, or it waits at an empty prompt. Otherwise the owner closes it, or
+   owner. It was opened, so it has not ended: the owner decides, and you start no new teammate, or
    two sessions would change the same files.
-4. It has ended and cannot be resumed, and the command says why: a new teammate `issue-<number>-2` in the
+4. It has ended and cannot be resumed: `ww task worker` says so, or the command in 3 says "was not
+   started", and then it opened nothing. Start a new teammate `issue-<number>-2` in the
    same checkout. A command that says "runs now" or "cannot be told" is no such case: then no new
    teammate, and Take, 4 and 5 say what to do. Its brief: the issue, the pull request, every review point, the old session's
    id, its handoff and the feature's spec documents. Name it on the issue (Take, 6).
@@ -397,8 +400,8 @@ The form of the review, at most 40 lines:
   to the evidence given. New points only on what changed since, or when they block.
 - A failure that needs an unusual setting, environment variable or input made by hand is `[minor]`.
 - A point about what a program does names what was run or read to know it.
-- It is in English and has no line on who speaks, also when `AGENTS.md` asks for one: the review
-  lead adds it.
+- It is in English and has no line on who speaks, also when `AGENTS.md` asks for one: whoever
+  started the reviewer adds it.
 
 5. Check that the first line has the form and the sha. Put below it, as the second line,
    `PR reviewer · <claude or codex> · session <id> · model <model>`, with the id and the model of
@@ -411,7 +414,8 @@ The form of the review, at most 40 lines:
 6. Set `review complete`. When the head moved meanwhile, leave `ready to review` and review again.
 
 What you write on a pull request yourself, such as both sides of a point or a verdict that takes an
-approval back, has your own line, from `ww task whoami --as reviewer`.
+approval back, has your own line, from `ww task whoami --as reviewer`. Each verdict ends with the mark
+of step 5, alone on the last line: the merge command sees no other.
 
 ### At most three rounds
 
@@ -431,7 +435,8 @@ detached one. Then clean up (Clean up after the merge), whoever wrote it.
 
 - The head moved while you waited for the checks: the new head needs its own checks and review.
 - A check shows a defect of an approved pull request: take the approval back with a new verdict,
-  `review: changes <sha>`, that quotes the failure.
+  `review: changes <sha>`, that quotes the failure and ends with `<!-- ww-review:<folder> -->`, the
+  mark of that approval. With another mark the approval still counts, and the merge command merges.
 - A conflict is for the author. When several rewrite the same generated files, only one can be
   merged at a time: give them an order, and let each take in the default branch at its turn.
 
@@ -470,7 +475,8 @@ secret, waits for the owner; do not ask the source for it.
 
 - End each comment on GitHub with `<!-- ww-lead:<folder> -->`, `<folder>` being your checkout's
   folder. You and the owner use one account, and without the mark `ww lead watch` takes your
-  question for its answer. The claim comment gets it too.
+  question for its answer. The claim comment gets it too. Only a verdict has another mark in its
+  place, `<!-- ww-review:<folder> -->`.
 - Begin each comment, and the text of a pull request, with the line that `ww task whoami` prints:
   `Issue lead · claude · session <full id> · model <model id>`; a worker's has `Issue worker`, a
   reviewer's `PR reviewer`. It is the first line, or the second where a program reads the first:

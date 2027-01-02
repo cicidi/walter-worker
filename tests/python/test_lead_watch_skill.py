@@ -93,8 +93,8 @@ RULES = {
     "who fixes: the new teammate's brief": ["`issue-<number>-2`", "handoff", "spec documents"],
     "resuming was tried": ["2027-01-02", "teammate name", "message to that name arrived", "answered"],
     "when the resumed session does not answer": ["no answer comes", "list of sessions", "window shows",
-                                                  "name the window to the owner", "go on with 4", "same checkout"],
-    "the old session stops first": ["does not work on", "same files"],
+                                                  "name the window to the owner", "opened, so it has not ended: the owner decides", "no new teammate", "same files"],
+    "nothing was opened": ['"was not started", and then it opened nothing', "new teammate `issue-<number>-2`"],
     "a bug of its own feature": ["bug of your own feature", "teammate works in your checkout", "feature's pull request"],
     "the log is read separately": ["end of the log separately", "a pipe hides"],
     "not merged": ["the issue stays open"],
@@ -133,7 +133,10 @@ RULES = {
     "no mark is lost": ["line proves nothing", "mark"],
     "English": ["in English", "whatever language the owner", "quote keeps its language"],
     "the reviewer signs": ["`ww task whoami --as reviewer`", "second line", "in English"],
-    "a reviewer without tools does not sign": ["has no line on who speaks", "`AGENTS.md` asks for one", "the review lead adds it"],
+    "a reviewer without tools does not sign": ["has no line on who speaks", "`AGENTS.md` asks for one", "whoever started the reviewer adds it"],
+    "whoever started it posts and signs for it": ["command of Send a reviewer", "neither post nor sign", "Whoever started it, you too, follows step 5",
+                                                  "id and the model of the reviewer, never with your own line"],
+    "a verdict has its own mark": ["End each comment", "ww-lead:<folder>", "Only a verdict has another mark", "`<!-- ww-review:<folder> -->`"],
     "the review lead writes its line": ["Put below it, as the second line", "`PR reviewer · <claude or codex> · session <id> · model <model>`",
                                         "not your own", "`unknown`", "`reviewed by: <model>, <level>`", "alone on the last line"],
     "the id of the reviewer": [r"`<id>` is a new one from `uuidgen`", "Codex makes its own", "`session id:`", "step 5"],
@@ -145,7 +148,8 @@ RULES = {
     "the last worker first": ["Before you give out an issue, also one whose claim ran out or was given back, run `ww task worker <number>`, "
                               "with `--repo <owner/name>` when"],
     "the last worker: message, reopen, new": ["It runs now: send it a message. It has ended: open it with `ww lead reopen <session> --run`",
-                                              "Only when `ww task worker` says that a new session takes the issue does one", "same checkout"],
+                                              'Only when `ww task worker` says that a new session takes the issue, or the reopening says "was not started", does one', "same checkout"],
+    "the last worker is the lead": ["It is you: give the issue to a teammate of your own", "repair nothing yourself"],
     "no new teammate beside one that may run": ["has ended and cannot be resumed", '"runs now" or "cannot be told" is no such case: then no new teammate'],
     "codex and opencode": ["Codex", "OpenCode", "No message reaches", '`--say "<text>"`', "owner's to answer", "still runs, tell the owner", "start no second one"],
     "its own subagent": ["subagent of your own session: you know whether it runs", "only when that fails give the issue to a new one"],
@@ -228,6 +232,7 @@ reviewed by: claude-sonnet-5-6, medium"""
     # as the review lead posts it (ARD-BI), before and with that line
     ("an approval of the review lead", True), ("an approval of the review lead that says who speaks", True),
     ("a change request of the review lead that says who speaks", False),
+    ("an approval of the review lead that it takes back", False),
 ])
 def test_the_merge_command(case, merges, shell, tmp_path):
     for tool in (shell, "jq"):
@@ -268,7 +273,13 @@ def test_the_merge_command(case, merges, shell, tmp_path):
     def marked(body, mark=watch.review_mark(reviewer)):
         return {"body": f"{body}\n{mark}" if mark else body, "viewerDidAuthor": True}
     who = "PR reviewer · codex · session 01a2bbd5-d328-74e1-a660-a02422cd7e58 · model gpt-6.3-astra"
-    reviews = {"an approval of the review lead": [marked(POSTED.format(verdict="approve", sha=head, who=""))],
+    # Written as the skill says it: the verdict and the mark are those of the sentence on taking an approval back.
+    (taken_back,) = [b for b in BLOCKS if "take the approval back" in b]
+    verdict, mark = re.search(r"`(review: \w+) <sha>`", taken_back)[1], re.search(r"`(<!-- .*? -->)`", taken_back)[1]
+    reviews = {"an approval of the review lead that it takes back": [
+                   marked(POSTED.format(verdict="approve", sha=head, who="")),
+                   marked(f"{verdict} {head}\n{who}\n\nThe check `test` failed:\n> 1 failed\n", mark.replace("<folder>", reviewer))],
+               "an approval of the review lead": [marked(POSTED.format(verdict="approve", sha=head, who=""))],
                "an approval of the review lead that says who speaks": [marked(POSTED.format(verdict="approve", sha=head, who=f"{who}\n"))],
                "a change request of the review lead that says who speaks": [
                    marked(POSTED.format(verdict="approve", sha=head, who="")), marked(POSTED.format(verdict="changes", sha=head, who=f"{who}\n"))],
