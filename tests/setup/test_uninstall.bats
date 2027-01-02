@@ -78,6 +78,22 @@ teardown() {
   [ "$(cat "$HOME/project/app/AGENTS.local.md")" = mine ] && [ ! -e "$HOME/project/app/CLAUDE.local.md" ]
 }
 
+# walter-worker TST-CL
+@test "the uninstaller names the user's own AGENTS.md" {
+  mkdir -p "$HOME/project/app" "$HOME/project/mine"
+  git -C "$HOME/project/app" init -q
+  printf 'projects:\n- name: app\n  local_path: %s\n  kind: company\n- name: mine\n  local_path: %s\n  kind: personal\n' \
+    "$HOME/project/app" "$HOME/project/mine" > "$HOME/.coworker/project.yaml"
+  echo team > "$HOME/project/app/CLAUDE.md"
+  echo own > "$HOME/project/app/AGENTS.md"
+  echo shared > "$HOME/project/mine/AGENTS.md"
+  run bash -c "echo y | bash '$REPO_ROOT/setup/uninstall.sh'"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Your own AGENTS.md files in company projects stay too."*"Codex and OpenCode find only their sentence"*"$HOME/project/app/AGENTS.md"* ]]
+  [[ "$output" != *"$HOME/project/mine/AGENTS.md"* ]]
+  [ "$(cat "$HOME/project/app/AGENTS.md")" = own ]
+}
+
 @test "a failed removal keeps the manifest for retry and still attempts later files" {
   [ "$(id -u)" -ne 0 ] || skip "root can remove files in a read-only directory"
   first="$HOME/.coworker/scripts/thing.sh"

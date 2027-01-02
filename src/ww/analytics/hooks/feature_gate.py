@@ -379,9 +379,9 @@ def not_read(payload):
     if not sid or other_agent(payload) == "OpenCode":  # OpenCode has no folder for a mark
         return ""
     folder = private_context.started_in(sid) or payload.get("cwd") or os.getcwd()
-    private = private_context.not_handed_over(sid, folder)
+    private = private_context.not_handed_over(sid, folder, other_agent(payload))
     if private and not private_context.said_before(folder, "private-refused", private):
-        return ("The private files of the user were not handed over at the start of this session: "
+        return ("The private files of the user, or the shared rules of the project, were not handed over at the start of this session: "
                 f"{', '.join(private)}. Read them, follow them, and then repeat this edit. It is refused only once.")
     unanswered = private_context.unanswered(sid)
     if unanswered and not private_context.said_before(folder, "private-unanswered", unanswered):

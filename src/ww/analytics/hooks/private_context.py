@@ -4,6 +4,10 @@ Two texts. "own" is the private file at the top of the session's checkout. "abov
 the folder the session started in up to the home folder. on-private-context.sh prints one of them for Claude Code and
 for the helpers of Codex; on-session-start.sh takes both into its message for Codex and OpenCode.
 
+A company project has a third, "shared": the one of its two shared files that the agent does not read by itself
+(DSGN-U). Claude Code gets AGENTS.md by the third entry, Codex gets CLAUDE.md at the end of the start message and in a
+helper by that entry, and OpenCode's plugin asks here which file to add to its setting `instructions`.
+
 A private file below that folder is handed over when a file beside it is touched (on-pre-tool.sh).
 
 Each text that was handed over, also an empty one, leaves a mark in the session's folder. The edit gate and the status
@@ -22,11 +26,12 @@ from contextlib import suppress
 from pathlib import Path
 
 try:  # the status line loads it from the package, the hooks from this folder
-    from .feature_gate import checkout_of, other_agent, our_path, places, project_files, project_folders, repo_of
+    from .feature_gate import PROJECT, checkout_of, other_agent, our_path, places, project_files, project_folders, registered, repo_of
 except ImportError:
-    from feature_gate import checkout_of, other_agent, our_path, places, project_files, project_folders, repo_of
+    from feature_gate import PROJECT, checkout_of, other_agent, our_path, places, project_files, project_folders, registered, repo_of
 
-PARTS = ("own", "above")
+PARTS = ("own", "above", "shared")
+_KIND = re.compile(r"""(?m)^\s*-?\s*kind:\s*["']?([\w-]*)""")
 #: Claude Code takes at most 10,000 characters from one hook.
 LIMIT = 9500
 #: What Codex keeps of a hook with the additionalContextLimit of 12,000 in hooks.json, tried with 0.180.0, less some room.
@@ -139,8 +144,62 @@ def _follow(like):
     return f"These are the user's own rules. They expect you to follow them in this project as you follow {like}."
 
 
+def kind_of(folder):
+    """The kind of the catalog project that holds the folder, also of the one whose worktree it is; "" without one."""
+    real = os.path.realpath(folder)
+    root = checkout_of(real)
+    at = registered(real) or (registered(repo_of(root)) if root else "")
+    try:
+        with open(our_path("project.yaml"), encoding="utf-8") as f:
+            text = f.read()
+    except OSError:
+        return ""
+    indent = re.search(r"(?m)^( *)- ", text)
+    for entry in re.split(rf"(?m)^{indent.group(1) if indent else ''}- ", text)[1:] if at else []:
+        path, kind = PROJECT.search(entry), _KIND.search(entry)
+        if path and os.path.realpath(os.path.expanduser("".join(path.groups("")))) == at:
+            return kind.group(1) if kind else ""
+    return ""
+
+
+def shared_file(folder, agent=""):
+    """The shared file of a company project that the agent does not read by itself, or None (DSGN-U).
+
+    Codex and OpenCode read AGENTS.md and then no longer the CLAUDE.md beside it. Claude Code reads CLAUDE.md, and the
+    AGENTS.md that it takes in only at the top: from a subfolder it did not follow the line in a trial.
+    """
+    if kind_of(folder) != "company":
+        return None
+    top = Path(top_of(folder))
+    claude, agents = top / project_files.OLD_SHARED, top / project_files.SHARED
+    if not claude.is_file() or not agents.is_file() or project_files.same_file(claude, agents):
+        return None
+    if agent:
+        return claude
+    if project_files.claude_settings(folder)[0]:  # claude-md-and-agents-md: it reads both
+        return None
+    if os.path.realpath(folder) != str(top):
+        return agents
+    loaded, causes = project_files.at_start(folder)
+    return agents if causes and not any(project_files.same_file(agents, file) for file in loaded) else None
+
+
+def shared_text(folder, agent="", limit=LIMIT):
+    """The third text: what the shared file says that the agent does not read by itself, or ""."""
+    file = shared_file(folder, agent)
+    found = _texts([file]) if file else []
+    if not found:
+        return ""
+    other = project_files.SHARED if file.name == project_files.OLD_SHARED else project_files.OLD_SHARED
+    head = (f"The shared rules of this project in {file}, which {agent or 'Claude Code'} does not load here by itself. "
+            f"They count as the rules in {other} do.")
+    return _told(found, [head], limit, [file, file.with_name(other)])
+
+
 def text_of(part, folder, agent="", limit=LIMIT):
     """What the agent is told of one part, or "" when there is nothing to tell. It is the same each time."""
+    if part == "shared":
+        return shared_text(folder, agent, limit)
     found = _texts((files if agent else new_files)(part, folder))
     if not found:
         return ""
@@ -161,18 +220,22 @@ def with_private(said, folder, agent):
     """`said` with both texts before it, for an agent that gets them in the message of the session's start.
 
     Codex keeps what fits into its limit and drops the middle of the rest without a word. So the texts are cut here, the
-    ones of the folders above first.
+    ones of the folders above first. In a company project Codex gets CLAUDE.md last, in what the rest leaves.
     """
     room = CODEX_BYTES - len(said.encode("utf-8", "replace")) if agent == "Codex" else float("inf")
-    out = []
-    for part, limit in (("own", 12000), ("above", LIMIT)):
+    first, last = [], []
+    for part, limit in (("own", 12000), ("above", LIMIT), ("shared", CODEX_BYTES)):
+        if part == "shared" and agent != "Codex":  # OpenCode's plugin adds the file to its setting instructions
+            continue
         text = text_of(part, folder, agent, limit)
         while text and (size := len(text.encode("utf-8", "replace")) + 2) > room:
             limit = int(limit * max(room, 0) / size * 0.95)
             text = text_of(part, folder, agent, limit) if limit > 800 else ""
+        if part == "shared" and not text and (file := shared_file(folder, agent)):
+            text = f"There was no room here for {file}, the shared rules of this project: read that file before you change anything."
         room -= len(text.encode("utf-8", "replace")) + 2
-        out += [text] if text else []
-    return "\n\n".join([*out, said] if said else out)
+        (last if part == "shared" else first).extend([text] if text else [])
+    return "\n\n".join([*first, *([said] if said else []), *last])
 
 
 def differ(folder):
@@ -203,15 +266,57 @@ def waiting():
     return [file for file in old if file.is_file() and project_files.fate(file)[0] in ("move", "same")]
 
 
+def own_agents(top):
+    """The user's own AGENTS.md at the top of a checkout of a company project, or None: one that git does not track."""
+    file = Path(top, project_files.SHARED)
+    if kind_of(top) != "company" or file.is_symlink() or not file.is_file():
+        return None
+    return file if project_files.is_ours(file) else None
+
+
 def left_behind():
     """What to know when walter-worker is removed: nothing hands these files over any more. A line each, or []."""
     at = dict.fromkeys(up for top in known_tops() for up in project_files.way_up(top))
     files = [up / project_files.PRIVATE for up in at if (up / project_files.PRIVATE).is_file()]
-    if not files:
-        return []
-    return ["Your private files stay where they are, and no agent reads them by itself:", *(f"  {file}" for file in files),
-            f"Claude Code reads such notes by itself under the name {project_files.OLD_PRIVATE}, and a file of that name hides "
-            f"{project_files.SHARED} from it. Nothing was renamed."]
+    own = [file for top in known_tops() if (file := own_agents(top))]
+    out = []
+    if files:
+        out += ["Your private files stay where they are, and no agent reads them by itself:", *(f"  {file}" for file in files),
+                f"Claude Code reads such notes by itself under the name {project_files.OLD_PRIVATE}, and a file of that name hides "
+                f"{project_files.SHARED} from it. Nothing was renamed."]
+    if own:
+        out += [f"Your own {project_files.SHARED} files in company projects stay too. Without walter-worker, Codex and OpenCode find "
+                f"only their sentence there, and not the text of the {project_files.OLD_SHARED} beside them:", *(f"  {file}" for file in own)]
+    return out
+
+
+def _copy_of(top):
+    return Path(places.folder(), "backups", "own-agents-md", top.lstrip(os.sep), project_files.SHARED)
+
+
+def keep_own_agents(folder):
+    """Copy the user's own AGENTS.md of a company project when it changed (DSGN-U): a `git pull` that brings the team's
+    puts that in its place without a word. When git tracks one where the user's own was, a line for the user, once; else ""."""
+    top = top_of(folder)
+    file, copy = Path(top, project_files.SHARED), _copy_of(top)
+    if (own := own_agents(top)) is not None:
+        data = own.read_bytes()
+        if not copy.is_file() or copy.read_bytes() != data:
+            before = os.umask(0o077)  # only the user can read the copies
+            try:
+                places.mkdir(copy.parent)
+                fresh = copy.with_name(f".{copy.name}.{os.getpid()}")
+                fresh.write_bytes(data)
+                os.replace(fresh, copy)
+            finally:
+                os.umask(before)
+        said_before(top, "own-agents-tracked", [])
+        return ""
+    if kind_of(top) == "company" and copy.is_file() and file.is_file() and project_files.tracked(file) \
+            and not said_before(top, "own-agents-tracked", [str(file)]):
+        return (f"walter-worker: git now tracks {file}, in the place of your own {project_files.SHARED}. Your text of before is in "
+                f"{copy}. Rules that must not be lost are safer in {project_files.PRIVATE}.")
+    return ""
 
 
 # ── what was handed over ────────────────────────────────────────────────────
@@ -234,8 +339,11 @@ def leave_mark(sid, part, folder, source="", agent=""):
     if not sid or sid == "_unattributed":
         return
     places.mkdir(_mark(sid, part).parent)
-    lines = [("" if ours else "?") + str(file) for file, ours in _candidates(part, folder)
-             if ours or ours is None and (agent or file.name == project_files.PRIVATE)]
+    if part == "shared":
+        lines = [str(file) for file in [shared_file(folder, agent)] if file]
+    else:
+        lines = [("" if ours else "?") + str(file) for file, ours in _candidates(part, folder)
+                 if ours or ours is None and (agent or file.name == project_files.PRIVATE)]
     _mark(sid, part).write_text("".join(f"{line}\n" for line in lines), encoding="utf-8", errors="surrogateescape")
     if part == "own" and source != "resume":  # the conversation does not hold them any more
         for file in _mark(sid, part).parent.glob("private-below*"):
@@ -251,9 +359,12 @@ def handed_over(sid):
     return _mark(sid, "own").exists()
 
 
-def not_handed_over(sid, folder):
-    """The private files the session was not given: those of each part that left no mark."""
-    return [str(file) for part in PARTS if not _mark(sid, part).exists() for file in new_files(part, folder)]
+def not_handed_over(sid, folder, agent=""):
+    """The private files the session was not given: those of each part that left no mark. A shared file of a company
+    project that did not arrive counts like one of them."""
+    missing = [str(file) for part in PARTS[:2] if not _mark(sid, part).exists() for file in new_files(part, folder)]
+    shared = None if _mark(sid, "shared").exists() else shared_file(folder, agent)
+    return missing + ([str(shared)] if shared else [])
 
 
 def unanswered(sid):
@@ -301,7 +412,9 @@ def no_answer(found):
 def keep_hidden(sid, folder, hidden):
     """Write down for the edit gate what the session was not given. `hidden`: the AGENTS.md, then what hides it; or []."""
     record = Path(our_path("analytics", "sessions", sid, "agents-hidden"))
-    there = [str(at / project_files.SHARED) for at in project_files.way_up(folder) if (at / project_files.SHARED).is_file()]
+    given = shared_file(folder)  # the third text hands it over, so the transcript does not name it
+    there = [str(at / project_files.SHARED) for at in project_files.way_up(folder) if (at / project_files.SHARED).is_file()
+             and not (given and project_files.same_file(at / project_files.SHARED, given))]
     record.with_name("agents-there").write_text("\n".join(there), encoding="utf-8", errors="surrogateescape")
     if hidden:
         record.write_text("\n".join(hidden), encoding="utf-8", errors="surrogateescape")
@@ -402,6 +515,9 @@ def main():
         return
     event, agent = payload.get("hook_event_name") or "SessionStart", other_agent(payload)
     folder = payload.get("cwd") or os.getcwd()
+    if event == "Config":  # OpenCode's plugin, when it is loaded: it adds the file to its setting instructions
+        print(json.dumps({"instructions": [str(file) for file in [shared_file(folder, agent)] if file]}))
+        return
     if event == "SessionStart" and agent or payload.get("agent_type") in WITHOUT_RULES:
         return  # on-session-start.sh gives Codex its text, because it skips an entry the user has not approved
     text = text_of(part, folder, agent)

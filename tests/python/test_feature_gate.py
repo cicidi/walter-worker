@@ -468,6 +468,26 @@ def test_two_edits_at_once_lock_nobody_out(private):
     assert not any(denied(private.call("Edit", file_path=private.repo / f"{n}.py")) for n in range(2))
 
 
+def test_a_missing_shared_text_is_refused_once(private):
+    """walter-worker TST-CM: in a company project the third text is like a private one. Without a kind there is none."""
+    (private.repo / "CLAUDE.md").write_text("# Team\n")
+    (private.repo / "AGENTS.md").write_text("# Mine\n")
+    private.mark("s1", "own", "above")
+    assert not denied(private.call("Edit", file_path=private.repo / "a.py")), "no kind, no third text"
+    (private.home / ".ww/project.yaml").write_text(f"projects:\n- name: app\n  local_path: {private.repo}\n  kind: company\n")
+    private.mark("s2", "own", "above")
+    reply = private.call("Edit", session="s2", file_path=private.repo / "a.py")
+    assert denied(reply) and str(private.repo / "AGENTS.md") in reply["permissionDecisionReason"]
+    assert "It is refused only once" in reply["permissionDecisionReason"]
+    assert not denied(private.call("Edit", session="s2", file_path=private.repo / "a.py"))
+    private.mark("s3", "own", "above")
+    reply = private.call("apply_patch", session="s3", cwd=private.repo, turn_id="t1", command=PATCH.format("*** Add File: b.py\n+x"))
+    assert denied(reply) and str(private.repo / "CLAUDE.md") in reply["permissionDecisionReason"], "Codex misses the other file"
+    private.mark("s4", "own", "above", "shared")
+    (private.repo / "AGENTS.md").write_text("# Mine, changed\n")
+    assert not denied(private.call("Edit", session="s4", file_path=private.repo / "a.py"))
+
+
 def test_opencode_is_never_refused_for_a_mark(private):
     assert not denied(private.call("edit", agent="opencode", cwd=private.repo, file_path=private.repo / "a.py"))
     assert not denied(private.call("Edit", agent="opencode", cwd=private.repo, file_path=private.repo / "a.py"))

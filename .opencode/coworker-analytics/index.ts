@@ -157,6 +157,18 @@ export default {
         throw new Error(said.reason)
       },
 
+      // In a company project OpenCode reads AGENTS.md and then no longer the CLAUDE.md beside it. So that file goes into the
+      // setting `instructions`, in memory only: no settings file is written (walter-worker DSGN-U). The script says which.
+      async config(config: any) {
+        if (!isOn()) return
+        try {
+          const said = await hook("on-private-context.sh", { hook_event_name: "Config", cwd: input.directory })
+          const known: string[] = config.instructions ?? []
+          const more = (said.instructions ?? []).filter((file: string) => !known.includes(file))
+          if (more.length) config.instructions = [...known, ...more]
+        } catch {}
+      },
+
       async "experimental.chat.system.transform"({ sessionID }, { system }) {
         // The small request that names a session comes here too.
         if (!sessionID || !isOn() || system[0]?.startsWith("You are a title generator")) return

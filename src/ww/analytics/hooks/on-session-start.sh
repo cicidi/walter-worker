@@ -276,13 +276,20 @@ if differing:
 if opted and not agent and sid != "_unattributed":
     try:
         shared, causes = project_files.hidden_by(cwd)
-        hidden = [str(shared), *causes] if shared else []
+        given = private_context.shared_file(cwd)  # in a company project the third text hands it over (DSGN-U)
+        hidden = [str(shared), *causes] if shared and not (given and project_files.same_file(shared, given)) else []
         private_context.keep_hidden(sid, cwd, hidden)
         if hidden:
             msg += " " + private_context.hidden_line(hidden)
             if not private_context.said_before(cwd, "hidden", hidden):
                 tell_user("walter-worker: Claude Code does not read {} here, because of {}. {}".format(
                     shared, ", ".join(causes), project_files.WAY_OUT))
+    except OSError:  # the session start never fails because of this
+        pass
+# A git pull can put an AGENTS.md of the team in the place of the one of the user without a word (DSGN-U).
+if opted:
+    try:
+        tell_user(private_context.keep_own_agents(cwd))
     except OSError:  # the session start never fails because of this
         pass
 # Only ww upgrade moves a file (DSGN-T), so the user is told at each start until it was run.
