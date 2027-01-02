@@ -435,7 +435,8 @@ def test_a_head_from_another_machine_is_fetched(moved, shell, tmp_path):
 @pytest.mark.parametrize("shell", ["bash", "zsh"])
 @pytest.mark.parametrize("case, stays", [
     ("merged", False), ("not merged", True), ("another pull request builds on it", True), ("it moved on", True),
-    ("a branch here", False), ("a branch here with a commit that is not pushed", True), ("a branch here that is checked out", True)])
+    ("a branch here", False), ("a branch here with a commit that is not pushed", True), ("a branch here that is checked out", True),
+    ("a branch here that is checked out during the fetch", True)])
 def test_the_clean_up_of_a_branch_without_a_checkout(case, stays, shell, tmp_path):
     if not shutil.which(shell):
         pytest.skip(f"{shell} is not installed")
@@ -457,9 +458,13 @@ def test_the_clean_up_of_a_branch_without_a_checkout(case, stays, shell, tmp_pat
         git(main_, "branch", "fix/12-x", head)
     if "not pushed" in case:
         git(main_, "branch", "-f", "fix/12-x", git(main_, "commit-tree", "-p", head, "-m", "more", f"{head}^{{tree}}"))
-    if "checked out" in case:
-        git(main_, "worktree", "add", "-q", str(tmp_path / "piece"), "fix/12-x")
     tools.mkdir()
+    if "during the fetch" in case:
+        (tools / "git").write_text(f'#!/bin/sh\n[ "$1" != fetch ] || {shutil.which("git")} worktree add -q "{tmp_path}/piece" fix/12-x\n'
+                                   f'exec {shutil.which("git")} "$@"\n')
+        (tools / "git").chmod(0o755)
+    elif "checked out" in case:
+        git(main_, "worktree", "add", "-q", str(tmp_path / "piece"), "fix/12-x")
     (tools / "gh").write_text('#!/bin/sh\n[ "$2" = list ] && { echo "$BUILDS"; exit 0; }\necho "$SHA"\n')
     (tools / "gh").chmod(0o755)
     env = {**os.environ, "PATH": f"{tools}{os.pathsep}{os.environ['PATH']}", "SHA": "" if case == "not merged" else head,
