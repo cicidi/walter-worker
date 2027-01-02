@@ -452,6 +452,9 @@ def test_codex_knowledge_keeps_distinct_short_cards(knowledge_db, monkeypatch, k
     ("Wait ~5 s before retrying", "Wait ~5 min before retrying"),
     ("Wait `5` s before retrying", "Wait `5` min before retrying"),
     ("Wait 1e3 s before retrying", "Wait 1e3 min before retrying"),
+    ("5 °C", "5 °F"),
+    ("5 m/s", "5 m/h"),
+    ("5 %", "5 ‰"),
     ("Use threshold -5.", "Use threshold 5."),
     ("Use threshold .5", "Use threshold 5"),
     ("Retry 2 times after 5 failures", "Retry 5 times after 2 failures"),
@@ -461,7 +464,7 @@ def test_codex_knowledge_keeps_distinct_short_cards(knowledge_db, monkeypatch, k
     ),
 ], ids=[
     "short-count", "zero", "measurement", "separate-unit", "range-unit", "approximate-unit", "code-unit",
-    "scientific-unit", "negative", "decimal", "swapped-counts", "beyond-word-limit",
+    "scientific-unit", "temperature-unit", "speed-unit", "ratio-unit", "negative", "decimal", "swapped-counts", "beyond-word-limit",
 ])
 def test_codex_knowledge_keeps_distinct_numeric_facts(knowledge_db, monkeypatch, first, second):
     from ww.analytics import knowledge

@@ -14,6 +14,7 @@ from .normalize import utc_iso
 
 _NUMBER_PART = r"[+−-]?(?:\d+(?:[.,]\d+)*|[.,]\d+)(?:e[+-]?\d+)?"
 _NUMBER = re.compile(rf"[~≈]?{_NUMBER_PART}(?:[-–—]{_NUMBER_PART})?")
+_UNIT_SYMBOLS = {"°", "%", "‰", "‱"}
 
 
 def _key_words(text: str) -> list[str]:
@@ -29,7 +30,10 @@ def _numeric_words(words: list[str]) -> list[tuple[str, str]]:
     for i, word in enumerate(words):
         if any(char.isdecimal() for char in word):
             unit = words[i + 1].strip("'\"()[]{}.,:;!?") if i + 1 < len(words) else ""
-            facts.append((word, unit if _NUMBER.fullmatch(word) and unit.isalpha() else ""))
+            is_unit = _NUMBER.fullmatch(word) and all(
+                part in _UNIT_SYMBOLS or part.removeprefix("°").isalpha() for part in unit.split("/")
+            )
+            facts.append((word, unit if is_unit else ""))
     return facts
 
 
