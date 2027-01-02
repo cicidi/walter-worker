@@ -188,10 +188,11 @@ preceding reply. Cell IDs can contain a colon, and a wait can omit its namespace
 provides no shell result. The original launch still owns the confirmed
 failure and duration (#527).
 
-If the shell finishes before the first yield, the literal command can still
-match a unique completion before that yield. If a wait returns the final
-shell result directly, the match can extend through that wait. The result
-must agree with the unique native completion's status, exit code and output.
+The literal command first tries to match a unique completion before the first
+yield. A wait that returns the final shell result directly can then match a
+later completion by literal command, status, exit code and output. An exec
+that runs a different literal command can still match its own completion.
+Overlapping calls that could own the same completion leave it unattributed.
 
 The first line of an exec wrapper's native output header can report
 `Script failed` even when no shell command completed. This marks the wrapper

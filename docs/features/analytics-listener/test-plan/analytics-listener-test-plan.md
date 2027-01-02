@@ -62,7 +62,9 @@ conflicting records appended after the first import.
 `test_a_yielded_launch_can_return_a_finished_shell_without_a_handle` checks
 shell completions before and after the first yield, successful and failed
 shells, mismatched results, overlapping calls, and replay after a conflicting
-wait result.
+wait result. `test_a_terminal_wait_preserves_an_interleaved_exec_result`
+checks that another command keeps its own failure and duration on first
+import and replay, with the yielded shell finishing before or after its yield.
 
 TST-Z also checks that an explicit exec wrapper failure without a shell
 completion has unknown duration, and a successful retry can print the same

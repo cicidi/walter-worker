@@ -272,10 +272,52 @@ def test_a_yielded_launch_can_return_a_finished_shell_without_a_handle(home, con
     for _ in range(2):
         assert codex.import_file(trace.path, conn)
         assert rows(conn, "SELECT is_error, duration_ms FROM tool_calls WHERE call_id = 'launch'") == [expected]
+        if case == "overlap":
+            assert rows(conn, "SELECT is_error, duration_ms FROM tool_calls WHERE call_id = 'other'") == [(0, None)]
     if case == "late":
         trace.line("response_item", {"type": "function_call_output", "call_id": "wait", "output": yielded})
         assert codex.import_file(trace.path, conn)
         assert rows(conn, "SELECT is_error, duration_ms FROM tool_calls WHERE call_id = 'launch'") == [(0, None)]
+
+
+@pytest.mark.parametrize("finishes_before_yield", [True, False])
+def test_a_terminal_wait_preserves_an_interleaved_exec_result(home, conn, finishes_before_yield):
+    trace = Rollout(home)
+    trace.said("Run two commands")
+    command = "printf sample; exit 4"
+
+    def finish_launch():
+        trace.item("CommandExecution", id="launch-native", source="unified_exec_startup",
+                   command=["/bin/sh", "-lc", command], status="failed", exit_code=4,
+                   duration={"nanos": 625_000_000}, aggregated_output="sample")
+
+    _wrapper(trace, "launch", command=command)
+    if finishes_before_yield:
+        finish_launch()
+    trace.line("response_item", {"type": "custom_tool_call_output", "call_id": "launch",
+                                 "output": "Script running with cell ID 5\nWall time 0.01 seconds\nOutput:\n"})
+    _wrapper(trace, "other", command="false")
+    _child(trace, command="false", status="failed", exit_code=1, name="other-native")
+    _wrapper_output(trace, "other")
+    query = "SELECT call_id, is_error, duration_ms FROM tool_calls WHERE call_id IN ('launch', 'other') ORDER BY call_id"
+    assert codex.import_file(trace.path, conn)
+    initial = (1, 625) if finishes_before_yield else (0, None)
+    assert rows(conn, query) == [("launch", *initial), ("other", 1, 512)]
+
+    trace.line("response_item", {"type": "function_call", "name": "wait", "call_id": "wait",
+                                 "arguments": '{"cell_id":"5"}'})
+    if not finishes_before_yield:
+        finish_launch()
+    trace.line("response_item", {"type": "function_call_output", "call_id": "wait", "output": [
+        {"type": "input_text", "text": "Script completed\nWall time 0.45 seconds\nOutput:\n"},
+        {"type": "input_text", "text": json.dumps({"wall_time_seconds": 0.625, "exit_code": 4, "output": "sample"})},
+    ]})
+    for _ in range(2):
+        assert codex.import_file(trace.path, conn)
+        assert rows(conn, query) == [("launch", 1, 625), ("other", 1, 512)]
+    conn.execute("DELETE FROM tool_calls")
+    assert codex.import_file(trace.path, conn)
+    assert rows(conn, query) == [("launch", 1, 625), ("other", 1, 512)]
 
 
 @pytest.mark.parametrize("case,code", [

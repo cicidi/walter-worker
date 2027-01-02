@@ -455,6 +455,28 @@ def _completion_ids(item):
     return {key for key in (item.get("call_id"), item.get("id")) if isinstance(key, str) and key}
 
 
+def _terminal_completion(children, command, response, completions_by_id):
+    """Find the unique native completion corroborated by a terminal wait."""
+    matches = []
+    code = response["exit_code"]
+    for when, child in children:
+        argv = child.get("command")
+        if (not isinstance(argv, list) or len(argv) != 3 or argv[1] not in ("-c", "-lc") or argv[2] != command
+                or type(child.get("exit_code")) is not int or child["exit_code"] != code
+                or child.get("status") != ("failed" if code else "completed")
+                or child.get("aggregated_output") != response["output"]):
+            continue
+        matches.append((when, child))
+    if len(matches) != 1:
+        return None
+    (when, child), = matches
+    child_ids = _completion_ids(child)
+    duration = _duration(child)
+    if child_ids and all(completions_by_id[key] == 1 for key in child_ids) and duration is not None:
+        return when, duration
+    return None
+
+
 def _command_results(calls, outputs, completed, results, wrapper_outputs, duplicate_outputs):
     """Resolve native completion IDs within one rollout; skip ambiguous child executions."""
     aliases: dict[str, set[str]] = defaultdict(set)
@@ -481,11 +503,14 @@ def _command_results(calls, outputs, completed, results, wrapper_outputs, duplic
         call: (end, response) for call, (end, response) in resolved.items()
         if type(response.get("exit_code")) is int and "session_id" not in response
     }
-    wrapper_ends = outputs | {call: end for call, (end, _) in terminal_cells.items()}
     wrappers: dict[str, list] = defaultdict(list)
+    literals = {}
     for key, (payload, turn, start) in calls.items():
         if turn and _is_exec(payload):
             wrappers[turn].append((key, payload, start))
+            script = payload.get("input")
+            if isinstance(script, str):
+                literals[key] = _literal_command(script)
     for call, (payload, turn, start) in calls.items():
         if call not in wrapper_outputs or call in duplicate_outputs or not turn or not _is_exec(payload):
             continue
@@ -495,21 +520,24 @@ def _command_results(calls, outputs, completed, results, wrapper_outputs, duplic
         if yielded:
             results[call]["clear_ms"] = True
         children = [(line, item) for line, item in inferred[turn]
-                    if line not in reserved and start < line < wrapper_ends[call]]
+                    if line not in reserved and start < line < outputs[call]]
         if len(children) != 1:
             continue
         (when, child), = children
         if "ms" in results[call] or (results[call].get("clear_ms") and not yielded):
             continue
-        overlapping = sum(began < when < wrapper_ends.get(other, math.inf) for other, _, began in wrappers[turn])
+        overlapping = sum(began < when < outputs.get(other, math.inf) for other, _, began in wrappers[turn])
         command = child.get("command")
         if (overlapping != 1 or child.get("status") not in {"completed", "failed"}
                 or not isinstance(command, list) or len(command) != 3 or command[1] not in {"-c", "-lc"}
                 or not isinstance(command[2], str) or not isinstance(script := payload.get("input"), str)
                 or (duration := _duration(child)) is None):
             continue
+        if any(other in terminal_cells and outputs[other] < when < terminal_cells[other][0]
+               and literals.get(other) == command[2] for other, _, _ in wrappers[turn]):
+            continue
         if _COMMAND_KEY.search(script):
-            if _literal_command(script) != command[2]:
+            if literals.get(call) != command[2]:
                 continue
         else:
             # Even a second wrapper that ended before the child makes the interval ambiguous.
@@ -518,16 +546,25 @@ def _command_results(calls, outputs, completed, results, wrapper_outputs, duplic
                 continue
             if not _helper_matches(wrapper_outputs.get(call), child):
                 continue
-        if call in terminal_cells:
-            _, response = terminal_cells[call]
-            code = response["exit_code"]
-            child_ids = _completion_ids(child)
-            if (not child_ids or any(completions_by_id[key] != 1 for key in child_ids)
-                    or type(child.get("exit_code")) is not int or child["exit_code"] != code
-                    or child["status"] != ("failed" if code else "completed")
-                    or child.get("aggregated_output") != response["output"]):
-                continue
         results.setdefault(call, {}).update(error=int(bool(child.get("exit_code"))), ms=duration)
+
+    # A terminal wait only extends the search for its own literal command.
+    for call, (end, response) in terminal_cells.items():
+        command = literals.get(call)
+        if command is None or "ms" in results[call]:
+            continue
+        _, turn, _ = calls[call]
+        children = ((line, item) for line, item in inferred[turn]
+                    if line not in reserved and outputs[call] < line < end)
+        if (match := _terminal_completion(children, command, response, completions_by_id)) is None:
+            continue
+        when, duration = match
+        if any(other != call and began < when
+               and ((when < outputs.get(other, math.inf) and literals.get(other) in (None, command))
+                    or (other in terminal_cells and when < terminal_cells[other][0] and literals.get(other) == command))
+               for other, _, began in wrappers[turn]):
+            continue
+        results[call].update(error=int(bool(response["exit_code"])), ms=duration)
 
     # Only an attributed shell completion supplies duration. The wrapper's
     # own failure still counts when the shell succeeded or never ran.
