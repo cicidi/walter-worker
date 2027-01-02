@@ -41,10 +41,12 @@ def _say_aside(line: str) -> None:
 
 def _read(file: str) -> str:
     """The text of --input. Raises Refused."""
-    from . import ask
+    from . import ask, never_sent
 
     if file == "-":
         return ask.text_of(sys.stdin.buffer.read(), "the standard input")
+    if never_sent.holds(Path(file)):
+        raise Refused(f"{file}: {never_sent.WHY}")
     try:
         return ask.text_of(Path(file).read_bytes(), file)
     except OSError as exc:

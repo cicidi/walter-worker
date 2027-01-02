@@ -191,6 +191,17 @@ def test_a_linked_folder_in_the_project(ruled, secret):
     refused(ruled, "opus", "--input", "docs/secret.txt")
 
 
+def test_the_key_file_is_never_sent_also_from_the_project(ruled):
+    """PRD-BQ, the lead's decision of 2027-01-02: judged by the file that was opened, so a link does not pass either.
+    A settings file in the project is refused already, with the rule."""
+    settings = json.loads(ruled.settings_file.read_text())
+    ruled.settings({**settings, "llm": {"auth": {"path": str(ruled.project / "key.txt")}}})
+    (ruled.project / "key.txt").write_text(MARKER)
+    _link(ruled.project, ruled.project / "key.txt")
+    for given in ("key.txt", "link.md"):
+        assert "never sent" in refused(ruled, "opus", "--input", given)
+
+
 def test_the_last_of_two_inputs_counts(ruled, secret):
     refused(ruled, "opus", "--input", "q.md", "--input", str(secret))
 

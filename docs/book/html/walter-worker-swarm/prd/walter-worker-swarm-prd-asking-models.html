@@ -81,6 +81,7 @@
 <p><code>ww ask SEAT... --input FILE --out FOLDER [--minutes N]</code> first checks every seat (<a class="id-ref" href="#PRD-AP">PRD-AP</a>) and then sends the text of the file to each seat that passed, and writes each answer into the folder. The form is the same for all three tools.</p>
 <ul>
 <li><code>--input -</code> reads the text from standard input. The text is UTF-8.</li>
+<li>A file that is never sent (<a href="walter-worker-swarm-prd-model-team.html#prd-bq--handing-over-material">PRD-BQ</a>), such as walter-worker&#x27;s settings file or a key file that a setting names, is refused as <code>--input</code>, also behind a link.</li>
 <li><code>--role</code>, <code>--team</code> and <code>--about</code> say what the call is for. They change nothing about it and go into its <a href="walter-worker-swarm-prd-call-record.html">record</a> (<a class="id-ref" href="walter-worker-swarm-prd-call-record.html#PRD-BD">PRD-BD</a>).</li>
 <li><code>--out</code> is made at the beginning of stage 3 when it does not exist. A call that ends before leaves no folder.</li>
 <li>The answer of a seat goes to <code>&lt;name&gt;.md</code>, exactly as the model gave it. The name is that of the seat. For a model named directly it is what was typed, with every character other than the letters <code>A</code> to <code>Z</code> and <code>a</code> to <code>z</code>, digits, <code>.</code>, <code>_</code> and <code>-</code> replaced by <code>-</code>.</li>
@@ -809,6 +810,11 @@
 <td>0.12.3</td>
 <td>2027-01-02</td>
 <td><a class="id-ref" href="#PRD-AW">PRD-AW</a>: what <code>main</code> and <code>critic</code> mean in a run of <code>ww team start</code> (cicidi/walter-worker#279)</td>
+</tr>
+<tr>
+<td>0.12.4</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#PRD-AL">PRD-AL</a>: the files that are never sent (<a class="id-ref" href="walter-worker-swarm-prd-model-team.html#PRD-BQ">PRD-BQ</a>) are refused as <code>--input</code> (decision of the lead)</td>
 </tr>
 </tbody></table></div>
       </div>

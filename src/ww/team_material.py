@@ -11,7 +11,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import NamedTuple
 
-from . import asks, places
+from . import asks, never_sent
 from .ask import text_of
 from .ask_tool import as_text
 from .redact import redact_for_review
@@ -43,13 +43,9 @@ def _here() -> Path:
 
 
 def _is_never_sent(path: Path, real: Path, run: Path) -> bool:
-    if any(name.lower() == ".env" or name.lower().startswith(".env.") for name in (path.name, real.name)):
+    if never_sent.holds(path):
         return True
-    secrets = places.folder() / "secrets"
-    if real.is_relative_to(secrets.resolve()):
-        return True
-    hidden = [secrets, *(file for file in run.iterdir() if OF_A_SET.fullmatch(file.name))]
-    return any(file.exists() and file.samefile(real) for file in hidden)
+    return any(file.exists() and file.samefile(real) for file in run.iterdir() if OF_A_SET.fullmatch(file.name))
 
 
 def _open(given: str, run: Path) -> tuple[Path, str]:

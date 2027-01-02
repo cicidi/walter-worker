@@ -1,6 +1,7 @@
 """Files that are handed over with a text (walter-worker-swarm PRD-BQ; TST-JR, TST-KM to TST-KT, TST-LQ)."""
 from __future__ import annotations
 
+import json
 import os
 import re
 import sys
@@ -10,6 +11,8 @@ from pathlib import Path
 import pytest
 
 from ask_world import LEVELS, model, real_list
+
+from ww import places
 
 WRITERS = ("astra", "glm", "deepseek")
 KEY = "sk-ant-api03-" + "a" * 40
@@ -325,6 +328,52 @@ def test_files_that_are_never_sent(three, kind):
         never(three, "plan.md")
     hand(three, "notes.env")
     hand(three, file="notes.env")
+
+
+# ── the settings and the key file (PRD-BQ, the lead's decision of 2027-01-02) ──
+
+
+KEPT = ("settings", "old folder", "a backup copy", "a draft", "the key file", "WW_CONFIG", "the key file of WW_CONFIG")
+
+
+def _kept(team, which, monkeypatch) -> Path:
+    """The file that is never sent, with walter-worker's settings as they are then."""
+    home = team.home
+    settings = json.loads((home / ".ww/walter-worker.json").read_text())
+    settings["llm"] = {"auth": {"path": "~/keys/key.txt"}}
+    (home / ".ww/walter-worker.json").write_text(json.dumps(settings))
+    if which.endswith("WW_CONFIG"):
+        mine = team.world.top / "conf/mine.json"
+        mine.parent.mkdir()
+        mine.write_text(json.dumps({**settings, "llm": {"auth": {"path": "k.txt"}}}))
+        monkeypatch.setenv("WW_CONFIG", str(mine))
+    file = {"settings": home / ".ww/walter-worker.json", "old folder": home / places.OLD_FOLDER / "walter-worker.json",
+            "a backup copy": home / f".ww/backups/20270102-090000-config{home}/.ww/walter-worker.json",
+            "a draft": home / ".ww/.walter-worker.json.0123abcd.tmp", "the key file": home / "keys/key.txt",
+            "WW_CONFIG": team.world.top / "conf/mine.json", "the key file of WW_CONFIG": team.world.top / "conf/k.txt"}[which]
+    if not file.exists():
+        put(team, file, f"{MARKER}\n")
+    return file
+
+
+def _refused_by_ask(world, file):
+    said = world.ww("ask", "fable", "--input", str(file), "--out", "out")
+    assert said.code == 2 and "never sent" in said.err and MARKER not in said.out + said.err, said.out + said.err
+    assert world.record() == []
+
+
+@pytest.mark.parametrize("which", KEPT)
+def test_the_settings_and_the_key_are_never_sent(three, which, monkeypatch):
+    file = _kept(three, which, monkeypatch)
+    (three.work / "harmless.md").symlink_to(file)
+    os.link(file, three.work / "plan.md")
+    for given in (file, "harmless.md", "plan.md"):
+        never(three, given)
+        _refused_by_ask(three.world, three.work / given)
+    put(three, "notes.md", f"{MARKER}\n")
+    hand(three, "notes.md")
+    three.world.forget()
+    assert three.world.ww("ask", "fable", "--input", "notes.md", "--out", "out").code == 0
 
 
 # ── TST-JR, with materials ──────────────────────────────────────────────────

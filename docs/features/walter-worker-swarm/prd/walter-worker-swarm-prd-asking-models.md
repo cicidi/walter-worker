@@ -52,6 +52,7 @@ Each requirement is one section. The line **Met when** says what must be seen fo
 `ww ask SEAT... --input FILE --out FOLDER [--minutes N]` first checks every seat (PRD-AP) and then sends the text of the file to each seat that passed, and writes each answer into the folder. The form is the same for all three tools.
 
 - `--input -` reads the text from standard input. The text is UTF-8.
+- A file that is never sent ([PRD-BQ](walter-worker-swarm-prd-model-team.md#prd-bq--handing-over-material)), such as walter-worker's settings file or a key file that a setting names, is refused as `--input`, also behind a link.
 - `--role`, `--team` and `--about` say what the call is for. They change nothing about it and go into its [record](walter-worker-swarm-prd-call-record.md) (PRD-BD).
 - `--out` is made at the beginning of stage 3 when it does not exist. A call that ends before leaves no folder.
 - The answer of a seat goes to `<name>.md`, exactly as the model gave it. The name is that of the seat. For a model named directly it is what was typed, with every character other than the letters `A` to `Z` and `a` to `z`, digits, `.`, `_` and `-` replaced by `-`.
@@ -559,3 +560,4 @@ The first fact says what the limits on the input do not do. They keep a session 
 | 0.12.1 | 2027-01-01 | PRD-BC after the safety review of 813191f1: the files `<profile>.config.toml` count, and `danger-full-access` fails the condition; a seat of the yes that is switched off and on again stays allowed, as the question now says; `/etc/codex/config.toml` is not seen |
 | 0.12.2 | 2027-01-02 | PRD-BC: `:danger-full-access`, the spelling that Codex accepts, fails the condition too |
 | 0.12.3 | 2027-01-02 | PRD-AW: what `main` and `critic` mean in a run of `ww team start` (cicidi/walter-worker#279) |
+| 0.12.4 | 2027-01-02 | PRD-AL: the files that are never sent (PRD-BQ) are refused as `--input` (decision of the lead) |

@@ -19,7 +19,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import ask_places, asks, config, installer, places, seats, settings
+from . import ask_places, asks, config, installer, never_sent, places, seats, settings
 from .analytics import codex
 from .settings import Refused
 from .tmux_block import write_atomic
@@ -329,6 +329,8 @@ def text_of_input(name: str, tops: list[Path]) -> bytes:
             place, now = _place_of(file), os.fstat(file)
             if not any(ask_places.below(place, top) for top in tops):
                 raise Refused(f"{name} is {place}, which is not in {' or '.join(map(str, tops))}")
+            if never_sent.holds(place):
+                raise Refused(f"{name}: {never_sent.WHY}")
             there = os.lstat(place)
             if now.st_nlink != 1 or (there.st_dev, there.st_ino, there.st_ctime_ns) != (now.st_dev, now.st_ino, before.st_ctime_ns):
                 raise Refused(f"{name} has a second name (a hard link), or was changed while it was read")
