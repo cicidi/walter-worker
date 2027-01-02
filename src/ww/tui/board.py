@@ -280,7 +280,7 @@ class Face(b.Drawn):
             marks.append(b.chip(f"teammate {s['agent_name'] or '?'} of {called(lead) if lead else s['team']}", "lilac"))
         out += b.flowed(marks, width)
         you = (("you", "you", s["prompt"], 6 if self.open else 2),) if s["prompt"] else ()
-        claude = (("claude", "claude" if agent == "claude-code" else agent, plain(s["reply"]), 30 if self.open or s["question"] else 3),) if s["reply"] else ()
+        claude = (("claude", "claude" if agent == "claude-code" else agent.lower(), plain(s["reply"]), 30 if self.open or s["question"] else 3),) if s["reply"] else ()
         for n, side in enumerate((*claude, *you) if s["state"] == "working" else (*you, *claude)):  # who spoke last stands last
             if n:
                 out.append(Text("─" * width, style=b.LINE))

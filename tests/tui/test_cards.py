@@ -75,12 +75,12 @@ def boxes(lines, side) -> list[tuple[int, int, str, bool, str]]:
 
 @pytest.mark.parametrize("open_", [False, True], ids=["folded", "open"])
 @pytest.mark.parametrize("state", ["working", "waiting", "ready", "idle", "ended"])
-@pytest.mark.parametrize("agent", ["claude", "codex", "opencode"])
+@pytest.mark.parametrize("agent", ["claude", "codex", "opencode", "Custom"])
 def test_each_side_has_its_ground_its_bar_and_its_type(state, open_, agent):
     lines = talk(70, open_, state=state, agent=agent, prompt="Build it.", reply="It is built.")
     (you,), (claude,) = boxes(lines, "you"), boxes(lines, "claude")
     assert you[1:4] == (70, "▐", True) and "you: Build it." in you[4] and you[0] > 35
-    assert claude[0] == 0 and claude[2:4] == ("▌", False) and f"{agent}: It is built." in claude[4] and claude[1] < 35
+    assert claude[0] == 0 and claude[2:4] == ("▌", False) and f"{agent.lower()}: It is built." in claude[4] and claude[1] < 35
     first, second = ("claude", "you") if state == "working" else ("you", "claude")
     rows = {side: next(n for n, line in enumerate(lines) if boxes([line], side)) for side in ("you", "claude")}
     assert rows[second] == rows[first] + 2 and lines[rows[first] + 1].plain == RULE * 70
