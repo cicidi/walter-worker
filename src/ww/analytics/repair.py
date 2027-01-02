@@ -47,8 +47,9 @@ def _opencode_hook_duplicates(conn) -> list[str]:
 
     A start within two minutes only makes a candidate. It is removed only when
     other identity clues confirm the same session: the same project and
-    working folder, and a shared tool call or the same message text. A
-    candidate without enough evidence is kept. Also removes those of an
+    working folder, and either a shared tool call, or a shared message text
+    while the candidate has no call or message absent from the native session.
+    A candidate without enough evidence is kept. Also removes those of an
     unnamed agent whose calls all stand in a session of opencode.db, for the
     hooks once wrote neither the agent nor a start."""
     if not auto_import.OPCODE_DB.exists():
@@ -102,12 +103,15 @@ def _opencode_hook_duplicates(conn) -> list[str]:
                 continue
             if candidate_project != n["project"] or candidate_cwd != n["cwd"]:
                 continue
-            shared_calls = calls & n["calls"]
-            if calls and n["calls"] and not shared_calls:
-                continue
-            if shared_calls or (messages & n["messages"] and (not calls or not n["calls"])):
+            if calls & n["calls"]:
                 dups.append(sid)
                 break
+            if calls - n["calls"]:
+                continue
+            if not (messages & n["messages"]) or (messages - n["messages"]):
+                continue
+            dups.append(sid)
+            break
     for (sid,) in conn.execute("""SELECT s.id FROM sessions s WHERE s.ide = '' AND EXISTS (SELECT 1 FROM tool_calls WHERE session_id = s.id)
             AND NOT EXISTS (SELECT 1 FROM tool_calls t WHERE t.session_id = s.id AND NOT EXISTS (
                 SELECT 1 FROM tool_calls o JOIN sessions so ON so.id = o.session_id
