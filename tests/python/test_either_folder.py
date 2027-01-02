@@ -30,7 +30,7 @@ home = Path.home()
 WRITES = START + r"""
 config.save_config(CoworkerConfig(scope="mine"), config.GLOBAL_CONFIG)
 options.set_opencode_enabled(True)
-settings.set_user("llm.fallback", "gemini")
+settings.set_user("llm.fallback", "gemini", confirmed=True)
 config.save_project_catalog(ProjectCatalog(projects=[ProjectEntry(name="shop", local_path=str(home / "shop"))]))
 config.save_feature(FeatureConfig(name="pay", description="refunds"))
 flags.set_flag("handoff-skeleton", False)

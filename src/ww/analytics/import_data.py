@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 from datetime import datetime
 from .. import places
-from .auto_import import _entry, session_scalar
+from .auto_import import _entry, session_fields, session_scalar
 from .db import active_minutes, get_db
 from .normalize import canonical_tool, project_from_cwd, project_from_slug, utc_iso
 
@@ -11,15 +11,7 @@ SESSIONS = BASE / "sessions"
 
 
 def parse_session_yaml(session_dir: Path) -> dict:
-    yaml_file = session_dir / "session.yaml"
-    if not yaml_file.exists():
-        return {}
-    data = {}
-    for line in yaml_file.read_text(encoding="utf-8", errors="replace").strip().split("\n"):
-        if ":" in line:
-            key, _, val = line.partition(":")
-            data[key.strip()] = session_scalar(val)
-    return data
+    return {key: session_scalar(value) for key, value in session_fields(session_dir).items()}
 
 
 def import_session(session_dir: Path, conn_or_path=None):

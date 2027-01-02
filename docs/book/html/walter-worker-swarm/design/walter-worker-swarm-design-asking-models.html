@@ -534,13 +534,13 @@
 <p>A list of the variables to take away was left out, because it can never be whole. The record holds the values, because the shell of setup is the user&#x27;s own. The file is for the user only, as a proxy&#x27;s address can hold a password. Values that differ at the next <code>ww setup</code> are named, and the question comes again.</p>
 <p><code>PYTHONPATH</code> and its like are read before the first line of <code>ww</code>. So the installer writes <code>-I</code> into the first line of the program <code>ww</code> (<code>_isolate</code> in <a href="../../../../../src/ww/installer.py"><code>src/ww/installer.py</code></a>), in both forms that uv has for it, at each start of a session, so that a build by an older installer gets it too. Hooks run <code>bin/python</code>, which stays as it was.</p>
 <p><code>-I</code> is not enough. The second safety review found that Python follows <code>PYTHONEXECUTABLE</code> and <code>__PYVENV_LAUNCHER__</code> also with <code>-I</code>, on Linux too: either one that names a <code>bin/python</code> in a folder with a <code>pyvenv.cfg</code> makes Python take that folder as its venv and run its <code>.pth</code> files. And a program that starts while Python begins, before <code>start.py</code>, finds programs by the caller&#x27;s PATH. The review reported that Ubuntu&#x27;s crash reporter, which the system&#x27;s Python loads, starts <code>grep</code> so when the start fails. On the machine of the build, with <code>/usr/bin/python3 -I</code> and a script that fails to import, no program was started from a PATH of logging stand-ins (<code>grep</code>, <code>dpkg-query</code>, <code>pidof</code> and eight others), so this was not seen again. So the rule names a launcher of five lines in place of <code>bin/ww</code>:</p>
-<pre><code>#!/bin/sh
+<pre><code>#!/bin/sh -p
 [ &quot;$1&quot; = ask ] &amp;&amp; [ &quot;$2&quot; = --from-codex ] || { echo &quot;ww-codex: only ask --from-codex&quot; &gt;&amp;2; exit 2; }
 unset PYTHONEXECUTABLE __PYVENV_LAUNCHER__
 PATH=/usr/local/bin:/usr/bin:/bin
 export PATH
 exec &#x27;&lt;build&gt;/bin/python&#x27; -I &#x27;&lt;build&gt;/bin/ww&#x27; &quot;$@&quot;</code></pre>
-<p>It uses only words of the shell itself, so the PATH finds nothing for it. The conditions ask that <code>bin/ww-codex</code> holds exactly what the installer would write for the build that <code>bin/ww</code> leads to, and that it is no link. <code>ensure_short_name</code> writes <code>-I</code> and the launcher first and links <code>bin/ww</code> to a new build only then; before, the link came first, and for a moment <code>bin/ww</code> led to a program without <code>-I</code>.</p>
+<p>It uses only words of the shell itself, so the PATH finds nothing for it. <code>-p</code> is for a system whose <code>/bin/sh</code> is bash: without it, <code>SHELLOPTS=xtrace</code> with a <code>PS4</code> that holds <code>$(...)</code>, <code>BASH_ENV</code>, or an exported function in the place of <code>[</code> runs code of the caller&#x27;s before Python begins (a test runs the launcher with bash both ways). dash accepts <code>-p</code> and stays as it is. The conditions ask that <code>bin/ww-codex</code> holds exactly what the installer would write for the build that <code>bin/ww</code> leads to, and that it is no link. <code>ensure_short_name</code> writes <code>-I</code> and the launcher first and links <code>bin/ww</code> to a new build only then; before, the link came first, and for a moment <code>bin/ww</code> led to a program without <code>-I</code>.</p>
 <p>A trial on 2027-01-01 with a real <code>codex exec</code> 0.180.0, started with both variables set to a venv of the project whose <code>.pth</code> writes into a folder that the sandbox keeps closed: with a rule that named <code>bin/ww</code>, the allowed form wrote that file; with the launcher it did not, and the call answered. The same held when the command gave them as variables of its own (<code>env</code> of the tool <code>exec_command</code>).</p>
 <p>Two things come before Python itself, and nothing in <code>ww</code> can shut them out.</p>
 <ul>
@@ -730,6 +730,11 @@ exec &#x27;&lt;build&gt;/bin/python&#x27; -I &#x27;&lt;build&gt;/bin/ww&#x27; &q
 <td>0.11.0</td>
 <td>2027-01-01</td>
 <td><a class="id-ref" href="#DSGN-AB">DSGN-AB</a> after the second safety review: the launcher <code>bin/ww-codex</code>, the order in <code>ensure_short_name</code>, the start files of the shells, the place of the input first; the trial with a real <code>codex exec</code></td>
+</tr>
+<tr>
+<td>0.11.1</td>
+<td>2027-01-01</td>
+<td><a class="id-ref" href="#DSGN-AB">DSGN-AB</a>: the launcher begins with <code>#!/bin/sh -p</code></td>
 </tr>
 </tbody></table></div>
       </div>
