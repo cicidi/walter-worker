@@ -58,6 +58,11 @@ conflicting or out-of-scope evidence leaves the rows unchanged. `test_exec_polli
 including repeated waits, cell IDs with colons, waits without a namespace, a yielded intermediate or terminal poll, and
 conflicting records appended after the first import.
 
+`test_a_yielded_launch_can_return_a_finished_shell_without_a_handle` checks
+shell completions before and after the first yield, successful and failed
+shells, mismatched results, overlapping calls, and replay after a conflicting
+wait result.
+
 TST-Z also checks that an explicit exec wrapper failure without a shell
 completion has unknown duration, and a successful retry can print the same
 failure text. Two imports keep one row for each call. See

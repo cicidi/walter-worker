@@ -339,10 +339,10 @@ def _running_handle(response):
     return None
 
 
-def _polled_commands(calls, outputs, unmatched, results, wrapper_outputs, duplicate_outputs, completions_by_id) -> set[int]:
+def _polled_commands(calls, outputs, unmatched, results, wrapper_outputs, duplicate_outputs,
+                     completions_by_id, resolved, ambiguous_handles) -> set[int]:
     """Attribute confirmed polls and reserve completions for recorded running handles."""
     launches, polls, children = defaultdict(list), defaultdict(list), defaultdict(list)
-    resolved, ambiguous_handles = _cell_responses(calls, outputs, wrapper_outputs, duplicate_outputs)
     for call, (payload, turn, start) in calls.items():
         if not turn or not _is_exec(payload):
             continue
@@ -474,22 +474,34 @@ def _command_results(calls, outputs, completed, results, wrapper_outputs, duplic
         elif not matched and item.get("source") == "unified_exec_startup":
             inferred[turn].append((line, item))
 
-    reserved = _polled_commands(calls, outputs, inferred, results, wrapper_outputs, duplicate_outputs, completions_by_id)
+    resolved, ambiguous_handles = _cell_responses(calls, outputs, wrapper_outputs, duplicate_outputs)
+    reserved = _polled_commands(calls, outputs, inferred, results, wrapper_outputs, duplicate_outputs,
+                                completions_by_id, resolved, ambiguous_handles)
+    terminal_cells = {
+        call: (end, response) for call, (end, response) in resolved.items()
+        if type(response.get("exit_code")) is int and "session_id" not in response
+    }
+    wrapper_ends = outputs | {call: end for call, (end, _) in terminal_cells.items()}
     wrappers: dict[str, list] = defaultdict(list)
     for key, (payload, turn, start) in calls.items():
         if turn and _is_exec(payload):
             wrappers[turn].append((key, payload, start))
     for call, (payload, turn, start) in calls.items():
-        if (call not in wrapper_outputs or call in duplicate_outputs or not turn
-                or not _is_exec(payload) or _running_cell(wrapper_outputs[call])):
+        if call not in wrapper_outputs or call in duplicate_outputs or not turn or not _is_exec(payload):
             continue
-        children = [(line, item) for line, item in inferred[turn] if line not in reserved and start < line < outputs[call]]
+        yielded = _running_cell(wrapper_outputs[call])
+        if yielded and call in resolved and _running_handle(resolved[call][1]):
+            continue
+        if yielded:
+            results[call]["clear_ms"] = True
+        children = [(line, item) for line, item in inferred[turn]
+                    if line not in reserved and start < line < wrapper_ends[call]]
         if len(children) != 1:
             continue
         (when, child), = children
-        if "ms" in results[call] or results[call].get("clear_ms"):
+        if "ms" in results[call] or (results[call].get("clear_ms") and not yielded):
             continue
-        overlapping = sum(began < when < outputs.get(other, float("inf")) for other, _, began in wrappers[turn])
+        overlapping = sum(began < when < wrapper_ends.get(other, math.inf) for other, _, began in wrappers[turn])
         command = child.get("command")
         if (overlapping != 1 or child.get("status") not in {"completed", "failed"}
                 or not isinstance(command, list) or len(command) != 3 or command[1] not in {"-c", "-lc"}
@@ -501,10 +513,19 @@ def _command_results(calls, outputs, completed, results, wrapper_outputs, duplic
                 continue
         else:
             # Even a second wrapper that ended before the child makes the interval ambiguous.
-            if any(other != call and began < outputs[call] and start < outputs.get(other, float("inf"))
+            if yielded or any(other != call and began < outputs[call] and start < outputs.get(other, math.inf)
                    for other, _, began in wrappers[turn]):
                 continue
             if not _helper_matches(wrapper_outputs.get(call), child):
+                continue
+        if call in terminal_cells:
+            _, response = terminal_cells[call]
+            code = response["exit_code"]
+            child_ids = _completion_ids(child)
+            if (not child_ids or any(completions_by_id[key] != 1 for key in child_ids)
+                    or type(child.get("exit_code")) is not int or child["exit_code"] != code
+                    or child["status"] != ("failed" if code else "completed")
+                    or child.get("aggregated_output") != response["output"]):
                 continue
         results.setdefault(call, {}).update(error=int(bool(child.get("exit_code"))), ms=duration)
 

@@ -230,6 +230,55 @@ def test_exec_script_failure_is_counted_without_a_shell_completion(home, conn, t
 
 
 @pytest.mark.parametrize("case,code", [
+    ("early", 1), ("late", 0), ("late", 1), ("wrong-output", 1),
+    ("wrong-code", 1), ("overlap", 1), ("duplicate-native", 1),
+])
+def test_a_yielded_launch_can_return_a_finished_shell_without_a_handle(home, conn, case, code):
+    trace = Rollout(home)
+    trace.said("Run the fixture")
+    shell = f"printf sample; exit {code}"
+    script = (
+        '// @exec: {"yield_time_ms": 10}\n'
+        f'const r = await tools.exec_command({{cmd: "{shell}"}}); '
+        + ('store("r", r); ' if case == "early" else "") + "text(r);"
+    )
+    trace.line("response_item", {"type": "custom_tool_call", "name": "exec", "call_id": "launch", "input": script})
+    yielded = "Script running with cell ID g2:91\nWall time 0.01 seconds\nOutput:\n"
+    if case != "early":
+        trace.line("response_item", {"type": "custom_tool_call_output", "call_id": "launch", "output": yielded})
+    if case == "overlap":
+        _wrapper(trace, "other", command=shell)
+    for _ in range(2 if case == "duplicate-native" else 1):
+        trace.item("CommandExecution", id="native", source="unified_exec_startup",
+                   command=["/bin/sh", "-lc", shell], status="failed" if code else "completed",
+                   exit_code=code, duration={"nanos": 625_000_000}, aggregated_output="sample")
+    if case == "early":
+        trace.line("response_item", {"type": "custom_tool_call_output", "call_id": "launch", "output": yielded})
+    if case in {"early", "late"}:
+        assert codex.import_file(trace.path, conn)
+        before_wait = (code, 625) if case == "early" else (0, None)
+        assert rows(conn, "SELECT is_error, duration_ms FROM tool_calls WHERE call_id = 'launch'") == [before_wait]
+    trace.line("response_item", {"type": "function_call", "name": "wait", "call_id": "wait",
+                                 "arguments": '{"cell_id":"g2:91"}'})
+    result = {"wall_time_seconds": 0.625, "exit_code": 0 if case == "wrong-code" else code,
+              "output": "other" if case == "wrong-output" else "sample"}
+    trace.line("response_item", {"type": "function_call_output", "call_id": "wait", "output": [
+        {"type": "input_text", "text": "Script completed\nWall time 0.45 seconds\nOutput:\n"},
+        {"type": "input_text", "text": json.dumps(result)},
+    ]})
+    if case == "overlap":
+        _wrapper_output(trace, "other")
+    expected = (code, 625) if case in {"early", "late"} else (0, None)
+    for _ in range(2):
+        assert codex.import_file(trace.path, conn)
+        assert rows(conn, "SELECT is_error, duration_ms FROM tool_calls WHERE call_id = 'launch'") == [expected]
+    if case == "late":
+        trace.line("response_item", {"type": "function_call_output", "call_id": "wait", "output": yielded})
+        assert codex.import_file(trace.path, conn)
+        assert rows(conn, "SELECT is_error, duration_ms FROM tool_calls WHERE call_id = 'launch'") == [(0, None)]
+
+
+@pytest.mark.parametrize("case,code", [
     ("launch", 1), ("launch", 0), ("intermediate", 1), ("terminal", 1), ("all", 1),
     ("explicit-namespace", 1), ("colon-cell", 1),
     ("wrong-cell", 1), ("reused-cell", 1), ("reused-handle", 1), ("duplicate-native-id", 1),
