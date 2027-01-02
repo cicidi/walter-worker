@@ -490,6 +490,33 @@
 <td>fails</td>
 <td>pass 2027-01-01</td>
 </tr>
+<tr>
+<td id="TST-DK"><a id="tst-dk"></a><a class="id-ref" href="#TST-DK">TST-DK</a></td>
+<td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AE">PRD-AE</a></td>
+<td>an <code>AGENTS.local.md</code> with the feature and the rules, a <code>CLAUDE.local.md</code> with the user&#x27;s lines only; a rule is switched, then the feature activated</td>
+<td>the rules stand once after the switch, with the new rule; after the activation in <code>CLAUDE.local.md</code> only</td>
+<td><code>test_a_rule_switched_keeps_the_rules_where_the_old_file_has_no_block</code></td>
+<td>fails</td>
+<td>pass 2027-01-02</td>
+</tr>
+<tr>
+<td id="TST-DL"><a id="tst-dl"></a><a class="id-ref" href="#TST-DL">TST-DL</a></td>
+<td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AJ">PRD-AJ</a></td>
+<td>a checkout whose <code>.gitignore</code> ignores everything (<code>*</code>, <code>/*</code> with <code>!/src/</code>, <code>*</code> with <code>!*.md</code>, <code>.*</code>); a home folder of dotfiles with <code>*</code>; a <code>vendor/</code> folder; an outer repository that ignores <code>work/</code> above the checkout</td>
+<td>the checkout&#x27;s own file and the one in the home folder are the user&#x27;s; the files in <code>vendor/</code> and <code>work/</code> are not, and the session is told so</td>
+<td><code>test_the_top_of_a_repository_is_never_an_ignored_folder</code>, <code>test_a_rule_for_everything_makes_no_folder_a_packages</code>, <code>test_a_file_left_out_as_a_packages_is_named</code>, <code>test_a_file_above_left_out_as_a_packages_is_named_to_codex</code></td>
+<td>fails</td>
+<td>pass 2027-01-02</td>
+</tr>
+<tr>
+<td id="TST-DM"><a id="tst-dm"></a><a class="id-ref" href="#TST-DM">TST-DM</a></td>
+<td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AJ">PRD-AJ</a></td>
+<td>a repository whose config says <code>protocol.ext.allow=always</code> and <code>protocol.file.allow=always</code></td>
+<td>git asked by walter-worker sees <code>never</code> for both</td>
+<td><code>test_a_repository_cannot_allow_a_protocol_again</code></td>
+<td>fails</td>
+<td>pass 2027-01-02</td>
+</tr>
 </tbody></table></div>
 <a id="impl-z--ww-upgrade-moves-the-private-files"></a><h4 id="IMPL-Z"><a id="impl-z"></a><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-Z">IMPL-Z</a> — <code>ww upgrade</code> moves the private files</h4>
 <div class="table-wrap"><table><thead><tr>
@@ -943,7 +970,7 @@
 <tr>
 <td>2</td>
 <td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-X">IMPL-X</a></td>
-<td><a class="id-ref" href="#TST-AO">TST-AO</a> to <a class="id-ref" href="#TST-BB">TST-BB</a>, <a class="id-ref" href="#TST-DA">TST-DA</a> to <a class="id-ref" href="#TST-DD">TST-DD</a>, <a class="id-ref" href="#TST-DG">TST-DG</a> to <a class="id-ref" href="#TST-DI">TST-DI</a></td>
+<td><a class="id-ref" href="#TST-AO">TST-AO</a> to <a class="id-ref" href="#TST-BB">TST-BB</a>, <a class="id-ref" href="#TST-DA">TST-DA</a> to <a class="id-ref" href="#TST-DD">TST-DD</a>, <a class="id-ref" href="#TST-DG">TST-DG</a> to <a class="id-ref" href="#TST-DI">TST-DI</a>, <a class="id-ref" href="#TST-DK">TST-DK</a> to <a class="id-ref" href="#TST-DM">TST-DM</a></td>
 <td>all pass, <a class="id-ref" href="#TST-AZ">TST-AZ</a> with the user&#x27;s approval done by hand</td>
 </tr>
 <tr>
@@ -1021,7 +1048,7 @@
 </tr></thead><tbody>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AE">PRD-AE</a></td>
-<td><a class="id-ref" href="#TST-AN">TST-AN</a>, <a class="id-ref" href="#TST-BE">TST-BE</a>, <a class="id-ref" href="#TST-BF">TST-BF</a>, <a class="id-ref" href="#TST-BV">TST-BV</a>, <a class="id-ref" href="#TST-DJ">TST-DJ</a></td>
+<td><a class="id-ref" href="#TST-AN">TST-AN</a>, <a class="id-ref" href="#TST-BE">TST-BE</a>, <a class="id-ref" href="#TST-BF">TST-BF</a>, <a class="id-ref" href="#TST-BV">TST-BV</a>, <a class="id-ref" href="#TST-DJ">TST-DJ</a>, <a class="id-ref" href="#TST-DK">TST-DK</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AF">PRD-AF</a></td>
@@ -1041,7 +1068,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AJ">PRD-AJ</a></td>
-<td><a class="id-ref" href="#TST-AT">TST-AT</a>, <a class="id-ref" href="#TST-AU">TST-AU</a>, <a class="id-ref" href="#TST-AV">TST-AV</a>, <a class="id-ref" href="#TST-BB">TST-BB</a>, <a class="id-ref" href="#TST-BI">TST-BI</a>, <a class="id-ref" href="#TST-BJ">TST-BJ</a>, <a class="id-ref" href="#TST-BK">TST-BK</a>, <a class="id-ref" href="#TST-BL">TST-BL</a>, <a class="id-ref" href="#TST-BM">TST-BM</a>, <a class="id-ref" href="#TST-DC">TST-DC</a>, <a class="id-ref" href="#TST-DE">TST-DE</a>, <a class="id-ref" href="#TST-DF">TST-DF</a>, <a class="id-ref" href="#TST-DG">TST-DG</a>, <a class="id-ref" href="#TST-DH">TST-DH</a>, <a class="id-ref" href="#TST-DI">TST-DI</a></td>
+<td><a class="id-ref" href="#TST-AT">TST-AT</a>, <a class="id-ref" href="#TST-AU">TST-AU</a>, <a class="id-ref" href="#TST-AV">TST-AV</a>, <a class="id-ref" href="#TST-BB">TST-BB</a>, <a class="id-ref" href="#TST-BI">TST-BI</a>, <a class="id-ref" href="#TST-BJ">TST-BJ</a>, <a class="id-ref" href="#TST-BK">TST-BK</a>, <a class="id-ref" href="#TST-BL">TST-BL</a>, <a class="id-ref" href="#TST-BM">TST-BM</a>, <a class="id-ref" href="#TST-DC">TST-DC</a>, <a class="id-ref" href="#TST-DE">TST-DE</a>, <a class="id-ref" href="#TST-DF">TST-DF</a>, <a class="id-ref" href="#TST-DG">TST-DG</a>, <a class="id-ref" href="#TST-DH">TST-DH</a>, <a class="id-ref" href="#TST-DI">TST-DI</a>, <a class="id-ref" href="#TST-DL">TST-DL</a>, <a class="id-ref" href="#TST-DM">TST-DM</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AK">PRD-AK</a></td>
@@ -1154,8 +1181,12 @@
 <tr>
 <td>0.10.1</td>
 <td>2027-01-01</td>
-<td>After the review of <code>c9656583</code>: <a class="id-ref" href="#TST-DH">TST-DH</a> to <a class="id-ref" href="#TST-DJ">TST-DJ</a>, run; <a class="id-ref" href="#TST-BF">TST-BF</a>: with both names the old one is written</td>
-<td>(part 1, merged)</td>
+<td>After the review of <code>c9656583</code>: <a class="id-ref" href="#TST-DH">TST-DH</a> to <a class="id-ref" href="#TST-DJ">TST-DJ</a>, run; <a class="id-ref" href="#TST-BF">TST-BF</a>: with both names the old one is written (part 1, merged)</td>
+</tr>
+<tr>
+<td>0.10.2</td>
+<td>2027-01-02</td>
+<td>After the review of <code>3a513dc8</code>: <a class="id-ref" href="#TST-DK">TST-DK</a> to <a class="id-ref" href="#TST-DM">TST-DM</a>, run (part 1, merged)</td>
 </tr>
 </tbody></table></div>
       </div>

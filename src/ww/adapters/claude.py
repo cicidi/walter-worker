@@ -643,17 +643,21 @@ def rules_blocks(rules: list[Rule]) -> tuple[dict[Path, str], list[str]]:
     skipped: list[str] = []
     targets = [file for project in load_project_catalog().projects
                for folder in checkouts(Path(project.local_path).expanduser()) for file in project_files.private_files(folder)]
+    texts: dict[Path, str] = {}
     for target in dict.fromkeys(targets):
         try:
-            content = target.read_text(encoding="utf-8")
+            texts[target] = target.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError) as error:
             raise RulesError(f"Nothing was changed, because {target} cannot be read as UTF-8 text: {error}") from None
-        if RULES_START not in content and not _FEATURE_MARK.search(content):
+    blocks = {target for target, content in texts.items() if RULES_START in content or _FEATURE_MARK.search(content)}
+    for target, content in texts.items():
+        if target not in blocks:
             continue
-        # With two private files in one folder the rules stand once, in the one the writer picks (ARD-AK, ARD-AL).
+        # With two private files in one folder the rules stand once, in the one the writer picks (ARD-AK, ARD-AL). They leave
+        # the other only when that one takes them: it has blocks of walter-worker. Otherwise they stay where they are.
         beside = project_files.written_to(target.parent)
         try:
-            updated, _ = _apply_rules_block(content, [] if beside != target and beside in targets else rules)
+            updated, _ = _apply_rules_block(content, [] if beside != target and beside in blocks else rules)
         except OpenBlock:
             skipped.append(str(target))
             continue

@@ -270,13 +270,14 @@ class Reader:
                 end_word()
                 found = re.compile(r"<<-?[ \t]*(?:'([^']*)'|\"([^\"]*)\"|\\?([^\s;&|()<>]+))").match(text, self.at)
                 if found:
-                    waiting.append(found[1] or found[2] or found[3] or "")
+                    mark = found[1] or found[2] or found[3] or ""
+                    waiting.append((mark, text.startswith("<<-", self.at)))
                 self.at = found.end() if found else self.at + 2
             elif c == "\n":
                 end_command()
                 self.at += 1
-                for mark in waiting:
-                    self.document(mark, self.commands[line:])
+                for mark, strip_tabs in waiting:
+                    self.document(mark, strip_tabs, self.commands[line:])
                 waiting, line = [], len(self.commands)
             elif c in ";&|()":
                 end_command()
@@ -321,8 +322,9 @@ class Reader:
         self.at += 1
         return said
 
-    def document(self, mark, commands):
-        found = re.compile(rf"^\t*{re.escape(mark)}[ \t]*$", re.M).search(self.text, self.at)
+    def document(self, mark, strip_tabs, commands):
+        prefix = r"\t*" if strip_tabs else ""
+        found = re.compile(rf"^{prefix}{re.escape(mark)}$", re.M).search(self.text, self.at)
         body = self.text[self.at:found.start() if found else len(self.text)]
         self.at = found.end() if found else len(self.text)
         for words in commands:  # which of them reads it is not told apart

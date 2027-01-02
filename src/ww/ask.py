@@ -155,8 +155,9 @@ def _first_facts(checked: Checked) -> dict:
 class Call:
     """One `ww ask`, from the names of the command line to its exit code."""
 
-    def __init__(self, names: list[str], out: Say, err: Say, fixed: dict[str, str] | None = None) -> None:
-        configured = seats.configured()
+    def __init__(self, names: list[str], out: Say, err: Say, fixed: dict[str, str] | None = None,
+                 configured: dict[str, Seat] | None = None) -> None:
+        configured = seats.configured() if configured is None else configured  # the rule for Codex passes what it compared
         self.off, self.provider = seats.usable("ask.off"), seats.usable("llm.provider")
         self.seats: list[Seat] = [seats.named(name, configured) for name in names]
         self.configured, self.names = list(configured.values()), list(configured)

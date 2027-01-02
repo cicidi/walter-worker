@@ -98,6 +98,9 @@ The column "Before the code" says what the test does when it is written first an
 | TST-DH | PRD-AJ | a repository cloned into the checkout holding a folder that looks like a git folder, with a sparse index and a promisor remote `ext::` that runs a command; a Read of a file there | the command did not run, and the private file there is not handed over | `tests/hooks/on-pre-tool.bats`: "a cloned folder that is itself a git folder runs no program, and its file is not the user's"; `test_a_file_the_outer_repository_tracks_is_not_the_users` | fails | pass 2027-01-01 |
 | TST-DI | PRD-AJ | a private file that is a link to a file outside the folder, one that is a link to the other name beside it, one that is a link to the private file in the folder above, one in an ignored `node_modules`; a `.git` above that is no repository | only the two links to a private file and the file under the false `.git` are the user's; a feature is written there | `test_a_link_is_the_users_only_to_the_other_name_beside_it`, `test_what_lies_in_an_ignored_folder_is_not_the_users`, `test_a_git_folder_that_is_no_repository_is_no_repository` | fails | pass 2027-01-01 |
 | TST-DJ | PRD-AE | an `AGENTS.local.md` with a feature and a rules block beside the old file, then a feature is activated | the feature and the rules stand in `CLAUDE.local.md` once, the edit gate finds the feature, `AGENTS.local.md` keeps the user's text | `test_the_feature_goes_where_an_older_gate_reads_it`, `test_the_rules_stand_in_one_file_only`, `test_with_both_names_the_old_one_is_written` | fails | pass 2027-01-01 |
+| TST-DK | PRD-AE | an `AGENTS.local.md` with the feature and the rules, a `CLAUDE.local.md` with the user's lines only; a rule is switched, then the feature activated | the rules stand once after the switch, with the new rule; after the activation in `CLAUDE.local.md` only | `test_a_rule_switched_keeps_the_rules_where_the_old_file_has_no_block` | fails | pass 2027-01-02 |
+| TST-DL | PRD-AJ | a checkout whose `.gitignore` ignores everything (`*`, `/*` with `!/src/`, `*` with `!*.md`, `.*`); a home folder of dotfiles with `*`; a `vendor/` folder; an outer repository that ignores `work/` above the checkout | the checkout's own file and the one in the home folder are the user's; the files in `vendor/` and `work/` are not, and the session is told so | `test_the_top_of_a_repository_is_never_an_ignored_folder`, `test_a_rule_for_everything_makes_no_folder_a_packages`, `test_a_file_left_out_as_a_packages_is_named`, `test_a_file_above_left_out_as_a_packages_is_named_to_codex` | fails | pass 2027-01-02 |
+| TST-DM | PRD-AJ | a repository whose config says `protocol.ext.allow=always` and `protocol.file.allow=always` | git asked by walter-worker sees `never` for both | `test_a_repository_cannot_allow_a_protocol_again` | fails | pass 2027-01-02 |
 
 ### IMPL-Z — `ww upgrade` moves the private files
 
@@ -181,7 +184,7 @@ The tests of a task are written before its code, and those marked `fails` have t
 | Step | Task | Cases | What has to hold before the next step |
 |---|---|---|---|
 | 1 | IMPL-W | TST-AI to TST-AN | all pass; the cases marked `passes` passed before the code too |
-| 2 | IMPL-X | TST-AO to TST-BB, TST-DA to TST-DD, TST-DG to TST-DI | all pass, TST-AZ with the user's approval done by hand |
+| 2 | IMPL-X | TST-AO to TST-BB, TST-DA to TST-DD, TST-DG to TST-DI, TST-DK to TST-DM | all pass, TST-AZ with the user's approval done by hand |
 | 3 | IMPL-AF | TST-BC, TST-BD | both pass, before IMPL-Z is merged. They need only the hand-over, so they are run here: every commit on `master` is a version that other users get, and IMPL-Z gives them the command that moves files |
 | 4 | IMPL-Y and IMPL-AA, in either order | TST-BE to TST-BG; TST-BI to TST-BM, TST-DE, TST-DF | all pass |
 | 5 | IMPL-Z | TST-BN to TST-BY | all pass; TST-BR before any other case of the step is trusted |
@@ -212,12 +215,12 @@ Every automated case passes on the system the work is done on, Linux or macOS (w
 
 | Requirement | Cases |
 |---|---|
-| PRD-AE | TST-AN, TST-BE, TST-BF, TST-BV, TST-DJ |
+| PRD-AE | TST-AN, TST-BE, TST-BF, TST-BV, TST-DJ, TST-DK |
 | PRD-AF | TST-AI, TST-AJ, TST-AK, TST-AL, TST-AM, TST-AS |
 | PRD-AG | TST-AO, TST-AR, TST-AS, TST-AW, TST-AX, TST-AY, TST-AZ, TST-BA, TST-BC, TST-BD, TST-CG, TST-DA, TST-DD |
 | PRD-AH | TST-AO, TST-AP, TST-AW, TST-DD |
 | PRD-AI | TST-AQ, TST-AY, TST-CM, TST-DB |
-| PRD-AJ | TST-AT, TST-AU, TST-AV, TST-BB, TST-BI, TST-BJ, TST-BK, TST-BL, TST-BM, TST-DC, TST-DE, TST-DF, TST-DG, TST-DH, TST-DI |
+| PRD-AJ | TST-AT, TST-AU, TST-AV, TST-BB, TST-BI, TST-BJ, TST-BK, TST-BL, TST-BM, TST-DC, TST-DE, TST-DF, TST-DG, TST-DH, TST-DI, TST-DL, TST-DM |
 | PRD-AK | TST-BN, TST-BO, TST-BV, TST-BY, TST-CI |
 | PRD-AL | TST-BZ, TST-CA, TST-CB, TST-CC, TST-CE, TST-CF, TST-CG, TST-CI, TST-CJ |
 | PRD-AM | TST-BE, TST-BG, TST-BP, TST-CI |
@@ -247,4 +250,5 @@ The seven goals of the PRD part: one pair of files, TST-BC; nothing a person wro
 | 0.8.0 | 2027-01-01 | TST-CG and TST-CK to TST-CN run (IMPL-AG); the bench has the cases of a company project, OpenCode among them; TST-CC and TST-CF expect the sentence in the user's own `AGENTS.md` |
 | 0.9.0 | 2027-01-01 | IMPL-AH for ARD-AL: TST-CO to TST-CY, none run; TST-BN, TST-BO, TST-CC and TST-CL changed |
 | 0.10.0 | 2027-01-01 | TST-CO to TST-CY run and pass; TST-BL, TST-BN, TST-BO, TST-CC, TST-CF and TST-CL run again and pass; the bench has `company-own` and `company-own-codex`, and its company cases start from a `CLAUDE.md` without lines |
-| 0.10.1 | 2027-01-01 | After the review of `c9656583`: TST-DH to TST-DJ, run; TST-BF: with both names the old one is written | (part 1, merged)
+| 0.10.1 | 2027-01-01 | After the review of `c9656583`: TST-DH to TST-DJ, run; TST-BF: with both names the old one is written (part 1, merged) |
+| 0.10.2 | 2027-01-02 | After the review of `3a513dc8`: TST-DK to TST-DM, run (part 1, merged) |

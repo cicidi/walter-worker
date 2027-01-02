@@ -507,6 +507,20 @@
 <td>cicidi</td>
 <td>no</td>
 </tr>
+<tr>
+<td id="QUES-Q"><a id="ques-q"></a><a class="id-ref" href="#QUES-Q">QUES-Q</a></td>
+<td>A folder that somebody unpacked or copied into the checkout, that git neither tracks nor ignores, can hold a private file. It is handed over as the user&#x27;s own. Should it count as theirs?</td>
+<td>open; until it is decided it counts as the user&#x27;s, as before (review of <code>3a513dc8</code>, cicidi/walter-worker#286)</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-R"><a id="ques-r"></a><a class="id-ref" href="#QUES-R">QUES-R</a></td>
+<td>A <code>CLAUDE.local.md</code> that is a link to a file of another name, such as <code>~/notes.md</code>, is no longer handed to Codex and OpenCode: a link counts only when it leads to a file under a private name (<a href="walter-worker-design-project-files.html#dsgn-s">DSGN-S</a>). Claude Code still reads it by itself. Should such a link count again?</td>
+<td>open; until it is decided it does not count (review of <code>3a513dc8</code>, cicidi/walter-worker#286)</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
 </tbody></table></div>
 <h3 id="reversibility">Reversibility</h3>
 <p>This page and the area specifications are documents; any of them can be reverted through version control. The behaviors they describe are reversed as each area&#x27;s Reversibility section states.</p>
@@ -842,6 +856,11 @@
 <td>0.27.2</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#QUES-N">QUES-N</a> and <a class="id-ref" href="#QUES-O">QUES-O</a> decided; <a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AS">PRD-AS</a> (cicidi/walter-worker#286)</td>
+</tr>
+<tr>
+<td>0.27.3</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#QUES-Q">QUES-Q</a> and <a class="id-ref" href="#QUES-R">QUES-R</a> added (cicidi/walter-worker#286)</td>
 </tr>
 </tbody></table></div>
       </div>
