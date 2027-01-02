@@ -56,13 +56,14 @@ def _az(text: str) -> list:
     return [(0, int(p), "") if p.isdecimal() else (1, 0, p) for p in re.split(r"(\d+)", text.casefold()) if p]
 
 
-def place(at: str) -> str:
-    """tmux writes name:window.pane and counts from 0; the card counts screens from 1, as the web page does."""
+def place(at: str, position: tuple[int, int, bool] | None = None) -> str:
+    """Show the same window and screen as the web page."""
     hit = re.match(r"(.*):(\d+)\.(\d+)$", at)
     if not hit:
         return at
-    window = "" if hit[2] == "0" else f"window {int(hit[2]) + 1} "
-    return f"{hit[1]} · {window}screen {int(hit[3]) + 1}"
+    window, screen, first = position or (int(hit[2]) + 1, int(hit[3]) + 1, hit[2] == "0")
+    where = "" if first else f"window {window} "
+    return f"{hit[1]} · {where}screen {screen}"
 
 
 def in_order(sessions: list[dict]) -> list[dict]:
@@ -370,9 +371,10 @@ class Card(Vertical, can_focus=True):
         if gone(self):
             return
         self.step(self.beat)
-        if (below := (s["state"], s["tmux"])) != self.below:
+        position = s.get("tmux_position")
+        if (below := (s["state"], s["tmux"], position)) != self.below:
             self.below = below
-            name, _, where = place(s["tmux"] or "").partition(" · ")
+            name, _, where = place(s["tmux"] or "", position).partition(" · ")
             self.border_subtitle = Content.assemble((f" {name} ", f"bold {b.TONE['tag-ink']} on {look.tag(name)}"), (f" · {where} " if where else "", b.TONE["bark"])) if name else ""
             self.edge()
         self.set_class(s["state"] == "ended", "closed")
