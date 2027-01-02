@@ -268,7 +268,7 @@ def _polled_commands(calls, outputs, unmatched, results, wrapper_outputs):
         elif _EXEC_CALL.fullmatch(script) and script.count("tools.") == 1 and response and "exit_code" not in response:
             handle = response.get("session_id")
             if type(handle) is int and 0 < handle <= 2_147_483_647:
-                launches[turn, str(handle)].append((call, outputs[call], _literal_command(script)))
+                launches[turn, str(handle)].append((call, start, outputs[call], _literal_command(script), response["output"]))
 
     for turn, completions in unmatched.items():
         for line, item in completions:
@@ -280,24 +280,28 @@ def _polled_commands(calls, outputs, unmatched, results, wrapper_outputs):
         continuations, completed_here = polls.get(key), children.get(key, ())
         if len(driving_calls) != 1 or not continuations or len(completed_here) != 1:
             continue
-        (launch, previous, command), = driving_calls
+        (launch, launched_at, previous, command, initial_output), = driving_calls
         (when, child), = completed_here
         if command is None or "ms" in results[launch]:
             continue
+        chunks = [initial_output]
         for start, end, response in continuations[:-1]:
             if (end is None or not previous < start < end or not response or "exit_code" in response
                     or type(response.get("session_id")) is not int or str(response["session_id"]) != key[1]):
                 break
             previous = end
+            chunks.append(response["output"])
         else:
             start, end, response = continuations[-1]
-            if end is None or not previous < start < when < end or not response or "session_id" in response:
+            if (end is None or not previous < start < end or not launched_at < when < end
+                    or not response or "session_id" in response):
                 continue
+            chunks.append(response["output"])
             exit_code = response.get("exit_code")
             argv = child.get("command")
             if (type(exit_code) is int and type(child.get("exit_code")) is int and exit_code == child["exit_code"]
                     and child.get("status") == ("failed" if exit_code else "completed")
-                    and response["output"] == child.get("aggregated_output")
+                    and "".join(chunks) == child.get("aggregated_output")
                     and isinstance(argv, list) and len(argv) == 3 and argv[1] in ("-c", "-lc") and argv[2] == command
                     and (duration := _duration(child)) is not None):
                 results[launch].update(error=int(bool(exit_code)), ms=duration)

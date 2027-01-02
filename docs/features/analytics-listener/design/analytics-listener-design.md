@@ -158,8 +158,10 @@ confirmed durations on existing rows (#339).
 A Codex 0.180 exec script can return a running shell's `session_id` and later
 poll it with `write_stdin`. The launch and the polls must identify one handle
 in the same turn and rollout. The launch must name the literal command, and
-the terminal poll's structured output must agree with the unique native
-completion's status, exit code and output. Only the launch receives the shell
+the unique native completion must occur after the launch call and before the
+terminal poll returns. Its status and exit code must agree with the terminal
+poll. The launch and successive poll output chunks, joined in order, must
+match the native aggregate. Only the launch receives the shell
 failure and native duration. The poll's timing measures the poll itself and
 does not supply the shell duration. Ambiguous or reused handles remain
 unattributed (#464).

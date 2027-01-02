@@ -209,7 +209,8 @@ def test_a_confirmed_failed_wrapper_keeps_the_native_duration(home, conn):
 
 
 @pytest.mark.parametrize("case,code", [
-    ("match", 0), ("match", 1), ("wrong-handle", 1), ("reused-handle", 1),
+    ("match", 0), ("match", 1), ("between-polls", 1), ("single-poll", 1), ("chunked", 1),
+    ("wrong-handle", 1), ("reused-handle", 1), ("duplicate-native", 1), ("wrong-command", 1), ("dynamic-command", 1),
     ("wrong-turn", 1), ("wrong-output", 1), ("wrong-exit", 1), ("plain-stdout", 1),
     ("wrong-intermediate", 1), ("duplicate-result", 1), ("dynamic-handle", 1), ("other-rollout", 1),
 ])
@@ -233,31 +234,42 @@ def test_exec_polling_attributes_the_native_completion_once(home, conn, case, co
         trace.line("response_item", {"type": "custom_tool_call_output", "call_id": key,
                                     "output": structured if key == "terminal" and case == "plain-stdout" else parts})
 
-    call("launch", f"text(await tools.exec_command({{cmd: {json.dumps(command)}, yield_time_ms: 250}}));")
-    output("launch", session_id=handle, wall_time_seconds=0.25)
+    chunks = ("first\n", "middle\n", "last\n") if case in {"chunked", "wrong-output"} else ("", "", "")
+    source = "dynamicCommand" if case == "dynamic-command" else json.dumps(command)
+    call("launch", f"text(await tools.exec_command({{cmd: {source}, yield_time_ms: 250}}));")
+    output("launch", session_id=handle, wall_time_seconds=0.25, output=chunks[0])
     if case == "reused-handle":
         call("second-launch", f"text(await tools.exec_command({{cmd: {json.dumps(command)}}}));")
         output("second-launch", session_id=handle, wall_time_seconds=0.25)
     poll_handle = "handle" if case == "dynamic-handle" else handle
     poll = f'text(await tools.write_stdin({{session_id: {poll_handle}, chars: "", yield_time_ms: 250}}));'
-    call("intermediate", poll)
-    output("intermediate", session_id=handle + (case == "wrong-intermediate"), wall_time_seconds=0.25)
+    if case != "single-poll":
+        call("intermediate", poll)
+        output("intermediate", session_id=handle + (case == "wrong-intermediate"), wall_time_seconds=0.25, output=chunks[1])
     if case == "wrong-turn":
         trace.line("turn_context", {"turn_id": "t2"})
-    call("terminal", poll)
+    early_completion = case in {"between-polls", "single-poll"}
+    if not early_completion:
+        call("terminal", poll)
     native = Rollout(home, sid=SUB, session_id=SID) if case == "other-rollout" else trace
-    native.item("CommandExecution", id="native", source="unified_exec_startup",
-                process_id=str(handle + (case == "wrong-handle")), status="failed" if code else "completed", exit_code=code,
-                command=["/bin/sh", "-lc", command], aggregated_output="", duration={"secs": 3})
+    for native_id in ("native", "second-native") if case == "duplicate-native" else ("native",):
+        native.item("CommandExecution", id=native_id, source="unified_exec_startup",
+                    process_id=str(handle + (case == "wrong-handle")), status="failed" if code else "completed", exit_code=code,
+                    command=["/bin/sh", "-lc", "another command" if case == "wrong-command" else command],
+                    aggregated_output="".join(chunks), duration={"secs": 3})
+    if early_completion:
+        call("terminal", poll)
     output("terminal", exit_code=code + (case == "wrong-exit"), wall_time_seconds=2.5, original_token_count=0,
-           output="another command" if case == "wrong-output" else "")
+           output="another command" if case == "wrong-output" else chunks[2])
     if case == "duplicate-result":
         output("terminal", exit_code=code, wall_time_seconds=2.5, original_token_count=0)
 
-    expected = [("launch", code, 3000)] if case == "match" else [("launch", 0, None)]
+    expected = [("launch", code, 3000)] if case in {"match", "between-polls", "single-poll", "chunked"} else [("launch", 0, None)]
     if case == "reused-handle":
         expected.append(("second-launch", 0, None))
-    expected.extend([("intermediate", 0, None), ("terminal", 0, None)])
+    if case != "single-poll":
+        expected.append(("intermediate", 0, None))
+    expected.append(("terminal", 0, None))
     for _ in range(2):
         assert codex.import_file(trace.path, conn)
         assert rows(conn, "SELECT call_id, is_error, duration_ms FROM tool_calls ORDER BY seq_before") == expected
