@@ -123,6 +123,13 @@ def test_opening_or_merging_a_pull_request_asks(box, command):
     assert box.asks(command)
 
 
+def test_an_empty_git_folder_does_not_count_as_a_checkout(box, tmp_path):
+    loose = tmp_path / "loose"
+    (loose / ".git").mkdir(parents=True)
+    for command in (f"cd {loose}; gh pr merge 5", f"cd {loose} && gh pr merge 5"):
+        assert box.asks(command), command
+
+
 @pytest.mark.parametrize("command", [
     "gh pr view 5",
     "gh pr list",

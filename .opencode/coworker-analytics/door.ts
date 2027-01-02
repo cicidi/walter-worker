@@ -123,27 +123,42 @@ function receive(guest: Socket, desk: Desk, full: boolean) {
 
 // Opens the door of a window in tmux. Gives the name of its socket, or why there is none.
 export async function openDoor(client: any, desk: Desk, stopped: (close: () => void) => void): Promise<string> {
+  let server: ReturnType<typeof createServer> | undefined
+  let path: string | undefined
+  let listening = false
   try {
     const is = await version(client)
     if (!TRIED.includes(is)) throw new No(`OpenCode ${is} was not tried`)
     const at = folder()
     clean(at)
     const name = `${process.pid}-${randomBytes(6).toString("hex")}.sock`
-    const path = join(at, name)
+    path = join(at, name)
     if (Buffer.byteLength(path) > PATH) throw new No("the path of its socket is too long")
     let guests = 0
-    const server = createServer((guest) => {
+    server = createServer((guest) => {
       guest.on("error", () => {})
       guests++
       guest.on("close", () => guests--)
       receive(guest, desk, guests > GUESTS)
     })
-    await new Promise<void>((done, failed) => server.on("error", failed).listen(path, done))
-    server.unref() // it does not hold OpenCode
-    stopped(() => server.close())
+    await new Promise<void>((done, failed) => server!.on("error", failed).listen(path, done))
+    listening = true
     chmodSync(path, 0o600)
+    server.unref() // it does not hold OpenCode
+    const opened = server
+    stopped(() => {
+      if (opened.listening) opened.close()
+    })
     return name
   } catch (error) {
+    if (listening && server) {
+      try {
+        server.close()
+      } catch {}
+      try {
+        if (path) unlinkSync(path)
+      } catch {}
+    }
     return error instanceof No ? error.message : "its socket could not be opened"
   }
 }
