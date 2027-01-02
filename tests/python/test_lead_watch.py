@@ -473,3 +473,16 @@ def test_an_unanswered_review_is_named_behind_a_later_comment(monkeypatch):
     assert _later(monkeypatch, [_pull(comments=[plain, answered], reviews=[asked])]) == [], "both answered"
     first = _said("Any news?", "10:50", "c2", "ann")
     assert _later(monkeypatch, [_pull(comments=[first], reviews=[asked])]) == line, "a review last, as before"
+
+
+def test_both_kinds_of_review_each_behind_a_comment_of_the_owner(monkeypatch):
+    """A native change request and a marked `review: changes`, each followed by a plain comment of the owner (review of #435)."""
+    native = {**_said("", "11:00", "r1", "bob"), "state": "CHANGES_REQUESTED"}
+    marked = _said(f"review: changes {'a' * 40}\n\n1. X\n\n{watch.review_mark(ME)}\n", "11:10", "c2")
+    plain = [_said("Look at this", "11:05", "c1"), _said("And this", "11:15", "c3")]
+    pull = _pull(comments=[plain[0], marked, plain[1]], reviews=[native])
+    assert _later(monkeypatch, [pull]) == [
+        "review on pull request #12 by the review agent: fix: it breaks https://github.com/o/r/issues/12"]
+    assert list(watch.waiting(watch.finished("o/r"), ME)) == ["c3"], "the key is that of the newest entry"
+    answered = _said(f"Both fixed in 1234567\n{watch.mark(ME)}", "11:20", "c4")
+    assert _later(monkeypatch, [_pull(comments=[plain[0], marked, plain[1], answered], reviews=[native])]) == []
