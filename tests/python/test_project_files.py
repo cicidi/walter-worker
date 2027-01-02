@@ -711,6 +711,16 @@ def test_a_file_left_out_as_a_packages_is_named(repo, monkeypatch):
     assert "a package's text" not in said and f"{repo / 'vendor' / 'pkg' / 'sub' / NEW} lies in a folder that git ignores" in said
 
 
+@pytest.mark.parametrize("name", ["café", "文档", "web", "a\"b", "tab\there"])
+def test_a_package_folder_below_a_name_that_is_not_ascii_is_a_packages(repo, name):
+    """TST-DW (note G of the review of 9095c5d8): git quotes such a path in what it prints, unless it is told not to."""
+    (repo / ".gitignore").write_text("node_modules/\n")
+    package = repo / name / "node_modules" / "x"
+    package.mkdir(parents=True)
+    (package / NEW).write_text("PKGWORD\n")
+    assert project_files.in_ignored_folder(package / NEW) and project_files.is_ours(package / NEW) is False
+
+
 def test_a_file_above_left_out_as_a_packages_is_named_to_codex(home):
     from ww.analytics.hooks import private_context as context
     outer = repository(home / "outer")

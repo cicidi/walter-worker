@@ -339,6 +339,8 @@ def shared_in_git(folder) -> bool:
     if any(said is None or said.returncode for said in (prefix, trees, refs)):
         return True
     at = prefix.stdout.strip() + SHARED
+    if "\n" in at:  # cat-file reads one name on each line: such a folder cannot be asked about, so git has one
+        return True
     for block in trees.stdout.split("\n\n"):  # one added in another checkout and not committed yet
         lines = block.splitlines()
         if not lines or not lines[0].startswith("worktree ") or "bare" in lines or not os.path.isdir(lines[0][9:]):
@@ -397,10 +399,13 @@ def in_ignored_folder(path) -> bool:
     levels = [folder, *[up for up in folder.parents if top in up.parents]][::-1]  # from the top down
     folders = [f"{level.relative_to(top)}/" for level in levels]
     probes = [f"{(level.parent / _NO_FOLDER).relative_to(top)}/" for level in levels]
-    said = _git(top, "check-ignore", "--no-index", "--", *folders, *probes)
+    # Git quotes a name that is not ASCII, or that holds a quote, a backslash or a line end, in what it prints, and the
+    # names would then not be found (note G of the review of 9095c5d8): NUL between names, in and out, and no quoting.
+    said = _git(top, "-c", "core.quotePath=false", "check-ignore", "--no-index", "--stdin", "-z",
+                input="".join(f"{name}\0" for name in (*folders, *probes)))
     if not said or said.returncode not in (0, 1):
         return False
-    ignored = set(said.stdout.splitlines())
+    ignored = set(said.stdout.split("\0"))
     return next((probe not in ignored for level, probe in zip(folders, probes) if level in ignored), False)  # the highest one decides
 
 
