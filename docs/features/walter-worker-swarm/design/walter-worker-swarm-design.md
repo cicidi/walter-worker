@@ -607,4 +607,4 @@ Everything here can be taken out without loss. `ww lead brief` reads and prints,
 | 3.2.2 | 2027-01-02 | DSGN-D: detect checkout containers by their contents, with an exception for a registered project with an active feature and one child checkout (cicidi/walter-worker#478) |
 | 3.3.0 | 2027-01-01 | DSGN-P: a review by another agent before every merge, the owner's reviewer first, who fixes, and four more kinds of reply a pull request waits on; DSGN-F: `--run` (ARD-BD) |
 | 3.4.0 | 2027-01-02 | DSGN-P: whole lists, the time a review was sent, whole marks, any reviewer's mark, `<reviewer>` in the merge; DSGN-F: `--run` by a name only in this checkout (ARD-BD) |
-| 3.5.0 | 2027-01-02 | DSGN-P, DSGN-Q: the identity line and the last worker; DSGN-F: sessions of Codex and OpenCode, and `--say` (ARD-BJ) |
+| 3.6.0 | 2027-01-02 | DSGN-P, DSGN-Q: the identity line and the last worker; DSGN-F: sessions of Codex and OpenCode, and `--say` (ARD-BJ) |
