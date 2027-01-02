@@ -80,7 +80,16 @@ class World:
         monkeypatch.setattr(tempfile, "tempdir", None)
         monkeypatch.setattr(ask_places, "SYSTEM_TMP", self.system_tmp)
         monkeypatch.setattr(model_list, "URL", "http://127.0.0.1:9/api.json")
-        monkeypatch.setattr("ww.config.PROJECT_CATALOG_PATH", self.home / ".ww/project.yaml")
+        # CliRunner shares modules that may have been imported before HOME changed.
+        worker = places.folder()
+        sessions = worker / "analytics/sessions"
+        monkeypatch.setattr("ww.config.GLOBAL_DIR", worker)
+        monkeypatch.setattr("ww.config.GLOBAL_CONFIG", worker / "coworker.yaml")
+        monkeypatch.setattr("ww.config.PROJECT_CATALOG_PATH", worker / "project.yaml")
+        monkeypatch.setattr("ww.analytics.auto_import.CLAUDE_PROJECTS", self.home / ".claude/projects")
+        monkeypatch.setattr("ww.analytics.auto_import.SESSIONS", sessions)
+        monkeypatch.setattr("ww.analytics.auto_import.OPCODE_DB", self.home / ".local/share/opencode/opencode.db")
+        monkeypatch.setattr("ww.analytics.import_data.SESSIONS", sessions)
         monkeypatch.chdir(self.work)
         self.catalog(self.project)
         self.settings_file = self.home / ".ww/walter-worker.json"
