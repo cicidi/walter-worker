@@ -36,7 +36,7 @@ def import_session(session_dir: Path, conn_or_path=None):
         try:
             import subprocess
             r = subprocess.run(
-                ["git", "branch", "--show-current"],
+                ["git", "-c", "safe.bareRepository=explicit", "branch", "--show-current"],
                 capture_output=True, text=True, cwd=cwd, timeout=5,
             )
             if r.returncode == 0 and r.stdout.strip():
