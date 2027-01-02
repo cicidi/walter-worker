@@ -83,28 +83,37 @@ async function answer(line: Buffer, desk: Desk): Promise<object> {
   return { refused: "the door takes only allow once and reject" }
 }
 
+// The time a guest has before it has sent a whole line, and the time the desk has to answer once it has.
+// The second is REPLY_S in src/ww/dashboard/opencode_asks.py: a shorter time there would give up on an answer
+// the door was still waiting for.
+const IDLE = 2000
+const WORK = 10_000
+
 // One line in and one line out. A guest that says nothing is sent away after two seconds; once the whole line has
-// come, the time it takes to answer it does not count.
+// come, the desk has WORK to answer it.
 function receive(guest: Socket, desk: Desk, full: boolean) {
   let said = Buffer.alloc(0)
   let heard = false
-  const reply = (text: object) => guest.end(JSON.stringify({ form: FORM, ...text }) + "\n")
-  const timer = setTimeout(() => guest.destroy(), 2000)
-  const idle = () => clearTimeout(timer)
-  guest.on("close", idle)
+  let timer = setTimeout(() => guest.destroy(), IDLE)
+  const ended = () => clearTimeout(timer)
+  const reply = (text: object) => {
+    ended()
+    guest.end(JSON.stringify({ form: FORM, ...text }) + "\n")
+  }
+  guest.on("close", ended)
   guest.on("data", (part: Buffer) => {
     if (heard) return
     if (full) {
       heard = true
-      idle()
       return reply({ refused: "too many ask at once" })
     }
     said = Buffer.concat([said, part])
     const end = said.indexOf("\n")
     if (end < 0 && said.length <= LONGEST) return
     heard = true
-    idle()
+    ended()
     if (end < 0 || end > LONGEST) return reply({ refused: "the line has more than 4 kB" })
+    timer = setTimeout(() => guest.destroy(), WORK)
     answer(said.subarray(0, end), desk)
       .catch(() => ({ refused: "the plugin in OpenCode could not answer" }))
       .then(reply)

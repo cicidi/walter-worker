@@ -249,9 +249,25 @@ SETTLE='["wait",300]'
   [[ "$output" != *'"done"'* ]]
 }
 
-@test "a request that takes time is answered, and the idle time does not end it" {
-  _drive "$SETTLE,$(_prompt ses_1 hello),$(_ask bash ses_1 per_slow c1),$SETTLE,$(_knock "ses_1 once per_slow")"
-  [ "$(grep -c '^{"form": 1, "done": true}$' <<< "$output")" = 1 ]
+@test "the real send() confirms a slow answer, and reports one the desk did not answer in time" {
+  cat > "$TEST_TMP/send.py" <<'PY'
+import os, sys
+sys.path.insert(0, os.environ["ROOT"] + "/src")
+from ww import places
+from ww.dashboard import live, opencode_asks as asks
+sid, key, request = sys.argv[1:4]
+record = live._read(live.live_dir() / sid)
+pid = int((places.folder() / "analytics" / "sessions" / sid / "process").read_text().split()[0])
+entry = {"pid": pid, "pane": "%7", "tmux": "swarm", "door": record.get("door")}
+ask = {"flag": None, "request": request}
+print("SEND_RESULT:" + repr(asks.send(sid, entry, ask, key, None)))
+PY
+  # 2.6 s, more than the 2 s idle time of the door, is still confirmed by the real send().
+  _drive "$SETTLE,$(_prompt ses_1 hello),$(_ask bash ses_1 per_slow c1),$SETTLE,$(_do "ROOT=$ROOT python3 $TEST_TMP/send.py ses_1 1 per_slow")"
+  grep -qx "SEND_RESULT:''" <<< "$output"
+  # The desk never answers: the door's WORK time (1 s with FAST=10) ends it, and send() says it is unknown.
+  FAST=10 _drive "$SETTLE,$(_prompt ses_1 hello),$(_ask bash ses_1 per_stuck c1),$SETTLE,$(_do "ROOT=$ROOT python3 $TEST_TMP/send.py ses_1 1 per_stuck")"
+  grep -q "SEND_RESULT:'It is not known whether the answer was taken: its plugin does not answer. Look in its window.'" <<< "$output"
 }
 
 @test "the door takes allow once and reject and nothing else" {

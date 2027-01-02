@@ -51,6 +51,8 @@ const client = {
       await new Promise((done) => wait(done, 2600))
       return { data: true }
     }
+    // per_stuck never answers: the door's time for the desk to answer has to end the wait.
+    if (path.permissionID === "per_stuck") return new Promise(() => {})
     return path.permissionID === "per_gone" ? { error: { name: "NotFoundError" } } : { data: true }
   },
   tui: { showToast: async ({ body }: any) => console.log("toast: " + body.message) },
