@@ -12,16 +12,15 @@ from .db import get_db
 from .normalize import utc_iso
 
 
-_NUMBER_PART = r"[+−-]?(?:\d+(?:[.,]\d+)*|[.,]\d+)(?:e[+-]?\d+)?"
+_NUMBER_PART = r"[+−-]?(?:\d+(?:[.,]\d+)*|[.,]\d+)(?:[eE][+-]?\d+)?"
 _NUMBER = re.compile(rf"[~≈]?{_NUMBER_PART}(?:[-–—]{_NUMBER_PART})?")
 _UNIT_SYMBOLS = {"°", "%", "‰", "‱"}
 
 
 def _key_words(text: str) -> list[str]:
-    words = text.lower().split()
     return [
         word.lstrip("'`\"([{").rstrip("'`\")]}.,:;!?") if any(char.isdecimal() for char in word) else word
-        for word in words
+        for word in text.split()
     ]
 
 
@@ -29,11 +28,14 @@ def _numeric_words(words: list[str]) -> list[tuple[str, str]]:
     facts = []
     for i, word in enumerate(words):
         if any(char.isdecimal() for char in word):
+            number = _NUMBER.match(word)
             unit = words[i + 1].strip("'\"()[]{}.,:;!?") if i + 1 < len(words) else ""
-            is_unit = _NUMBER.fullmatch(word) and all(
+            is_unit = number and number.end() == len(word) and all(
                 part in _UNIT_SYMBOLS or part.removeprefix("°").isalpha() for part in unit.split("/")
             )
-            facts.append((word, unit if is_unit else ""))
+            # Fold the exponent marker with the number, while keeping the original unit case.
+            value = number[0].lower() + word[number.end():] if number else word.lower()
+            facts.append((value, unit if is_unit else ""))
     return facts
 
 
@@ -43,7 +45,7 @@ def _semantic_key(card: dict) -> str:
     kind = card.get("type") or ""
     title_words = _key_words(title)
     summary_words = _key_words(summary)
-    words = {word for word in title_words + summary_words if len(word) > 3}
+    words = {word for word in map(str.lower, title_words + summary_words) if len(word) > 3}
     if not words:
         # A shared card type gives no evidence that two short insights match.
         key = json.dumps([title, summary, kind])

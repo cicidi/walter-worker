@@ -128,6 +128,7 @@
 </tr>
 </tbody></table></div>
 <p><a class="id-ref" href="#TST-AF">TST-AF</a> also checks that cards from the same Codex session retain distinct counts and measurements, including zero, reordered values, separately written units on single values and ranges, symbolic and slash-separated units, and values beyond the word limit. Repeating either card stores no new row. A sentence-ending period after a number does not create a second card, as checked by <code>test_codex_knowledge_deduplicates_numeric_summary_punctuation</code>. The test is <code>test_codex_knowledge_keeps_distinct_numeric_facts</code>.</p>
+<p><code>test_codex_knowledge_keeps_case_sensitive_measurement_units</code> checks that unit case distinguishes cards from the same Codex session, with attached and separate units, compound units, ranges and scientific notation. Repeated measurements and an exponent-marker case change add no rows.</p>
 <p>That secrets are taken out of these requests is tested for every caller of the model client by <a class="id-ref" href="memory-platform-test-plan.html#TST-Z">TST-Z</a>.</p>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p>Run <a href="../../../../../tests/python/test_knowledge.py"><code>tests/python/test_knowledge.py</code></a> first, because the commands build on that module, then <code>TestKnowledgeCommands</code> and the cases by hand. None needs a network or a key.</p>
@@ -207,6 +208,11 @@
 <td>0.3.4</td>
 <td>2027-01-02</td>
 <td><a class="id-ref" href="#TST-AF">TST-AF</a> checks distinct symbolic and slash-separated units and repeated cards. (<a href="https://github.com/cicidi/walter-worker/issues/543">#543</a>)</td>
+</tr>
+<tr>
+<td>0.3.5</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#TST-AF">TST-AF</a> checks case-sensitive units and repeated measurements. (<a href="https://github.com/cicidi/walter-worker/issues/551">#551</a>)</td>
 </tr>
 </tbody></table></div>
       </div>
