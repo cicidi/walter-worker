@@ -266,8 +266,10 @@ def test_a_killed_start_leaves_no_half_run(team):
 
     def killed(n):
         """Whether a start that got KILL after so long had made the run."""
-        name = f"r{n}"
-        after(team.start("team", "start", name), whole * n / 48, signal.SIGKILL)
+        name, call = f"r{n}", team.start("team", "start", f"r{n}")
+        if n == last:  # surely after the start ended, so that one run is made however busy the machine is
+            call.wait(timeout=60)
+        after(call, whole * n / 48, signal.SIGKILL)
         made = (team.work / name / "team.json").exists()
         step = team.run_of("team", "ask", "critic", "--run", name, "--input", "q.md")
         assert step.code == 0 if made else step.code == 2 and "is no run" in step.err
@@ -275,8 +277,9 @@ def test_a_killed_start_leaves_no_half_run(team):
         assert team.table(name)["roles"]["main"] and ("goes on with `ww team ask" in again.err if made else again.code == 0)
         return made
 
-    whole = max(at_once(timed, range(8)))  # as many at once as below, because that takes longer than one alone
-    assert set(at_once(killed, range(50))) == {True, False}
+    whole, last = max(at_once(timed, range(8))), 49  # as many at once as below, because that takes longer than one alone
+    made = at_once(killed, range(last + 1))
+    assert made[0] is False and made[last] is True  # KILL before the program runs, and after it ended
 
 
 @pytest.mark.parametrize("left", [[], [".gitignore"], [".gitignore", _draft(Path(), "team.json").name], [_draft(Path(), ".gitignore").name]],

@@ -42,12 +42,12 @@ def _folders() -> list[Path]:
 
 
 def _files() -> list[Path]:
-    """The files, after their links, with what a write of one left beside it (config.write_whole) and its .bak copies."""
+    """The files, after their links, with what a write of one left beside it (config.write_whole, and Claude Code's own
+    `.claude.json.tmp.*`) and its .bak copies."""
     found = [Path(os.path.realpath(file)) for file in (*(top / name for top in _tops() for name in OWN), settings.user_file(),
-                                                        *logins(codex.folder()))]
-    beside = [other for file in found for like in (f".{glob.escape(file.name)}.*.tmp", f"{glob.escape(file.name)}.bak*")
-              for other in file.parent.glob(like)]
-    return [*found, *beside, *settings.key_files()]
+                                                        *logins(codex.folder()), *settings.key_files())]
+    beside = [other for file in found for like in (".{}.*.tmp", "{}.tmp.*", "{}.bak*") for other in file.parent.glob(like.format(glob.escape(file.name)))]
+    return [*found, *beside]
 
 
 def _walk(folder: Path):

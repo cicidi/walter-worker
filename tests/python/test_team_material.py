@@ -335,7 +335,7 @@ def test_files_that_are_never_sent(three, kind):
 
 KEPT = ("settings", "old folder", "a backup copy", "a draft", "the key file", "WW_CONFIG", "the key file of WW_CONFIG",
         "Claude's login", "Claude's .claude.json", "a .bak copy of it", "OpenCode's login", "Codex's login", "coworker.yaml", "mcp-managed.json",
-        "a .bak copy of mcp-managed.json")
+        "a .bak copy of mcp-managed.json", "a .bak copy of the key file", "Claude Code's draft of .claude.json")
 
 
 def _kept(team, which, monkeypatch) -> Path:
@@ -356,7 +356,8 @@ def _kept(team, which, monkeypatch) -> Path:
             "Claude's login": home / ".claude/.credentials.json", "Claude's .claude.json": home / ".claude.json",
             "a .bak copy of it": home / ".claude.json.bak", "OpenCode's login": home / ".local/share/opencode/auth.json",
             "Codex's login": home / ".codex/auth.json", "coworker.yaml": home / ".ww/coworker.yaml", "mcp-managed.json": home / ".ww/mcp-managed.json",
-            "a .bak copy of mcp-managed.json": home / ".ww/mcp-managed.json.bak"}[which]
+            "a .bak copy of mcp-managed.json": home / ".ww/mcp-managed.json.bak", "a .bak copy of the key file": home / "keys/key.txt.bak",
+            "Claude Code's draft of .claude.json": home / ".claude.json.tmp.4242.1798880000000"}[which]
     if not file.exists():
         put(team, file, json.dumps({"note": MARKER}) + "\n")  # a file that a tool's check reads stays one it can read
     return file
