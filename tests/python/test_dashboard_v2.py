@@ -293,6 +293,7 @@ class TestWhatTheUserSaid:
             "<command-args>15 min check the dashboard</command-args>")
     SAID = [LOOP, '<pasted_content id="x1">\nthe log\n</pasted_content id="x1">\nwhy does it fail?']
     NOT_SAID = ["This session is being continued from a previous conversation that ran out of context.",
+                "<pastedXcontent>demo</pastedXcontent>",
                 "<command-message>commit</command-message>\n<command-name>/commit</command-name>\n<command-args></command-args>",
                 "<command-name>/model</command-name>\n<command-message>model</command-message>\n<command-args>opus</command-args>",
                 "<local-command-stdout>ok</local-command-stdout>", " \n<task-notification>x</task-notification>",
