@@ -510,13 +510,19 @@ const statusLine = (id, line) => h("div", { class: "sl-line" }, line.map(([sign,
 // A part a folded card hides. While folded it is inert: Tab does not reach it and a screen reader does not read it.
 const folding = (id, n, ...parts) => h("div", { class: "live-more", id: `live-more-${id}-${n}`, inert: "" }, h("div", null, ...parts));
 
+const liveFieldLabel = (label) => h("span", { class: "live-field-label" }, label);
+const liveField = (label, value, tag = "span") =>
+  h(tag, { class: tag === "div" ? "live-head live-field" : "live-field" }, liveFieldLabel(label), " ", value);
+
 // Every card has the same order (ui PRD-I): the terminal's tab, the project or its worktree, the session's name, what was
 // said last, and then what its status line shows.
 // The name is the button that opens and folds the card (the W3C disclosure pattern, DSGN-DD).
 const liveItem = (id) => h("li", { class: "live-item", "data-sid": id },
-  h("div", { class: "live-head" }, liveSlot("tab", id), " ", liveSlot("state", id)),
-  h("div", { class: "live-head" }, liveSlot("place", id), " ", liveSlot("tmux", id)),
-  h("div", { class: "live-head" },
+  h("div", { class: "live-head" }, liveField("tab", liveSlot("tab", id)), " ", liveSlot("state", id)),
+  liveField("project", liveSlot("place", id), "div"),
+  liveField("tmux", liveSlot("tmux-name", id), "div"),
+  liveField("tmux position", liveSlot("tmux-position", id), "div"),
+  h("div", { class: "live-head" }, liveFieldLabel("session"), " ",
     h("button", { type: "button", class: "live-toggle", "aria-expanded": "false", "aria-controls": `live-more-${id}-1 live-more-${id}-2` },
       h("strong", null, liveSlot("name", id))), " ", liveSlot("agent", id), " ", liveSlot("team", id)),
   h("div", { class: "live-talk" },
@@ -794,13 +800,17 @@ function glide(board, seen, laid) {
   }
 }
 
-const liveGroup = (key) => h("section", { class: "live-project" },
-  h("h3", null, h("span", { class: "live-name" }, key), " ", h("span", { class: "live-count" })), h("ul", null));
+const liveGroup = (key, byState) => {
+  const name = h("span", { class: "live-name" }, key);
+  return h("section", { class: "live-project" },
+    h("h3", null, byState ? name : liveField("project", name), " ", h("span", { class: "live-count" })), h("ul", null));
+};
 
 // By project, the sessions of one checkout stand together under its folder's name and the branch there
 // (walter-worker-swarm DSGN-L). The key of such a group is the project and the checkout, a line break between them.
 const liveCheckout = () => h("li", { class: "live-checkout" },
-  h("h4", null, h("span", { class: "live-folder" }), " ", h("span", { class: "live-branch" }), " ", h("span", { class: "live-count" })),
+  h("h4", null, liveField("folder", h("span", { class: "live-folder" })), " ",
+    liveField("branch", h("span", { class: "live-branch" })), " ", h("span", { class: "live-count" })),
   h("ul", null));
 const projectOf = (key) => key.split("\n")[0];
 const folderOf = (key) => key.split("\n")[1].replace(/\/+$/, "").split("/").pop() || "no folder";
@@ -870,7 +880,7 @@ export function watchLive(root, ask = () => api("v2/sessions/live")) {
       el.textContent = s.tab || "";
       el.title = s.tab ? "The terminal's tab it is open in" : "";
     } else if (field === "place") {
-      el.textContent = s.place || "no project";
+      el.textContent = s.place || "";
     } else if (field === "project") {
       el.textContent = s.project || "no project";
     } else if (field === "agent") {
@@ -941,12 +951,15 @@ export function watchLive(root, ask = () => api("v2/sessions/live")) {
       if (el.dataset.sign === sign) return;
       el.dataset.sign = sign;
       el.replaceChildren(...specParts(s));
-    } else if (field === "tmux") {
+    } else if (field === "tmux" || field === "tmux-name" || field === "tmux-position") {
       const sign = JSON.stringify([s.tmux, s.tmux_position]);
       if (el.dataset.sign === sign) return;
       el.dataset.sign = sign;
       const place = s.tmux ? tmuxPlace(s.tmux, s.tmux_position) : null;
-      el.replaceChildren(...(place ? [tmuxTag(place.name), place.where ? " · " + place.where : ""] : []));
+      if (!place) el.replaceChildren();
+      else if (field === "tmux-position") el.textContent = place.where;
+      else if (field === "tmux-name") el.replaceChildren(tmuxTag(place.name));
+      else el.replaceChildren(tmuxTag(place.name), place.where ? " · " + place.where : "");
       el.title = place ? place.title : "";
     } else if (field === "prompt") {
       el.textContent = s.prompt ? "you: " + s.prompt : "";
@@ -1037,7 +1050,7 @@ export function watchLive(root, ask = () => api("v2/sessions/live")) {
     const quiet = !drawn; // what is there when the page opens does not come in with a movement
     const seen = new Map([...board.querySelectorAll(".live-item")].map((el) => [el.dataset.sid, el.getBoundingClientRect()]));
     const tops = byState ? COLUMNS : [...new Set([...grouped.keys()].map(projectOf))].sort((a, b) => a.localeCompare(b));
-    sync(board, groups, tops, liveGroup, quiet);
+    sync(board, groups, tops, (key) => liveGroup(key, byState), quiet);
     for (const key of items.keys()) if (!grouped.has(key)) items.delete(key);
     for (const top of byState ? [] : tops) {
       // A project's checkouts go by the name of their folder, A to Z, after the folder that holds them;
