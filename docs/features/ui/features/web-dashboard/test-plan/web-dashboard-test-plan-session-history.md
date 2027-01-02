@@ -34,6 +34,8 @@ This part holds the cases for the [PRD](../prd/web-dashboard-prd-session-history
 
 ## Test Execution Order
 
+TST-ED also covers imports during generation, completion in a different order from generation, old summaries without input hashes and retries superseded by a new queue request. The regressions in `tests/python/test_outcome.py` are `test_codex_messages_added_during_summary_stay_due`, `test_a_late_summary_cannot_overwrite_a_newer_snapshot_saved_by_another_process`, `test_legacy_summary_keeps_its_time_check_until_regenerated`, `test_summary_retry_stays_queued_when_codex_messages_arrive_during_generation` and `test_summary_retry_keeps_a_new_request_after_the_final_due_check`.
+
 Run `tests/python/test_outcome.py` and `tests/python/test_resume.py` first, then `tests/python/test_dashboard.py` and `tests/python/test_dashboard_v2.py`, then `tests/browser`.
 
 ## Expected Pass Threshold
