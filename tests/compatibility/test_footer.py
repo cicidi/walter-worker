@@ -157,6 +157,22 @@ def test_narrow_workspace_keeps_context_warning_and_shortens_agent_lead(workspac
         assert "Agent Lead: n/a" in line
 
 
+def test_narrow_workspace_keeps_the_path_when_the_feature_cannot_fit(workspace, monkeypatch):
+    project = workspace / "project" / "walter-worker"
+    project.mkdir(parents=True)
+    monkeypatch.setattr(footer, "available_width", lambda: 74)
+    monkeypatch.setattr(draw, "feature", lambda *_: "walter-worker-swarm")
+    monkeypatch.setattr(draw.private_context, "unanswered", lambda sid: [project])
+    monkeypatch.setattr(draw.private_context, "not_handed_over", lambda *args: [])
+    state = {"thread": {"id": "long-feature", "workspace": {"cwd": str(project)}}}
+
+    line = text(resource(state)["children"][0])
+    assert "⚠️ private context not loaded" in line
+    assert "project path: …ter-worker" in line
+    assert "feature:" not in line
+    assert draw.seen(line) <= 74
+
+
 def test_codex_quota_does_not_displace_shared_usage_fields(workspace, monkeypatch):
     monkeypatch.setattr(footer, "available_width", lambda: 74)
     thread = dict(id="quota-test", model={"display_name": "Sol", "reasoning_level": "high"},

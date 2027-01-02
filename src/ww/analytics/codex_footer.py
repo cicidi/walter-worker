@@ -194,7 +194,8 @@ def layout(rows, quotas, details, width):
         limit = max(10, width // 3 - 17)
         if workspace[2]:
             reserved = draw.seen("  ".join((workspace[1], workspace[2], "📁 project path: …")))
-            limit = max(0, min(limit, width - reserved))
+            if width - reserved >= draw.seen(short[-1:]):
+                limit = min(limit, width - reserved)
         short = short[-limit:] if limit else ""
         while draw.seen(short) > limit:
             short = short[1:]
