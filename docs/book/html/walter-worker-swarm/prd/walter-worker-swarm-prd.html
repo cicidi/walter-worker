@@ -263,6 +263,10 @@
 <td><strong id="PRD-BB"><a id="prd-bb"></a><a class="id-ref" href="#PRD-BB">PRD-BB</a></strong></td>
 <td>The lead merges a pull request only when every check has passed. A check that failed is looked into first, also when it is known to fail now and then (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AW">ARD-AW</a>).</td>
 </tr>
+<tr>
+<td><strong id="PRD-BW"><a id="prd-bw"></a><a class="id-ref" href="#PRD-BW">PRD-BW</a></strong></td>
+<td>The owner can name a session the review lead of a repository. Every open pull request that is no draft then gets a review by a new agent of another provider than its author, which reads the code and the spec in the pull request&#x27;s own checkout. A small change gets a cheaper model and less effort, a complex one a strong model and high effort. Labels on the pull request say which model wrote it and whether it waits for a review, was reviewed or needs a person. A point that is argued against is discussed for at most three rounds, then a person decides. An approved pull request is merged, and its branch and its checkout are deleted, unless work there would be lost or a session still runs in it. The main checkout is then brought up to date, and so are the plugins on this machine that come from the repository (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BI">ARD-BI</a>).</td>
+</tr>
 </tbody></table></div>
 <h4 id="tasks-for-more-than-one-kind-of-agent">Tasks for more than one kind of agent</h4>
 <div class="table-wrap"><table><thead><tr>
@@ -428,6 +432,11 @@
 <td>0.20.1</td>
 <td>2027-01-02</td>
 <td><a class="id-ref" href="#PRD-G">PRD-G</a>: detect checkout containers by their contents, with an exception for a registered project with an active feature and one child checkout (cicidi/walter-worker#478)</td>
+</tr>
+<tr>
+<td>0.21.0</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#PRD-BW">PRD-BW</a>: a review lead reviews and merges the pull requests of a repository (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BI">ARD-BI</a>) (one edit over the limit, agreed by the user: SDD ARD-ED)</td>
 </tr>
 </tbody></table></div>
       </div>
