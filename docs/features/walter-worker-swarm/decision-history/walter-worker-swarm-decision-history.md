@@ -17,6 +17,7 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-BD | 2027-01-01 | Every pull request of a lead that watches a source is reviewed by another agent before it is merged. The lead also watches its pull requests that are not merged for new reviews, and what a review asks for is fixed or argued against with evidence. The fix goes to the session that did the issue, resumed if need be, else to a new one in the same checkout, else in a new checkout with the earlier context. The owner. It changes one point of ARD-AW. |
 | ARD-BC | 2026-12-28 | After the second look by Fable and its test plan: ten small points of the record, listed in the appendix. The lead session decided them, not the owner. |
 | ARD-BB | 2026-12-28 | After the review by Fable: ten details of the record, listed in the appendix. The lead session decided them, not the owner. It changes points 6 and 7 of ARD-BA and adds to point 1. |
 | ARD-BA | 2026-12-28 | Answered for the owner: eight details of the record of asked models, listed in the appendix (design QUES-AD to QUES-AG). |
@@ -73,6 +74,30 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 | ARD-A | 2026-12-16 | Whatever Claude Code does itself is used as it is. walter-worker adds only a thin layer on top. |
 
 ## Evidence Appendix
+
+<a id="ard-bd"></a>
+
+### ARD-BD — A review before every merge, and the same session fixes
+
+**Status.** The owner, 2027-01-01, three rules given to the issue lead of the-super-lab. The details below were decided by that lead session, not by the owner.
+
+**Depends on:** ARD-AH, ARD-AW
+
+**Reason.** The owner's three rules, in translation:
+
+1. "Every PR needs a review by another agent before it is merged. Where a review point is unreasonable, the lead may argue against it, giving evidence."
+2. "Do not only scan the GitHub issues: also look at every PR that is not merged yet for new reviews. When a review asks for changes, they must be fixed."
+3. "The fix is assigned to the session that did that issue before, which does it again. If that session cannot be opened, start a new session but in the same worktree. If the worktree is gone too, make a new worktree and prepare all the earlier context and feed it in: the feature spec, handoff, etc."
+
+The details:
+
+1. The reviewer is a fresh agent, `review-<number>`, neither the teammate nor the lead. It posts a comment whose first line is `review: approve <head sha>` or `review: changes <head sha>`, then numbered points, and ends with `<!-- ww-review:<folder> -->`.
+2. The lead answers point by point, `fixed in <sha>` or `disagree:` with evidence; no disagreement without evidence. After each push the reviewer gives a new verdict. A point that still stands after two rounds goes to the owner, whose word counts.
+3. The merge command, in both PR modes, merges only when the latest such verdict approves the pull request's head commit. Change requests from a person or a bot are handled the same way.
+4. `ww lead watch` also names a change request without words, a bot's review or line remark, and the review agent's verdict, which it names as such.
+5. Who fixes: the running teammate by a message; else its ended session, resumed with `ww lead reopen --run` in the teammates' tmux session; else a new teammate `issue-<n>-2` in the same checkout; else a new checkout from the branch on origin, with the spec documents in the brief.
+
+**Rejected:** a merge after the lead's own look at the diff (the owner, rule 1); a new teammate for every fix after the first one ended, as ARD-AW had it (the owner, rule 3).
 
 <a id="ard-bc"></a>
 
@@ -180,6 +205,8 @@ The details:
 5. A merge is made only with one command that tests the result of every check itself, on the very commit that is merged. On 2026-12-28 a lead merged a pull request although a check had failed, because `set -e` did not stop its shell command. A failed check is looked into before the merge, also when it is known to fail now and then.
 
 **Rejected:** the lead does one small piece itself, as the skill said before (the owner).
+
+**Later changed.** Since 2027-01-01 the agent that reads the diff posts its verdict on the pull request, and the merge waits for its approval of the head commit (point 1); a fix goes to the same session again, not to a new teammate ([ARD-BD](#ard-bd--a-review-before-every-merge-and-the-same-session-fixes)).
 
 <a id="ard-ax"></a>
 
@@ -694,3 +721,4 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 | 0.23.0 | 2026-12-28 | ARD-AZ and ARD-BA: the record of asked models (cicidi/walter-worker#277) |
 | 0.24.0 | 2026-12-28 | ARD-BB: what the review by Fable changed in the record; a line in ARD-BA |
 | 0.25.0 | 2026-12-28 | ARD-BC: small points of the record that the test plan had left open |
+| 0.26.0 | 2027-01-01 | ARD-BD: a review before every merge, and the same session fixes |

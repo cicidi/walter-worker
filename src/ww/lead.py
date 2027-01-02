@@ -282,6 +282,25 @@ def reopen_command(session: dict, live: list[dict]) -> str:
             f"tmux new-window -t {shlex.quote(' =' + name + ':').replace(' ', '', 1)} {then}")
 
 
+def _tmux(*args: str, data: bytes | None = None) -> subprocess.CompletedProcess | None:
+    from .dashboard import answers
+    return answers._tmux(*args, data=data)
+
+
+def reopen_in(session: dict, team: str) -> str:
+    """Resume an ended session in a new window of the tmux session `team`, made when there is none (ARD-BD).
+
+    It types into no pane: the window is new, and the owner's current window stays. Returns why it did not start, or "".
+    """
+    then = ["-c", literal(session["cwd"]), shlex.join(["claude", "--resume", session["id"]])]
+    there = _tmux("has-session", "-t", f"={team}")
+    done = (_tmux("new-window", "-d", "-t", f"={team}:", *then) if there and there.returncode == 0
+            else _tmux("new-session", "-d", "-s", literal(team), *then))
+    if done is None:
+        return "tmux could not be started"
+    return "" if done.returncode == 0 else (done.stderr or b"").decode(errors="replace").strip() or f"tmux ended with {done.returncode}"
+
+
 def _named(s: dict) -> str:
     """A session in a list to choose from. Names are what sessions wrote: only what a terminal shows as it is stays."""
     line = f"{s['id']}  {_cell(s.get('name') or s.get('agent_name'), 40)}  {s.get('checkout') or s.get('cwd') or ''}"

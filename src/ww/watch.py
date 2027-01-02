@@ -4,7 +4,7 @@ A lead runs it under Claude Code's Monitor tool, which gives it each line as a
 message. What waits is read from the issues themselves, so nothing is missed or
 kept while no lead runs: an issue nobody claimed, or a person's comment after
 the lead's last one, also on a pull request of the lead or a closed issue. The lead and the owner write with one GitHub account, so
-the lead signs its comments with a mark that GitHub does not show.
+the lead signs its comments with a mark that GitHub does not show, and so does the agent that reviews its pull requests.
 """
 from __future__ import annotations
 
@@ -19,6 +19,7 @@ import click
 
 EVERY_S = 60
 MARK = re.compile(r"<!-- (?:session|ww-lead):")
+REVIEWER = re.compile(r"<!-- ww-review:")
 WORD = re.compile(r"\s*(?:claimed-by|released|handed-off|done):")
 CLAIMED = re.compile(r"\s*claimed-by:")
 GIVEN_BACK = re.compile(r"\s*(?:released|handed-off):")
@@ -30,18 +31,24 @@ COMMENTS = """query($owner:String!,$name:String!,$number:Int!,$endCursor:String)
 comments(first:100,after:$endCursor){pageInfo{hasNextPage endCursor}
 nodes{id body createdAt author{__typename login} viewerDidAuthor authorAssociation}}}}}"""
 SAID = "nodes{id body createdAt author{__typename login} viewerDidAuthor}"
+REVIEWS = "nodes{id body state createdAt author{__typename login} viewerDidAuthor}"  # a change request needs no words
 # A reply on a pull request, or on an issue after it was closed. Any reply moves its own to the top.
 FINISHED = f"""query($owner:String!,$name:String!){{repository(owner:$owner,name:$name){{
 issues(first:30,states:CLOSED,orderBy:{{field:UPDATED_AT,direction:DESC}}){{nodes{{number title url author{{__typename login}} viewerDidAuthor
 labels(first:50){{nodes{{name}}}} comments(last:50){{{SAID}}}}}}}
 pullRequests(first:30,orderBy:{{field:UPDATED_AT,direction:DESC}}){{nodes{{id number title url body createdAt author{{__typename login}} viewerDidAuthor
-labels(first:50){{nodes{{name}}}} comments(last:50){{{SAID}}} reviews(last:30){{{SAID}}}
+labels(first:50){{nodes{{name}}}} comments(last:50){{{SAID}}} reviews(last:30){{{REVIEWS}}}
 reviewThreads(last:30){{nodes{{comments(last:10){{{SAID}}}}}}}}}}}}}}}"""
 
 
 def mark(name: str) -> str:
     """What the lead `name` puts at the end of each comment it writes."""
     return f"<!-- ww-lead:{name} -->"
+
+
+def review_mark(name: str) -> str:
+    """What the agent that reviews a pull request of the lead `name` puts at the end of its review (ARD-BD)."""
+    return f"<!-- ww-review:{name} -->"
 
 
 def _ask(repo: str, query: str, *options: str):
@@ -89,8 +96,10 @@ def finished(repo: str) -> list[dict]:
         found = answer["data"]["repository"]
         pulls = []
         for pull in found["pullRequests"]["nodes"]:
-            said = pull["comments"]["nodes"] + pull["reviews"]["nodes"] + [c for t in pull["reviewThreads"]["nodes"] for c in t["comments"]["nodes"]]
-            text = [pull, *sorted((c for c in said if c["body"].strip()), key=lambda c: c["createdAt"])]  # its text comes first: the lead signs it
+            reviewed = pull["reviews"]["nodes"] + [c for t in pull["reviewThreads"]["nodes"] for c in t["comments"]["nodes"]]
+            said = pull["comments"]["nodes"] + [{**c, "review": True} for c in reviewed]  # a bot's review counts, its comment does not
+            text = [pull, *sorted((c for c in said if c["body"].strip() or c.get("state") == "CHANGES_REQUESTED"),
+                                  key=lambda c: c["createdAt"])]  # its text comes first: the lead signs it
             pulls.append({**pull, "kind": "pull request ", "comments": {"nodes": text}})
         return [{**issue, "kind": "closed "} for issue in found["issues"]["nodes"]] + pulls
     except (KeyError, TypeError) as why:
@@ -105,6 +114,11 @@ def _by(written: dict) -> str:
 
 def _by_bot(written: dict) -> bool:
     return (written["author"] or {}).get("__typename") == "Bot"
+
+
+def _by_reviewer(written: dict) -> bool:
+    """Whether the review agent wrote it: its mark, from the owner's account, which it shares."""
+    return written["viewerDidAuthor"] and bool(REVIEWER.search(written["body"]))
 
 
 def _by_session(written: dict) -> bool:
@@ -148,8 +162,10 @@ def waiting(found: list[dict], name: str, labels: tuple[str, ...] = ()) -> dict[
             continue
         comments = issue["comments"]["nodes"]
         own = [n for n, c in enumerate(comments) if c["viewerDidAuthor"] and mark(name) in c["body"]]
-        after = [c for c in comments[own[-1] + 1:] if not _by_session(c) and not _by_bot(c)] if own else []
-        if after:
+        after = [c for c in comments[own[-1] + 1:] if not _by_session(c) and (c.get("review") or not _by_bot(c))] if own else []
+        if after and _by_reviewer(after[-1]):
+            key, what = after[-1]["id"], f"review on {kind}#{issue['number']} by the review agent"
+        elif after:
             key, what = after[-1]["id"], f"answer on {kind}#{issue['number']} by {_by(after[-1])}"
         elif not kind and not claims(issue) and _offered(issue, own):
             key, what = f"new {issue['number']}", f"new #{issue['number']} by {_by(issue)}"
@@ -176,7 +192,8 @@ def watch_cmd(repo, labels, every, once):
     """Print a line for each issue of REPO (owner/name) that waits for this checkout's lead. Reads only.
 
     An issue waits when no claim of the last 24 hours holds on it, or when a person commented after the lead's
-    last comment, also after it was closed and on a pull request the lead signed. It runs until it is stopped; what still waits is printed again at the next start.
+    last comment, also after it was closed and on a pull request the lead signed. On such a pull request a change request,
+    a bot's review or line remark, and the review agent's verdict wait too. It runs until it is stopped; what still waits is printed again at the next start.
     The first line is the mode of /pr-mode, and so is one more when the mode changes.
     """
     from pathlib import Path

@@ -202,3 +202,64 @@ def test_what_is_no_id_and_no_name_finds_nothing(reopen, wanted):
     """An empty word and the signs SQL reads as "anything" meant the newest session of all."""
     out = reopen[0](wanted)
     assert out.exit_code != 0 and "No session has the id or the name" in out.output
+
+
+# TST-FB: `--run` starts the session itself, in the teammates' tmux session, and types into no pane (ARD-BD).
+@pytest.fixture
+def started(reopen, monkeypatch):
+    from ww import cli_lead, lead
+
+    calls, there = [], []
+
+    def tmux(*args, data=None):
+        calls.append(list(args))
+        ok = args[0] != "has-session" or bool(there)
+        return __import__("subprocess").CompletedProcess(["tmux", *args], 0 if ok and "fail" not in there else 1, b"", b"no server")
+    monkeypatch.setattr(lead, "_tmux", tmux)
+    monkeypatch.setattr(cli_lead, "_catalog", lambda: [{"name": "app", "local_path": "/home/u/project/app-worktrees"}, {"name": "u", "local_path": "/home/u"}])
+    return reopen[0], calls, there
+
+
+def test_run_makes_the_teammates_tmux_session_and_prints_the_name(started):
+    run, calls, _ = started
+    out = run("impl-1", "--run")
+    assert out.exit_code == 0, out.output
+    assert calls == [["has-session", "-t", "=app-search-swarm"],
+                     ["new-session", "-d", "-s", "app-search-swarm", "-c", CWD, f"claude --resume {SID}"]]
+    assert "'Ranking'" in out.stdout and "app-search-swarm" in out.stdout and SID in out.stdout
+
+
+def test_run_takes_a_new_window_in_a_tmux_session_that_is_there(started):
+    run, calls, there = started
+    there.append("yes")
+    assert run(SID, "--run").exit_code == 0
+    assert calls[1] == ["new-window", "-d", "-t", "=app-search-swarm:", "-c", CWD, f"claude --resume {SID}"]
+
+
+def test_run_types_into_no_pane(started):
+    run, calls, there = started
+    for present in ([], ["yes"]):
+        there[:] = present
+        run(SID, "--run")
+    assert {c[0] for c in calls} <= {"has-session", "new-session", "new-window"}
+
+
+def test_run_says_when_tmux_failed(started):
+    run, _, there = started
+    there.append("fail")
+    out = run(SID, "--run")
+    assert out.exit_code != 0 and "was not started" in out.output and "no server" in out.output
+
+
+def test_run_refuses_a_session_that_runs_now(started, reopen):
+    run, calls, _ = started
+    reopen[1].append({"id": SID, "state": "idle", "cwd": CWD, "tmux": "app:1.2"})
+    out = run(SID, "--run")
+    assert out.exit_code != 0 and "runs now" in out.output and calls == []
+
+
+def test_run_quotes_what_comes_from_the_database(started):
+    run, calls, _ = started
+    assert run("hostile", "--run").exit_code == 0
+    made = calls[-1]
+    assert made[made.index("-c") + 1] == "/home/u/it's; rm -rf $HOME" and made[-1] == "claude --resume sid-h"

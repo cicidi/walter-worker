@@ -265,3 +265,42 @@ def test_an_answer_that_cannot_be_used_is_trouble(monkeypatch, code, out):
     monkeypatch.setattr(watch.subprocess, "run", lambda argv, **_: subprocess.CompletedProcess(argv, code, out, "bad"))
     with pytest.raises(RuntimeError):
         watch.issues("o/r")
+
+
+# TST-FA: change requests, bot reviewers and the review agent (ARD-BD).
+def _bot(said):
+    return {**said, "author": {**said["author"], "__typename": "Bot"}}
+
+
+def test_github_is_asked_for_the_state_of_a_review():
+    assert "reviews(last:30){nodes{id body state " in " ".join(watch.FINISHED.split())
+
+
+def test_a_change_request_without_words_waits(monkeypatch):
+    asked = {**_said("", "11:00", "r1", "bob"), "state": "CHANGES_REQUESTED"}
+    assert _later(monkeypatch, [_pull(reviews=[asked])]) == [
+        "answer on pull request #12 by bob (NOT THE OWNER): fix: it breaks https://github.com/o/r/issues/12"]
+    assert _later(monkeypatch, [_pull(reviews=[{**asked, "state": "APPROVED"}])]) == [], "an approval without a word"
+    assert _later(monkeypatch, [_pull(reviews=[{**asked, "state": "COMMENTED"}])]) == [], "an empty review that holds line remarks"
+
+
+@pytest.mark.parametrize("where", ["reviews", "threads"])
+def test_a_bots_review_or_line_remark_waits(monkeypatch, where):
+    said = _bot({**_said("Use a context manager here", "11:00", "b1", "copilot"), "state": "COMMENTED"})
+    found = _later(monkeypatch, [_pull(**{where: [[said]] if where == "threads" else [said]})])
+    assert found == ["answer on pull request #12 by copilot (NOT THE OWNER): fix: it breaks https://github.com/o/r/issues/12"]
+
+
+def test_a_bots_comment_on_a_pull_request_still_does_not_wait(monkeypatch):
+    assert _later(monkeypatch, [_pull(comments=[_bot(_said("Coverage is 91%", "11:00", "b1", "codecov"))])]) == []
+
+
+def test_the_review_agent_is_named_as_such(monkeypatch):
+    body = f"review: changes {'a' * 40}\n\n1. The test does not fail without the fix.\n\n{watch.review_mark(ME)}"
+    assert _later(monkeypatch, [_pull(comments=[_said(body, "11:00", "v1")])]) == [
+        "review on pull request #12 by the review agent: fix: it breaks https://github.com/o/r/issues/12"]
+    copied = _said(body, "11:00", "v1", "ann")
+    assert _later(monkeypatch, [_pull(comments=[copied])]) == [
+        "answer on pull request #12 by ann (NOT THE OWNER): fix: it breaks https://github.com/o/r/issues/12"], "anybody can copy the mark"
+    answered = _said(f"1. fixed in {'b' * 7}\n{watch.mark(ME)}", "11:30", "c2")
+    assert _later(monkeypatch, [_pull(comments=[_said(body, "11:00", "v1"), answered])]) == [], "the lead answered"

@@ -67,10 +67,13 @@ def register_lead(main_group: click.Group) -> None:
 
     @lead_group.command("reopen")
     @click.argument("session")
-    def reopen_cmd(session):
+    @click.option("--run", "run_it", is_flag=True,
+                  help="Start it in a new window of the tmux session of the checkout's teammates, and print its name")
+    def reopen_cmd(session, run_it):
         """Print the command that resumes SESSION (an id, its start, or a name) in tmux, in its checkout. Runs nothing.
 
-        A name means a session of the checkout this is run in, when that has one; the others are listed.
+        A name means a session of the checkout this is run in, when that has one; the others are listed. With --run
+        it starts the session itself, in the tmux session <project>-<folder>-swarm, and types into no pane.
         """
         from . import lead
         from .analytics.db import get_db
@@ -96,7 +99,16 @@ def register_lead(main_group: click.Group) -> None:
         folder, why = resume.place(found[0]["id"], found[0]["cwd"] or "")
         if folder is None:
             raise click.ClickException(f"{found[0]['id']}, of {found[0]['cwd'] or 'an unknown folder'}: {why}")
-        click.echo(lead.reopen_command({**found[0], "cwd": folder}, live))
+        if not run_it:
+            click.echo(lead.reopen_command({**found[0], "cwd": folder}, live))
+            return
+        root = lead._checkout(folder)
+        team = lead.team_session(root, lead.project_at(root, _catalog()))
+        if why := lead.reopen_in({**found[0], "cwd": folder}, team):
+            raise click.ClickException(f"{found[0]['id']} was not started: {why}")
+        name = found[0]["name"] or found[0]["id"]
+        click.echo(f"{name!r} (id {found[0]['id']}) runs again in {folder}, in a new window of the tmux session "
+                   f"{team}. Send it a message by that name.")
 
     @lead_group.command("tell")
     @click.argument("session")
