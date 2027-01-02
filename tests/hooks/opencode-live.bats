@@ -249,7 +249,17 @@ SETTLE='["wait",300]'
   [[ "$output" != *'"done"'* ]]
 }
 
+@test "the door answers a request that takes longer than its idle time" {
+  # The door's side of #354, with no Python of ww: the knock waits 9 s, the desk answers after 2.6 s.
+  _drive "$SETTLE,$(_prompt ses_1 hello),$(_ask bash ses_1 per_slow c1),$SETTLE,$(_knock "ses_1 once per_slow")"
+  [ "$(grep -c '^{"form": 1, "done": true}$' <<< "$output")" = 1 ]
+}
+
 @test "the real send() confirms a slow answer, and reports one the desk did not answer in time" {
+  # The job bats of CI has bun and no requirements of ww; there the test job covers send() with a stand-in door
+  # (tests/python/test_live_opencode.py) and the test above covers the door.
+  python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); import ww.dashboard.live' "$ROOT/src" 2>/dev/null \
+    || skip "the requirements of ww are not installed"
   cat > "$TEST_TMP/send.py" <<'PY'
 import os, sys, time
 sys.path.insert(0, os.environ["ROOT"] + "/src")
