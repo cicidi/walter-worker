@@ -273,8 +273,10 @@ def find_session(conn: sqlite3.Connection, wanted: str, here: str | Path = "") -
 
 def reopen_command(session: dict, live: list[dict]) -> str:
     """One command that resumes an ended session in a tmux pane of its checkout (DSGN-F). Runs nothing."""
+    from .dashboard.resume import argv
+
     cwd = session["cwd"] or str(Path.home())
-    resume = "claude --resume " + shlex.quote(session["id"])
+    resume = shlex.join(argv(session.get("ide", "claude-code"), session["id"]))
     here = [s["tmux"] for s in live
             if s.get("state") != "ended" and cwd in (s.get("checkout"), s.get("cwd")) and s.get("tmux")]
     if here:
@@ -292,12 +294,15 @@ def _tmux(*args: str, data: bytes | None = None) -> subprocess.CompletedProcess 
     return answers._tmux(*args, data=data)
 
 
-def reopen_in(session: dict, team: str) -> str:
+def reopen_in(session: dict, team: str, say: str = "") -> str:
     """Resume an ended session in a new window of the tmux session `team`, made when there is none (ARD-BD).
 
-    It types into no pane: the window is new, and the owner's current window stays. Returns why it did not start, or "".
+    It types into no pane: the window is new, and the owner's current window stays. `say` is the session's first message.
+    Returns why it did not start, or "".
     """
-    then = ["-c", literal(session["cwd"]), shlex.join(["claude", "--resume", session["id"]])]
+    from .dashboard.resume import argv
+
+    then = ["-c", literal(session["cwd"]), shlex.join(argv(session["ide"], session["id"], say))]
     there = _tmux("has-session", "-t", f"={team}")
     done = (_tmux("new-window", "-d", "-t", f"={team}:", *then) if there and there.returncode == 0
             else _tmux("new-session", "-d", "-s", literal(team), *then))

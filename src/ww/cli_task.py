@@ -93,6 +93,18 @@ def register_task(main_group: click.Group) -> None:
                    f"Check the work, then: ww task done {number}, or ww task release {number}.")
         sys.exit(1 if code is None else code)
 
+    @task_group.command("worker")
+    @click.argument("number", type=click.IntRange(min=1))
+    @_at_the_tracker
+    def worker_cmd(number, repo, checkout, own):
+        """Who worked on an issue last, and how the work goes back to that session. Reads only."""
+        from .cli_lead import _live
+
+        who = tasks.last_worker(tasks.one(repo, number))
+        if who:
+            click.echo(identity.line(identity.ROLES["worker"], who))
+        click.echo(tasks.go_back(who, checkout, _live()) if who else f"{repo}#{number} names no worker. A new session can take it.")
+
     @task_group.command("whoami")
     @click.option("--as", "role", type=click.Choice(sorted(identity.ROLES)), help="The role (default: lead in a session with a lead's skill, else worker)")
     def whoami_cmd(role):

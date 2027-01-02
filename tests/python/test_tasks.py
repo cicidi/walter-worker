@@ -368,6 +368,86 @@ def test_an_unknown_worker_does_not_replace_a_known_one(hub):
     assert tasks.last_worker(hub.issues[1]).session == "01a2-old"
 
 
+# ── TST-LU: an issue goes back to the session of its last worker ──
+
+
+@pytest.fixture
+def known(hub, shop, tmp_path, monkeypatch):
+    """Notes a session that this machine knows, and one that runs."""
+    from ww import cli_lead
+    from ww.analytics.db import get_db
+
+    live = []
+    monkeypatch.setattr(cli_lead, "_live", lambda: live)
+
+    def add(sid, cwd=shop, ide="claude-code", name="issue-1", runs=""):
+        with get_db() as conn:
+            conn.execute("INSERT INTO sessions (id, ide, cwd, created_at, agent_name) VALUES (?, ?, ?, ?, ?)", (sid, ide, str(cwd), _stamp(30), name))
+        if runs:
+            live.append({"id": sid, "state": runs, "tmux": "app:1.2"})
+    return add
+
+
+def _named(hub, who, **more):
+    hub.issues.clear()
+    hub.add(1)
+    hub.comment(1, f"claimed-by: a @ b {_stamp(30)}\nIssue lead · claude · session the-lead · model m", hours_ago=30)
+    hub.comment(1, f"Issue worker · {who} · model m", hours_ago=29, **more)
+
+
+def test_an_ended_worker_is_opened_again_and_a_running_one_gets_a_message(hub, shop, known):
+    known("s-1"), known("s-2", runs="idle"), known("s-3", ide="codex", runs="working"), known("s-4", ide="codex"), known("s-5", runs="ended")
+    _named(hub, "claude · session s-1")
+    code, out = _ww(shop, "worker", "1")
+    assert code == 0 and out.startswith("Issue worker · claude · session s-1 · model m\n") and "has ended" in out
+    assert "ww lead reopen s-1 --run" in out and "--say" not in out
+    _named(hub, "claude · session s-2")
+    assert "runs now (idle, tmux app:1.2)" in (out := _ww(shop, "worker", "1")[1]) and "message" in out and "'issue-1'" in out and "reopen" not in out
+    _named(hub, "codex · session s-3")
+    assert "runs now" in (out := _ww(shop, "worker", "1")[1]) and "No message reaches" in out and "owner" in out and "reopen" not in out
+    _named(hub, "codex · session s-4")
+    assert "ww lead reopen s-4 --run --say" in _ww(shop, "worker", "1")[1]
+    _named(hub, "claude · session s-5")
+    assert "ww lead reopen s-5 --run" in _ww(shop, "worker", "1")[1], "Live keeps an ended session for a while"
+
+
+def test_a_session_without_a_folder_is_not_taken_for_one_of_this_repository(hub, shop, known, monkeypatch):
+    known("s-e", cwd="")
+    monkeypatch.chdir(shop)
+    _named(hub, "claude · session s-e")
+    assert "(unknown) is gone" in (out := _ww(shop, "worker", "1")[1]) and "reopen" not in out
+
+
+def test_only_a_session_of_this_repository_is_named_to_be_opened(hub, shop, known, tmp_path):
+    other, beside = tmp_path / "other", tmp_path / "beside"
+    subprocess.run(["git", "init", "-q", str(other)], check=True)
+    subprocess.run(["git", "-C", str(shop), "worktree", "add", "-q", str(beside)], check=True)
+    known("s-o", cwd=other), known("s-b", cwd=beside), known("s-g", cwd=tmp_path / "gone")
+    _named(hub, "claude · session s-o")
+    assert "another repository" in (out := _ww(shop, "worker", "1")[1]) and "reopen" not in out and "new session" in out
+    _named(hub, "claude · session s-b")
+    assert "ww lead reopen s-b --run" in _ww(shop, "worker", "1")[1], "another checkout of the repository"
+    _named(hub, "claude · session s-g")
+    assert str(tmp_path / "gone") in (out := _ww(shop, "worker", "1")[1]) and "is gone" in out and "reopen" not in out
+
+
+@pytest.mark.parametrize("who, why", [
+    ("claude · session unknown", "is unknown"), ("claude · subagent of s-1", "subagent"), ("codex · session s-9", "This machine knows no session"),
+])
+def test_a_worker_that_cannot_be_opened_says_why(hub, shop, known, who, why):
+    known("s-1")
+    _named(hub, who)
+    code, out = _ww(shop, "worker", "1")
+    assert code == 0 and why in out and "new session" in out and "reopen" not in out
+
+
+def test_without_a_worker_a_new_session_takes_the_issue(hub, shop, known):
+    known("s-1")
+    _named(hub, "claude · session s-1", login="ann")
+    assert "names no worker" in (out := _ww(shop, "worker", "1")[1]) and "s-1" not in out, "a stranger names nobody"
+    assert _ww(shop, "worker", "1", env=CODEX)[0] == 0 and len(hub.said(1)) == 2, "it writes nothing"
+
+
 @pytest.mark.parametrize("env, short", [
     (CODEX, "codex 22cd7e58"), ({"CLAUDE_CODE_SESSION_ID": "3ebbef04-f3c8"}, "claude 3ebbef04"),
     ({"WW_OPENCODE_SESSION": "ses_d2a822687ffeUsWSK5NhqUfvRn"}, "opencode NhqUfvRn"), ({"OPENCODE": "1"}, "opencode"),

@@ -217,9 +217,13 @@ def test_a_call_in_the_background_is_known_by_the_time_it_began(home, monkeypatc
 def test_a_call_that_is_written_down_late_is_waited_for(home, monkeypatch, first, line):
     transcript(home, reply("big"))
     transcript(home, reply("small", *first), helper="a1")
-    monkeypatch.setattr(identity, "SETTLE_S", 0.05)
-    monkeypatch.setattr(identity, "WAIT_S", 30)
-    monkeypatch.setattr(identity.time, "sleep", lambda _s, wait=time.sleep: (transcript(home, reply("big", WHOAMI)), wait(0.06)))
+    monkeypatch.setattr(identity, "SETTLE_S", 30)
+    monkeypatch.setattr(identity, "WAIT_S", 60)
+
+    def later(_seconds):
+        transcript(home, reply("big", WHOAMI))
+        monkeypatch.setattr(identity, "SETTLE_S", 0)
+    monkeypatch.setattr(identity.time, "sleep", later)
     assert whoami(monkeypatch, CLAUDE_ENV) == f"Issue worker · claude · {line}"
 
 

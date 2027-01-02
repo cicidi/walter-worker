@@ -85,16 +85,20 @@ def register_lead(main_group: click.Group) -> None:
     @click.argument("session")
     @click.option("--run", "run_it", is_flag=True,
                   help="Start it in a new window of the tmux session of the checkout's teammates, and print its name")
-    def reopen_cmd(session, run_it):
+    @click.option("--say", default="", metavar="TEXT", help="With --run: the session's first message. No other way reaches Codex or OpenCode")
+    def reopen_cmd(session, run_it, say):
         """Print the command that resumes SESSION (an id, its start, or a name) in tmux, in its checkout. Runs nothing.
 
-        A name means a session of the checkout this is run in, when that has one; the others are listed. With --run
+        It can be a session of Claude Code, Codex or OpenCode. A name means a session of the checkout this is run in,
+        when that has one; the others are listed. With --run
         it starts the session itself, in the tmux session <project>-<folder>-swarm, and types into no pane.
         """
         from . import lead
         from .analytics.db import get_db
         from .dashboard import resume
 
+        if say and not run_it:
+            raise click.UsageError("--say gives a text to a session that --run starts.")
         conn = get_db()
         found = lead.find_session(conn, session, Path.cwd())
         conn.close()
@@ -107,14 +111,14 @@ def register_lead(main_group: click.Group) -> None:
         if now:
             raise click.ClickException(
                 f"{found[0]['name'] or found[0]['id']} runs now ({now.get('state')}, tmux {now.get('tmux') or 'unknown'}). "
-                "Send it a message instead of opening it a second time.")
-        if found[0]["ide"] != "claude-code":
+                "Send it a message, or look at its window, instead of opening it a second time.")
+        if found[0]["ide"] not in resume.OPENS:
             raise click.ClickException(f"{found[0]['id']} is a session of {found[0]['ide']}, which this command cannot reopen.")
         if len({s["id"] for s in found}) > 1 and found[0]["id"] != session:
             click.echo(f"{len(found)} sessions match; this is the newest, those of this checkout first. The others:", err=True)
             for other in found[1:6]:
                 click.echo(f"  {other['id']}  {other['name'] or ''}  {other['cwd'] or ''}", err=True)
-        folder, why = resume.place(found[0]["id"], found[0]["cwd"] or "")
+        folder, why = resume.opens_in(found[0]["ide"], found[0]["id"], found[0]["cwd"] or "")
         if folder is None:
             raise click.ClickException(f"{found[0]['id']}, of {found[0]['cwd'] or 'an unknown folder'}: {why}")
         if run_it and found[0]["id"] != session and lead._checkout(folder) != lead._checkout(Path.cwd()):
@@ -127,12 +131,15 @@ def register_lead(main_group: click.Group) -> None:
             return
         root = lead._checkout(folder)
         team = lead.team_session(root, lead.project_at(root, _catalog()))
-        if why := lead.reopen_in({**found[0], "cwd": folder}, team):
+        if why := lead.reopen_in({**found[0], "cwd": folder}, team, say):
             raise click.ClickException(f"{found[0]['id']} was not started: {why}")
         # Claude Code lists a teammate under its name in the team, not under its title (tried 2027-01-02).
         name = found[0]["agent_name"] or found[0]["name"] or found[0]["id"]
-        click.echo(f"{name!r} (id {found[0]['id']}) runs again in {folder}, in a new window of the tmux session "
-                   f"{team}. Send it a message by that name.")
+        given = "It was given your text. " if say else ""
+        by = ("Send it a message by that name." if found[0]["ide"] == "claude-code" else
+              "No message of yours reaches it: look at its window." if say else
+              "It waits at its prompt, and no message of yours reaches it: --say gives it a text as it opens.")
+        click.echo(f"{name!r} (id {found[0]['id']}) runs again in {folder}, in a new window of the tmux session {team}. {given}{by}")
 
     @lead_group.command("tell")
     @click.argument("session")

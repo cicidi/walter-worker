@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import shlex
 import sqlite3
+import subprocess
+import time
 
 import pytest
 from click.testing import CliRunner
@@ -70,9 +72,11 @@ def test_a_session_that_runs_now_is_not_reopened(reopen):
 
 
 def test_a_session_of_another_tool_is_refused(reopen):
-    run, _, _ = reopen
-    out = run("oc-1")
-    assert out.exit_code != 0 and "a session of opencode" in out.output
+    from ww.analytics.db import get_db
+
+    get_db().execute("INSERT INTO sessions (id, ide, cwd, created_at) VALUES ('cu-1', 'cursor', ?, '2026-12-24T10:00:00Z')", (CWD,))
+    out = reopen[0]("cu-1")
+    assert out.exit_code != 0 and "a session of cursor" in out.output
 
 
 def test_names_with_shell_characters_stay_one_argument(reopen):
@@ -312,3 +316,102 @@ def test_run_checks_the_folder_the_session_really_starts_in(started, tmp_path, m
     assert calls == [], "tmux starts nothing"
     out = run("sid-mv", "--run")
     assert out.exit_code == 0 and str(tmp_path / "there") in out.stdout, out.output
+
+
+# TST-LV: a session of each of the three tools is opened again in a real tmux, with stand-ins for the programs (ARD-BJ).
+IDS = {"claude-code": SID, "codex": "01a2bbd5-d328-74e1-a660-a02422cd7e58", "opencode": "ses_main"}
+OPENED = {"claude-code": ["claude", "--resume", SID], "codex": ["codex", "resume", IDS["codex"]], "opencode": ["opencode", "-s", "ses_main"]}
+PROGRAM = """#!/bin/sh
+{ printf '%s\\n' "$(basename "$0")" "$PWD" "$#" "$@"; } > "$HOME/new" && mv "$HOME/new" "$HOME/opened"
+exec sleep 60
+"""
+
+
+@pytest.fixture
+def three(tmp_path, tmux_folder, monkeypatch):
+    """A checkout `app` with an ended session of each tool, and a tmux server of the test's own."""
+    from ww import cli_lead
+    from ww.analytics.db import get_db
+    from ww.dashboard import resume
+
+    home, shop = tmp_path / "home", tmp_path / "it's an app"
+    (shop / ".git").mkdir(parents=True), (tmp_path / "bin").mkdir()
+    for name in ("claude", "codex", "opencode"):
+        (tmp_path / "bin" / name).write_text(PROGRAM)
+        (tmp_path / "bin" / name).chmod(0o755)
+    for name in ("TMUX", "TMUX_PANE", "CLAUDE_CONFIG_DIR"):
+        monkeypatch.delenv(name, raising=False)
+    for name, value in {"HOME": home, "CODEX_HOME": home / "codex", "XDG_DATA_HOME": home / "data", "TMUX_TMPDIR": tmux_folder,
+                        "SHELL": "/bin/sh", "PATH": f"{tmp_path / 'bin'}:/usr/local/bin:/usr/bin:/bin"}.items():
+        monkeypatch.setenv(name, str(value))
+    for file in (home / ".claude/projects" / resume._slug(str(shop)) / f"{SID}.jsonl",
+                 home / f"codex/sessions/2027/01/02/rollout-2027-01-02T00-00-00-{IDS['codex']}.jsonl"):
+        file.parent.mkdir(parents=True)
+        file.write_text("{}\n")
+    (home / "data/opencode").mkdir(parents=True)
+    with sqlite3.connect(home / "data/opencode/opencode.db") as conn:
+        conn.execute("CREATE TABLE session (id)")
+        conn.execute("INSERT INTO session VALUES ('ses_main')")
+    with get_db() as conn:
+        conn.executemany("INSERT INTO sessions (id, ide, cwd, created_at, agent_name) VALUES (?, ?, ?, '2027-01-01T10:00:00Z', ?)",
+                         [(sid, ide, str(shop), "issue-7" if ide == "claude-code" else None) for ide, sid in IDS.items()])
+    monkeypatch.setattr(cli_lead, "_live", lambda: [])
+    monkeypatch.setattr(cli_lead, "_catalog", lambda: [])
+
+    def run(*args):
+        (home / "opened").unlink(missing_ok=True)
+        out = CliRunner().invoke(__import__("ww.cli").cli.main, ["lead", "reopen", *args])
+        until = time.monotonic() + 10
+        while out.exit_code == 0 and "--run" in args and not (home / "opened").exists() and time.monotonic() < until:
+            time.sleep(0.02)
+        return out, (home / "opened").read_text().splitlines() if (home / "opened").exists() else None
+    return run, shop, home
+
+
+@pytest.mark.parametrize("ide", IDS)
+@pytest.mark.parametrize("text", ["", "Point 3 of the review's \"list\": $HOME `id`; fix it", "-x is no option"])
+def test_each_tools_session_opens_in_a_real_tmux(three, ide, text):
+    run, shop, _ = three
+    out, opened = run(IDS[ide], "--run", *(["--say", text] if text else []))
+    assert out.exit_code == 0, out.output
+    command = OPENED[ide] + ([] if not text else [f"--prompt={text}"] if ide == "opencode" else ["--", text])
+    assert opened == [command[0], str(shop), str(len(command) - 1), *command[1:]]
+    windows = subprocess.run(["tmux", "list-panes", "-a", "-F", "#{session_name} #{pane_current_path}"], capture_output=True, text=True).stdout
+    assert windows == f"it's an app-swarm {shop}\n"
+    told = "was given your text" if text else "--say" if ide != "claude-code" else "by that name"
+    assert told in out.stdout and ("by that name" in out.stdout) is (ide == "claude-code"), "no message reaches the others"
+
+
+def test_the_second_gets_a_window_beside_the_first(three):
+    run, _, _ = three
+    for sid in IDS.values():
+        assert run(sid, "--run")[1]
+    windows = subprocess.run(["tmux", "list-windows", "-t", "=it's an app-swarm", "-F", "x"], capture_output=True, text=True).stdout
+    assert windows == "x\n" * 3
+
+
+@pytest.mark.parametrize("ide", ["codex", "opencode"])
+def test_the_printed_command_is_that_of_the_tool(three, ide):
+    run, shop, _ = three
+    out, opened = run(IDS[ide])
+    assert out.exit_code == 0 and opened is None
+    argv = shlex.split(out.stdout)
+    assert shlex.split(argv[-1]) == OPENED[ide] and argv[argv.index("-c") + 1] == str(shop)
+
+
+@pytest.mark.parametrize("ide, name", [("codex", "Codex"), ("opencode", "OpenCode")])
+def test_what_codex_and_opencode_cannot_open_is_refused(three, ide, name):
+    run, shop, home = three
+    shop.rename(shop.with_name("moved"))
+    out, opened = run(IDS[ide], "--run")
+    assert out.exit_code != 0 and "no longer exists" in out.output and not opened, "tmux would take the home folder instead"
+    shop.with_name("moved").rename(shop)
+    for store in (home / "codex/sessions", home / "data/opencode"):
+        store.rename(store.with_name("gone"))
+    out, opened = run(IDS[ide], "--run")
+    assert out.exit_code != 0 and f"{name} no longer holds this session" in out.output and not opened
+
+
+def test_a_text_is_given_only_to_a_session_that_is_started(three):
+    out, _ = three[0](SID, "--say", "Go on.")
+    assert out.exit_code != 0 and "--run" in out.output
