@@ -119,15 +119,20 @@ The text is one argument of the program. It passes no shell, and a dash at its s
 
 | Tool | It runs | It has ended | Else it cannot be told |
 |---|---|---|---|
-| Claude Code | It is in the list of running sessions, or had an event within seconds | The list does not have it, or its record says so | The list cannot be asked, or is not sure |
-| Codex | A tmux window has its id as title | Its process has gone, or its record says so | Its process lives: it can be a server for other windows |
+| Claude Code | It is in the list of running sessions, or had an event within seconds | The list does not have it, or its record says so, and its noted process is gone | The list cannot be asked or is not sure, or the process lives: the list is of one `CLAUDE_CONFIG_DIR` only |
+| Codex | One tmux window in which Codex runs has its id as title | Its process has gone, or its record says so | Its process lives: it can be a server for other windows. Or two windows have the title |
 | OpenCode | Never shown | As for Codex | Its process lives: it can serve other sessions |
 
-- For five minutes after `--run` opened a session it cannot be told either, until its start hook has noted the new process.
+- After `--run` opened a session it cannot be told either, until its start hook has noted the new process. For Claude Code, which has a list, this ends after five minutes.
+- Of two `--run` at once only one opens the session.
 - A process is known by its number and its start. A start that differs by a time zone cannot be told.
 - When it cannot be told, `--run` refuses and prints the command for the owner. Without `--run` the command is printed with a warning.
 
-**Known limit.** A session of Codex whose window was closed goes on in Codex's server (web-dashboard [DSGN-EG](../../ui/features/web-dashboard/design/web-dashboard-design-live-answers.md#dsgn-eg)). As long as that server lives, only the owner opens it again.
+**Known limits.**
+
+- Codex seems to run its start hook at the first prompt, not when a window opens. This is an inference from the times of the records on one machine, 2027-01-02: 26 seconds at the least in a window, 1 to 2 in `codex exec`, which has its prompt at once.
+- After `/clear`, Claude Code goes on in the same process with a new session. While it lives, the old one cannot be told.
+- A session of Codex whose window was closed goes on in Codex's server (web-dashboard [DSGN-EG](../../ui/features/web-dashboard/design/web-dashboard-design-live-answers.md#dsgn-eg)). As long as that server lives, only the owner opens it again.
 
 ### DSGN-G — The roster
 
@@ -373,14 +378,16 @@ A lead watches only while its session is open. Two leads that watch one reposito
 
 | Case | Answer |
 |---|---|
-| A claim of another checkout holds, and no worker was named after it | **owner**: it cannot be told who works on it |
+| A claim of another checkout holds, and the caller's session did not make it | **owner**: it cannot be told who works on it |
 | No worker is named | **new** session |
 | The session of the last worker is `unknown`, also when an earlier one is known | **owner** |
+| The worker is a subagent of the caller's own session | **yours**: the caller knows whether it runs, and waits for it, goes on with it by a message, or gives the issue to a new one when that fails |
 | This machine does not know the session, and it does not run here. It can be one of another machine | **owner** |
 | It cannot be told whether the session runs | **owner** |
 | The worker is a subagent of a session that runs | **owner** |
 | The worker is a subagent of a session that has ended | **new** session |
-| The session runs, and is one of Claude Code. Its folder or repository plays no part | **message** to its name |
+| The session runs in a folder of another project. Clones of one repository share their first commit and are one project | **owner** |
+| The session runs, and is one of Claude Code, also when its folder is gone | **message** to its name |
 | The session runs, and is one of Codex | **window**: no message reaches it, so the lead tells the owner |
 | It has ended, and its folder or its transcript is gone | **new** session, after a try to make the folder again |
 | It has ended, and ran in no checkout of this repository | **owner** |
