@@ -305,13 +305,23 @@ def check_session_data(home: Path) -> Result:
     return True, "session messages are reaching analytics.db"
 
 
+def _epoch_ms(iso: str) -> int:
+    """closed_at as the importer writes it (UTC ISO, naive taken as UTC), in epoch milliseconds."""
+    at = datetime.fromisoformat(iso.replace("Z", "+00:00"))
+    if at.tzinfo is None:
+        at = at.replace(tzinfo=timezone.utc)
+    return round(at.timestamp() * 1000)
+
+
 def check_opencode_data(home: Path) -> Result:
     """Do the sessions of OpenCode still reach analytics.db.
 
     The plugin starts an import when a turn ends (after-turn.ts), as the Stop hook does for Claude Code.
-    OpenCode keeps no transcript, so the importer reads opencode.db: a session of the user's that
-    changed after the last import, and has not changed for MAX_LAG_HOURS since, is a turn nothing
-    imported. A session that changes still is in a turn. Only where the support is on, as the import is.
+    OpenCode keeps no transcript, so the importer reads opencode.db and stores each session with the time
+    it last changed (closed_at). A session of the user's that changed after what is stored of it, or is not
+    stored at all, and has not changed for MAX_LAG_HOURS since, is a turn nothing imported. Each session is
+    compared with its own row: one imported later does not cover another that was left out. A session that
+    changes still is in a turn. Only where the support is on, as the import is.
     """
     from . import config
     try:
@@ -328,23 +338,20 @@ def check_opencode_data(home: Path) -> Result:
     try:
         con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
         try:
-            row = con.execute("SELECT max(closed_at) FROM sessions WHERE ide = 'opencode'").fetchone()
+            rows = con.execute("SELECT id, closed_at FROM sessions WHERE ide = 'opencode'").fetchall()
         finally:
             con.close()
-        stored = datetime.fromisoformat(row[0].replace("Z", "+00:00")) if row and row[0] else None
-        if stored is not None and stored.tzinfo is None:
-            stored = stored.replace(tzinfo=timezone.utc)
+        stored = {sid: _epoch_ms(closed) for sid, closed in rows if closed}
         oc = sqlite3.connect(f"file:{OPCODE_DB}?mode=ro", uri=True)
         try:
             # A sub-agent's changes count in the session that started it, so the sessions of the user are asked.
-            changed = [r[0] for r in oc.execute("SELECT time_updated FROM session WHERE parent_id IS NULL")]
+            changed = oc.execute("SELECT id, time_updated FROM session WHERE parent_id IS NULL").fetchall()
         finally:
             oc.close()
     except (sqlite3.Error, AttributeError, TypeError, ValueError):
         return False, f"{_shown(db, home)} or opencode.db could not be read"
-    last = stored.timestamp() * 1000 if stored else 0
     quiet = (time.time() - MAX_LAG_HOURS * 3600) * 1000
-    missed = sorted(at for at in changed if last < at < quiet)
+    missed = sorted(at for sid, at in changed if at and stored.get(sid, 0) < at < quiet)
     if not missed:
         return True, "OpenCode sessions are reaching analytics.db"
     n = len(missed)
