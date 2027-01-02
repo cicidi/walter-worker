@@ -323,3 +323,16 @@ def test_a_killed_session_is_found_for_its_summary(home, conn, tmp_path, monkeyp
     conn.execute("UPDATE sessions SET closed_at = ?", (time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),))
     conn.commit()
     assert outcome.killed() == [(SID, one.path)]
+
+
+def test_legacy_talk_keeps_tools_between_messages(home):
+    one = Rollout(home)
+    for i in range(2):
+        one.line("event_msg", {"type": "user_message", "message": f"ask {i}"})
+        one.line("response_item", {"type": "function_call", "name": "shell", "arguments": "{}"})
+        one.line("response_item", {"type": "function_call_output", "output": f"result {i}"})
+        one.line("event_msg", {"type": "agent_message", "message": f"reply {i}"})
+    assert [role for role, _ in codex.talk(one.path)] == ["user", "call", "result", "assistant"] * 2
+    one.said("modern", "answer")
+    assert [msg for msg in codex.talk(one.path) if msg[0] in ("user", "assistant")] == [
+        ("user", "modern"), ("assistant", "answer")]

@@ -123,7 +123,7 @@ def _output(value) -> str:
 
 def talk(file: Path) -> list[tuple[str, str]]:
     """What was said and done in a session's file, in order: (user, assistant, call or result; its text)."""
-    said, older = [], []
+    said, legacy = [], set()
     with file.open(encoding="utf-8", errors="replace") as lines:
         for line in lines:
             entry = _entry(line)
@@ -135,14 +135,14 @@ def talk(file: Path) -> list[tuple[str, str]]:
             if item.get("type") in ("UserMessage", "AgentMessage"):
                 said.append(("user" if item["type"] == "UserMessage" else "assistant", _text(item.get("content"))))
             elif kind == "event_msg" and sort in ("user_message", "agent_message"):  # an older Codex
-                older.append(("user" if sort == "user_message" else "assistant", str(payload.get("message") or "").strip()))
+                legacy.add(len(said))
+                said.append(("user" if sort == "user_message" else "assistant", str(payload.get("message") or "").strip()))
             elif kind == "response_item" and sort.endswith("_call"):
                 said.append(("call", " ".join((_call(payload)[0], json.dumps(_call(payload)[1], ensure_ascii=False)))))
             elif kind == "response_item" and sort.endswith("_call_output"):
                 said.append(("result", _output(payload.get("output"))[:RESULT_LIMIT]))
-    if not any(who == "user" for who, _ in said):
-        said = older + said
-    return [(who, text) for who, text in said if text]
+    modern = any(who == "user" and i not in legacy for i, (who, _) in enumerate(said))
+    return [(who, text) for i, (who, text) in enumerate(said) if text and not (modern and i in legacy)]
 
 
 def captured_feature(sid: str) -> str | None:
