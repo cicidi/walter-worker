@@ -265,8 +265,11 @@ def needs_build(mode: str, home: Path, build: dict, key: str,
         # Claude's installed copy can lack .git while its marketplace still has the update's history.
         marketplace = _claude_plugins_dir(home) / "marketplaces" / PLUGIN
         previous = build.get("commit")
-        return is_older(previous, commit, [source, old_source, marketplace]) or (
-            verify_export is not None and verify_export(previous)
+        repos = [source, old_source, marketplace]
+        return is_older(previous, commit, repos) or (
+            verify_export is not None
+            and not is_older(commit, previous, repos)
+            and verify_export(previous)
         )
     return not is_older(commit, build.get("commit"), [source, old_source])
 
@@ -559,7 +562,7 @@ def _run(mode: str, home: Path, source: Path | None, commit: str | None,
         nonlocal ancestry_unverified
         if (installed_source is None or (source / ".git").exists()
                 or not _commit_id(previous) or not _commit_id(commit) or previous == commit
-                or not (marketplace / ".git" / "shallow").is_file() or git_head(marketplace) != commit):
+                or not (marketplace / ".git" / "shallow").is_file()):
             return False
         ancestry_unverified = not _fetch_ancestry(marketplace, previous, commit)
         return not ancestry_unverified

@@ -71,10 +71,10 @@
 <tr>
 <td id="TST-D"><a id="tst-d"></a><a class="id-ref" href="#TST-D">TST-D</a></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-J">PRD-J</a></td>
-<td>an installed build and plugin updates that change the build key. The Claude plugin export has no Git history and the build’s checkout is stale. Test a full marketplace, a depth-one marketplace at the candidate commit, and an unreachable marketplace origin. The Codex cache has the new commit while Claude’s installed version is older.</td>
-<td>the older session does not rebuild. A fresh session rebuilds once from the new Claude export or Codex checkout when Git proves the upgrade. The depth-one marketplace stays shallow, and a failed fetch keeps the prior build and reports the explicit install command. Resume, clear and compact never rebuild. An editable install is never rebuilt.</td>
+<td>an installed build and plugin updates that change the build key. The Claude plugin export has no Git history and the build’s checkout is stale. Test a full marketplace, a depth-one marketplace at or beyond the candidate commit, and an unreachable marketplace origin. Also start Claude from an older export and depth-one marketplace after Codex has upgraded the shared build.</td>
+<td>the older session does not rebuild. Local proof that the Claude export is older also skips the fetch and warning. A fresh session rebuilds once from the new Claude export or Codex checkout when Git proves the upgrade. The depth-one marketplace stays shallow, and a failed fetch keeps the prior build and reports the explicit install command. Resume, clear and compact never rebuild. An editable install is never rebuilt.</td>
 <td>pytest on the installer</td>
-<td>通过：pytest <a href="../../../../../tests/python/test_installer.py"><code>tests/python/test_installer.py</code></a>（2027-01-02，含合成的全量、浅克隆和远端不可达场景）</td>
+<td>通过：pytest <a href="../../../../../tests/python/test_installer.py"><code>tests/python/test_installer.py</code></a>（2027-01-02，含全量和浅克隆、marketplace 已前进、远端不可达及 Codex 先升级场景）</td>
 </tr>
 <tr>
 <td id="TST-E"><a id="tst-e"></a><a class="id-ref" href="#TST-E">TST-E</a></td>

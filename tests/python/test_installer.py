@@ -609,13 +609,14 @@ def _commit(repo, text):
     return _git(repo, "rev-parse", "HEAD")
 
 
-@pytest.mark.parametrize("shallow", [False, True])
-def test_plugin_update_uses_marketplace_history_with_a_stale_build_checkout(env, clone, shallow):
+@pytest.mark.parametrize(("shallow", "advanced"), [(False, False), (True, False), (True, True)])
+def test_plugin_update_uses_marketplace_history_with_a_stale_build_checkout(env, clone, shallow, advanced):
     repo, c1 = clone
     assert installer.run("script", env.home, source=repo).status == "built"
     upstream = env.tmp / "upstream"
     _git(env.tmp, "clone", "-q", str(repo), str(upstream))
     c2 = _commit(upstream, "c2")
+    marketplace_head = _commit(upstream, "c3") if advanced else c2
     marketplace = env.home / ".claude" / "plugins" / "marketplaces" / "walter-worker"
     marketplace.parent.mkdir(parents=True)
     depth = ["--depth=1"] if shallow else []
@@ -628,7 +629,7 @@ def test_plugin_update_uses_marketplace_history_with_a_stale_build_checkout(env,
     assert startup(env, exported).status == "unchanged"
     assert len(env.installs()) == 2
     assert _git(repo, "rev-parse", "HEAD") == c1
-    assert _git(marketplace, "rev-parse", "HEAD") == c2
+    assert _git(marketplace, "rev-parse", "HEAD") == marketplace_head
     assert _git(marketplace, "rev-parse", "--is-shallow-repository") == str(shallow).lower()
 
 
@@ -673,6 +674,19 @@ def test_codex_plugin_starts_from_its_own_cache(env, clone, monkeypatch):
     assert installer.read_build(env.home)["commit"] == c2
     assert run_coworker(env) == f"coworker from {updated.resolve()}"
     assert startup(env, old).status == "unchanged"
+
+    marketplace = env.home / ".claude" / "plugins" / "marketplaces" / "walter-worker"
+    marketplace.parent.mkdir(parents=True)
+    _git(env.tmp, "clone", "-q", "--depth=1", repo.as_uri(), str(marketplace))
+
+    def unexpected_fetch(*args):
+        pytest.fail("local history already proves that the Claude export is older")
+
+    monkeypatch.setattr(installer, "_fetch_ancestry", unexpected_fetch)
+    result = startup(env, old_claude)
+    assert result.status == "unchanged"
+    assert not result.message
+    assert installer.read_build(env.home)["commit"] == c2
     assert len(env.installs()) == 2
 
 
