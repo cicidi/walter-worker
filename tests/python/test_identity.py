@@ -5,6 +5,7 @@ import json
 import os
 import sqlite3
 import time
+from datetime import datetime, timezone
 
 import pytest
 from click.testing import CliRunner
@@ -27,7 +28,8 @@ def home(monkeypatch, tmp_path):
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "claude"))
     monkeypatch.setenv("CODEX_HOME", str(tmp_path / "codex"))
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
-    monkeypatch.setattr(identity, "WAIT_S", 0.1)
+    for name, value in (("START", time.time()), ("SETTLE_S", 0), ("WAIT_S", 0.1)):
+        monkeypatch.setattr(identity, name, value)
     return tmp_path
 
 
@@ -37,14 +39,21 @@ def write(path, *entries):
     return path
 
 
-def reply(model, *commands, mid="m1", **more):
+def reply(model, *commands, mid="m1", tool="Bash", given=None, **more):
     """A reply of Claude Code that runs `commands`."""
-    calls = [{"type": "tool_use", "id": f"{mid}-{n}", "name": "Bash", "input": {"command": c}} for n, c in enumerate(commands)]
+    calls = [{"type": "tool_use", "id": f"{mid}-{n}", "name": tool, "input": {"command": c, **(given or {})}} for n, c in enumerate(commands)]
     return {"type": "assistant", "message": {"id": mid, "model": model, "content": calls or [{"type": "text", "text": "Yes."}]}, **more}
 
 
-def result(call):
-    return {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": call, "content": "ok"}]}}
+def result(call, ago=0.0):
+    return {"type": "user", "timestamp": datetime.fromtimestamp(time.time() - ago, timezone.utc).isoformat().replace("+00:00", "Z"),
+            "message": {"content": [{"type": "tool_result", "tool_use_id": call, "content": "ok"}]}}
+
+
+def behind(model, command, ago=0.0, tool="Bash", mid="m1"):
+    """A call in the background: its result comes at once, and the agent goes on."""
+    return [reply(model, command, mid=mid, tool=tool, given={"run_in_background": True} if tool == "Bash" else {}), result(f"{mid}-0", ago),
+            reply(model, mid=f"{mid}-next")]
 
 
 def transcript(home, *entries, helper=None):
@@ -85,6 +94,7 @@ def whoami(monkeypatch, env, *args):
 
 CLAUDE_ENV, CODEX_ENV = {"CLAUDECODE": "1", "CLAUDE_CODE_SESSION_ID": SID}, {"CODEX_SESSION_ID": CODEX, "CODEX_THREAD_ID": CODEX}
 OPENCODE_ENV = {"OPENCODE": "1", "WW_OPENCODE_SESSION": "ses_main"}
+NOBODY = "session unknown · model unknown"
 
 
 # ── each agent ──
@@ -119,10 +129,24 @@ def test_what_cannot_be_found_is_unknown(monkeypatch, env, line):
     assert whoami(monkeypatch, env) == "Issue worker · " + line
 
 
-@pytest.mark.parametrize("model", ["/home/ann/models/x.gguf", "@ann", "a b", "arn:aws:bedrock:us-east-1:123456789012:profile/x", None])
-def test_a_model_that_names_a_path_an_account_or_a_person_is_unknown(home, monkeypatch, model):
+@pytest.mark.parametrize("agent, model", [
+    *((agent, model) for agent in ("claude", "opencode") for model in (
+        "/home/ann/models/x.gguf", "C:/Users/ann/x.gguf", "C:\\Users\\ann\\x.gguf", "models/ann/x.gguf", "@ann", "ann@corp.com", "ann@corp.com/gpt",
+        "a b", "", "arn:aws:bedrock:us-east-1:123456789012:profile/x", "arn:aws:bedrock:us-east-1:123456789012:x", "x" * 200)),
+    ("claude", "ann/x.gguf"), ("claude", None),
+])
+def test_a_model_that_is_no_plain_name_is_unknown(home, monkeypatch, agent, model):
+    if agent == "claude":
+        transcript(home, reply(model))
+    else:
+        opencode(home, ("ses_main", None, model, WHOAMI))
+    assert whoami(monkeypatch, CLAUDE_ENV if agent == "claude" else OPENCODE_ENV).endswith("· model unknown")
+
+
+@pytest.mark.parametrize("model", ["claude-opus-5-6", "claude-opus-5-6[1m]", "us.anthropic.claude-opus-4-5-20251101-v1:0", "claude-opus-4@20250514", "qwen3:8b"])
+def test_a_plain_name_of_a_model_is_written(home, monkeypatch, model):
     transcript(home, reply(model))
-    assert whoami(monkeypatch, CLAUDE_ENV).endswith("· model unknown")
+    assert whoami(monkeypatch, CLAUDE_ENV).endswith(f"· model {model}")
 
 
 def test_a_person_is_no_agent():
@@ -144,6 +168,8 @@ def test_a_session_with_the_skill_of_a_lead_is_the_lead_and_a_reviewer_says_so(h
     transcript(home, reply("small", WHOAMI, isSidechain=True), helper="a1")
     assert whoami(monkeypatch, {}) == f"Issue worker · claude · subagent of {SID} · model small"
     assert whoami(monkeypatch, {}, "--as", "lead").startswith("Issue worker · claude · subagent of")  # it never signs as its lead
+    transcript(home, reply("big", WHOAMI))
+    assert whoami(monkeypatch, {}, "--as", "lead") == f"Issue worker · claude · {NOBODY}"  # nor when it can be one
 
 
 # ── a subagent has the marks of its lead ──
@@ -154,13 +180,44 @@ def test_a_session_with_the_skill_of_a_lead_is_the_lead_and_a_reviewer_says_so(h
     ([reply("big", WHOAMI)], [reply("small", "make test")], f"session {SID} · model big"),
     ([reply("big", WHOAMI)], [reply("small", WHOAMI), result("m1-0")], f"session {SID} · model big"),
     ([reply("big", WHOAMI)], [reply("small", WHOAMI), reply("small", mid="m2")], f"session {SID} · model big"),
-    ([reply("big")], [reply("small")], f"session {SID} · model big"),
-    ([reply("big", WHOAMI)], [reply("small", WHOAMI)], "session unknown · model unknown"),
-    ([reply("big")], [reply("small", "./claim.sh")], "session unknown · model unknown"),
-], ids=["the helper", "the lead", "a helper whose call ended", "a helper that went on", "nobody runs a command", "both", "a script of the helper"])
+    ([reply("big", "./claim.sh")], [reply("small")], f"session {SID} · model big"),
+    ([reply("big", WHOAMI)], [reply("small", WHOAMI)], NOBODY),
+    ([reply("big")], [reply("small", "./claim.sh")], NOBODY),
+    ([reply("big")], [reply("small")], NOBODY),
+    ([reply("big", WHOAMI)], [reply("small", "grep x src/ww/tasks.py; cat ~/.coworker/project.yaml")], f"session {SID} · model big"),
+    ([reply("big", "grep x src/ww/tasks.py")], [reply("small", "cd /shop && ~/.local/bin/ww  task claim 5")], f"subagent of {SID} · model small"),
+], ids=["the helper", "the lead", "a helper whose call ended", "a helper that went on", "a script of the lead", "both", "a script of the helper",
+        "nobody is seen to run it", "a helper that reads files of ours", "a lead that reads files of ours"])
 def test_who_of_a_claude_session_runs_the_command(home, monkeypatch, own, helper, line):
     transcript(home, *own)
     transcript(home, *helper, helper="a1")
+    assert whoami(monkeypatch, CLAUDE_ENV) == f"Issue worker · claude · {line}"
+
+
+@pytest.mark.parametrize("own, helper, line", [
+    ([reply("big")], behind("small", "ww task claim 5"), f"subagent of {SID} · model small"),
+    ([reply("big")], behind("small", "ww task claim 5", tool="Monitor"), f"subagent of {SID} · model small"),
+    (behind("big", "ww task run 5 --with codex"), [reply("small", "make test")], f"session {SID} · model big"),
+    (behind("big", "ww task run 5 --with codex", ago=1200), [reply("small", WHOAMI)], f"subagent of {SID} · model small"),
+    ([reply("big", WHOAMI)], behind("small", "ww task claim 5", ago=300), f"session {SID} · model big"),
+    ([reply("big")], behind("small", "sleep 60; ww task claim 5", ago=60), NOBODY),
+    ([reply("big", "make")], behind("small", "sleep 60; ww task claim 5", ago=60), NOBODY),
+    (behind("big", "ww task run 5 --with codex"), behind("small", "ww task claim 5"), NOBODY),
+], ids=["the helper", "the helper with the tool Monitor", "the lead, while a helper tests", "a helper, while the lead's run goes on",
+        "the lead, after a helper's claim", "a helper that waited first", "a helper that waited first, while the lead is busy", "both"])
+def test_a_call_in_the_background_is_known_by_the_time_it_began(home, monkeypatch, own, helper, line):
+    transcript(home, *own)
+    transcript(home, *helper, helper="a1")
+    assert whoami(monkeypatch, CLAUDE_ENV) == f"Issue worker · claude · {line}"
+
+
+@pytest.mark.parametrize("first, line", [([], f"session {SID} · model big"), ([WHOAMI], NOBODY)], ids=["alone", "after one of the helper"])
+def test_a_call_that_is_written_down_late_is_waited_for(home, monkeypatch, first, line):
+    transcript(home, reply("big"))
+    transcript(home, reply("small", *first), helper="a1")
+    monkeypatch.setattr(identity, "SETTLE_S", 0.05)
+    monkeypatch.setattr(identity, "WAIT_S", 30)
+    monkeypatch.setattr(identity.time, "sleep", lambda _s, wait=time.sleep: (transcript(home, reply("big", WHOAMI)), wait(0.06)))
     assert whoami(monkeypatch, CLAUDE_ENV) == f"Issue worker · claude · {line}"
 
 
@@ -188,6 +245,33 @@ def test_an_agent_that_codex_started_names_its_session(home, monkeypatch, env):
 def test_an_agent_that_opencode_started_names_its_session(home, monkeypatch):
     opencode(home, ("ses_main", None, "big", "make"), ("ses_kid", "ses_main", "mid", None), ("ses_grandkid", "ses_kid", "small", WHOAMI))
     assert whoami(monkeypatch, OPENCODE_ENV) == "Issue worker · opencode · subagent of ses_main · model deepseek/small"
+
+
+def test_a_call_of_opencode_that_was_cut_off_long_ago_runs_nothing(home, monkeypatch):
+    opencode(home, ("ses_main", None, "big", WHOAMI), ("ses_kid", "ses_main", "small", WHOAMI))
+    with sqlite3.connect(home / "data/opencode/opencode.db") as conn:
+        conn.execute("UPDATE part SET time_updated = 1 WHERE session_id = 'ses_kid'")
+    assert whoami(monkeypatch, OPENCODE_ENV) == "Issue worker · opencode · session ses_main · model deepseek/big"
+
+
+def test_the_session_of_a_run_is_the_one_that_was_told_its_mark(home):
+    def told(sid, text):
+        with rollout(home, sid, "gpt").open("a") as file:
+            file.write(json.dumps({"type": "response_item", "payload": {"type": "message", "role": "user", "content": [{"text": text}]}}) + "\n")
+
+    told(HELPER, "another task")
+    assert identity.started("codex", "", "mark-1", set()) == ("codex", "", "", False)
+    told(CODEX, "Do it. mark-1")
+    assert identity.started("codex", "", "mark-1", set()) == ("codex", CODEX, "gpt", False)
+    assert identity.started("codex", "", "mark-1", identity.codex_files()).session == ""  # it was there before
+    told(HELPER, "look for mark-1")
+    assert identity.started("codex", "", "mark-1", set()).session == ""
+
+
+def test_a_file_of_codex_that_goes_away_does_not_stop_the_worker(home, monkeypatch):
+    file = rollout(home, CODEX, "gpt")
+    monkeypatch.setattr("ww.analytics.codex.about", lambda _file: file.unlink(missing_ok=True) or {"id": CODEX})
+    assert identity.started("codex", "", "mark-1", set()) == ("codex", "", "", False)
 
 
 # ── the short id of the claim's first line ──

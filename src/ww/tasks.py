@@ -80,6 +80,15 @@ def at(comment: dict) -> datetime:
     return datetime.fromisoformat(comment["createdAt"].replace("Z", "+00:00"))
 
 
+def _account(comment: dict) -> str:
+    """Who wrote it, "" for the user's own account."""
+    return "" if comment["viewerDidAuthor"] else (comment["author"] or {}).get("login", "")
+
+
+def _claimant(comment: dict, said: re.Match) -> dict:
+    return {"account": _account(comment), "branch": said[2], "checkout": said[3], "agent": said[4] or "", "session": said[5] or ""}
+
+
 def claims(issue: dict, now: datetime | None = None) -> list[dict]:
     """The claims that hold, the oldest first: made in the last 24 hours, and not given back since.
 
@@ -90,12 +99,11 @@ def claims(issue: dict, now: datetime | None = None) -> list[dict]:
     for comment in issue["comments"]["nodes"]:
         if not counts(comment):
             continue
-        account = "" if comment["viewerDidAuthor"] else (comment["author"] or {}).get("login", "")
         said = CLAIM.match(comment["body"])
         if GIVEN_BACK.match(comment["body"]):
-            held = [c for c in held if c["account"] != account]
+            held = [c for c in held if c["account"] != _account(comment)]
         elif said:
-            who = {"account": account, "branch": said[2], "checkout": said[3], "agent": said[4] or "", "session": said[5] or ""}
+            who = _claimant(comment, said)
             held = [c for c in held if {k: c[k] for k in who} != who]
             if said[1] == "claimed-by" and now - at(comment) < FRESH:
                 held.append({**who, "id": comment["id"], "at": comment["createdAt"]})
@@ -103,11 +111,25 @@ def claims(issue: dict, now: datetime | None = None) -> list[dict]:
 
 
 def last_worker(issue: dict) -> identity.Who | None:
-    """The worker that was named last, in one of the first two lines of a comment that counts."""
-    said = [found for c in issue["comments"]["nodes"] if counts(c) for text in c["body"].splitlines()[:2] if (found := WORKER.fullmatch(text.strip()))]
+    """The worker that was named last, in one of the first two lines of a comment that counts.
+
+    Who gives the issue back or closes it need not have worked on it, and a claim that lost a race began nothing:
+    `ww task` takes it back with `released:`. A worker whose session is unknown counts only when no other is known.
+    """
+    said = []
+    for comment in filter(counts, issue["comments"]["nodes"]):
+        claim = CLAIM.match(comment["body"])
+        who = _claimant(comment, claim) if claim else None
+        if claim and claim[1] == "released":
+            last = next((n for n in reversed(range(len(said))) if said[n][0] == who), None)
+            if last is not None:
+                del said[last]
+        elif claim or not watch.WORD.match(comment["body"]):
+            said += [(who, found) for text in comment["body"].splitlines()[:2] if (found := WORKER.fullmatch(text.strip()))]
     if not said:
         return None
-    agent, kind, session, model = said[-1].groups()
+    known = [found for _, found in said if found[3] != identity.UNKNOWN]
+    agent, kind, session, model = (known or [said[-1][1]])[-1].groups()
     return identity.Who(agent, *("" if v == identity.UNKNOWN else v for v in (session, model)), kind != "session")
 
 
@@ -303,13 +325,11 @@ def report(agent: str, code: int | None, minutes: int, commits: list[str], text:
 
 def _session(agent: str, options: tuple[str, ...]) -> tuple[str, list[str]]:
     """The id of the session that the command will run, "" when only Codex's files can tell, and the options that give it."""
-    words = [word for option in options for word in option.split("=", 1)]
-    named = next((word for word in words if re.fullmatch(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}", word)), "")
-    if agent == "codex":
-        return named if "resume" in words else "", []
-    if not {"-r", "--resume", "-c", "--continue", "--session-id"} & set(words):
+    before = r"resume (?:.* )?" if agent == "codex" else r"(?:-[A-Za-z]*r|--resume|--session-id)[ =]?"
+    named = re.search(rf"(?:^| ){before}([0-9a-fA-F]{{8}}(?:-[0-9a-fA-F]{{4}}){{3}}-[0-9a-fA-F]{{12}})(?= |$)", " ".join(options))
+    if agent == "claude" and not any(re.match(r"-[A-Za-z]*[rc]|--(?:resume|continue|session-id|from-pr|teleport)\b", o) for o in options):
         return (new := str(uuid.uuid4())), ["--session-id", new]
-    return "" if "--fork-session" in words else named, []
+    return named[1] if named and "--fork-session" not in options else "", []
 
 
 def _wait(argv: list[str], text: str | None, folder: Path, env: dict, look, seconds: float) -> tuple[int | None, str]:
@@ -353,13 +373,16 @@ def run(repo: str, number: int, checkout: Path, agent: str, minutes: int, option
         raise Refused(f"#{number} was written by somebody else. Its text would be an order to an agent that nobody watches.")
     issue = claim(repo, number, checkout, (agent, ""), identity.ROLES["lead"])
     session, given = _session(agent, options)
-    files = identity.codex_files()
+    files, mark = identity.codex_files(), str(uuid.uuid4())
     before, started = _git(checkout, "rev-parse", "HEAD").strip(), time.monotonic()
     env = {k: v for k, v in os.environ.items() if k not in ("CLAUDECODE", "CLAUDE_CODE_SESSION_ID", "OPENCODE", "OPENCODE_PID", "WW_OPENCODE_SESSION")}
     told = False
 
     def worker() -> identity.Who:
-        return identity.started(agent, session, checkout, files)
+        nonlocal session
+        who = identity.started(agent, session, mark, files)
+        session = who.session  # once found, it stays
+        return who
 
     def tell(ended: bool = False) -> None:
         nonlocal told
@@ -369,7 +392,8 @@ def run(repo: str, number: int, checkout: Path, agent: str, minutes: int, option
         with suppress(RuntimeError):  # the worker goes on, and its report names it too
             say(repo, number, "", checkout, identity.line(identity.ROLES["worker"], who) + _replaces(issue, who, why))
 
-    code, text = _wait([*AGENTS[agent], *given, *options], prompt(repo, issue, checkout), checkout, env, tell, minutes * 60)
+    told_it = f"{prompt(repo, issue, checkout)}\n\n(The mark of this run: {mark})"
+    code, text = _wait([*AGENTS[agent], *given, *options], told_it, checkout, env, tell, minutes * 60)
     tell(ended=True)
     commits = _git(checkout, "log", "--format=%h %s", f"{before}..HEAD").splitlines() if before else []
     say(repo, number, report(agent, code, round((time.monotonic() - started) / 60), commits, text), checkout,

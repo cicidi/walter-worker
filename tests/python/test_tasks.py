@@ -14,6 +14,7 @@ from ww import tasks, watch
 from ww.cli import main
 
 CODEX = {"CODEX_THREAD_ID": "01a2bbd5-d328-74e1-a660-a02422cd7e58"}
+OPENCODE = {"OPENCODE": "1", "OPENCODE_PID": str(os.getpid()), "WW_OPENCODE_SESSION": "ses_main"}
 
 
 def _stamp(hours_ago=0.0):
@@ -332,6 +333,38 @@ def test_a_claim_names_the_worker_it_replaces(hub, shop):
     assert hub.said(1)[-1].splitlines()[2] == "replaces: 01a2-old, its claim ran out or was given back"
 
 
+def test_who_lost_a_race_or_gave_it_back_is_not_the_last_worker(hub, shop):
+    claude = {"CLAUDE_CODE_SESSION_ID": "3ebbef04-f3c8"}
+    hub.add(1, labels=("claimed",))
+    hub.comment(1, "Issue worker · codex · session 01a2-old · model gpt", hours_ago=30)
+    hub.before_comment = lambda: hub.comment(1, "claimed-by: a @ b x (codex 1)")
+    assert _ww(shop, "claim", "1", env=claude)[0] == 1 and "3ebbef04-f3c8" in hub.said(1)[-2] and hub.said(1)[-1].startswith("released:")
+    assert tasks.last_worker(hub.issues[1]).session == "01a2-old"
+    _ww(shop, "release", "1", env=claude)
+    for words in ("handed-off: main @ shop x", "done: shop@1a2b3c4"):
+        hub.comment(1, f"{words}\nIssue worker · claude · session 3ebbef04-f3c8 · model x")
+    assert tasks.last_worker(hub.issues[1]).session == "01a2-old"
+
+
+def test_a_race_that_was_lost_takes_no_earlier_claim_of_the_session_away(hub):
+    hub.add(1, labels=("claimed",))
+    won = "claimed-by: main @ shop x (claude 3ebbef04)\nIssue worker · claude · session 3ebbef04-f3c8 · model x"
+    hub.comment(1, won, hours_ago=50)
+    hub.comment(1, "claimed-by: a @ b x (codex 1)", hours_ago=2)
+    hub.comment(1, won, hours_ago=2)
+    hub.comment(1, "released: main @ shop x (claude 3ebbef04)", hours_ago=2)
+    assert tasks.last_worker(hub.issues[1]).session == "3ebbef04-f3c8"
+
+
+def test_an_unknown_worker_does_not_replace_a_known_one(hub):
+    hub.add(1)
+    hub.comment(1, "Issue worker · codex · session unknown · model unknown")
+    assert tasks.last_worker(hub.issues[1]) == ("codex", "", "", False)
+    hub.comment(1, "Issue worker · codex · session 01a2-old · model gpt")
+    hub.comment(1, "Issue worker · claude · session unknown · model unknown")
+    assert tasks.last_worker(hub.issues[1]).session == "01a2-old"
+
+
 @pytest.mark.parametrize("env, short", [
     (CODEX, "codex 22cd7e58"), ({"CLAUDE_CODE_SESSION_ID": "3ebbef04-f3c8"}, "claude 3ebbef04"),
     ({"WW_OPENCODE_SESSION": "ses_d2a822687ffeUsWSK5NhqUfvRn"}, "opencode NhqUfvRn"), ({"OPENCODE": "1"}, "opencode"),
@@ -365,10 +398,15 @@ def codex(tmp_path, monkeypatch):
     program = folder / "codex"
     program.write_text(f"""#!/bin/bash
 echo "$@" > {tmp_path}/args; cat > {tmp_path}/told; env > {tmp_path}/env
+other="$CODEX_HOME/sessions/2027/01/01"  # a session that somebody opens in the same folder
+[ -e {tmp_path}/foreign ] && {{ mkdir -p "$other"; id=0f0f0f0f-0000-4000-8000-000000000000
+  echo '{{"type":"session_meta","payload":{{"id":"'$id'","cwd":"'$PWD'","source":"exec"}}}}
+{{"type":"turn_context","payload":{{"model":"gpt-foreign"}}}}' > "$other/rollout-2027-01-01T00-00-00-$id.jsonl"; sleep 0.5; }}
 [ -e {tmp_path}/silent ] || {{ n=$(ls "$CODEX_HOME/sessions/2027/01/02" 2>/dev/null | wc -l); mkdir -p "$CODEX_HOME/sessions/2027/01/02"
   id=01a2bbd5-d328-74e1-a660-00000000000$n
   echo '{{"type":"session_meta","payload":{{"id":"'$id'","cwd":"'$PWD'","source":"exec"}}}}
-{{"type":"turn_context","payload":{{"model":"gpt-6.2-sol"}}}}' > "$CODEX_HOME/sessions/2027/01/02/rollout-2027-01-02T00-00-0$n-$id.jsonl"; }}
+{{"type":"turn_context","payload":{{"model":"gpt-6.2-sol"}}}}
+{{"type":"response_item","payload":{{"role":"user","content":"'"$(tail -n 1 {tmp_path}/told)"'"}}}}' > "$CODEX_HOME/sessions/2027/01/02/rollout-2027-01-02T00-00-0$n-$id.jsonl"; }}
 [ -e {tmp_path}/slow ] && {{ echo begun; sleep 60 & echo $! > {tmp_path}/slow; wait; }}
 git commit -qm "fix: it" --allow-empty
 echo "Fixed for @ann in $HOME/shop with the key sk-abcdefghijklmnopqrstuvwx"; echo '```'
@@ -436,6 +474,60 @@ def test_a_worker_that_leaves_no_trace_is_unknown(hub, shop, codex):
     (codex / "silent").touch()
     assert _ww(shop, "run", "1", "--with", "codex")[0] == 0
     assert [s.splitlines()[0] for s in hub.said(1)[1:]] == ["Issue worker · codex · session unknown · model unknown"] * 2
+
+
+def test_a_worker_without_a_trace_is_named_as_unknown_after_a_while(hub, shop, codex, monkeypatch):
+    hub.add(1)
+    (codex / "silent").touch(), (codex / "slow").touch()
+    monkeypatch.setattr(tasks, "TELL_S", 0.2)
+    seen = []
+    monkeypatch.setattr(tasks, "_wait", lambda *a, wait=tasks._wait: (wait(*a[:-1], 1), seen.extend(hub.said(1)))[0])
+    _ww(shop, "run", "1", "--with", "codex")
+    assert [s.splitlines()[0] for s in seen[1:]] == ["Issue worker · codex · session unknown · model unknown"]
+
+
+def test_another_session_in_the_same_folder_is_not_taken_for_the_worker(hub, shop, codex):
+    hub.add(1)
+    (codex / "foreign").touch()
+    _ww(shop, "run", "1", "--with", "codex")
+    assert [s.splitlines()[0] for s in hub.said(1)[1:]] == [RUN.format(0)] * 2
+
+
+def test_a_worker_that_was_found_stays_found(hub, shop, codex, monkeypatch):
+    hub.add(1)
+    files, seen = tasks.identity.codex_files, []
+
+    def once():
+        found = set() if seen else {file for file in files() if file.stat().st_size}
+        seen.extend(found)
+        return found
+
+    monkeypatch.setattr(tasks.identity, "codex_files", once)
+    _ww(shop, "run", "1", "--with", "codex")
+    assert [s.splitlines()[0] for s in hub.said(1)[1:]] == [RUN.format(0)] * 2
+
+
+@pytest.mark.parametrize("agent, options, session, given", [
+    ("claude", ["-r{}"], "{}", False), ("claude", ["-r", "{}"], "{}", False), ("claude", ["-pr{}"], "{}", False), ("claude", ["--resume", "{}"], "{}", False),
+    ("claude", ["--session-id={}"], "{}", False), ("claude", ["-c"], "", False), ("claude", ["-dpc"], "", False), ("claude", ["--continue"], "", False),
+    ("claude", ["--from-pr", "12"], "", False), ("claude", ["-r", "a name"], "", False),
+    ("claude", ["--resume", "{}", "--fork-session"], "", False), ("claude", ["-c", "--settings", "{}"], "", False),
+    ("claude", ["--model", "haiku"], None, True), ("claude", ["--settings", "{}"], None, True),
+    ("codex", ["resume", "{}"], "{}", False), ("codex", ["resume", "--json", "{}"], "{}", False), ("codex", ["resume", "--last"], "", False),
+    ("codex", ["fork", "{}"], "", False), ("codex", ["--json"], "", False),
+])
+def test_the_session_that_the_options_name(agent, options, session, given):
+    one = "01a2bbd5-d328-74e1-a660-a02422cd7e58"
+    found, more = tasks._session(agent, tuple(o.format(one) for o in options))
+    assert more == (["--session-id", found] if given else [])
+    assert found != one if session is None else found == session.format(one)
+
+
+def test_the_worker_has_no_mark_of_the_session_that_started_it(hub, shop, codex):
+    hub.add(1)
+    marks = {**OPENCODE, "CLAUDECODE": "1", "CLAUDE_CODE_SESSION_ID": "3ebbef04-f3c8"}
+    assert _ww(shop, "run", "1", "--with", "codex", env=marks)[0] == 0
+    assert not marks.keys() & {line.split("=")[0] for line in (codex / "env").read_text().splitlines()}
 
 
 def test_github_that_cannot_be_reached_does_not_stop_the_worker(hub, shop, codex, monkeypatch):
