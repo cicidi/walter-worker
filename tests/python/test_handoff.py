@@ -245,6 +245,17 @@ def test_a_session_is_killed_when_its_process_is_gone(box):
     assert "broken" in {s for s, _ in handoff.owed(9, now=later)}
 
 
+@pytest.mark.parametrize("zone, moved, runs", [("UTC", 0, True), ("Asia/Tokyo", 0, None), ("Asia/Kathmandu", 0, None), ("UTC", 400, False), ("UTC", 30 * 3600, False)])
+def test_a_start_that_was_written_in_another_time_zone_does_not_say_that_it_ended(tmp_path, monkeypatch, zone, moved, runs):
+    """ps writes local time, and the hook and the caller can have two time zones."""
+    monkeypatch.setenv("TZ", "UTC")
+    began = subprocess.run(["ps", "-o", "lstart=", "-p", str(os.getpid())], capture_output=True, text=True,
+                           env={**os.environ, "LC_ALL": "C", "TZ": zone}).stdout.strip()
+    time = handoff.time
+    (tmp_path / "process").write_text(f"{os.getpid()} {time.asctime(time.localtime(time.mktime(time.strptime(began)) - moved))}\n")
+    assert handoff._running(tmp_path) is runs
+
+
 def test_the_next_session_is_told_that_a_handoff_is_being_written(box):
     box.comments = [comment(T0)]
     talk = box.edited("killed")

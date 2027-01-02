@@ -941,7 +941,7 @@ def _summary(feature: str, rows: list[dict], session: str, transcript: str, llm,
 
 
 def _running(folder: Path) -> bool | None:
-    """Whether the session's Claude process is still there. None when the session has no record of it."""
+    """Whether the session's process is still there. None when the session has no record of it, or that cannot be told."""
     try:
         pid, started = (folder / "process").read_text(encoding="utf-8").split(maxsplit=1)
         r = subprocess.run(["ps", "-o", "stat=,lstart=", "-p", str(int(pid))], capture_output=True, text=True,
@@ -951,8 +951,11 @@ def _running(folder: Path) -> bool | None:
         stat, now = r.stdout.split(maxsplit=1)
         # The number can belong to a new process by now. ps works the start time out from
         # the clock, so it moves a little when the clock is corrected.
-        apart = time.mktime(time.strptime(now.strip())) - time.mktime(time.strptime(started.strip()))
-        return not stat.startswith("Z") and abs(apart) <= 60
+        apart = abs(time.mktime(time.strptime(now.strip())) - time.mktime(time.strptime(started.strip())))
+        if stat.startswith("Z") or apart <= 60:
+            return not stat.startswith("Z")
+        # ps writes local time. Quarters of an hour apart can be one start, written under two time zones.
+        return None if apart <= 26 * 3600 and (apart + 60) % 900 <= 120 else False
     except (OSError, ValueError, subprocess.TimeoutExpired):
         return None
 
