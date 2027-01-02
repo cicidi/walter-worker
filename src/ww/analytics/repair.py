@@ -48,9 +48,10 @@ def _opencode_hook_duplicates(conn) -> list[str]:
     A start within two minutes only makes a candidate. It is removed only when
     other identity clues confirm the same session: the same project and
     working folder, and either a shared tool call, or at least two messages
-    whose roles and order match messages of the native session, while the
-    candidate has no call absent from it. A candidate without enough evidence
-    is kept. Also removes those of an unnamed agent whose calls all stand in a
+    whose known roles and order match messages of the native session, while
+    the candidate has no call absent from it. A missing message or role is an
+    unknown role, never a guessed one, and is not evidence; the candidate is
+    kept. Also removes those of an unnamed agent whose calls all stand in a
     session of opencode.db, for the hooks once wrote neither the agent nor a
     start."""
     if not auto_import.OPCODE_DB.exists():
@@ -67,7 +68,8 @@ def _opencode_hook_duplicates(conn) -> list[str]:
                 d = json.loads(data) if data else {}
             except (TypeError, ValueError):
                 d = {}
-            roles[mid] = (d.get("role") if isinstance(d, dict) else None) or "assistant"
+            role = d.get("role") if isinstance(d, dict) else None
+            roles[mid] = role.strip() if isinstance(role, str) and role.strip() else None
             times[mid] = msg_created or 0
         texts: dict[str, list[str]] = {}
         for pid, mid, data in oc.execute(
@@ -85,7 +87,7 @@ def _opencode_hook_duplicates(conn) -> list[str]:
                 text = (d.get("text") or "").strip()
                 if text and not d.get("synthetic"):
                     texts.setdefault(mid, []).append(text)
-        messages = [(roles.get(mid, "assistant"), "\n".join(chunks))
+        messages = [(roles.get(mid), "\n".join(chunks))
                     for mid, chunks in sorted(texts.items(),
                                               key=lambda kv: (times.get(kv[0], 0), kv[0]))]
         native.append({
@@ -109,7 +111,7 @@ def _opencode_hook_duplicates(conn) -> list[str]:
         t = datetime.fromisoformat(iso.replace("Z", "+00:00")).timestamp()
         calls = {r[0] for r in conn.execute(
             "SELECT call_id FROM tool_calls WHERE session_id = ?", (sid,))}
-        messages = [((typ or "").strip(), (content or "").strip())
+        messages = [((typ or "").strip() or None, (content or "").strip())
                     for typ, content in conn.execute(
                         "SELECT type, content FROM messages WHERE session_id = ? ORDER BY seq", (sid,))
                     if (content or "").strip()]
@@ -125,9 +127,9 @@ def _opencode_hook_duplicates(conn) -> list[str]:
                 break
             if calls - n["calls"]:
                 continue
-            if len(messages) < 2:
+            if len(messages) < 2 or any(role is None for role, _ in messages):
                 continue
-            remaining = iter(n["messages"])
+            remaining = iter(message for message in n["messages"] if message[0] is not None)
             if all(candidate in remaining for candidate in messages):
                 dups.append(sid)
                 break
