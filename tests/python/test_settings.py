@@ -201,6 +201,20 @@ def test_a_secret_is_a_reference_never_text(home, monkeypatch):
     assert settings.secret("dashboard.password") == "pw"
 
 
+@pytest.mark.parametrize("model", ["--dangerously-skip-permissions", "sonnet,-p", " -x"])
+def test_a_model_that_begins_with_a_dash_is_refused_as_a_seat_is(home, monkeypatch, model):
+    """It goes to `claude --model` and would be read as an option there."""
+    with pytest.raises(settings.Refused) as refused:
+        settings.set_user("llm.model", model)
+    assert model.strip() not in str(refused.value) and not (home / ".ww/walter-worker.json").exists()
+    write(home / ".ww/walter-worker.json", {"llm": {"model": model}})
+    assert settings.get("llm.model") == ""
+    monkeypatch.setenv("WW_LLM_MODELS", model)
+    assert settings.get("llm.model") == ""
+    settings.set_user("llm.model", "sonnet,opus")  # the variable that cannot be taken leaves the file in force
+    assert settings.get("llm.model") == "sonnet,opus"
+
+
 def test_a_value_the_key_cannot_take_is_said_and_skipped(home):
     file = write(home / ".ww/walter-worker.json", {
         "session": {"storage": {"type": "postgres"}}, "llm": {"fallback": "openai"},

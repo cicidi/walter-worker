@@ -58,7 +58,7 @@ async def until(app, pilot, text, there=True):
 def test_every_setting_stands_there_with_a_control_or_the_reason(home):
     """TST-BC"""
     async def steps(app, pilot):
-        next(f for f in app.screen.query(Fold) if "2 skills, 0 of them off" in str(f.title)).collapsed = False
+        await open_fold(app, pilot, "2 skills, 0 of them off")
         await until(app, pilot, "skill:wayfinder")
         shown = json.loads(CliRunner().invoke(main, ["config", "show", "--json"]).output)
         keys = {row["key"] for row in (shown["settings"] if isinstance(shown, dict) else shown)}
@@ -156,6 +156,16 @@ def controls(app, name) -> list:
 
 def part(app, name, kind, called="value"):
     return next(w for w in line(app, name).query(kind) if w.name == called)
+
+
+def there(app, name, kind, called="value") -> bool:
+    """Whether the row and its control are mounted: a row that was just shown may get its control a moment later."""
+    return any(row.key == name and any(w.name == called for w in row.query(kind)) for row in app.screen.query(Setting))
+
+
+async def open_fold(app, pilot, title):
+    await wait(pilot, lambda: any(title in str(f.title) for f in app.screen.query(Fold)))
+    next(f for f in app.screen.query(Fold) if title in str(f.title)).collapsed = False
 
 
 async def press(app, pilot, name, label):
@@ -267,9 +277,10 @@ def test_what_is_refused_is_said_and_changes_nothing(home, monkeypatch):
 def test_the_switches_of_the_flags_page_are_here(home):
     """TST-BT: also under its old name."""
     async def steps(app, pilot):
-        next(f for f in app.screen.query(Fold) if "2 skills, 0 of them off" in str(f.title)).collapsed = False
-        await wait(pilot, lambda: any(row.key == "skill:wayfinder" for row in app.screen.query(Setting)))
-        for name in ("skill:wayfinder", "judge-strict", "opencode.enabled", "statusline"):
+        await open_fold(app, pilot, "2 skills, 0 of them off")
+        names = ("skill:wayfinder", "judge-strict", "opencode.enabled", "statusline")
+        await wait(pilot, lambda: all(there(app, name, Switch) for name in names))
+        for name in names:
             assert not part(app, name, Switch).disabled
         for name in ("skill:wayfinder", "judge-strict", "opencode.enabled"):
             part(app, name, Switch).toggle()

@@ -151,6 +151,12 @@ def _seats_inside(raw: dict) -> None:
     seats.check_seats(raw)
 
 
+def _models_inside(raw: str) -> None:
+    """The models go to `claude --model`, where a name that begins with - would be an option, as for a seat."""
+    if any(part.strip().startswith("-") for part in raw.split(",")):
+        raise Refused("a model begins with -")
+
+
 def _teams_inside(raw: dict) -> None:
     from . import teams
 
@@ -174,7 +180,7 @@ KEYS: tuple[Key, ...] = (
         "`ww ask` then starts neither Codex nor OpenCode; a seat of Claude Code is still asked.",
         choices=("claude", "off"), user_only=True,
         title="Cloud models allowed", group="Models", who=MACHINE, asks="The stand-in in the cloud may be asked again, if one is set."),
-    Key("llm.model", "", "The model asked instead of the default (haiku).", env="WW_LLM_MODELS", user_only=True,
+    Key("llm.model", "", "The model asked instead of the default (haiku).", env="WW_LLM_MODELS", user_only=True, inside=_models_inside,
         title="Model for walter-worker's own work", group="Models", who=MACHINE, empty="haiku"),
     Key("llm.keep_claude_env", False, "Whether the `claude` that walter-worker starts gets ANTHROPIC_BASE_URL, ANTHROPIC_MODEL, "
         "ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN of the shell. On where Claude is reached only through a company gateway.",
@@ -676,11 +682,35 @@ def alone(patience: float | None = None):
         yield
 
 
+TRACKER = ("tracker.type", "tracker.project")
+
+
+def tracker_at_home(kind: Value, repo: Value) -> dict[str, tuple[Any, str]]:
+    """What the tracker settings are in the home folder where the files alone do not say it, with the place that says it.
+
+    The `tracker:` line of ~/.claude/CLAUDE.md counts when the user's file names no tracker setting; a repository
+    there without a type means GitHub (install-and-uninstall DSGN-E, tracker._named).
+    """
+    from . import tracker
+
+    if "user" not in (kind.layer, repo.layer):
+        line = tracker.of_machine()
+        where = f"the line `tracker:` in {Path.home() / '.claude' / 'CLAUDE.md'}"
+        return {name: (value, where) for name, value in zip(TRACKER, line)} if line else {}
+    if kind.layer != "user" and repo.value:
+        return {"tracker.type": ("github", repo.source)}
+    return {}
+
+
 def _held(name: str) -> Any:
     """What a page shows as the value and a change replaces: of a setting put together by name, the user's own names."""
     if BY_NAME[name].merged:
         own = _read(user_file(), []).get(name)
         return own if isinstance(own, dict) else {}
+    if name in TRACKER:
+        kind, repo = (find(one, Path.home()) for one in TRACKER)
+        own = kind if name == TRACKER[0] else repo
+        return tracker_at_home(kind, repo).get(name, (own.value,))[0]
     return get(name, Path.home())  # in the home folder no project's file counts
 
 

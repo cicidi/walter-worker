@@ -162,6 +162,31 @@ def test_the_line_of_the_machine_names_the_tracker_before_the_option(home):
     assert (found["tracker.project"]["value"], found["tracker.type"]["value"]) == ("me/third", "github")
 
 
+def test_another_setting_in_the_file_leaves_the_line_of_the_machine_in_force(home):
+    """Only a setting of the tracker in the user's file counts before the line, as tracker.resolve reads it."""
+    write(home / ".claude" / "CLAUDE.md", "tracker: github:me/line\n")
+    write(file(home), {"hooks": {"peers": False}})
+    found = rows()
+    assert (found["tracker.type"]["value"], found["tracker.project"]["value"]) == ("github", "me/line")
+    assert "CLAUDE.md" in found["tracker.type"]["source"]
+
+
+@pytest.mark.parametrize("held, line, name, value", [
+    ({}, "tracker: github:me/line\n", "tracker.type", "jira"),
+    ({}, "tracker: github:me/line\n", "tracker.project", "me/other"),
+    ({}, "tracker: github:me/line\n", "hooks.peers", False),
+    ({"tracker": {"project": "me/repo"}}, "", "tracker.type", "jira"),
+])
+def test_a_tracker_shown_from_the_line_or_a_repository_can_be_changed(home, held, line, name, value):
+    """The page sends the value it shows; the check of a change meanwhile compares with that same value."""
+    if line:
+        write(home / ".claude" / "CLAUDE.md", line)
+    write(file(home), held)
+    answer = change(name, value, confirmed=True)
+    assert answer.status_code == 200, answer.text
+    assert settings.get(name) == value
+
+
 def test_what_is_off_and_what_differs(home):
     settings.set_user("hooks.peers", False)
     settings.set_user("llm.timeout", 60)
@@ -808,6 +833,16 @@ def test_a_change_that_opens_or_sends_something_asks_first(home, held, name, val
 def test_a_change_the_other_way_asks_nothing(home, held, name, value):
     write(file(home), held)
     assert put(name, value)["said"].startswith("Saved.")
+
+
+@pytest.mark.parametrize("seat, team", [(f"nope-{MARK}", "bad"), (5, "bad"), ("codex:gpt-6.3-astra@high", 5),
+                                        ("codex:gpt-6.3-astra@high", [5, {"x": MARK}])])
+def test_a_wrong_seat_or_team_in_the_file_is_not_repeated_by_the_question(home, seat, team):
+    """A seat written by hand may be a key. The question leaves out what cannot be read, and the answer never holds it."""
+    write(file(home), {"ask": {"seats": {"bad": seat}, "teams": {"mine": {"main": team}}}})
+    answer = change("ask.team", "mine")
+    assert answer.status_code == 200, answer.text
+    assert MARK not in answer.text and "nope" not in answer.text
 
 
 def test_the_default_asks_when_an_older_place_would_send_again(home):

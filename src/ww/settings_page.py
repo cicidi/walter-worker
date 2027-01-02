@@ -114,17 +114,11 @@ def _secret(key: settings.Key, row: dict) -> dict:
         "kept": kept, "there": there, "says": says, "default": None, "default_says": "not set", "differs": kept != "none"}
 
 
-def _tracker(rows: dict[str, dict], layers: dict[str, str], elsewhere: list) -> None:
+def _tracker(rows: dict[str, dict], values: dict[str, settings.Value], elsewhere: list) -> None:
     """The `tracker:` line of a CLAUDE.md counts between the settings files and the option (install-and-uninstall DSGN-E)."""
     kind, repo = rows["tracker.type"], rows["tracker.project"]
-
-    machine = Path.home() / ".claude" / "CLAUDE.md"
-    if "user" not in layers.values():
-        if line := tracker.of_machine():
-            for row, value in zip((kind, repo), line):
-                row |= {"value": value, "source": f"the line `tracker:` in {machine}"}
-    elif layers["tracker.type"] != "user" and repo["value"]:  # a repository without a type means GitHub
-        kind |= {"value": "github", "source": repo["source"]}
+    for name, (value, source) in settings.tracker_at_home(*(values[name] for name in settings.TRACKER)).items():
+        rows[name] |= {"value": value, "source": source}
     for folder, _, own in elsewhere:
         file = folder / "CLAUDE.local.md"
         if not {"tracker.type", "tracker.project"} & own.keys() and (line := tracker.line_in(file)):
@@ -200,7 +194,7 @@ def listing(can_change: bool) -> dict:
         problems.append(f"What the projects change is not known: {switches._why(error)}")
 
     rows = {v.key: _setting(v, {users: held}, elsewhere, problems) for v in values}
-    _tracker(rows, {v.key: v.layer for v in values}, elsewhere)
+    _tracker(rows, {v.key: v for v in values}, elsewhere)
     if rows["llm.provider"]["value"] == "off" != rows["llm.fallback"]["value"]:
         rows["llm.fallback"]["note"] = "llm.provider is off, so no cloud model is asked whatever is chosen here."
     rows["ask.team"] |= {"kind": "choice", "choices": _safe("ask.team", list(dict.fromkeys([*rows["ask.teams"]["value"], rows["ask.team"]["value"]])))}

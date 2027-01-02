@@ -18,14 +18,24 @@ def _company(provider: str) -> str:
     return COMPANIES.get(provider, provider)
 
 
-def _of_seats(names, seats: dict) -> str:
+def _provider(text) -> str | None:
+    """The provider of a seat, or None for a seat that cannot be read: it is asked nowhere, and its text may be a key."""
     from .seats import read
 
-    return ", ".join(dict.fromkeys(_company(read(seats[name]).provider) for name in names if name in seats))
+    try:
+        return read(text).provider if isinstance(text, str) else None
+    except settings.Refused:
+        return None
 
 
-def _of_teams(teams: list[dict], seats: dict) -> str:
-    return _of_seats([name for team in teams for held in team.values() for name in ([held] if isinstance(held, str) else held)], seats)
+def _of_seats(names, seats: dict) -> str:
+    found = (_provider(seats[name]) for name in names if isinstance(name, str) and name in seats)
+    return ", ".join(dict.fromkeys(_company(provider) for provider in found if provider))
+
+
+def _of_teams(teams: list, seats: dict) -> str:
+    held = [one for team in teams if isinstance(team, dict) for one in team.values()]
+    return _of_seats([name for one in held for name in ([one] if isinstance(one, str) else one if isinstance(one, list) else [])], seats)
 
 
 def _new(before: dict, after: dict) -> list:
