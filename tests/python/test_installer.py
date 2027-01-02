@@ -132,7 +132,7 @@ def test_first_startup_builds_from_installed_plugin(env):
     res = startup(env, self_root=make_source(env.tmp / "session-root", "other"))
     assert res.status == "built" and res.code == 0
     assert json.loads(res.line()) == {"status": "built"}
-    build = json.loads((env.cw / "build.json").read_text())
+    build = installer.read_build(env.home)
     assert build["build_key"] == installer.build_key(installed)
     assert build["source"] == str(installed.resolve())
     assert build["commit"] == "abc123"
@@ -202,13 +202,13 @@ def test_tst_d_unchanged_key_does_nothing(env):
     assert (env.cw / "build.json").read_text() == before
 
 
-def test_tst_d_older_session_does_not_rebuild_newer_rebuilds_once(env):
-    v1 = make_source(env.tmp / "cache" / "v1", "v1")
-    set_installed(env.home, v1)
+def test_tst_d_older_session_does_not_rebuild_newer_rebuilds_once(env, clone):
+    v1, c1 = clone
+    set_installed(env.home, v1, c1)
     startup(env, self_root=v1)
     # Claude Code updates the plugin to v2; the next fresh session rebuilds once.
     v2 = make_source(env.tmp / "cache" / "v2", "v2")
-    set_installed(env.home, v2)
+    set_installed(env.home, v2, _commit(v1, "v2"))
     assert startup(env, self_root=v2).status == "built"
     assert len(env.installs()) == 2
     # An old session (its own root is v1) starting later does not put v1 back.
@@ -223,7 +223,7 @@ def test_tst_d_editable_is_never_rebuilt(env):
     result = CliRunner().invoke(cli_main, ["self-install", "--editable", str(checkout)])
     assert result.exit_code == 0, result.output
     assert "(editable)" in result.output
-    build = json.loads((env.cw / "build.json").read_text())
+    build = installer.read_build(env.home)
     assert build["editable"] is True and build["build"].endswith("-e")
     assert "--editable" in env.installs()[0]
     set_installed(env.home, make_source(env.tmp / "cache" / "v9", "v9"))
@@ -234,15 +234,14 @@ def test_tst_d_editable_is_never_rebuilt(env):
     # Leaving editable: self-install without the flag builds a normal install.
     result = CliRunner().invoke(cli_main, ["self-install", str(checkout)])
     assert result.exit_code == 0, result.output
-    assert json.loads((env.cw / "build.json").read_text())["editable"] is False
+    assert installer.read_build(env.home)["editable"] is False
 
 
 def test_previous_build_kept_older_deleted(env):
     names = []
     for n in range(3):
         src = make_source(env.tmp / "cache" / f"v{n}", f"v{n}")
-        set_installed(env.home, src)
-        assert startup(env, self_root=src).status == "built"
+        assert installer.run("install", env.home, source=src).status == "built"
         names.append(json.loads((env.cw / "build.json").read_text())["build"])
     kept = sorted(p.name for p in (env.cw / "tools").iterdir())
     assert kept == sorted(names[1:])
@@ -275,7 +274,7 @@ def test_a_build_stopped_before_its_record_gets_the_record(env):
     startup(env, old)
     before = (env.cw / "build.json").read_text()
     set_installed(env.home, new, "sha-new")
-    startup(env, new)
+    installer.run("install", env.home, source=new, commit="sha-new")
     (env.cw / "build.json").write_text(before)
     startup(env, new)
     assert json.loads((env.cw / "build.json").read_text())["commit"] == "sha-new"
@@ -361,14 +360,14 @@ def test_tst_t_two_sessions_at_once_build_once(env):
     assert run_coworker(env) == f"coworker from {src.resolve()}"
 
 
-def test_tst_t_failed_rebuild_keeps_old_build(env, monkeypatch):
-    v1 = make_source(env.tmp / "cache" / "v1", "v1")
-    set_installed(env.home, v1)
+def test_tst_t_failed_rebuild_keeps_old_build(env, monkeypatch, clone):
+    v1, c1 = clone
+    set_installed(env.home, v1, c1)
     startup(env, self_root=v1)
     build_before = (env.cw / "build.json").read_bytes()
     links_before = {n: os.readlink(env.cw / "bin" / n) for n in ("coworker", "python")}
     tools_before = sorted(p.name for p in (env.cw / "tools").iterdir())
-    set_installed(env.home, make_source(env.tmp / "cache" / "v2", "v2"))
+    set_installed(env.home, make_source(env.tmp / "cache" / "v2", "v2"), _commit(v1, "v2"))
     monkeypatch.setenv("FAKE_UV_FAIL", "1")
     res = startup(env, self_root=v1)
     assert res.status == "failed" and res.code == 1
@@ -505,8 +504,8 @@ def test_a_source_from_before_the_short_name_leaves_no_dead_link(env, monkeypatc
     startup(env, self_root=env.tmp)
     assert (env.home / ".local" / "bin" / "ww").exists()
     monkeypatch.setenv("FAKE_UV_NO_SHORT", "1")
-    set_installed(env.home, make_source(env.tmp / "cache" / "v0", "older"), sha="zero")
-    assert startup(env, self_root=env.tmp).status == "built"
+    older = make_source(env.tmp / "cache" / "v0", "older")
+    assert installer.run("install", env.home, source=older).status == "built"
     for gone in (env.cw / "bin" / "ww", env.home / ".local" / "bin" / "ww"):
         assert not gone.exists() and not gone.is_symlink()
     assert os.readlink(env.home / ".local" / "bin" / "coworker") == str(env.cw / "bin" / "coworker")
@@ -686,3 +685,65 @@ def test_entry_without_uv_prints_install_command(env, tmp_path):
 def test_usage_error_exits_2():
     r = subprocess.run([sys.executable, "-I", str(INSTALLER), "plugin"], capture_output=True)
     assert r.returncode == 2
+
+
+@pytest.mark.parametrize("known", [True, False])
+def test_exported_plugin_cannot_replace_shallow_install(env, clone, known):
+    repo, c1 = clone
+    c2 = _commit(repo, "c2")
+    shallow = env.tmp / "shallow"
+    _git(env.tmp, "clone", "--depth=1", repo.as_uri(), str(shallow))
+    assert installer.run("install", env.home, source=shallow).status == "built"
+    export = make_source(env.tmp / "export", "c1")
+    set_installed(env.home, export, c1 if known else None)
+    assert startup(env, export).status == "unchanged"
+    assert installer.read_build(env.home)["commit"] == c2
+    assert run_coworker(env) == f"coworker from {shallow.resolve()}"
+    assert installer.run("install", env.home, source=export).status == "built"
+
+
+def test_legacy_startup_and_codex_footer_after_restart(env, clone):
+    repo, c1 = clone
+    export = make_source(env.tmp / "export", "old")
+    set_installed(env.home, export, c1)
+    shutil.copytree(REPO / "src" / "ww", repo / "src" / "ww", dirs_exist_ok=True,
+                    ignore=shutil.ignore_patterns("__pycache__"))
+    _git(repo, "add", "src")
+    _git(repo, "commit", "-qm", "footer")
+    shallow = env.tmp / "shallow"
+    _git(env.tmp, "clone", "--depth=1", repo.as_uri(), str(shallow))
+    # Give the fake tool environment its own package, independent of the test checkout.
+    env.uv.write_text(FAKE_UV + '\ncp -R "${last#*@ }/src" "$UV_TOOL_DIR/lib"\n')
+    assert installer.run("install", env.home, source=shallow).status == "built"
+    record = env.cw / "build.json"
+    before = record.read_bytes()
+    build = json.loads(before)
+    # Old installers check this flag before trying to compare Git ancestry.
+    assert build["editable"] and not installer.read_build(env.home)["editable"]
+    tool = env.cw / "tools" / build["build"]
+    python = env.cw / "bin" / "python"
+    child = dict(os.environ, CODEX_HOME=str(env.home / ".codex"),
+                 PYTHONPATH=os.pathsep.join([str(tool / "lib"), os.environ.get("PYTHONPATH", "")]))
+
+    def check_footer():
+        assert record.read_bytes() == before
+        assert python.resolve() == tool / "bin" / "python"
+        assert installer._current_build(env.home) == tool.name
+        from ww.analytics.codex_footer import URI
+        requests = [{"jsonrpc": "2.0", "id": 1, "method": "tools/list"},
+                    {"jsonrpc": "2.0", "id": 2, "method": "resources/read", "params": {"uri": URI}}]
+        result = subprocess.run([str(python), "-m", "ww.analytics.codex_footer"], env=child,
+                                input="".join(json.dumps(r) + "\n" for r in requests), cwd=env.home,
+                                capture_output=True, text=True, check=True, timeout=15)
+        listing, view = [json.loads(line)["result"] for line in result.stdout.splitlines()]
+        assert listing["tools"][0]["name"] == "statusline"
+        assert json.loads(view["contents"][0]["text"])
+
+    check_footer()
+    for root in (export, shallow, export):
+        assert startup(env, root).status == "unchanged"
+    clients = [subprocess.Popen([sys.executable, "-I", str(INSTALLER), "plugin", "--self-root", str(root),
+                                 "--session-source", "startup"], env=dict(child, CLAUDE_CONFIG_DIR=str(config)))
+               for root, config in [(export, env.home / ".claude"), (shallow, env.home / ".empty")]]
+    assert [p.wait(timeout=15) for p in clients] == [0, 0]
+    check_footer()

@@ -100,3 +100,34 @@ class TestTemplateSkillReferences:
         assert missing == [], (
             f"the global template invokes skills that are not shipped: {missing}"
         )
+
+
+def test_repair_skill_stages_only_in_its_worktree(tmp_path):
+    import subprocess
+
+    skill = Path(__file__).resolve().parents[2] / "skills/walter-worker-fix/SKILL.md"
+    example = skill.read_text().split('cd "$WW"', 1)[1].split("ww feature activate", 1)[0]
+    setup = ('cd "$WW"' + example).replace("{short-desc}", "360-example")
+    main_dir = tmp_path / "main repo"
+
+    def git(*args):
+        return subprocess.check_output(["git", *args], cwd=main_dir, text=True).strip()
+
+    main_dir.mkdir()
+    git("init", "-b", "master")
+    git("-c", "user.name=Fixture", "-c", "user.email=test@example.invalid", "commit", "--allow-empty", "-m", "base")
+    git("remote", "add", "origin", str(main_dir))
+    (main_dir / "sample").write_text("main")
+    script = 'WW=$1\n' + setup + '\nprintf repair > sample && git add sample && git show :sample'
+    result = subprocess.run(["bash", "-c", script, "fixture", str(main_dir)], cwd=tmp_path, capture_output=True, text=True)
+    assert result.returncode == 0 and result.stdout.endswith("repair"), result.stderr
+    assert git("status", "--porcelain") == "?? sample"
+    assert (main_dir / "sample").read_text() == "main"
+    assert git("branch", "--show-current") == "master"
+    # A second creation of the same branch must stop before staging.
+    assert subprocess.run(["bash", "-c", script, "fixture", str(main_dir)], cwd=tmp_path).returncode != 0
+    assert git("status", "--porcelain") == "?? sample"
+    # Simulate a failed directory change after Git created a fresh worktree.
+    failed_cd = script.replace("360-example", "360-other").replace('cd "$repair"', 'cd "$repair/missing"')
+    assert subprocess.run(["bash", "-c", failed_cd, "fixture", str(main_dir)], cwd=tmp_path).returncode != 0
+    assert git("status", "--porcelain") == "?? sample"

@@ -23,7 +23,7 @@ _FOUND = re.compile(r"Shown: (?:[1-9]\d* \+|\d+ \+ [1-9])|\(\w+, (?:active|stale
 _NOTHING = re.compile(r"No matching memories|No notes are kept under|Shown: 0 \+ 0|\A\s*\[\]\s*\Z")
 
 #: A quick test first: the second one runs Python on every row that passes it. Needs `register(conn)`.
-LOOKUP_SQL = """(tc.tool LIKE 'mcp__memory%' OR tc.tool LIKE 'memory-graph_%' OR
+LOOKUP_SQL = """(tc.tool GLOB 'mcp__memory*' OR tc.tool GLOB 'memory-graph_*' OR
     (tc.tool = 'Bash' AND (tc.args LIKE '%ww memory %' OR tc.args LIKE '%coworker memory %') AND is_lookup(tc.tool, tc.args)))"""
 
 

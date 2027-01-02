@@ -1,0 +1,54 @@
+{
+ "event": "permission.asked",
+ "tool": "apply_patch",
+ "args": {
+  "patchText": "*** Begin Patch\n*** Update File: a.txt\n@@\n-old\n+new\n*** Delete File: empty.txt\n*** Add File: d.txt\n+fresh\n*** End Patch"
+ },
+ "request": {
+  "id": "per_2bfe8d0f7001bpmpRUryg61YiY",
+  "sessionID": "ses_d40173126ffe5k3Q34IhB4QHmG",
+  "permission": "edit",
+  "patterns": [
+   "a.txt",
+   "empty.txt",
+   "d.txt"
+  ],
+  "metadata": {
+   "filepath": "a.txt, empty.txt, d.txt",
+   "diff": "Index: /home/me/project/app/a.txt\n===================================================================\n--- /home/me/project/app/a.txt\n+++ /home/me/project/app/a.txt\n@@ -1,1 +1,1 @@\n-old\n+new\n\nIndex: /home/me/project/app/empty.txt\n===================================================================\n--- /home/me/project/app/empty.txt\n+++ /home/me/project/app/empty.txt\n\nIndex: /home/me/project/app/d.txt\n===================================================================\n--- /home/me/project/app/d.txt\n+++ /home/me/project/app/d.txt\n@@ -0,0 +1,1 @@\n+fresh\n\n",
+   "files": [
+    {
+     "filePath": "/home/me/project/app/a.txt",
+     "relativePath": "a.txt",
+     "type": "update",
+     "patch": "Index: /home/me/project/app/a.txt\n===================================================================\n--- /home/me/project/app/a.txt\n+++ /home/me/project/app/a.txt\n@@ -1,1 +1,1 @@\n-old\n+new\n",
+     "additions": 1,
+     "deletions": 1
+    },
+    {
+     "filePath": "/home/me/project/app/empty.txt",
+     "relativePath": "empty.txt",
+     "type": "delete",
+     "patch": "Index: /home/me/project/app/empty.txt\n===================================================================\n--- /home/me/project/app/empty.txt\n+++ /home/me/project/app/empty.txt\n",
+     "additions": 0,
+     "deletions": 1
+    },
+    {
+     "filePath": "/home/me/project/app/d.txt",
+     "relativePath": "d.txt",
+     "type": "add",
+     "patch": "Index: /home/me/project/app/d.txt\n===================================================================\n--- /home/me/project/app/d.txt\n+++ /home/me/project/app/d.txt\n@@ -0,0 +1,1 @@\n+fresh\n",
+     "additions": 1,
+     "deletions": 0
+    }
+   ]
+  },
+  "always": [
+   "*"
+  ],
+  "tool": {
+   "messageID": "msg_2bfe8ceea001XA3eM2U9rmqT0K",
+   "callID": "k0_0"
+  }
+ }
+}

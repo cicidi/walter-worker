@@ -1,0 +1,26 @@
+{
+ "event": "permission.asked",
+ "tool": "bash",
+ "args": {
+  "command": "echo from the subagent",
+  "description": "what it is for"
+ },
+ "request": {
+  "id": "per_2bfe82b650016adghqrd1KGwZM",
+  "sessionID": "ses_d4017d4d7ffeyriqAVXQG0gGaG",
+  "permission": "bash",
+  "patterns": [
+   "echo from the subagent"
+  ],
+  "metadata": {
+   "command": "echo from the subagent"
+  },
+  "always": [
+   "echo *"
+  ],
+  "tool": {
+   "messageID": "msg_2bfe82b300015nSvgWjgYYJ49G",
+   "callID": "k0_0"
+  }
+ }
+}

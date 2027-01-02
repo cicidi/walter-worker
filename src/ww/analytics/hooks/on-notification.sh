@@ -68,11 +68,21 @@ fi
 # reminder, or a burst from one session, would otherwise stack up.
 stamp_dir="$BASE/notify"
 stamp="$stamp_dir/${sid//[^A-Za-z0-9_-]/_}"
-now=$(date +%s)
-if [[ -f "$stamp" ]] && (( now - $(cat "$stamp" 2>/dev/null || echo 0) < 30 )); then
-  exit 0
-fi
-mkdir -p "$stamp_dir" 2>/dev/null && echo "$now" > "$stamp" 2>/dev/null
+mkdir -p "$stamp_dir" 2>/dev/null || exit 0
+# Lock the stamp itself. A competing hook can leave immediately.
+"$PY" - "$stamp" 2>/dev/null <<'PYTHON' || exit 0
+import fcntl, sys, time
+
+with open(sys.argv[1], "a+", encoding="ascii") as stamp:
+    fcntl.flock(stamp, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    stamp.seek(0)
+    previous = stamp.read().strip()
+    now = int(time.time())
+    if previous.isdigit() and now - int(previous) < 30:
+        sys.exit(1)
+    stamp.truncate(0)
+    stamp.write(f"{now}\n")
+PYTHON
 
 # Inside tmux, the session name says which of many panes is waiting.
 if [[ -n "${TMUX:-}" ]]; then

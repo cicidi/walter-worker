@@ -25,11 +25,13 @@ import plistlib
 import re
 import shutil
 import signal
+import socket
 import sqlite3
 import subprocess
 import sys
 import tempfile
 import time
+import tomllib
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
@@ -169,6 +171,87 @@ def check_hooks(home: Path) -> Result:
     found = ([f"{plugin[0]} plugin hooks"] if plugin and plugin[0] else []) + \
         ([f"{len(ours)} hooks in settings.json"] if ours else [])
     return True, ", ".join(found) + " listed, every file is there"
+
+
+_CODEX_PLUGIN = "walter-worker@walter-worker"
+
+
+def _codex_hook_metadata(executable: str, codex_home: Path, home: Path) -> list[dict]:
+    """Ask the local client for its computed hook state without opening a thread."""
+    client, server = socket.socketpair()
+    with client, server, subprocess.Popen(
+        [executable, "app-server", "--listen", "stdio://"],
+        stdin=server, stdout=server, stderr=subprocess.DEVNULL,
+        cwd=home, env={**os.environ, "HOME": str(home), "CODEX_HOME": str(codex_home)},
+    ) as process, client.makefile("rb") as replies:
+        server.close()
+        deadline = time.monotonic() + 10
+
+        def request(message: dict) -> dict:
+            client.settimeout(max(0.001, deadline - time.monotonic()))
+            client.sendall(json.dumps(message).encode() + b"\n")
+            while time.monotonic() < deadline:
+                client.settimeout(max(0.001, deadline - time.monotonic()))
+                line = replies.readline()
+                if not line:
+                    break
+                reply = json.loads(line)
+                if reply.get("id") == message["id"]:
+                    return reply["result"]
+            raise TimeoutError("Codex app server did not answer")
+
+        try:
+            request({"id": 1, "method": "initialize", "params": {
+                "clientInfo": {"name": "walter-worker-check", "version": "1"},
+                "capabilities": {"experimentalApi": True},
+            }})
+            client.sendall(b'{"method":"initialized"}\n')
+            result = request({"id": 2, "method": "hooks/list", "params": {"cwds": [str(home)]}})
+            return [hook for entry in result["data"] for hook in entry["hooks"]
+                    if hook.get("pluginId") == _CODEX_PLUGIN]
+        finally:
+            process.kill()
+
+
+def check_codex_hooks(home: Path) -> Result:
+    """Report Codex separately because its hook trust is independent of Claude Code."""
+    codex_home = Path(os.environ.get("CODEX_HOME") or home / ".codex").absolute()
+    executable = shutil.which("codex")
+    config = codex_home / "config.toml"
+    if executable is None and not config.is_file():
+        return None
+    try:
+        doc = tomllib.loads(config.read_text(encoding="utf-8")) if config.is_file() else {}
+        plugin = doc.get("plugins", {}).get(_CODEX_PLUGIN)
+        features = doc.get("features", {})
+    except (OSError, ValueError, AttributeError):
+        return False, f"{_shown(config, home)} could not be read"
+    review = "open /hooks in Codex to review Walter Worker hooks"
+    if plugin is None:
+        return False, "Walter Worker plugin is missing from Codex config"
+    if isinstance(plugin, dict) and plugin.get("enabled") is False:
+        return False, "Walter Worker plugin is disabled in Codex config"
+    if isinstance(features, dict) and any(features.get(key) is False for key in ("hooks", "codex_hooks")):
+        return False, f"Codex hooks are disabled in config; {review}"
+    if executable is None:
+        return False, f"could not verify trust (codex is not on PATH); {review}"
+    try:
+        hooks = _codex_hook_metadata(executable, codex_home, home)
+        states = [h["trustStatus"] for h in hooks]
+        enabled = [h["enabled"] for h in hooks]
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return False, f"could not verify trust (Codex hook metadata unavailable); {review}"
+    if not hooks:
+        return False, f"Codex lists no Walter Worker hooks (plugin missing or hooks disabled); {review}"
+    problems = [f"{enabled.count(False)} disabled"] if False in enabled else []
+    for state in ("untrusted", "modified"):
+        if state in states:
+            problems.append(f"{states.count(state)} {state}")
+    if set(states) - {"trusted", "managed", "untrusted", "modified"}:
+        problems.append("unknown trust status")
+    if problems:
+        return False, f"{', '.join(problems)}; {review}"
+    return True, f"{len(hooks)} Walter Worker hooks enabled and trusted"
 
 
 def _finished_replies(transcript: Path):
@@ -503,6 +586,18 @@ def check_old_data(home: Path) -> Result:
                    "To convert them: ww migrate; to see first what it does: ww migrate --dry-run")
 
 
+def check_codex_parity(home: Path) -> Result:
+    from .adapters.codex import parity_gaps
+
+    try:
+        gaps = parity_gaps(home)
+    except (OSError, ValueError, AttributeError):
+        return False, "could not read local Codex or Claude configuration"
+    if gaps is None:
+        return None
+    return (False, "\n    ".join(gaps)) if gaps else (True, "local MCP and Claude skill sync are in step")
+
+
 # ── the rule for Codex (walter-worker-swarm DSGN-AB) ─────────────────────────
 
 
@@ -521,8 +616,10 @@ def check_codex_rule(home: Path) -> Result:
 QUICK = {
     "dashboard": check_dashboard,
     "hooks": check_hooks,
+    "codex hooks": check_codex_hooks,
     "session data": check_session_data,
     "claude state": check_claude_state,
+    "codex parity": check_codex_parity,
     "tmux": check_tmux,
     "opencode plugin": check_opencode_plugin,
     "old names": check_old_names,

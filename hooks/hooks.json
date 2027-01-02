@@ -19,7 +19,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/src/ww/analytics/hooks/on-user-prompt.sh\""
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/src/ww/analytics/hooks/on-user-prompt.sh\"",
+            "statusMessage": "walter-worker: recording the prompt"
           }
         ]
       },
@@ -27,7 +28,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "[ -f \"$HOME/.coworker/old-install-present\" ] && exit 0; [ -x \"$HOME/.coworker/bin/ww\" ] || [ -x \"$HOME/.coworker/bin/coworker\" ] || exit 0; PY=\"$HOME/.coworker/bin/python\"; [ -x \"$PY\" ] || PY=python3; \"$PY\" \"${CLAUDE_PLUGIN_ROOT}/src/ww/analytics/hooks/on-correction.py\""
+            "command": "[ -f \"$HOME/.coworker/old-install-present\" ] && exit 0; [ -x \"$HOME/.coworker/bin/ww\" ] || [ -x \"$HOME/.coworker/bin/coworker\" ] || exit 0; PY=\"$HOME/.coworker/bin/python\"; [ -x \"$PY\" ] || PY=python3; \"$PY\" \"${CLAUDE_PLUGIN_ROOT}/src/ww/analytics/hooks/on-correction.py\"",
+            "statusMessage": "walter-worker: checking for corrections"
           }
         ]
       }
@@ -37,7 +39,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/src/ww/analytics/hooks/on-pre-tool.sh\""
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/src/ww/analytics/hooks/on-pre-tool.sh\"",
+            "statusMessage": "walter-worker: checking the tool call"
           }
         ]
       }
@@ -47,7 +50,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/src/ww/analytics/hooks/on-post-tool.sh\""
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/src/ww/analytics/hooks/on-post-tool.sh\"",
+            "statusMessage": "walter-worker: recording the tool result"
           }
         ]
       }
@@ -57,7 +61,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/src/ww/analytics/hooks/on-stop.sh\""
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/src/ww/analytics/hooks/on-stop.sh\"",
+            "statusMessage": "walter-worker: recording the turn"
           }
         ]
       }
@@ -67,7 +72,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/src/ww/analytics/hooks/on-session-end.sh\""
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/src/ww/analytics/hooks/on-session-end.sh\"",
+            "statusMessage": "walter-worker: closing the session"
           }
         ]
       }
@@ -79,7 +85,8 @@
           {
             "type": "command",
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/src/ww/analytics/hooks/on-notification.sh\"",
-            "timeout": 10
+            "timeout": 10,
+            "statusMessage": "walter-worker: recording a notification"
           }
         ]
       }
