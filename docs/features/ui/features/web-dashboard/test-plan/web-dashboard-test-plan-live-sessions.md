@@ -44,7 +44,7 @@ The Result column has the form that DSGN-CL of the design gives. A result is wri
 | **TST-DL** | PRD-CO | The pages of a checkout open only under the name the board gave it, and an address outside its folder of pages is refused | `tests/python/test_spec_progress.py` `test_a_checkout_named_by_the_board_has_its_pages` | pass 2026-12-13 |
 | **TST-DM** | PRD-CU | The rule file comes first, then the spec documents, the counts, and the bars; every kind has a color and a sign of its own; a missing file is an empty tile, and only the document with the outdated page has the dot | `tests/browser/test_pages.py` `test_each_file_is_a_tile_of_its_own_look` | pass 2026-12-14 |
 | **TST-DN** | PRD-CM, PRD-CU | Each bar has a stretch for each state, as long as its share | `tests/browser/test_pages.py` `test_the_bar_has_a_stretch_for_each_state` | pass 2026-12-14 |
-| **TST-DO** | PRD-CF | The tmux place is said as a screen counted from 1, with the window only when it is not the first | `tests/browser/test_pages.py` `test_the_tmux_place_is_said_in_words` | pass 2026-12-14 |
+| **TST-DO** | PRD-CF, PRD-EM | The default tmux indices are displayed from 1. With nonzero base settings the card uses the indices tmux reports, including for Codex sessions. The window is only named when it is not the first | `tests/browser/test_pages.py` `test_the_tmux_place_is_said_in_words`; `tests/browser/test_page_answers_codex.py` `test_codex_tmux_position_uses_the_servers_indices` | pass 2026-12-14 |
 | **TST-DP** | PRD-CV | Each tile opens its file from the disk with the full path at the top, including the rule file, and even when no page is built; a missing file opens nothing | `tests/browser/test_pages.py` `test_each_tile_opens_the_file_on_the_disk` | pass 2026-12-14 |
 | **TST-DQ** | PRD-CV | The file is read anew each time, HTML in it is not run, and no other file can be reached by a path or a link | `tests/python/test_local_files.py` | pass 2026-12-14 |
 | **TST-DV** | PRD-CO | No file under `/checkouts/` or `/specs/`, including an SVG with a script, reaches the dashboard | `tests/browser/test_pages.py` `test_a_spec_page_cannot_reach_the_dashboard`, `tests/python/test_web_site.py` `test_every_file_of_a_spec_site_is_kept_apart` | pass 2026-12-14 |
@@ -142,3 +142,4 @@ Every case must pass. TST-CE and TST-CP are done by hand: TST-CE with real sessi
 | 0.33.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.33.2 | 2026-12-27 | TST-DS and TST-DT stand in the traceability of PRD-CD and PRD-CE and no longer at the end of TST-CD and TST-CE |
 | 0.34.0 | 2026-12-27 | TST-CP was run |
+| 0.34.1 | 2027-01-02 | TST-DO covers Codex cards with configured tmux indices (cicidi/walter-worker#332) |
