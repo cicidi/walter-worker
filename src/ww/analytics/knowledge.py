@@ -377,8 +377,11 @@ def _parse_summary(content: str) -> dict:
             return {}
         try:
             parsed = json.loads(text[start : end + 1])
-        except json.JSONDecodeError:
+        except ValueError:
             return {}
+    except ValueError:
+        # The JSON decoder also raises ValueError for an oversized integer.
+        return {}
     return parsed if isinstance(parsed, dict) else {}
 
 

@@ -88,7 +88,11 @@ The importers look for the files where the programs keep them: the transcripts u
 
 Importing a hook session (the path used by `import`, and by `once` for hook directories) infers the project from the working folder, the git branch, and the active feature from the project's `CLAUDE.local.md` or the branch prefix. It takes message text from the matching Claude Code transcript when one exists, keeping the user's typed prompts and the assistant's text whole (ARD-F), and falls back to the hook's `messages.jsonl` otherwise. It pairs before and after tool records by call id and records which files Read, Write, Edit, and Glob touched. OpenCode (another AI coding tool, see Terms) sessions are read from `~/.local/share/opencode/opencode.db` with their messages, tool calls, results up to 2,000 characters, durations, tokens, and cost. The tool calls and tokens of a sub-agent count in the session that started it (`import_opencode` in `auto_import.py`).
 
-When the next prompt comes, OpenCode deletes the messages and tool calls that `/undo` took back, so the next import takes them out of the database too. Their token use stays, because it was paid for (ARD-G). A hook session without a working folder gets no branch and no feature, because git and `CLAUDE.local.md` would answer for the folder the import runs in.
+For feature attribution, a recorded YAML feature comes first, followed by the Codex SessionStart snapshot (including an empty snapshot), then the value already stored for the session (including an unknown feature). The write checks for an existing attribution in the same SQL statement that replaces the row. Only a session with none of these records uses the checkout's active feature or branch prefix.
+
+If the full hook import fails, the automatic importer rolls it back and writes minimal metadata only when the session is still absent. A session another importer saved in the meantime keeps its metadata and statistics.
+
+When the next prompt comes, OpenCode deletes the messages and tool calls that `/undo` took back, so the next import takes them out of the database too. Their token use stays, because it was paid for (ARD-G). A hook session without a working folder gets no branch or feature inferred from the importer's working directory.
 
 The transcript importer, which the Stop hook and `once` run, stores less. Since PR #22 it stores a typed prompt, which Claude Code stores as a plain string, and skips strings Claude Code added itself (`auto_import.py:36-47` at `634adf1`). Since 2026-12-14 it also stores a prompt the user sent while Claude was working: the transcript holds it as an attachment of the type `queued_command`, and only one with the origin `human` is the user's. Sessions imported before that get these prompts with `ww analytics repair` or their next reply. It takes the project from the working folder in the transcript, and from the encoded folder name only when there is none. Since 2026-12-14 it stores the session's name. It takes the time of the last line as the closed time and leaves the branch and feature empty. It stores the time from a tool call to its result as the call's duration (since 2026-12-14; a duration already stored stays). It stores a result only when the call failed or asked the memory (analytics-dashboard, DSGN-CW) (`auto_import.py:143-147,180-184`). Because `once` then skips the hook directory with the same id, the hook's tool results never arrive (QUES-D, QUES-K). Running `import` on that directory does not fill them in, because it adds only new tool calls; reproduced in a scratch database on 2026-11-24 (QUES-I). Every typed prompt now reaches the database at the next `Stop`, which meets the PRD's first success metric for prompts; tool results stay missing on this path (QUES-I). A last turn the user interrupts fires no `Stop`, so it is imported when a session ends (`catch_up`, below). Transcript times are UTC with a `Z` suffix, unlike the hooks' local times.
 
@@ -149,11 +153,18 @@ This implements PRD-T. Codex keeps one file for each session, `sessions/<year>/<
 
 Codex 0.180 can give a child command completion its own ID. The importer
 first checks native call and response IDs in the same rollout. An independent
-child is attributed only when one recorded exec call encloses it in the same
-turn, the call has a recorded output, and its literal command matches the
-single native completion. Concurrent, interrupted and multi-command results
-without a proven match leave duration unknown. Replaying a rollout fills
-confirmed durations on existing rows (#339).
+child is attributed only when one recorded exec call encloses a single native
+completion in the same turn and has a recorded output. When the script has a
+`cmd` field, its literal command must match the completion. When the field is
+absent, the call must have no overlapping exec call and exactly one output
+with a script header and a separate structured result. The result must
+corroborate the native status, exit code, output and duration before conversion
+to milliseconds. The two times may differ by up to 50 microseconds to allow
+for the observed difference between wrapper and native timings. A zero wrapper
+time only corroborates a zero native duration. JSON appearing
+in stdout is never searched for a result (#441). Concurrent, interrupted and
+multi-command results without a proven match leave duration unknown. Replaying
+a rollout fills confirmed durations on existing rows (#339).
 
 A sub-agent has a file of its own, whose first line names the session it works for. Its calls and tokens count there, as PRD-O asks. A file of a review or another task that Codex starts for itself names no session and is left out.
 

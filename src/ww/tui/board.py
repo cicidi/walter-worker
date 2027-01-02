@@ -20,7 +20,7 @@ from textual.geometry import Offset
 from textual.screen import ModalScreen
 from textual.widgets import Button, Input, Static
 
-from .. import look
+from .. import look, project_files
 from ..dashboard import answers, live
 from . import blocks as b
 from . import fmt, motion, pages
@@ -35,7 +35,7 @@ NEW_PROMPT_S = 1.5  # how long a permission prompt that follows another question
 LINGER_S = 600  # a closed session stays in its group this long
 LABEL = {"working": "● working", "waiting": "▲ waiting for you", "idle": "○ idle", "ready": "✔ ready", "unknown": "? unknown", "ended": "closed"}
 READY_FOR = {"merge": " to merge", "pr": " for a PR", "commit": " to commit", "review": " for review"}
-AGENTS = {"codex": "Codex", "opencode": "OpenCode"}  # the mark on a card; Claude Code has none
+AGENTS = {"claude-code": "Claude Code", "codex": "Codex", "opencode": "OpenCode"}
 COLUMNS = ["idle", "working", "waiting", "ready"]
 EFFORT = {"low": "low", "medium": "mid", "high": "full", "max": "max"}  # the level of an effort; another is high
 SPEC_KINDS = ["prd", "design", "impl-plan", "test-plan", "decision-history"]
@@ -56,13 +56,14 @@ def _az(text: str) -> list:
     return [(0, int(p), "") if p.isdecimal() else (1, 0, p) for p in re.split(r"(\d+)", text.casefold()) if p]
 
 
-def place(at: str) -> str:
-    """tmux writes name:window.pane and counts from 0; the card counts screens from 1, as the web page does."""
+def place(at: str, position: tuple[int, int, bool] | None = None) -> str:
+    """Show the same window and screen as the web page."""
     hit = re.match(r"(.*):(\d+)\.(\d+)$", at)
     if not hit:
         return at
-    window = "" if hit[2] == "0" else f"window {int(hit[2]) + 1} "
-    return f"{hit[1]} · {window}screen {int(hit[3]) + 1}"
+    window, screen, first = position or (int(hit[2]) + 1, int(hit[3]) + 1, hit[2] == "0")
+    where = "" if first else f"window {window} "
+    return f"{hit[1]} · {where}screen {screen}"
 
 
 def in_order(sessions: list[dict]) -> list[dict]:
@@ -165,7 +166,7 @@ def spec_lines(s: dict, width: int) -> list[Text]:
     """How far the feature's documents, tasks and tests are."""
     p = s["spec"]
     states = s.get("documents") or {}
-    local = b.flowed([_document("CLAUDE.local.md", "local", (s["rules"] or {}).get("local"))], width)
+    local = b.flowed([_document((s["rules"] or {}).get("name") or project_files.FOR_NEW, "local", (s["rules"] or {}).get("local"))], width)
     if not p:
         return [Text("no feature", style=b.INK2), *local]
     if not p.get("documents"):
@@ -270,18 +271,17 @@ class Face(b.Drawn):
                 else:
                     out.append(Text.assemble(("▌", bar), row, style=f"on {ground}"))
 
-        marks = [Text(called(s), style=f"bold {b.INK}")]
+        agent = s.get("agent") or "claude-code"
+        marks = [Text(called(s), style=f"bold {b.INK}"), b.chip(AGENTS.get(agent, agent), pages.AGENT.get(agent, "muted"))]
         if s["lead"]:
             mates = sum(1 for m in self.sessions if m["lead_session"] == s["id"] and m["state"] != "ended")
             marks.append(b.chip(f"lead · {fmt.many(mates, 'teammate')}", "lilac"))
         elif s["team"]:
             lead = next((m for m in self.sessions if m["id"] == s["lead_session"]), None)
             marks.append(b.chip(f"teammate {s['agent_name'] or '?'} of {called(lead) if lead else s['team']}", "lilac"))
-        elif s.get("agent") in AGENTS:
-            marks.append(b.chip(AGENTS[s["agent"]], pages.AGENT[s["agent"]]))
         out += b.flowed(marks, width)
         you = (("you", "you", s["prompt"], 6 if self.open else 2),) if s["prompt"] else ()
-        claude = (("claude", AGENTS.get(s.get("agent"), "Claude").lower(), plain(s["reply"]), 30 if self.open or s["question"] else 3),) if s["reply"] else ()
+        claude = (("claude", "claude" if agent == "claude-code" else agent.lower(), plain(s["reply"]), 30 if self.open or s["question"] else 3),) if s["reply"] else ()
         for n, side in enumerate((*claude, *you) if s["state"] == "working" else (*you, *claude)):  # who spoke last stands last
             if n:
                 out.append(Text("─" * width, style=b.LINE))
@@ -370,9 +370,10 @@ class Card(Vertical, can_focus=True):
         if gone(self):
             return
         self.step(self.beat)
-        if (below := (s["state"], s["tmux"])) != self.below:
+        position = s.get("tmux_position")
+        if (below := (s["state"], s["tmux"], position)) != self.below:
             self.below = below
-            name, _, where = place(s["tmux"] or "").partition(" · ")
+            name, _, where = place(s["tmux"] or "", position).partition(" · ")
             self.border_subtitle = Content.assemble((f" {name} ", f"bold {b.TONE['tag-ink']} on {look.tag(name)}"), (f" · {where} " if where else "", b.TONE["bark"])) if name else ""
             self.edge()
         self.set_class(s["state"] == "ended", "closed")
@@ -626,7 +627,8 @@ class Card(Vertical, can_focus=True):
             return self.app.say("The session runs in no checkout.", bad=True)
 
         def made() -> list:
-            rules = [{"name": name, "path": checkout / name} for name in ("CLAUDE.md", "CLAUDE.local.md") if (checkout / name).is_file()]
+            rules = [{"name": name, "path": checkout / name} for name in
+                     (project_files.SHARED, project_files.OLD_SHARED, *project_files.PRIVATE_NAMES) if (checkout / name).is_file()]
             return [b.Head(self.s["project"] or checkout.name, str(checkout)),
                     *([b.Table([b.Col("name", "Rules", grow=1)], rules, expand=lambda r: pages.document(r["path"]), title=lambda r: r["name"])] if rules else []),
                     b.Docs([b.DocRoot("", checkout, Path(folder))]) if folder and Path(folder).is_dir() else b.Note("The session works on no feature with documents.")]

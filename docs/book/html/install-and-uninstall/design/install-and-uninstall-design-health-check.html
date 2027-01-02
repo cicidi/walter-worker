@@ -98,6 +98,11 @@
 <td><code>ww setup</code> never ran</td>
 </tr>
 <tr>
+<td><code>git</code></td>
+<td><code>git --version</code> is 2.38 or later, which knows <code>safe.bareRepository</code>: walter-worker&#x27;s git calls in the user&#x27;s folders pass <code>-c safe.bareRepository=explicit</code>, so a bare repository found inside a cloned folder, and the programs its config names, are not used</td>
+<td>no <code>git</code> is on the search path</td>
+</tr>
+<tr>
 <td><code>opencode plugin</code></td>
 <td>walter-worker&#x27;s plugin was loaded when OpenCode was last used on its screen, and is of the version of <code>ww</code></td>
 <td>no <code>opencode</code> is on the search path, its support is off, it was never used, or it is not certain</td>
@@ -296,6 +301,11 @@
 <td>0.10.0</td>
 <td>2027-01-01</td>
 <td><a class="id-ref" href="#DSGN-O">DSGN-O</a>: the quick check <code>codex rule</code> (cicidi/walter-worker#272)</td>
+</tr>
+<tr>
+<td>0.11.0</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#DSGN-O">DSGN-O</a>: the quick check <code>git</code>, 2.38 or later (after walter-worker PR #413)</td>
 </tr>
 </tbody></table></div>
       </div>

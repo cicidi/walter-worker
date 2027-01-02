@@ -32,6 +32,7 @@ Every task is done; the names on the page are the names that `ww config show` li
 | 2 | IMPL-V, IMPL-W; IMPL-AD beside them | A page that shows and explains every setting; changes no longer get lost; every model can be chosen, with `ww config set` |
 | 3 | IMPL-X | Every setting can be changed on the page, on the machine itself, and the Flags page is part of it |
 | 4 | IMPL-AG | A damaged or missing file sends nothing |
+| beside 4 | IMPL-AH | The key of the stand-in as text in the file, or in a file of its own |
 | 5 | IMPL-Y | One file with the new name |
 | 6 | IMPL-AA, IMPL-AC | The program reads the new forms of a secret, and the folder of the secrets is forbidden to the agents and tools |
 | 7, one release after IMPL-AA | IMPL-AF, then IMPL-AB | A password as a hash and a key in a file of its own; values are taken out of what a model sees |
@@ -57,7 +58,7 @@ Status: done 2026-12-28 (PR #320)
 `settings.secret_or_why` gives the reason why a secret that is set has no value. The dashboard answers 503 to every request until the password can be read, and `ww check` says why. `ww analytics dashboard` asks the setting and not only the variable. Without a password only a request that came in on the loopback address is answered, whatever host it names ([web-dashboard DSGN-A](../../ui/features/web-dashboard/design/web-dashboard-design.md)).
 
 **Depends on:** none
-**Blocks:** IMPL-AA
+**Blocks:** IMPL-AA, IMPL-AH
 
 Verify: the case TST-HT of the web-dashboard test plan.
 
@@ -139,12 +140,27 @@ Verify: nothing.
 
 Status: todo
 
-`settings.secret_or_why` learns `path` and `hash`, the dashboard compares with the hash, and a key that is set and leads to no value is not replaced by the variable of the shell. The line that says which forms a secret may have, with `text` for `llm.auth` only if QUES-AK is answered with yes. Nothing writes the new forms yet ([DSGN-Z](../design/core-cli-design-secrets.md#dsgn-z)).
+`settings.secret_or_why` learns `path` and `hash`, the dashboard compares with the hash, and a key that is set and leads to no value is not replaced by the variable of the shell. The line that says which forms a secret may have; `text` and `path` of `llm.auth` came with IMPL-AH. Nothing writes the new forms yet ([DSGN-Z](../design/core-cli-design-secrets.md#dsgn-z)).
 
 **Depends on:** IMPL-U, IMPL-Y
 **Blocks:** IMPL-AF
 
-Verify: a login with the right and a wrong password against a hash, the time of a request after the first, and the memory while twenty wrong ones come at once; a file that others can read is refused; with a missing file the dashboard answers 503 and the stand-in is not asked, although `DEEPSEEK_API_KEY` is set; the allowed forms are changed in one line, and the tests for both answers to QUES-AK pass.
+Verify: a login with the right and a wrong password against a hash, the time of a request after the first, and the memory while twenty wrong ones come at once; a file that others can read is refused; with a missing file the dashboard answers 503 and the stand-in is not asked, although `DEEPSEEK_API_KEY` is set; the allowed forms are changed in one line.
+
+## IMPL-AH A key of the stand-in as text or in a file
+
+Status: in progress: built and tested on feat/302-secrets-as-text; a review comes first
+
+`llm.auth` is read as `{"text": "<key>"}` and as `{"path": "<file>"}` (ARD-AC). Nothing writes either yet: `ww config set` refuses both, and the user writes them by hand.
+Text counts only from the user's file while it is mode 600 and in no git checkout. A path's file holds the key alone, with the same two limits; a relative path counts from the settings file's folder.
+A key that is set and leads to no value is not replaced by the service's variable ([DSGN-Z](../design/core-cli-design-secrets.md#dsgn-z)). A copy before a change holds `[secret removed]`.
+`ww restore` of such a copy keeps the key that is there now. The hooks' record of tool calls leaves the key out, mode 600.
+Split from IMPL-AA on 2027-01-01: it needs neither the move nor #286. The path and the hash of the password stay in IMPL-AA.
+
+**Depends on:** IMPL-U
+**Blocks:** IMPL-AF
+
+Verify: the cases TST-CD to TST-CL of the [test plan](../test-plan/core-cli-test-plan-settings-page.md).
 
 ## IMPL-AC The folder of the secrets is forbidden
 
@@ -163,7 +179,7 @@ Status: todo
 
 `ww config secret`, the row of a secret on the pages, and a copy of the file without a value that stands in it as text. One release after IMPL-AA, and after `fix/own-calls-read-no-files`.
 
-**Depends on:** IMPL-AA
+**Depends on:** IMPL-AA, IMPL-AH
 **Blocks:** IMPL-AB
 
 Verify: with the version before IMPL-U running as a dashboard, `ww config secret dashboard.password` takes its change back and says why; with `WW_DASHBOARD_PASSWORD` set, it says that the variable counts; the value stands in no answer of the interface, no output, no copy and not in the list of processes; a key of 15 characters is refused.
@@ -212,3 +228,5 @@ Verify: a new installation has no `flags.json`; an update from the version befor
 | 0.3.0 | 2026-12-28 | IMPL-V and IMPL-W are done |
 | 0.4.0 | 2026-12-28 | IMPL-X is done |
 | 0.4.1 | 2027-01-01 | IMPL-V, IMPL-W and IMPL-X name the commit that did them |
+| 0.5.0 | 2027-01-01 | IMPL-AH split from IMPL-AA: the text and path forms of llm.auth |
+| 0.5.1 | 2027-01-01 | IMPL-AH: the record of tool calls; TST-CI to TST-CL |

@@ -26,8 +26,10 @@ import os
 import re
 import tempfile
 import time
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Callable
+from uuid import uuid4
 
 from . import config, places, settings
 
@@ -50,13 +52,29 @@ def _write(path: Path, job: dict) -> None:
     os.replace(tmp, path)
 
 
+@contextmanager
+def _job_updates(folder: Path):
+    """Serialize file updates without holding a lock while a model runs."""
+    with (folder / ".updates.lock").open("a", encoding="utf-8") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
 def put(kind: str, key: str, payload: dict) -> Path:
-    """Queue a job. One already waiting under the same kind and key is kept as it is, attempts and all."""
+    """Queue a job, preserving the attempts of one already waiting under the same key."""
     path = _path(kind, key)
-    if not path.exists():
-        places.mkdir(path.parent)
-        _write(path, {"kind": kind, "payload": payload, "attempts": 0,
-                      "created": time.strftime("%Y-%m-%dT%H:%M:%S%z")})
+    places.mkdir(path.parent)
+    with _job_updates(path.parent):
+        job = {"kind": kind, "payload": payload, "attempts": 0,
+               "created": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
+        if path.exists():
+            if kind != "summary":
+                return path
+            job = _read(path) or job
+        if kind == "summary":
+            # A retry that already read this file cannot finish a later request.
+            job.update(kind=kind, payload=payload, revision=uuid4().hex)
+        _write(path, job)
     return path
 
 
@@ -81,14 +99,18 @@ def _capture(payload: dict) -> None:
         raise result.unavailable or RuntimeError(result.error)
 
 
-def _summary(payload: dict) -> None:
+def _summary(payload: dict) -> bool:
+    """Return whether the queued summary covers the current input."""
     from .analytics import outcome
 
+    session_id, transcript = payload["session_id"], Path(payload["transcript"])
     try:
-        if outcome.due(payload["session_id"], Path(payload["transcript"])):
-            outcome.generate(payload["session_id"])
+        if outcome.due(session_id, transcript):
+            outcome.generate(session_id)
+            return not outcome.due(session_id, transcript)
     except outcome.Unknown:
         pass  # nothing left to summarise
+    return True
 
 
 def _handoff(payload: dict) -> None:
@@ -101,7 +123,7 @@ def _handoff(payload: dict) -> None:
         raise ModelUnavailable(message) if EXHAUSTED in message else RuntimeError(message)
 
 
-HANDLERS: dict[str, Callable[[dict], None]] = {"capture": _capture, "summary": _summary, "handoff": _handoff}
+HANDLERS: dict[str, Callable[[dict], bool | None]] = {"capture": _capture, "summary": _summary, "handoff": _handoff}
 
 
 def _read(path: Path) -> dict | None:
@@ -152,33 +174,51 @@ def retry() -> list[str]:
             if time.monotonic() >= end:
                 break
             stamp = time.strftime("%Y-%m-%d %H:%M")
-            try:
-                job = _read(path)
-            except FileNotFoundError:
-                continue
-            if job is None:
-                path.unlink(missing_ok=True)
-                lines.append(f"{stamp} dropped {path.stem}: the job file cannot be read")
-                continue
+            with _job_updates(folder):
+                try:
+                    job = _read(path)
+                except FileNotFoundError:
+                    continue
+                if job is None:
+                    path.unlink(missing_ok=True)
+                    lines.append(f"{stamp} dropped {path.stem}: the job file cannot be read")
+                    continue
             if busy and job["kind"] == "capture":
                 continue
+            failure, complete = None, None
             try:
-                HANDLERS[job["kind"]](job["payload"])
+                complete = HANDLERS[job["kind"]](job["payload"])
             except (SearchModelMissing, StoreBusy) as exc:
                 busy = isinstance(exc, StoreBusy)
                 continue  # nothing was tried
             except Exception as exc:  # noqa: BLE001 - any failure is one failed attempt
-                away, today = isinstance(exc, ModelUnavailable), _today()
+                failure = exc
+            away = isinstance(failure, ModelUnavailable)
+            with _job_updates(folder):
+                if job["kind"] == "summary":
+                    try:
+                        current = _read(path)
+                    except FileNotFoundError:
+                        current = None
+                    if current is None or current.get("revision") != job.get("revision"):
+                        if away:
+                            break
+                        continue
+                if failure is None:
+                    if complete is False:
+                        _write(path, job)  # input changed without another enqueue
+                        continue
+                    path.unlink(missing_ok=True)
+                    lines.append(f"{stamp} done {path.stem}")
+                    continue
+                today = _today()
                 attempts = job["attempts"] + (0 if away and job.get("away") == today else 1)
                 if attempts >= MAX_ATTEMPTS:
                     path.unlink(missing_ok=True)
-                    reason = " ".join(str(exc).split())[:300]
+                    reason = " ".join(str(failure).split())[:300]
                     lines.append(f"{stamp} dropped {path.stem} after {attempts} failed attempts: {reason}")
                 else:
                     _write(path, {**job, "attempts": attempts, **({"away": today} if away else {})})
-                if away:
-                    break  # the next job would ask the same model
-            else:
-                path.unlink(missing_ok=True)
-                lines.append(f"{stamp} done {path.stem}")
+            if away:
+                break  # the next job would ask the same model
     return lines

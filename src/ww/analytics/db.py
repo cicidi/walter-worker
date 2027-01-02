@@ -149,6 +149,7 @@ CREATE TABLE IF NOT EXISTS session_summaries (
     offers                 TEXT,
     outcome_model          TEXT,
     outcome_at             TEXT,
+    outcome_input_hash     TEXT,
     efficiency_score       REAL,
     think_action_ratio     REAL,
     edit_redundancy        REAL,
@@ -323,6 +324,7 @@ _SESSION_SUMMARY_COLUMNS = (
     ("offers", "TEXT"),  # JSON: [{"name", "question"}]
     ("outcome_model", "TEXT"),
     ("outcome_at", "TEXT"),
+    ("outcome_input_hash", "TEXT"),
 )
 
 

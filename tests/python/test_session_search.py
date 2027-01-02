@@ -273,9 +273,20 @@ def test_a_search_adds_nothing_to_the_database(words):
 
 # ── TST-FM: the name ww (the links are tested in test_installer.py and test_purge.py) ──
 
-def test_ww_and_coworker_start_the_same_program():
+def test_ww_and_coworker_start_the_same_program(monkeypatch):
+    from ww import cli, start
+
     scripts = tomllib.loads((REPO / "pyproject.toml").read_text())["project"]["scripts"]
-    assert scripts == {**scripts, "ww": "ww.cli:main", "coworker": "ww.cli:old_name"}
+    assert scripts == {**scripts, "ww": "ww.start:main", "coworker": "ww.cli:old_name"}
+    calls = []
+    monkeypatch.setattr(cli, "main", lambda: calls.append("main"))
+    monkeypatch.setattr("sys.argv", ["ww", "search", "example"])
+    start.main()
+    assert calls == ["main"]
+    calls.clear()
+    monkeypatch.setattr("sys.argv", ["coworker", "search", "example"])
+    cli.old_name()
+    assert calls == ["main"]
 
 
 def test_the_help_of_both_names_lists_the_same_commands(words):

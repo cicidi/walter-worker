@@ -43,6 +43,7 @@ import time
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
+from typing import NamedTuple
 from urllib.parse import quote
 
 from .. import asks as asked_models
@@ -128,7 +129,14 @@ def _run(*command: str) -> str:
         return ""
 
 
-def _panes() -> dict[int, tuple[str, str, str]]:
+class TmuxPane(NamedTuple):
+    target: str | None
+    id: str | None
+    terminal: str | None
+    position: tuple[int, int, bool] | None = None
+
+
+def _panes() -> dict[int, TmuxPane]:
     """Where each tmux pane is, its id and its terminal, by the id of the process tmux started in it.
 
     The place is the tmux session's name. When the session has several panes
@@ -137,11 +145,21 @@ def _panes() -> dict[int, tuple[str, str, str]]:
     """
     rows = [line.split("\t") for line in _run(
         "tmux", "list-panes", "-a", "-F",
-        "#{pane_pid}\t#{session_name}\t#{window_index}.#{pane_index}\t#{pane_id}\t#{pane_tty}").splitlines()]
-    rows = [row for row in rows if len(row) == 5 and row[0].isdigit()]
+        "#{pane_pid}\t#{session_name}\t#{window_index}.#{pane_index}\t#{pane_id}\t#{pane_tty}"
+        "\t#{base-index}\t#{pane-base-index}\t#{window_start_flag}").splitlines()]
+    rows = [row for row in rows if len(row) in (5, 8) and row[0].isdigit()]
     panes = Counter(row[1] for row in rows)
-    return {int(pid): (name if panes[name] == 1 else f"{name}:{at}", pane, terminal.removeprefix("/dev/"))
-            for pid, name, at, pane, terminal in rows}
+    found = {}
+    for pid, name, at, pane, terminal, *options in rows:
+        target, position = name, None
+        if panes[name] > 1:
+            target = f"{name}:{at}"
+            window, _, screen = at.partition(".")
+            if options and all(part.isdecimal() for part in (window, screen, *options)):
+                window_base, pane_base, first = options
+                position = (int(window) + (window_base == "0"), int(screen) + (pane_base == "0"), first == "1")
+        found[int(pid)] = TmuxPane(target, pane, terminal.removeprefix("/dev/"), position)
+    return found
 
 
 def _shown_in() -> dict[str, list[str]]:
@@ -153,7 +171,7 @@ def _shown_in() -> dict[str, list[str]]:
     return shown
 
 
-def _place(pid, panes: dict[int, tuple[str, str, str]], parents: dict[int, int]) -> tuple[str | None, str | None, str | None]:
+def _place(pid, panes: dict[int, TmuxPane], parents: dict[int, int]) -> TmuxPane:
     """The tmux pane a process runs in, its id and its terminal: the one tmux started it in, or started a process above it in."""
     for _ in range(20):  # a shell or two lie between the pane and the session
         if pid in panes:
@@ -161,7 +179,7 @@ def _place(pid, panes: dict[int, tuple[str, str, str]], parents: dict[int, int])
         pid = parents.get(pid)
         if not pid:
             break
-    return None, None, None
+    return TmuxPane(None, None, None)
 
 
 def _only_a_program_runs(entry: dict) -> bool:
@@ -310,7 +328,7 @@ def _ask_claude() -> dict[str, dict] | None:
     parents, terminals = {int(p[0]): int(p[1]) for p in processes}, {int(p[0]): p[2] for p in processes}
     if panes:
         for entry in alive.values():
-            entry["tmux"], pane, terminal = _place(entry.get("pid"), panes, parents)
+            entry["tmux"], pane, terminal, entry["tmux_position"] = _place(entry.get("pid"), panes, parents)
             # A `claude -p` that another session started is below that session's pane, but its keys are not its own.
             entry["pane"] = pane if terminal and terminals.get(entry.get("pid")) == terminal else None
     if named := tabs.names(_run) if alive else {}:
@@ -340,16 +358,16 @@ def _codex_panes(sids: list[str]) -> dict[str, dict]:
             shown.setdefault(of[title][0], []).append(pane)
     if not shown:
         return {}
-    places_of = {pane: (name, terminal) for name, pane, terminal in _panes().values()}
+    places_of = {pane.id: pane for pane in _panes().values()}
     rows = [line.split(None, 2) for line in _run("ps", "-ww", "-eo", "tty=,stat=,args=").splitlines()]
     codex_in = {row[0] for row in rows if len(row) == 3 and "+" in row[1] and CODEX.match(row[2])}
     found: dict[str, dict] = {}
     for sid, panes in shown.items():
-        name, terminal = places_of.get(panes[0], (None, None))
+        place = places_of.get(panes[0])
         if len(panes) > 1:
             found[sid] = {"twice": True}
-        elif terminal in codex_in:
-            found[sid] = {"tmux": name, "pane": panes[0]}
+        elif place and place.terminal in codex_in:
+            found[sid] = {"tmux": place.target, "pane": place.id, "tmux_position": place.position}
     return found
 
 
@@ -365,8 +383,9 @@ def _opencode_panes(records: dict[str, dict]) -> dict[str, dict]:
             pid = int((places.folder() / "analytics" / "sessions" / sid / "process").read_text(encoding="utf-8").split()[0])
         except (OSError, ValueError, IndexError):
             continue
-        name, pane, _ = _place(pid, panes, parents) if record.get("tmux") else (None, None, None)
-        found[sid] = {"pid": pid, "tmux": name, "pane": pane, "door": record.get("door")}
+        place = _place(pid, panes, parents) if record.get("tmux") else TmuxPane(None, None, None)
+        found[sid] = {"pid": pid, "tmux": place.target, "pane": place.id, "tmux_position": place.position,
+                      "door": record.get("door")}
     return found
 
 
@@ -801,6 +820,7 @@ def live_sessions(now: float | None = None, quick: bool = False) -> dict:
             # The pane the process is in now; for a closed session, the name its last event recorded. The hooks of Codex
             # can run in a server of all windows, so what they record can be the name of another window.
             "tmux": entry.get("tmux") or agent != "codex" and record.get("tmux") or None,
+            "tmux_position": entry.get("tmux_position"),
             "tab": entry.get("tab"),  # the name of the terminal program's tab it is open in
             "place": place(project, checkout, folders[sid] in led),
             "name": entry.get("name") or None,

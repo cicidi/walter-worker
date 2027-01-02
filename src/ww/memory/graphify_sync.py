@@ -50,7 +50,7 @@ def scan_repo(repo: Path) -> tuple[dict, dict]:
     repository, and no untracked file gets into the graph. `graphify update`
     needs no model, and it gets no key, so nothing leaves the machine.
     """
-    git = ["git", "-C", str(repo)]
+    git = ["git", "-c", "safe.bareRepository=explicit", "-C", str(repo)]
     commit = subprocess.run([*git, "rev-parse", "HEAD"], check=True, capture_output=True, text=True, timeout=30).stdout.strip()
     top = subprocess.run([*git, "rev-parse", "--show-toplevel"], check=True, capture_output=True, text=True, timeout=30).stdout.strip()
     env = {k: v for k, v in os.environ.items() if not k.endswith(("_API_KEY", "_TOKEN"))}
@@ -58,7 +58,8 @@ def scan_repo(repo: Path) -> tuple[dict, dict]:
         code = Path(tmp) / "code"
         code.mkdir()
         tar = Path(tmp) / "code.tar"
-        subprocess.run(["git", "-C", top, "archive", "-o", str(tar), commit], check=True, capture_output=True, timeout=60)
+        subprocess.run(["git", "-c", "safe.bareRepository=explicit", "-C", top, "archive", "-o", str(tar), commit],
+                       check=True, capture_output=True, timeout=60)
         subprocess.run(["tar", "-xf", str(tar), "-C", str(code)], check=True, capture_output=True, timeout=60)
         subprocess.run(["graphify", "update", "."], cwd=code, env=env, check=True, capture_output=True, timeout=300)
         data = json.loads((code / DEFAULT_GRAPHIFY_FILE).read_text())
