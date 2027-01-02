@@ -12,7 +12,7 @@ import pytest
 from ww import ask
 
 
-@pytest.mark.parametrize("publish", ["answer", "facts"])
+@pytest.mark.parametrize("publish", ["answer", "facts", "answer-fallback"])
 @pytest.mark.parametrize("failure_at", ["write", "close"])
 def test_failed_write_removes_its_draft(tmp_path, monkeypatch, publish, failure_at):
     folder = tmp_path / "answers"
@@ -38,12 +38,34 @@ def test_failed_write_removes_its_draft(tmp_path, monkeypatch, publish, failure_
             if failure_at == "close":
                 raise error
 
-    monkeypatch.setattr(ask, "open", FullFile, raising=False)
+    if publish == "answer-fallback":
+        def no_link(*_, **__):
+            raise OSError(errno.EPERM, "hard links unavailable")
+
+        monkeypatch.setattr(ask.os, "link", no_link)
+        original_open = ask.os.open
+        answer = folder / "astra.md"
+        final_fd = None
+
+        def mark_final(file, *args):
+            nonlocal final_fd
+            fd = original_open(file, *args)
+            if file == answer:
+                final_fd = fd
+            return fd
+
+        def fail_final(fd, mode, **kwargs):
+            return FullFile(fd, mode, **kwargs) if fd == final_fd else open(fd, mode, **kwargs)
+
+        monkeypatch.setattr(ask.os, "open", mark_final)
+        monkeypatch.setattr(ask, "open", fail_final, raising=False)
+    else:
+        monkeypatch.setattr(ask, "open", FullFile, raising=False)
     with pytest.raises(OSError) as caught:
-        if publish == "answer":
-            ask.save_answer(folder, "astra.md", "some text")
-        else:
+        if publish == "facts":
             ask.replace_facts(folder, {"ended": "now"})
+        else:
+            ask.save_answer(folder, "astra.md", "some text")
     assert caught.value is error
     assert list(folder.iterdir()) == [facts]
     assert facts.read_bytes() == b'{"ended": null}'
