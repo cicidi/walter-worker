@@ -16,6 +16,7 @@ from ww.cli import main
 SID = "3ebbef04-f3c8-4000-8000-000000000001"
 CODEX, HELPER = "01a2bbd5-d328-74e1-a660-a02422cd7e58", "01a2bbd5-d328-74e1-a660-0000000000a9"
 WHOAMI = "ww task whoami"
+BEGAN = time.time()  # a fixed moment: the cases below are made when the tests are collected, long before they run in a large run
 
 
 @pytest.fixture(autouse=True)
@@ -46,7 +47,7 @@ def reply(model, *commands, mid="m1", tool="Bash", given=None, **more):
 
 
 def result(call, ago=0.0):
-    return {"type": "user", "timestamp": datetime.fromtimestamp(time.time() - ago, timezone.utc).isoformat().replace("+00:00", "Z"),
+    return {"type": "user", "timestamp": datetime.fromtimestamp(BEGAN - ago, timezone.utc).isoformat().replace("+00:00", "Z"),
             "message": {"content": [{"type": "tool_result", "tool_use_id": call, "content": "ok"}]}}
 
 
@@ -208,6 +209,7 @@ def test_who_of_a_claude_session_runs_the_command(home, monkeypatch, own, helper
 ], ids=["the helper", "the helper with the tool Monitor", "the lead, while a helper tests", "a helper, while the lead's run goes on",
         "the lead, after a helper's claim", "a helper that waited first", "a helper that waited first, while the lead is busy", "both"])
 def test_a_call_in_the_background_is_known_by_the_time_it_began(home, monkeypatch, own, helper, line):
+    monkeypatch.setattr(identity, "START", BEGAN)
     transcript(home, *own)
     transcript(home, *helper, helper="a1")
     assert whoami(monkeypatch, CLAUDE_ENV) == f"Issue worker · claude · {line}"
