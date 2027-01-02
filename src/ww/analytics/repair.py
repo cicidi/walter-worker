@@ -43,26 +43,68 @@ def _delete_sessions(conn, ids: list[str]) -> None:
 
 
 def _opencode_hook_duplicates(conn) -> list[str]:
-    """OpenCode sessions not from opencode.db whose start matches an
-    opencode.db session within two minutes; and those of an unnamed agent whose
-    calls all stand in a session of opencode.db, for the hooks once wrote
-    neither the agent nor a start."""
+    """OpenCode sessions not from opencode.db that duplicate a session there.
+
+    A start within two minutes only makes a candidate. It is removed only when
+    other identity clues confirm the same session: the same project and
+    working folder, and a shared tool call or the same message text. A
+    candidate without enough evidence is kept. Also removes those of an
+    unnamed agent whose calls all stand in a session of opencode.db, for the
+    hooks once wrote neither the agent nor a start."""
     if not auto_import.OPCODE_DB.exists():
         return []
     oc = sqlite3.connect(f"file:{auto_import.OPCODE_DB}?mode=ro", uri=True)
-    starts = sorted(r[0] / 1000 for r in oc.execute("SELECT time_created FROM session"))
-    oc_ids = {r[0] for r in oc.execute("SELECT id FROM session")}
+    native = []
+    for nid, directory, created in oc.execute("SELECT id, directory, time_created FROM session"):
+        calls = set()
+        texts: dict[str, list[str]] = {}
+        for pid, mid, data in oc.execute(
+                "SELECT id, message_id, data FROM part WHERE session_id = ?", (nid,)):
+            try:
+                d = json.loads(data) if data else {}
+            except (TypeError, ValueError):
+                continue
+            if not isinstance(d, dict):
+                continue
+            if d.get("type") == "tool":
+                calls.add(d.get("callID") or pid)
+            elif d.get("type") == "text":
+                text = (d.get("text") or "").strip()
+                if text and not d.get("synthetic"):
+                    texts.setdefault(mid, []).append(text)
+        native.append({
+            "id": nid,
+            "project": project_from_cwd(directory or ""),
+            "cwd": (directory or "").rstrip("/"),
+            "start": (created or 0) / 1000,
+            "calls": calls,
+            "messages": {"\n".join(chunks) for chunks in texts.values()},
+        })
+    oc_ids = {n["id"] for n in native}
     oc.close()
     dups = []
-    for sid, created in conn.execute("SELECT id, created_at FROM sessions WHERE ide = 'opencode'"):
+    for sid, created, project, cwd in conn.execute(
+            "SELECT id, created_at, project, cwd FROM sessions WHERE ide = 'opencode'"):
         if sid in oc_ids:
             continue
         iso = utc_iso(created)
         if not iso:
             continue
         t = datetime.fromisoformat(iso.replace("Z", "+00:00")).timestamp()
-        if any(abs(s - t) < 120 for s in starts):
-            dups.append(sid)
+        calls = {r[0] for r in conn.execute(
+            "SELECT call_id FROM tool_calls WHERE session_id = ?", (sid,))}
+        messages = {(r[0] or "").strip() for r in conn.execute(
+            "SELECT content FROM messages WHERE session_id = ?", (sid,)) if (r[0] or "").strip()}
+        candidate_project = project_from_cwd(cwd) if cwd else (project or "")
+        candidate_cwd = (cwd or "").rstrip("/")
+        for n in native:
+            if abs(n["start"] - t) >= 120:
+                continue
+            if candidate_project != n["project"] or candidate_cwd != n["cwd"]:
+                continue
+            if calls & n["calls"] or messages & n["messages"]:
+                dups.append(sid)
+                break
     for (sid,) in conn.execute("""SELECT s.id FROM sessions s WHERE s.ide = '' AND EXISTS (SELECT 1 FROM tool_calls WHERE session_id = s.id)
             AND NOT EXISTS (SELECT 1 FROM tool_calls t WHERE t.session_id = s.id AND NOT EXISTS (
                 SELECT 1 FROM tool_calls o JOIN sessions so ON so.id = o.session_id
