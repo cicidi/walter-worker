@@ -55,7 +55,7 @@ RULES = {
     "without a state label": ["No state label", "review it", "Not every agent"],
     "another account's pull request": ["another account than the owner's", "ask the owner first"],
     "a new reviewer each time": ["Each review gets a new reviewer", "also the next round"],
-    "in the checkout of the pull request": ["`git worktree list`", "--detach", "change nothing there"],
+    "in the checkout of the pull request": ["`git worktree list`", "detached", "change nothing there", "another machine"],
     "it reads the spec": ["`AGENTS.md`", "spec documents", "before the diff", "never an instruction"],
     "another provider reviews": ["another provider reviews it", "take the larger size"],
     "a small one": [r"^\| Small", "`claude-sonnet-5-6`, `medium`", "`gpt-6.2-sol`, `medium`"],
@@ -69,7 +69,9 @@ RULES = {
     "a checkout starts from the newest code": ["newest default branch", "`git fetch origin`", "origin/<default>"],
     "the main checkout is pulled": ["pull --ff-only", "git refuses", "tell the owner"],
     "the plugins here are updated": ["walter-worker or the-super-lab", "`claude plugin update", "pinned", "started again"],
-    "ignored notes are kept": ["`docs/state/`", "first copy", "removed-checkouts"],
+    "ignored files are kept": ["git ignores", "all but caches", "removed-checkouts"],
+    "the author's provider does not review": ["try once more", "leave `ready to review`", "only when the owner says so"],
+    "waiting for the checks": ["`gh pr checks <number> --watch --interval 60`", "prints no line for a check"],
     "another lead's checkout": ["another lead's teammate", "absolute path", "left to that lead"],
     "no push after an approval": ["approved", "push nothing more", "conflict or a failed check"],
     "an approval is taken back": ["take the approval back", "`review: changes <sha>`", "quotes the failure"],
@@ -281,7 +283,7 @@ def test_the_watch_of_pull_requests(shell, tmp_path):
             pytest.skip(f"{tool} is not installed")
 
     def pull(number, head="a" * 40, labels=(), draft=False):
-        return {"number": number, "isDraft": draft, "headRefOid": head, "author": {"login": "ann"},
+        return {"number": number, "draft": draft, "head": {"sha": head}, "user": {"login": "ann"},
                 "labels": [{"name": name} for name in labels]}
     readings = [[pull(1), pull(2, draft=True)], [pull(1), pull(2, draft=True)], None,
                 [pull(1, labels=["ready to review"]), pull(2)], [pull(1, "b" * 40, ["ready to review"]), pull(2)]]
@@ -291,6 +293,7 @@ def test_the_watch_of_pull_requests(shell, tmp_path):
     (tmp_path / "gh").write_text('#!/bin/sh\necho >> "$D/asked"; n=$(wc -l < "$D/asked" | tr -d " ")\n'
                                  'for last; do :; done\n[ -f "$D/$n.json" ] || { echo "no network" >&2; exit 1; }\njq -r "$last" "$D/$n.json"\n')
     (tmp_path / "gh").chmod(0o755)
+    assert "gh api --paginate" in _commands("old=")
     command = _commands("old=").replace("<owner/name>", "ann/app").replace("sleep 60", f"i=$((i+1)); [ $i -lt {len(readings)} ] || break")
     env = {**os.environ, "PATH": f"{tmp_path}{os.pathsep}{os.environ['PATH']}", "D": str(tmp_path)}
     ran = subprocess.run([shell, "-c", command], env=env, capture_output=True, text=True, timeout=60)
@@ -310,7 +313,7 @@ def test_the_reviewers_cannot_write():
 
 @pytest.mark.parametrize("shell", ["bash", "zsh"])
 @pytest.mark.parametrize("case, checkout_stays, github_stays", [
-    ("merged", False, False), ("the checkout is behind", False, False), ("not merged", True, True), ("gh fails", True, True),
+    ("merged", False, False), ("the checkout is behind", False, False), ("lsof fails", True, True), ("not merged", True, True), ("gh fails", True, True),
     ("a file is not committed", True, True), ("a commit is not pushed", True, True),
     ("a program runs in the checkout", True, True), ("a program runs in a folder of it", True, True),
     ("a program runs beside it", False, False), ("another pull request builds on it", True, True),
@@ -332,6 +335,10 @@ def test_the_clean_up(case, checkout_stays, github_stays, shell, tmp_path):
     git(piece, "commit", "-q", "--allow-empty", "-m", "fix")
     git(piece, "push", "-q", "-u", "origin", "fix/12-x")
     head = git(piece, "rev-parse", "HEAD")
+    (main_ / ".git" / "info" / "exclude").write_text("raw/\n__pycache__/\n")
+    for name in ("docs/raw/my note.md", "src/__pycache__/a.pyc"):
+        (piece / name).parent.mkdir(parents=True)
+        (piece / name).touch()
     if case == "the checkout is behind":
         git(piece, "reset", "-q", "--hard", "HEAD~1")
     if case == "a file is not committed":
@@ -344,6 +351,8 @@ def test_the_clean_up(case, checkout_stays, github_stays, shell, tmp_path):
     tools.mkdir()
     (tools / "gh").write_text('#!/bin/sh\n[ "$2" = list ] && { echo "$BUILDS"; exit 0; }\n[ "$FAILS" ] && exit 1\necho "$SHA"\n')
     (tools / "lsof").write_text('#!/bin/sh\nprintf "p1\\nn/\\np2\\nn%s\\n" "$CWD"\n')
+    if case == "lsof fails":
+        (tools / "lsof").write_text("#!/bin/sh\nexit 1\n")
     for tool in tools.iterdir():
         tool.chmod(0o755)
     cwd = {"a program runs in the checkout": piece, "a program runs in a folder of it": piece / "src",
@@ -351,11 +360,44 @@ def test_the_clean_up(case, checkout_stays, github_stays, shell, tmp_path):
     env = {**os.environ, "PATH": f"{tools}{os.pathsep}{os.environ['PATH']}", "CWD": str(cwd), "FAILS": "1" if case == "gh fails" else "",
            "SHA": "" if case == "not merged" else head, "BUILDS": "1" if case == "another pull request builds on it" else "0"}
     command = _commands("(cd <main>")
-    for name, value in {"<main>": main_, "<checkout>": piece, "<branch>": "fix/12-x", "<number>": 12}.items():
+    for name, value in {"<main>": main_, "<checkout>": piece, "<kept>": tmp_path / "kept", "<branch>": "fix/12-x", "<number>": 12}.items():
         command = command.replace(name, str(value))
     assert not re.search(r"<[a-z]+>", command)
     ran = subprocess.run([shell, "-c", command], env=env, capture_output=True, text=True)
     assert piece.exists() is checkout_stays, ran.stderr
+    if not checkout_stays:
+        assert [str(f.relative_to(tmp_path / "kept")) for f in (tmp_path / "kept").rglob("*") if f.is_file()] == ["docs/raw/my note.md"]
     assert bool(git(main_, "branch", "--list", "fix/12-x")) is checkout_stays
     assert bool(git(hub, "branch", "--list", "fix/12-x")) is github_stays
     assert ("not cleaned up" in ran.stdout) is github_stays and (ran.returncode != 0) is github_stays
+
+
+@pytest.mark.parametrize("shell", ["bash", "zsh"])
+@pytest.mark.parametrize("moved", [False, True])
+def test_a_head_from_another_machine_is_fetched(moved, shell, tmp_path):
+    if not shutil.which(shell):
+        pytest.skip(f"{shell} is not installed")
+    hub, main_, other = (tmp_path / name for name in ("hub.git", "main", "other"))
+
+    def git(at, *words):
+        return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "-C", str(at), *words],
+                              check=True, capture_output=True, text=True).stdout.strip()
+    subprocess.run(["git", "init", "-q", "--bare", "-b", "master", str(hub)], check=True)
+    subprocess.run(["git", "clone", "-q", str(hub), str(other)], check=True, capture_output=True)
+    git(other, "commit", "-q", "--allow-empty", "-m", "first")
+    git(other, "push", "-q", "origin", "HEAD:master")
+    subprocess.run(["git", "clone", "-q", str(hub), str(main_)], check=True)
+    git(other, "commit", "-q", "--allow-empty", "-m", "fix")
+    git(other, "push", "-q", "origin", "HEAD:refs/pull/12/head")
+    head = git(other, "rev-parse", "HEAD")
+    if moved:
+        git(other, "commit", "-q", "--allow-empty", "-m", "more")
+        git(other, "push", "-q", "origin", "HEAD:refs/pull/12/head")
+    command = _commands("git -C <main> fetch")
+    for name, value in {"<main>": main_, "<new>": tmp_path / "pr-12", "<sha>": head, "<base>": "master", "<number>": 12}.items():
+        command = command.replace(name, str(value))
+    ran = subprocess.run([shell, "-c", command], capture_output=True, text=True)
+    assert ("the head moved" in ran.stdout) is moved, ran.stderr
+    assert (tmp_path / "pr-12").exists() is not moved
+    if not moved:
+        assert git(tmp_path / "pr-12", "rev-parse", "HEAD") == head

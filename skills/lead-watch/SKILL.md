@@ -219,22 +219,25 @@ The owner alone switches the mode. When it becomes `auto`, go on with the pull r
 
 Delete the branch, here and on GitHub, and its checkout, only with this command. `<main>` is the
 repository's main checkout. It deletes nothing when the pull request is not merged, the checkout
-holds a change or a commit that is not in it, a program runs in the checkout, or another open pull
-request has the branch as its base:
+holds a change or a commit that is not in it, a program runs in the checkout or `lsof` cannot tell,
+or another open pull request has the branch as its base. Files that git ignores would go with the
+checkout without a word, so all but caches are copied first to `<kept>`, the folder
+`docs/state/removed-checkouts/<name of the checkout>` in your own checkout, as an absolute path:
 
 ```bash
 (cd <main> && sha=$(gh pr view <number> --json state,headRefOid --jq 'select(.state == "MERGED") | .headRefOid') && [ "$sha" ] &&
-  [ "$(gh pr list --base <branch> --json number --jq length)" = 0 ] && command -v lsof > /dev/null &&
+  [ "$(gh pr list --base <branch> --json number --jq length)" = 0 ] &&
   [ "$(git -C <checkout> status --porcelain | wc -l)" -eq 0 ] && git -C <checkout> merge-base --is-ancestor HEAD "$sha" &&
-  ! lsof -a -d cwd -Fn 2> /dev/null | grep -qE '^n<checkout>(/|$)' &&
+  at=$(lsof -a -d cwd -Fn 2> /dev/null | sed -n 's|^n\(.*\)|^\1/|p') && [ "$at" ] && ! printf '%s\n' "$at" | grep -qF '^<checkout>/' &&
+  (set -o pipefail; mkdir -p <kept> && cd <checkout> && git ls-files -oiz --exclude-standard -- . ':(exclude,glob)**/__pycache__/**' \
+    ':(exclude,glob)**/.*_cache/**' ':(exclude,glob)**/node_modules/**' ':(exclude,glob)**/.venv/**' ':(exclude,glob)**/*.egg-info/**' |
+    tar --null -T - -cf - | tar -xf - -C <kept>) &&
   git worktree remove <checkout> && git branch -d <branch> &&
   git push --force-with-lease=<branch>:"$sha" origin :<branch>) || { echo "not cleaned up"; false; }
 ```
 
-With no checkout or no branch on this machine, leave out the lines that name it. Files that git
-ignores go with the checkout: first copy its `docs/state/`, `CLAUDE.local.md` and `AGENTS.local.md`
-to `docs/state/removed-checkouts/<name of the checkout>/` in your own. The command sees only
-programs whose working folder is the checkout. A teammate works there by absolute path, so a
+With no checkout or no branch on this machine, leave out the lines that name it. The command
+sees only programs whose working folder is the checkout. A teammate works there by absolute path, so a
 checkout of another lead's teammate is left to that lead: tell it of the merge. When another pull request builds on the
 branch, give it the default branch as its base first: `gh pr edit <other> --base <default>`. After
 "not cleaned up" find the reason and force nothing. While a session works there, leave it and try
@@ -282,7 +285,7 @@ request that is new, has a new head or other labels:
 
 ```bash
 old=; while :; do
-  if new=$(gh pr list -R <owner/name> --limit 200 --json number,isDraft,headRefOid,author,labels --jq '.[] | select(.isDraft | not) | "#\(.number) \(.headRefOid[:12]) by \(.author.login) [\([.labels[].name] | join(", "))]"' 2>&1); then
+  if new=$(gh api --paginate 'repos/<owner/name>/pulls?state=open&per_page=100' --jq '.[] | select(.draft | not) | "#\(.number) \(.head.sha[:12]) by \(.user.login) [\([.labels[].name] | join(", "))]"' 2>&1); then
     printf '%s\n' "$new" | grep -vxF -e "$old"; old=$new
   else echo "cannot read: $new"; fi; sleep 60; done
 ```
@@ -299,9 +302,17 @@ List them once more after each review: an answer that came within the minute pri
 
 Each review gets a new reviewer, also the next round of the same pull request.
 
-1. Find the checkout of the branch in `git worktree list`. There is none: make one with
-   `git worktree add --detach ../<project>-pr-<number> <sha>`, and remove it after the review.
-   Another session may work in the checkout: change nothing there.
+1. Fetch the head and the base, as the head may come from another machine, and make a detached
+   checkout `<new>`, `../<project>-pr-<number>`, which you remove after the review. When
+   `git worktree list` has a checkout of the branch that stands on `<sha>`, leave out
+   `worktree add` and use that one: change nothing there, another session may work in it.
+
+```bash
+git -C <main> fetch -q origin <base> && git -C <main> fetch -q origin pull/<number>/head &&
+  [ "$(git -C <main> rev-parse FETCH_HEAD)" = <sha> ] && git -C <main> worktree add --detach <new> <sha> ||
+  echo "the head moved, or cannot be fetched"
+```
+
 2. Put into a new temporary folder `<dir>`: the issue, the pull request's text with all reviews,
    comments and line remarks, `gh pr checks`, and `git diff origin/<base>...<sha>`. Write them
    there without reading them.
@@ -327,7 +338,8 @@ cd <checkout> && claude -p --model <model> --effort <level> --no-session-persist
 codex -a never exec --ephemeral -m <model> -c model_reasoning_effort=<level> --sandbox read-only -C <checkout> -o <dir>/review.md - < <dir>/brief.md
 ```
 
-When one fails or its limit is used up, take the other column and say so in the comment.
+When one fails, try once more. When it fails again or its limit is used up, leave `ready to review`
+and tell the owner: a model of the author's own provider takes its place only when the owner says so.
 
 The form of the review, at most 40 lines:
 
@@ -359,7 +371,9 @@ reviewer that word as settled.
 ### Merge what is approved
 
 With an approval of the head, merge as in Pull request, with the command there and by your PR
-mode; in `auto` the approval is enough, ask nobody. When a session works in the checkout, use a
+mode; in `auto` the approval is enough, ask nobody. While checks still run, wait for them in the
+background with `gh pr checks <number> --watch --interval 60` and run the command when that ends:
+the watch of the pull requests prints no line for a check. When a session works in the checkout, use a
 detached one. Then clean up (Clean up after the merge), whoever wrote it.
 
 - The head moved while you waited for the checks: the new head needs its own checks and review.
