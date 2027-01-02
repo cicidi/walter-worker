@@ -333,6 +333,78 @@ def test_exec_polling_attributes_the_native_completion_once(home, conn, case, co
         assert rows(conn, "SELECT call_id, is_error, duration_ms FROM tool_calls ORDER BY seq_before") == expected
 
 
+@pytest.mark.parametrize("case", [
+    "failure", "success", "poll-last", "for-of", "wrong-handle", "missing-handle", "wrong-output",
+    "wrong-exit", "missing-native", "duplicate-native", "missing-result", "swapped-results", "wrong-print-order",
+    "no-neighbor-native", "same-command", "neighbor-failure", "mismatched-neighbor",
+])
+def test_exec_grouped_poll_keeps_shell_results_with_their_own_calls(home, conn, case):
+    trace = Rollout(home, cli_version="0.180.0")
+    trace.said("Check both commands")
+    handle = 73125
+    code = 0 if case == "success" else 1
+    command, neighbor = f"sleep 2; exit {code}", "printf neighbor"
+    if case == "same-command":
+        neighbor = command
+    neighbor_code = 2 if case == "neighbor-failure" else 0
+
+    def call(key, script):
+        trace.line("response_item", {"type": "custom_tool_call", "name": "exec", "call_id": key, "input": script})
+
+    def output(key, *values):
+        blocks = ["Script completed\nWall time: 0.5 seconds\nOutput:\n", *map(json.dumps, values)]
+        trace.line("response_item", {"type": "custom_tool_call_output", "call_id": key,
+                                    "output": [{"type": "input_text", "text": block} for block in blocks]})
+
+    def complete(key, cmd, code, nanos, text, **fields):
+        secs, nanos = divmod(nanos, 1_000_000_000)
+        trace.item("CommandExecution", id=key, source="unified_exec_startup",
+                   status="failed" if code else "completed", command=["/bin/sh", "-lc", cmd],
+                   exit_code=code, duration={"secs": secs, "nanos": nanos},
+                   aggregated_output=text, **fields)
+
+    call("launch", f'text(await tools.exec_command({{cmd: "{command}", yield_time_ms: 250}}))')
+    output("launch", {"wall_time_seconds": 0.25, "session_id": handle, "output": "start\n"})
+    poll = f'tools.write_stdin({{session_id: {handle}, chars: "", yield_time_ms: 1000}})'
+    helper = f'tools.exec_command({{cmd: "{neighbor}"}})'
+    if case == "poll-last":
+        poll, helper = helper, poll
+    prints = {
+        "wrong-print-order": "text(results[1]); text(results[0]);",
+        "for-of": "for (const entry of results) text(entry);",
+    }.get(case, "text(results[0]); text(results[1]);")
+    call("grouped", f"const results = await Promise.allSettled([\n  {poll},\n  {helper},\n]);\n{prints}")
+    if case not in {"no-neighbor-native", "same-command"}:
+        complete("neighbor", neighbor, neighbor_code, 12_000_000, "neighbor")
+    if case != "missing-native":
+        process = {} if case == "missing-handle" else {"process_id": str(handle + (case == "wrong-handle"))}
+        complete("shell", command, code, 1_879_000_000, "start\nend\n", **process)
+        if case == "duplicate-native":
+            complete("duplicate", command, code, 1_879_000_000, "start\nend\n", **process)
+    polled = {"chunk_id": "poll", "wall_time_seconds": 0.31, "exit_code": code + (case == "wrong-exit"),
+              "original_token_count": 1,
+              "output": "unrelated\n" if case == "wrong-output" else "end\n"}
+    independent = {"chunk_id": "neighbor", "wall_time_seconds": 0.012, "exit_code": neighbor_code,
+                   "original_token_count": 1, "output": "changed" if case == "mismatched-neighbor" else "neighbor"}
+    settled = [{"status": "fulfilled", "value": value} for value in (polled, independent)]
+    if case in {"poll-last", "swapped-results"}:
+        settled.reverse()
+    if case == "missing-result":
+        settled.pop()
+    output("grouped", *settled)
+
+    matched = {"failure", "success", "poll-last", "for-of", "no-neighbor-native", "same-command",
+               "neighbor-failure", "mismatched-neighbor"}
+    expected_launch = (code, 1879) if case in matched else (0, None)
+    expected_neighbor = ((0, None) if case in {"swapped-results", "missing-result", "wrong-print-order",
+                                            "no-neighbor-native", "same-command", "mismatched-neighbor"} else (int(bool(neighbor_code)), 12))
+    for _ in range(2):
+        assert codex.import_file(trace.path, conn)
+        assert rows(conn, "SELECT call_id, is_error, duration_ms FROM tool_calls ORDER BY seq_before") == [
+            ("launch", *expected_launch), ("grouped", *expected_neighbor),
+        ]
+
+
 def test_failed_template_command_keeps_its_result_after_reimport(home, conn):
     trace = Rollout(home)
     trace.said("fixture")
