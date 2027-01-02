@@ -773,10 +773,10 @@ def run_once(verbose: bool = False, force: bool = False) -> dict:
             for jsonl_file in sorted(project_dir.glob("*.jsonl")):
                 sid = jsonl_file.stem
                 jsonl_ids.add(sid)
-                if not force and sid in existing and not _newer(jsonl_file, imported_at.get(sid)):
-                    stats["skipped"] += 1
-                    continue
                 try:
+                    if not force and sid in existing and not _newer(jsonl_file, imported_at.get(sid)):
+                        stats["skipped"] += 1
+                        continue
                     import_claude_jsonl(jsonl_file, conn)
                     existing.add(sid)
                     stats["claude_jsonl"] += 1
