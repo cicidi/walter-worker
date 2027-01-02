@@ -24,6 +24,8 @@ class Meter:
         self.responses = set()
         self.priced = 0
         self.models = {}
+        self.model = self.effort = None
+        self.context = {}
         self.latest = {}
         self.name = ""
         self.index_version = None
@@ -69,8 +71,16 @@ class Meter:
             self.start = datetime.fromisoformat(p["timestamp"].replace("Z", "+00:00")).astimezone()
         elif kind == "event_msg" and p.get("type") == "task_started" and turn:
             self.turns.add(turn)
-        elif kind == "turn_context" and turn:
-            self.models[turn] = p.get("model")
+        elif kind == "turn_context":
+            self.model, self.effort = p.get("model"), p.get("effort")
+            if turn:
+                self.models[turn] = self.model
+        elif kind == "event_msg" and p.get("type") == "token_count":
+            info = p.get("info") or {}
+            window = info.get("model_context_window")
+            used = (info.get("last_token_usage") or {}).get("input_tokens")
+            if type(window) is int and window > 0 and type(used) is int and used >= 0:
+                self.context = {"used_tokens": used, "context_window_size": window}
         elif kind == "token_usage_record" and p.get("thread_id") == self.sid:
             rid = p.get("response_id")
             if not rid:
@@ -109,6 +119,16 @@ class Meter:
 
     def enrich(self, data, cost=None):
         self.refresh()
+        # A long tool result can push turn_context out of the bounded tail.
+        # Never replace a live snapshot or a more recent tail with an older record.
+        if not self.catching_up:
+            if self.model:
+                data.setdefault("model", {"display_name": self.model})
+            if self.effort:
+                data.setdefault("effort", {"level": self.effort})
+            if self.context:
+                percent = self.context["used_tokens"] * 100 // self.context["context_window_size"]
+                data.setdefault("context_percent", min(100, percent))
         if self.start:
             data["start"] = self.start.strftime("%H:%M")
             data["cost"] = {"total_duration_ms": max(0, time.time() - self.start.timestamp()) * 1000}

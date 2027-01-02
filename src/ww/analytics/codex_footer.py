@@ -139,7 +139,7 @@ def full_view(session):
         if meter.offset <= previous:
             break
     lines = [draw.draw(data, Path.home(), cost, None)]
-    details = extras(thread, meter)
+    details = extras({"usage": {"context": meter.context}}, meter)
     if session:
         details.insert(0, draw.item("Full ID", draw.paint(session, "silver"), "blue"))
     lines.extend(draw.fold(details, draw.columns()))

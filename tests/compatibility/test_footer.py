@@ -169,3 +169,27 @@ def test_bad_usage_and_unknown_cache_write_retention():
     assert m.price(None) == (None, None)
     m.consume("token_usage_record", usage("valid"))
     assert m.price(None) == (0.364, "partial")
+
+
+def test_long_turn_keeps_model_effort_and_capacity_but_live_snapshot_wins(workspace):
+    folder = workspace / "profile/sessions/2027/01/01"
+    folder.mkdir(parents=True)
+    events = [
+        ("session_meta", {"id": "abc", "cwd": str(workspace)}),
+        ("turn_context", {"turn_id": "old", "model": "previous", "effort": "low"}),
+        ("turn_context", {"turn_id": "new", "model": "current", "effort": "high"}),
+        ("event_msg", {"type": "token_count", "info": {"model_context_window": 1000,
+                                                       "last_token_usage": {"input_tokens": 850}}}),
+        ("response_item", {"output": "x" * draw.CODEX_STATUS_TAIL}),
+    ]
+    path = folder / "rollout-test-abc.jsonl"
+    path.write_text("".join(json.dumps({"type": k, "payload": p}) + "\n" for k, p in events))
+    full = re.sub(r"\x1b\[[0-9;]*m", "", footer.full_view("abc"))
+    for expected in ("model: current", "effort: high", "85%", "850/1,000"):
+        assert expected in full
+    live = {"id": "abc", "model": {"display_name": "live", "reasoning_level": "medium"},
+            "usage": {"context": {"used_tokens": 1, "context_window_size": 10}}}
+    data, _ = footer.snapshot(live, Meter("abc"))
+    assert data["model"]["display_name"] == "live"
+    assert data["effort"]["level"] == "medium"
+    assert data["context_percent"] == 10
