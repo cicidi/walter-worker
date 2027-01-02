@@ -555,6 +555,61 @@ def test_the_rules_stand_in_one_file_only(repo, home):
     assert (repo / OLD).read_text().count(RULES_START) == 1 and RULES_START not in (repo / NEW).read_text()
 
 
+@pytest.mark.parametrize("opening", ["<!-- COWORKER:RULES START -->", " \t<!--  COWORKER:RULES  START  --> \t"])
+@pytest.mark.parametrize("newline", ["\n", "\r\n"])
+def test_duplicate_rules_leave_an_unmatched_start_and_notes(repo, opening, newline):
+    target, other = repo / OLD, repo / NEW
+    start = "<!-- COWORKER:RULES START -->\n"
+    end = "<!-- COWORKER:RULES END -->\n"
+    target.write_text(f"{start}current rules\n{end}")
+    keep = f"{opening}\nKEEP\n\n\nmy notes\n"
+    original = f"{keep}{start}DUPLICATE\n{end}my footer  \n"
+    other.write_bytes(original.replace("\n", newline).encode())
+
+    assert claude.take_out_of_others(target) == [other]
+    assert other.read_bytes() == f"{keep}my footer  \n".replace("\n", newline).encode()
+    assert claude.take_out_of_others(target) == []
+
+
+@pytest.mark.parametrize("quoted", ["COWORKER:RULES", "COWORKER:STATIC"])
+def test_duplicate_rules_can_quote_a_start_marker(repo, quoted):
+    target, other = repo / OLD, repo / NEW
+    start = "<!-- COWORKER:RULES START -->\n"
+    end = "<!-- COWORKER:RULES END -->\n"
+    target.write_text(f"{start}current rules\n{end}")
+    keep = f"Preserve this example: `<!-- {quoted} START -->`.\n"
+    other.write_text(
+        f"{keep}{start}- Never edit below `<!-- {quoted} START -->`.\n"
+        f"- Quote this too: `<!-- COWORKER:RULES END -->`.\n{end}my footer\n"
+    )
+
+    assert claude.take_out_of_others(target) == [other]
+    assert other.read_text() == f"{keep}my footer\n"
+    assert claude.take_out_of_others(target) == []
+
+
+@pytest.mark.parametrize("target_bom, other_bom", [("\ufeff", ""), ("", "\ufeff")])
+def test_duplicate_rules_preserve_a_utf8_bom(repo, target_bom, other_bom):
+    target, other = repo / OLD, repo / NEW
+    start, end = "<!-- COWORKER:RULES START -->", "<!-- COWORKER:RULES END -->"
+    target.write_text(f"{target_bom}{start}\ncurrent rules\n{end}\n", encoding="utf-8")
+    other.write_bytes(f"{other_bom}{start}\r\nold rules\r\n{end}\r\nmy notes\r\n".encode())
+
+    assert claude.take_out_of_others(target) == [other]
+    assert other.read_bytes() == f"{other_bom}my notes\r\n".encode()
+    assert claude.take_out_of_others(target) == []
+
+
+def test_quoted_rules_markers_in_the_target_do_not_remove_rules(repo):
+    target, other = repo / OLD, repo / NEW
+    start, end = "<!-- COWORKER:RULES START -->", "<!-- COWORKER:RULES END -->"
+    target.write_text(f"Use `{start}` to open rules\nand `{end}` to close them.\n")
+    other.write_text(rules := f"{start}\ncurrent rules\n{end}\n")
+
+    assert claude.take_out_of_others(target) == []
+    assert other.read_text() == rules
+
+
 def test_a_rule_switched_keeps_the_rules_where_the_old_file_has_no_block(repo, home):
     """Review of 3a513dc8: the new file holds the blocks, the old one only the user's lines; the rules must stay somewhere."""
     from ww import config, rules as rules_mod
