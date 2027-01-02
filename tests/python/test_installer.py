@@ -609,6 +609,45 @@ def _commit(repo, text):
     return _git(repo, "rev-parse", "HEAD")
 
 
+def test_plugin_update_uses_marketplace_history_with_a_stale_build_checkout(env, clone):
+    repo, c1 = clone
+    assert installer.run("script", env.home, source=repo).status == "built"
+    marketplace = env.home / ".claude" / "plugins" / "marketplaces" / "walter-worker"
+    marketplace.parent.mkdir(parents=True)
+    _git(env.tmp, "clone", "-q", str(repo), str(marketplace))
+    c2 = _commit(marketplace, "c2")
+    exported = make_source(env.tmp / "export", "c2")
+    set_installed(env.home, exported, c2)
+
+    assert startup(env, exported).status == "built"
+    assert installer.read_build(env.home)["commit"] == c2
+    assert startup(env, exported).status == "unchanged"
+    assert len(env.installs()) == 2
+    assert _git(repo, "rev-parse", "HEAD") == c1
+
+
+def test_codex_plugin_starts_from_its_own_cache(env, clone, monkeypatch):
+    repo, c1 = clone
+    old_claude = make_source(env.tmp / "claude-export", "c1")
+    set_installed(env.home, old_claude, c1)
+    assert installer.run("script", env.home, source=repo).status == "built"
+    codex_home = env.home / "custom-codex"
+    monkeypatch.setenv("CODEX_HOME", str(codex_home))
+    cache = codex_home / "plugins" / "cache" / "walter-worker" / "walter-worker"
+    cache.mkdir(parents=True)
+    old = cache / "old"
+    updated = cache / "local"
+    _git(env.tmp, "clone", "-q", str(repo), str(old))
+    _git(env.tmp, "clone", "-q", str(repo), str(updated))
+    c2 = _commit(updated, "c2")
+
+    assert startup(env, updated).status == "built"
+    assert installer.read_build(env.home)["commit"] == c2
+    assert run_coworker(env) == f"coworker from {updated.resolve()}"
+    assert startup(env, old).status == "unchanged"
+    assert len(env.installs()) == 2
+
+
 def test_script_installs_when_missing_and_rebuilds_only_when_newer(env, clone):
     repo, c1 = clone
     assert installer.run("script", env.home, source=repo).status == "built"

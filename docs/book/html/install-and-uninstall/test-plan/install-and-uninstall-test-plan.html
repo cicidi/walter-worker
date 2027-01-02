@@ -71,8 +71,8 @@
 <tr>
 <td id="TST-D"><a id="tst-d"></a><a class="id-ref" href="#TST-D">TST-D</a></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-J">PRD-J</a></td>
-<td>an installed build; then a session of an older plugin version starts; then the build key changes</td>
-<td>the older session does not rebuild; a fresh session of the installed version rebuilds once; resume, clear and compact never rebuild; an editable install is never rebuilt</td>
+<td>an installed build and plugin updates that change the build key. The Claude plugin export has no Git history, its marketplace knows both commits, and the build’s checkout is stale. The Codex cache has the new commit while Claude’s installed version is older.</td>
+<td>the older session does not rebuild. A fresh session rebuilds once from the new Claude export or the new Codex checkout when Git proves the upgrade. Resume, clear and compact never rebuild. An editable install is never rebuilt.</td>
 <td>pytest on the installer</td>
 <td>通过：pytest <a href="../../../../../tests/python/test_installer.py"><code>tests/python/test_installer.py</code></a>（2026-12-16）</td>
 </tr>
@@ -500,6 +500,11 @@
 <td>0.23.1</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#TST-FZ">TST-FZ</a>: the cases of a review; passes</td>
+</tr>
+<tr>
+<td>0.23.2</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#TST-D">TST-D</a>: verify the shared build refresh after a plugin update in Codex and Claude Code (#463)</td>
 </tr>
 </tbody></table></div>
       </div>

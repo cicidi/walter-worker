@@ -11,8 +11,8 @@ standard library only and is started by `setup/coworker-installer.sh` as
 Calls
   installer.py plugin --self-root DIR --session-source S
       Session start of the walter-worker plugin. Runs only when S is `startup`.
-      Builds from the plugin version that ~/.claude/plugins/installed_plugins.json
-      names; DIR (the session's own plugin root) only when that file gives nothing.
+      Builds from DIR for an installed Codex plugin. For Claude Code, uses the
+      version in installed_plugins.json and falls back to DIR.
   installer.py script --source DIR [--commit SHA]
       The opencode/cursor script, on install and update. SHA defaults to DIR's HEAD.
   installer.py editable --source DIR    (`ww self-install --editable DIR`)
@@ -131,11 +131,15 @@ def is_source(path: Path | None) -> bool:
     return bool(path) and (path / "pyproject.toml").is_file() and (path / "src").is_dir()
 
 
+def _claude_plugins_dir(home: Path) -> Path:
+    config = Path(os.environ.get("CLAUDE_CONFIG_DIR") or home / ".claude")
+    return config / "plugins"
+
+
 def _plugin_entries(home: Path) -> dict[str, list[dict]]:
     """Every installed plugin of Claude Code by its key (name@marketplace), the user's installs first."""
-    config = Path(os.environ.get("CLAUDE_CONFIG_DIR") or home / ".claude")
     try:
-        plugins = json.loads((config / "plugins" / "installed_plugins.json").read_text()).get("plugins", {})
+        plugins = json.loads((_claude_plugins_dir(home) / "installed_plugins.json").read_text()).get("plugins", {})
         return {name: sorted((value if isinstance(value, list) else [value]), key=lambda e: e.get("scope") != "user")
                 for name, value in plugins.items()}
     except (OSError, ValueError, AttributeError):
@@ -224,7 +228,9 @@ def needs_build(mode: str, home: Path, build: dict, key: str,
     if mode == "plugin":
         if _current_build(home) == key[:16]:
             return True  # Finish recording an interrupted switch to this exact build.
-        return is_older(build.get("commit"), commit, [source, old_source])
+        # Claude's installed copy can lack .git while its marketplace still has the update's history.
+        marketplace = _claude_plugins_dir(home) / "marketplaces" / PLUGIN
+        return is_older(build.get("commit"), commit, [source, old_source, marketplace])
     return not is_older(commit, build.get("commit"), [source, old_source])
 
 
@@ -494,9 +500,12 @@ def _run(mode: str, home: Path, source: Path | None, commit: str | None,
     if mode == "plugin":
         if session_source != "startup":
             return Result("unchanged")
-        source, commit = installed_plugin(home)
-        if source is None:
-            source, commit = self_root, None
+        codex_home = Path(os.environ.get("CODEX_HOME") or home / ".codex")
+        codex_cache = codex_home / "plugins" / "cache" / PLUGIN / PLUGIN
+        source, commit = self_root, None
+        if self_root is None or self_root.resolve().parent != codex_cache.resolve():
+            installed_source, commit = installed_plugin(home)
+            source = installed_source or self_root
     if not is_source(source):
         return Result("failed", f"{source} is not a walter-worker source folder.")
     source = source.resolve()
