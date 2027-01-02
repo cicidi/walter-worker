@@ -1,7 +1,7 @@
 ---
 name: walter-worker-fix
 compatibility: claude-code,opencode
-version: 0.2.5
+version: 0.2.6
 description: Fix the walter-worker project itself, then distribute via upgrade. Use when user asks to fix an issue and it's
   in walter-worker source code (not just usage/config).
 triggers:
@@ -44,11 +44,15 @@ directly (CLAUDE.md, Mandatory Guardrails).
 # ~/project/walter-worker or ~/project/walter-worker-worktrees/walter-worker.
 # A checkout not pulled since the rename has the package under its older name, coworker.
 WW=$(python3 -c 'from importlib.util import find_spec as f; from pathlib import Path; print(Path((f("ww") or f("coworker")).origin).resolve().parents[2])') || exit 1
+[[ -n "$WW" && -d "$WW" ]] || exit 1
 cd "$WW" || exit 1
 git fetch origin || exit 1
 repair="${WW%-worktrees/*}-worktrees/{short-desc}"
 git worktree add -b fix/{short-desc} "$repair" origin/master || exit 1
 cd "$repair" || exit 1
+# Keep the installed checkout's path private to this worktree.
+gitdir=$(git rev-parse --absolute-git-dir) || exit 1
+printf '%s\n' "$WW" > "$gitdir/ww-main" || exit 1
 # A checkout with no feature refuses edits. `ww feature list` shows the names.
 ww feature activate {feature} -p "$PWD" || exit 1
 pwd
@@ -95,9 +99,22 @@ the reply which pull request was opened or merged. Never switch the mode yoursel
 
 ### 5. Distribute
 
-After the pull request is merged:
+After the pull request is merged, run this check from the repair directory
+even in the original shell. Recover the checkout saved in step 2. Stop if
+the path is missing, names the repair directory or belongs to another repo.
 
-- A change under `src/` only: `git -C "$WW" pull --ff-only origin master` (`$WW` as set in step 4).
+```bash
+gitdir=$(git rev-parse --absolute-git-dir) || exit 1
+IFS= read -r WW < "$gitdir/ww-main" || exit 1
+[[ "$WW" = /* && -d "$WW" && ! "$WW" -ef . ]] || exit 1
+root=$(git -C "$WW" rev-parse --show-toplevel) || exit 1
+[[ "$root" -ef "$WW" ]] || exit 1
+common=$(git rev-parse --path-format=absolute --git-common-dir) || exit 1
+target=$(git -C "$WW" rev-parse --path-format=absolute --git-common-dir) || exit 1
+[[ "$common" -ef "$target" ]] || exit 1
+```
+
+- A change under `src/` only: `git -C "$WW" pull --ff-only origin master`.
   The program `ww` is an editable install of that checkout, so this is enough.
 - A change under `setup/`, `skills/`, `hooks/` or `src/ww/templates/`: update the
   plugin (`claude plugin update walter-worker@walter-worker`, or nothing with automatic

@@ -75,8 +75,15 @@ def test_claude_fields_in_codex_resource(workspace, monkeypatch, pct, cost, bar,
         assert nodes[labels.index(value)]["props"]["color"] == footer.xterm_color(draw.COLORS[color])
 
 
+@pytest.mark.parametrize("plain", [False, True])
 @pytest.mark.parametrize("width", [80, 120, 153, 200])
-def test_terminal_width_and_overflow(workspace, monkeypatch, width):
+def test_terminal_width_and_overflow(workspace, monkeypatch, width, plain):
+    if plain:
+        monkeypatch.setenv("NO_COLOR", "1")
+    else:
+        monkeypatch.delenv("NO_COLOR", raising=False)
+    subprocess.run(["git", "init", "-q", "-b", "check", str(workspace)], check=True)
+    (workspace / "new").touch()
     monkeypatch.setattr(footer, "available_width", lambda: width - 6)
     thread = dict(id="12345678-test", name="会话 ABC " * 20, model={"display_name": "GPT-6.3 Astra"},
                   usage={"context": {"used_tokens": 70, "context_window_size": 100}, "cost": {"total_cost_usd": 12}})
@@ -86,7 +93,18 @@ def test_terminal_width_and_overflow(workspace, monkeypatch, width):
         assert draw.seen(text(row)) <= width - 6
     for field in ("💰 cost: $12.00", "💭 ctx:", "70%", "🪪 session name:", "session ID: 12345678"):
         assert field in text(rows[0]) + text(rows[1]) + text(rows[2])
-    assert "Full ID:" in footer.full_view(thread["id"])
+    default = "\n".join(map(text, rows))
+    full = footer.full_view(thread["id"])
+    assert "12345678-test" in full
+    labels = ("project path:", "feature:", "Agent Lead:", "tmux:", "user:", "start:",
+              "model:", "effort:", "ctx:", "cost:", "turns:", "elapsed:", "avg_api:",
+              "branch:", "PR:", "session change:", "local_change:", "worktree:",
+              "last_commit:", "session name:", "session ID:", "walter-worker:")
+    assert "branch: check" in default and "model:" in default
+    for label in labels:
+        assert label in full
+    visible = [label for label in labels if label in default]
+    assert visible == sorted(visible, key=default.index)
 
 
 def usage(rid, model="gpt-6.2-sol", n=272000):
