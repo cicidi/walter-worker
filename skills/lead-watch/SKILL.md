@@ -178,7 +178,7 @@ Merge only with this command. It tests the very commit that is merged, and merge
 review agent's latest verdict approves that commit, and
 no reviewer's last opinion on GitHub asks for changes: for each person, the last review that
 approves, asks for changes or was dismissed, in the order they were sent; a plain comment does
-not lift a change request, and the review of a deleted account counts too. A verdict is a
+not lift a change request, and the review of a deleted account, whose login is empty, counts on its own. A verdict is a
 comment of your account whose first line is the verdict and whose last line is the whole mark
 `<!-- ww-review:<reviewer> -->`, with nothing before it. `<reviewer>` is the checkout of whoever reviews,
 by default your own folder for a reviewer you started; a text that quotes the mark is none. It reads this before
@@ -188,7 +188,7 @@ come while the checks run:
 ```bash
 (cd <checkout> && sha=$(gh pr view <number> --json headRefOid --jq .headRefOid) &&
   v='if [.reviews[] | select(.state == "APPROVED" or .state == "CHANGES_REQUESTED" or .state == "DISMISSED")]
-    | group_by(.author.login // .id) | map(max_by(.submittedAt)) | any(.state == "CHANGES_REQUESTED")
+    | group_by((.author.login // "" | select(. != "")) // .id) | map(max_by(.submittedAt)) | any(.state == "CHANGES_REQUESTED")
     then "changes requested" else [.comments | sort_by(.createdAt)[] | select(.viewerDidAuthor)
     | (.body | sub("\\s+$"; "")) as $b | ($b | split("\n")[0] | rtrimstr("\r")) as $first
     | select(($b | split("\n") | last | rtrimstr("\r")) == "<!-- ww-review:<reviewer> -->" and ($first | test("^review: (approve|changes) [0-9a-f]{40}$")))

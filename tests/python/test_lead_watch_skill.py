@@ -138,7 +138,7 @@ esac
     ("a change request, then a comment by the same person", False),
     ("a change request, then an approval by the same person", True),
     ("an approval by one and a change request by another", False),
-    ("a change request of a deleted account", False),
+    ("a change request of a deleted account", False), ("two deleted accounts with an empty login", False),
     ("an approval listed before the change request it replaced", True),
     ("a change request appears at the second read", False),
     # the whole mark of this checkout at the end, and a verdict in the first line (review of #435 at 7737712a)
@@ -173,12 +173,14 @@ def test_the_merge_command(case, merges, shell, tmp_path):
         body = f"review: {verdict} {sha}\n\n1. A point.\n" + (f"\n{watch.review_mark(reviewer)}" if marked else "")
         return {"body": body, "viewerDidAuthor": mine}
     def native(state, who="bob", at="2027-01-02T10:00:00Z"):
-        return {"id": f"r-{state}-{at}", "state": state, "author": {"login": who} if who else None, "submittedAt": at}
+        return {"id": f"r-{state}-{at}", "state": state, "author": {"login": who} if who is not None else None, "submittedAt": at}
     later = "2027-01-02T11:00:00Z"
     natives = {"a change request, then a comment by the same person": [native("CHANGES_REQUESTED"), native("COMMENTED", at=later)],
                "a change request, then an approval by the same person": [native("CHANGES_REQUESTED"), native("APPROVED", at=later)],
                "an approval by one and a change request by another": [native("APPROVED", "ann", later), native("CHANGES_REQUESTED")],
                "a change request of a deleted account": [native("APPROVED", at=later), native("CHANGES_REQUESTED", None)],
+               # gh gives a deleted account the login "", not null: two of them are not one reviewer (review of #435)
+               "two deleted accounts with an empty login": [native("CHANGES_REQUESTED", ""), native("APPROVED", "", later)],
                "an approval listed before the change request it replaced": [native("APPROVED", at=later), native("CHANGES_REQUESTED")],
                }.get(case, [])
     def marked(body, mark=watch.review_mark(reviewer)):
