@@ -122,15 +122,21 @@ def not_met(at: Places) -> str:
                        (ww.resolve().with_name("python"), "the Python of walter-worker"), (asks.folder() / "x", "the folder for the records of the calls"),
                        (places.model_calls() / "x", "the folder that Claude Code runs in"),
                        (config.PROJECT_CATALOG_PATH, "the catalog of your projects"), (at.rule, WHAT["codex_home"]),
-                       (Path(at.codex_home, "config.toml"), "the settings of Codex"),
+                       *((file, "the settings of Codex") for file in codex_settings(at)),
                        *((path, "what steers a tool") for path in _steering(at)), *_start_files()):
         if top := ask_places.lies_in(path, [*projects, tmp, ask_places.SYSTEM_TMP.resolve()]):
             return f"{what} is reached by {path}, and that leads into {top}, where a session could change it"
-    if why := network_is_on(Path(at.codex_home, "config.toml")):
+    if why := next(filter(None, map(network_is_on, codex_settings(at))), ""):
         return why
     if launcher.is_symlink() or shown(launcher) != installer.launcher_text(Path(os.path.realpath(ww))):
         return f"{launcher} is not the launcher that the installer writes for {os.path.realpath(ww)}. A new session of Claude Code writes it"
     return ""
+
+
+def codex_settings(at: Places) -> list[Path]:
+    """Codex's settings files: config.toml, and <profile>.config.toml, which `codex --profile <profile>` reads."""
+    home = Path(at.codex_home)
+    return [home / "config.toml", *sorted(file for file in home.glob("*.config.toml") if file.name != "config.toml")]
 
 
 def network_is_on(file: Path) -> str:
@@ -144,8 +150,9 @@ def network_is_on(file: Path) -> str:
     def on(table: dict, path: tuple[str, ...]) -> str:
         for key, value in table.items():
             at = (*path, key)
-            if key == "network_access" and value is not False:
-                return ".".join(at)
+            if key == "network_access" and value is not False or \
+                    key in ("sandbox_mode", "default_permissions") and value == "danger-full-access":
+                return f"{'.'.join(at)} = {json.dumps(value, default=str)}"
             if key == "network" and "permissions" in path and isinstance(value, dict) and value.get("enabled", True) is not False:
                 return ".".join(at)
             if isinstance(value, dict) and (found := on(value, at)):
@@ -153,8 +160,8 @@ def network_is_on(file: Path) -> str:
         return ""
 
     if key := on(held, ()):
-        return (f"{file} lets the sandbox of Codex reach the network ({key}), and a session could then change your settings "
-                "through the dashboard on this machine")
+        return (f"{file} lets the sandbox of Codex reach the network, or lets Codex run without it ({key}), and a session could then "
+                "change your settings through the dashboard on this machine")
     return ""
 
 
@@ -254,8 +261,9 @@ def _projects_of(cwd: Path) -> list[Path]:
     return []
 
 
-def allow(names: tuple[str, ...]) -> tuple[Record, list[Path]]:
-    """What the user agreed to, and the folders whose files may be sent. Raises Refused when this call is not allowed."""
+def allow(names: tuple[str, ...]) -> tuple[Record, list[Path], dict[str, seats.Seat]]:
+    """What the user agreed to, the folders whose files may be sent, and the seats as they were compared with the record, which
+    the call must use: read again, the dashboard could have changed them in between. Raises Refused when this call is not allowed."""
     if len(names) > MOST_SEATS:
         raise Refused(f"--from-codex takes at most {MOST_SEATS} seats, and these are {len(names)} seats")
     configured = seats.configured()
@@ -283,12 +291,12 @@ def allow(names: tuple[str, ...]) -> tuple[Record, list[Path]]:
             raise Refused(f"{name} is not among the seats that you agreed Codex may ask ({', '.join(kept.seats) or 'none'}); "
                           "to add it, run `ww setup` again")
         if (to := target(configured[name])) != kept.seats[name]:
-            raise Refused(f"{name} leads to {_shown_target(to)} now, and it led to {_shown_target(kept.seats[name])} when you agreed to "
+            raise Refused(f"{name} leads to {shown_target(to)} now, and it led to {shown_target(kept.seats[name])} when you agreed to "
                           "the rule for Codex; to agree to that, run `ww setup` again")
-    return kept, [*tops, Path(now.tmp)]
+    return kept, [*tops, Path(now.tmp)], configured
 
 
-def _shown_target(to: dict) -> str:
+def shown_target(to: dict) -> str:
     return f"{to.get('tool')}:{to.get('provider')}/{to.get('model')}" + (f"@{to['level']}" if to.get("level") else "")
 
 
@@ -445,12 +453,13 @@ Let Codex sessions ask other models without a question?
   into the temporary folder and have it sent. Common forms of keys are taken out first.
 - The text goes to the companies behind your seats: {names or 'none at the moment'}.
 - Each call costs money or counts against your plan. Nothing limits how many calls they make.
-- Only these seats, as they are now: a seat that is added, led to another model or switched on again later
-  needs `ww setup` again.
-- The rule assumes that Codex's sandbox has no network (network_access is off): a session that reaches
-  the network could change your settings through the dashboard on this machine. walter-worker reads
-  {Path(places_now().codex_home, 'config.toml')} for it, and not what a project's .codex/config.toml or `codex -c`
-  may set: never turn it on there.
+- Only these seats, as they are now: a seat that is added or led to another model later, or one that is
+  switched off now and on later, needs `ww setup` again. One of these that is switched off and on again
+  stays allowed.
+- The rule assumes that Codex runs in its sandbox and that the sandbox has no network (network_access is
+  off): a session that reaches the network could change your settings through the dashboard on this
+  machine. walter-worker reads config.toml and each <profile>.config.toml in {places_now().codex_home}
+  for it, and not /etc/codex/config.toml, a project's .codex/config.toml or `codex -c`: never turn it on there.
 - This holds for every later session of Codex, whichever folder it starts in, and for runs without a person.
 - Never start Codex in your home folder, or from a shell whose PATH names a folder of a project, such as an
   active venv: a session could then run anything, through walter-worker itself or through your shell's start files.
