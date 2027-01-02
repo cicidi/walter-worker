@@ -10,14 +10,20 @@ Covers the overview, the feature list, the shared rules, the glossary, developer
 - [walter-worker — PRD: developer tooling](features/walter-worker/prd/walter-worker-prd-dev-tooling.md)
 - [walter-worker — PRD: feature list](features/walter-worker/prd/walter-worker-prd-feature-list.md)
 - [walter-worker — PRD: agents beside Claude Code](features/walter-worker/prd/walter-worker-prd-other-agents.md)
+- [walter-worker — PRD: the project's two files](features/walter-worker/prd/walter-worker-prd-project-files.md)
 - [walter-worker — Design](features/walter-worker/design/walter-worker-design.md)
 - [walter-worker — Design: developer tooling](features/walter-worker/design/walter-worker-design-dev-tooling.md)
 - [walter-worker — Design: agents beside Claude Code](features/walter-worker/design/walter-worker-design-other-agents.md)
+- [walter-worker — Design: the project's two files](features/walter-worker/design/walter-worker-design-project-files.md)
+- [walter-worker — Design: every place that names the project files](features/walter-worker/design/walter-worker-design-project-files-places.md)
 - [walter-worker Implementation Plan](features/walter-worker/impl-plan/walter-worker-impl-plan.md)
 - [walter-worker — Implementation Plan, part 02 (developer tooling)](features/walter-worker/impl-plan/walter-worker-impl-plan-02-dev-tooling.md)
+- [walter-worker — Implementation Plan, part 03 (the project's two files)](features/walter-worker/impl-plan/walter-worker-impl-plan-03-project-files.md)
 - [walter-worker — Test Plan](features/walter-worker/test-plan/walter-worker-test-plan.md)
 - [walter-worker — Test Plan: developer tooling](features/walter-worker/test-plan/walter-worker-test-plan-dev-tooling.md)
+- [walter-worker — Test Plan: the project's two files](features/walter-worker/test-plan/walter-worker-test-plan-project-files.md)
 - [walter-worker — Decision History](features/walter-worker/decision-history/walter-worker-decision-history.md)
+- [walter-worker — Decision History, part 02 (the project's two files)](features/walter-worker/decision-history/walter-worker-decision-history-02-project-files.md)
 
 ## 1. Install: install-and-uninstall
 
@@ -60,17 +66,23 @@ Covers configuration commands, settings file, project catalog, skill import.
 
 - [Core CLI — PRD](features/core-cli/prd/core-cli-prd.md)
 - [Core CLI — PRD: the settings file](features/core-cli/prd/core-cli-prd-settings.md)
+- [Core CLI — PRD: one settings file and its page](features/core-cli/prd/core-cli-prd-settings-page.md)
 - [Core CLI — PRD: the shipped skills](features/core-cli/prd/core-cli-prd-skills.md)
 - [Core CLI — Design](features/core-cli/design/core-cli-design.md)
 - [Core CLI — Design: the settings file](features/core-cli/design/core-cli-design-settings.md)
+- [Core CLI — Design: one settings file and its page](features/core-cli/design/core-cli-design-settings-page.md)
+- [Core CLI — Design: secrets in the settings](features/core-cli/design/core-cli-design-secrets.md)
 - [Core CLI — Design: the shipped skills](features/core-cli/design/core-cli-design-skills.md)
 - [Core CLI — Implementation Plan](features/core-cli/impl-plan/core-cli-impl-plan.md)
 - [Core CLI — Implementation Plan, part 02 (the settings file)](features/core-cli/impl-plan/core-cli-impl-plan-02-settings.md)
 - [Core CLI — Implementation Plan, part 03 (the shipped skills)](features/core-cli/impl-plan/core-cli-impl-plan-03-skills.md)
+- [Core CLI — Implementation Plan, part 04 (one settings file and its page)](features/core-cli/impl-plan/core-cli-impl-plan-04-settings-page.md)
 - [Core CLI — Test Plan](features/core-cli/test-plan/core-cli-test-plan.md)
 - [Core CLI — Test Plan: the settings file](features/core-cli/test-plan/core-cli-test-plan-settings.md)
+- [Core CLI — Test Plan: the settings page](features/core-cli/test-plan/core-cli-test-plan-settings-page.md)
 - [Core CLI — Test Plan: the shipped skills](features/core-cli/test-plan/core-cli-test-plan-skills.md)
 - [Core CLI — Decision History](features/core-cli/decision-history/core-cli-decision-history.md)
+- [Core CLI — Decision History, part 02 (one settings file and its page)](features/core-cli/decision-history/core-cli-decision-history-02-settings-page.md)
 
 ## 4. Daily work: feature-system
 

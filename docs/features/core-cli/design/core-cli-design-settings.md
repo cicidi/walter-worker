@@ -9,7 +9,7 @@ last_verified: 2026-12-25
 
 # Core CLI — Design: the settings file
 
-This is a part of the [core CLI design](core-cli-design.md). It meets the [PRD part on the settings file](../prd/core-cli-prd-settings.md). Clauses continue from the entry file, which ends at DSGN-J. DSGN-K was DSGN-M of install-and-uninstall until 2026-12-25.
+This is a part of the [core CLI design](core-cli-design.md). It meets the [PRD part on the settings file](../prd/core-cli-prd-settings.md). Clauses continue from the entry file, which ends at DSGN-J. DSGN-K was DSGN-M of install-and-uninstall until 2026-12-25. What is planned for the file and its page is in [another part](core-cli-design-settings-page.md); this part says what is built.
 
 ## Design
 
@@ -39,7 +39,7 @@ The sections, with the settings a project's file may also set in bold:
 | `llm` | `provider` (`claude`, or `off`: never a cloud model through an API; Claude is still asked), `model`, `timeout` (seconds for one answer, 1 to 3600; 120 by default), `fallback` (the `cloud_llm` values), `base_url`, `auth` |
 | `tracker` | **`type`**, **`project`** |
 | `session.storage` | `type` (`sqlite` only), `path` |
-| `memory` | `qdrant_url`, `telemetry`, **`skill_threshold`**, **`feature_notes`**, `capture` |
+| `memory` | `qdrant_url`, `telemetry`, **`skill_threshold`** (1 to 1000), **`feature_notes`**, `capture` |
 | `skills` | **`auto_apply`**, `rules_file`, `dir`, `flags_file` |
 | `hooks` | `sdd_scope`, **`feature_gate`**, `feature_gate_skip`, `notify`, `auto_handoff`, `peers`, `rules_file` |
 | `dashboard` | `user`, `password`, `web_dir`, `projects_root` |
@@ -48,9 +48,13 @@ The sections, with the settings a project's file may also set in bold:
 | `statusline` | `github`: whether the status bar asks GitHub for the pull request of the branch |
 | `check` | `tests_checkout`: a walter-worker source checkout whose lint and tests are run twice a day (install-and-uninstall DSGN-G); empty by default |
 
-**Secrets** (`llm.auth`, `dashboard.password`) are never text in the file. A secret is a reference: `{"env": "NAME"}` names an environment variable, `{"command": "..."}` a command whose output is the secret. `ww config show` prints the reference and whether the variable is set, never the value. A plain string is refused (`tests/python/test_settings.py`). Who needs to know whether a secret is missing or only cannot be read asks `settings.secret_or_why`, which gives the reason; the dashboard closes then (web-dashboard DSGN-A).
+**Secrets** (`llm.auth`, `dashboard.password`) are never text in the file, except the key of the stand-in ([ARD-AC](../decision-history/core-cli-decision-history-02-settings-page.md#ard-ac)). A secret is a reference: `{"env": "NAME"}` names an environment variable, `{"command": "..."}` a command whose output is the secret; it gets no input. `ww config show` prints the reference and whether the variable is set, never the value. A plain string is refused (`tests/python/test_settings.py`). Who needs to know whether a secret is missing or only cannot be read asks `settings.secret_or_why`, which gives the reason; the dashboard closes then (web-dashboard DSGN-A).
 
-**Commands.** `ww config show` lists every setting, its value and where the value came from, and names each value in a file that was not used, with the reason; `--json` gives the same as JSON. `ww config get KEY` prints one value. `ww config set KEY VALUE` writes one setting into the user's file and keeps the rest; a file that is not valid JSON is left as it is. A settings file that is a link stays a link.
+`llm.auth` also takes `{"text": ...}` and `{"path": ...}`, with the limits of [DSGN-Z](core-cli-design-secrets.md#dsgn-z); `ww config set` refuses both (`tests/python/test_secret_text.py`).
+
+**Commands.** `ww config show` lists every setting, its value and where the value came from, and names each setting in a file whose value was not used, with what it takes; the value itself is not repeated, because it can be a key in the wrong place; `--json` gives the same as JSON. `ww config get KEY` prints one value. `ww config set KEY VALUE` writes one setting into the user's file and keeps the rest; a file that is not valid JSON is left as it is. A change that opens or sends something is asked about first; without a terminal it needs `--yes` ([DSGN-W](core-cli-design-settings-page.md#dsgn-w)). A settings file that is a link stays a link; one that leads nowhere is not followed.
+
+**A change does not get lost.** Whoever changes the user's file holds a lock from reading it to writing it (`settings.py`, `alone`). The lock lies beside the file that all links lead to, so two names of one file have one lock. A command waits 30 seconds for it and says so, as for the project catalog; a page waits 2 seconds and is refused. A caller can hand over the value that it saw, and is refused when the setting has another one by now. Before each change but the very first, the file is copied under the label `config`; the last 20 copies stay, and `ww restore config` brings the last one back under the same lock. A refused change, and one that changes nothing, make no copy. `to_default` takes a setting out of the file. For `llm.fallback`, `hooks.sdd_scope`, `hooks.notify` and `memory.feature_notes` it writes the default instead, because an older `ww` asks their older place when the file does not name them.
 
 **Forms.** A setting can stand in its section or under its dotted name, `{"hooks.notify": false}`; `config set` replaces either form. A list may be written as text with commas between the names. `ask.seats` and `ask.teams` are JSON objects; `config set` checks what is in them and replaces the whole object in the user's file.
 
@@ -95,3 +99,7 @@ The feature has one table of open questions, in the [entry file](core-cli-design
 | 0.9.0 | 2026-12-28 | DSGN-K: the section `ask`, and settings that are put together by name (cicidi/walter-worker#272) |
 | 0.9.1 | 2026-12-28 | DSGN-K: a secret that is set and cannot be read has a reason (from IMPL-U of cicidi/walter-worker#302) |
 | 0.10.0 | 2026-12-28 | DSGN-K: `statusline.github` (claude-status-bar PRD-P) |
+| 0.10.1 | 2026-12-28 | The introduction names the part on the settings page |
+| 0.11.0 | 2026-12-28 | DSGN-K: the lock, the copy before a change, the value that was seen, and back to the default; `memory.skill_threshold` has limits (core-cli IMPL-W, cicidi/walter-worker#302) |
+| 0.12.0 | 2026-12-28 | DSGN-K: `ww config set` asks before some changes, `--yes`; a remark does not repeat the value; the command of a secret gets no input (core-cli IMPL-X) |
+| 0.13.0 | 2027-01-01 | DSGN-K: llm.auth takes text and path (IMPL-AH) |

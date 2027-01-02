@@ -71,7 +71,8 @@ def test_every_hook_install_sh_registered_is_in_the_plugin():
 
 
 def test_session_start_runs_the_installer_hook_with_time_for_a_cold_build():
-    (event, matcher, hook), = [c for c in _commands() if c[0] == "SessionStart"]
+    # The other entries of SessionStart hand over the private files (walter-worker DSGN-R).
+    (event, matcher, hook), = [c for c in _commands() if c[0] == "SessionStart" and "session-start.sh" in c[2]["command"]]
     assert matcher == ""  # every source; the installer itself builds only on startup
     assert _plugin_paths(hook["command"]) == [REPO / "hooks" / "session-start.sh"]
     assert hook["timeout"] >= 120
@@ -93,7 +94,7 @@ def test_hook_commands_run_the_coworker_python_or_a_script():
     for event, _, hook in _commands():
         command = hook["command"]
         if command.startswith("bash "):
-            assert command.endswith('.sh"'), command
+            assert re.search(r'\.sh"( [a-z]+)?$', command), command  # a script, with the part it does
             continue
         # An inline Python step: ~/.coworker/bin/python, python3 only as the fallback,
         # and nothing at all while no coworker exists.
@@ -235,7 +236,8 @@ def _plugin_copy(tmp_path: Path, installer_output: str) -> Path:
     (root / "hooks").mkdir(parents=True)
     shutil.copy(REPO / "hooks" / "session-start.sh", root / "hooks")
     shutil.copytree(HOOKS_DIR, root / "src" / "ww" / "analytics" / "hooks")
-    shutil.copy(REPO / "src" / "ww" / "places.py", root / "src" / "ww")
+    for module in ("places.py", "project_files.py"):  # the hooks load both by their path
+        shutil.copy(REPO / "src" / "ww" / module, root / "src" / "ww")
     (root / "setup").mkdir()
     (root / "setup" / "coworker-installer.sh").write_text(
         f'cat > "{tmp_path}/installer-stdin"\n'
@@ -383,6 +385,9 @@ def test_codex_gets_the_hooks_of_claude_code_and_the_two_only_it_has():
     assert ours["hooks"] == ["./hooks/hooks.json", "./hooks/codex.json"]
     more = json.loads((REPO / "hooks" / "codex.json").read_text())["hooks"]
     assert set(more) == {"PermissionRequest", "Interrupt"} and not set(more) & set(HOOKS_JSON)
+    interrupt = more["Interrupt"][0]["hooks"][0]
+    assert 0 < interrupt["timeout"] <= 3
+    assert "on-interrupt.sh" in interrupt["command"]
     for (group,) in more.values():
         (hook,) = group["hooks"]
         (script,) = _plugin_paths(hook["command"])

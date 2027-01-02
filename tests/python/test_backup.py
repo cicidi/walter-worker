@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import os
+import shutil
+import time
 from pathlib import Path
 
 import pytest
@@ -373,3 +375,101 @@ def test_restore_takes_only_a_folder_under_the_backups(fake_backup_root, tmp_pat
     (tmp_path / "link").symlink_to(fake_backup_root)
     backup.restore(tmp_path / "link" / made.name)
     assert target.read_text() == "mine"
+
+
+# ── a copy that could not be made, and one that is cut off ──────────────────
+
+def _full_disk(monkeypatch, of):
+    """From now on, copying `of` ends in the middle, as it does when the disk is full."""
+    whole = shutil.copy2
+
+    def cut(source, target, **how):
+        if Path(source).name != of:
+            return whole(source, target, **how)
+        Path(target).write_text(Path(source).read_text()[:5])
+        raise OSError(28, "No space left on device")
+    monkeypatch.setattr(shutil, "copy2", cut)
+
+
+def test_a_copy_that_is_cut_off_is_no_copy(fake_backup_root, tmp_path, monkeypatch):
+    held = tmp_path / "a.json"
+    held.write_text('{"first": true}')
+    good = backup.snapshot([held], "config")
+    monkeypatch.setattr(backup, "RUN_S", 0)
+    _full_disk(monkeypatch, "a.json")
+    with pytest.raises(OSError):
+        backup.snapshot([held], "config")
+    assert backup.find("config") == good
+    assert [d.name for d in fake_backup_root.iterdir()] == [good.name], "nothing half made is left"
+
+
+def test_the_settings_are_put_back_in_one_step_or_not_at_all(fake_backup_root, fake_home, monkeypatch):
+    """A hook that reads half a file would take every default."""
+    from ww import settings
+
+    file = settings.user_file()
+    file.parent.mkdir(parents=True, exist_ok=True)
+    file.write_text('{"memory": {"capture": false}}')
+    backup.snapshot([file], "config")
+    file.write_text('{"memory": {"capture": false}, "llm": {"timeout": 60}}')
+    before, whole = file.read_text(), os.replace
+
+    def cut(source, target, *args, **how):  # the way back only: the copy of what is there now is whole
+        if Path(target) != file.resolve():
+            return whole(source, target, *args, **how)
+        raise OSError(28, "No space left on device")
+    monkeypatch.setattr(os, "replace", cut)
+    with pytest.raises(OSError):
+        backup.restore("config")
+    assert file.read_text() == before and not list(file.parent.glob("*.tmp"))
+
+
+@pytest.mark.parametrize("text", ['{"mem', "", "[]"])
+def test_a_copy_of_the_settings_that_is_none_is_not_put_back(fake_backup_root, fake_home, text):
+    from ww import settings
+
+    file = settings.user_file()
+    file.parent.mkdir(parents=True, exist_ok=True)
+    file.write_text(text)
+    copy = backup.snapshot([file], "config")
+    file.write_text('{"memory": {"capture": false}}')
+    with pytest.raises(ValueError, match="not put back"):
+        backup.restore("config")
+    assert file.read_text() == '{"memory": {"capture": false}}' and [d.name for d in fake_backup_root.iterdir()] == [copy.name]
+
+
+def test_the_names_of_many_copies_stay_at_the_time_they_were_made(fake_backup_root, tmp_path):
+    held = tmp_path / "a.json"
+    for n in range(30):
+        held.write_text(str(n))
+        newest = backup.snapshot([held], "config")
+        assert backup.find("config") == newest and (newest / str(held).lstrip("/")).read_text() == str(n)
+    assert newest.name[:15] <= time.strftime("%Y%m%d-%H%M%S")
+    assert len(list(fake_backup_root.iterdir())) == backup.KEEP_PER_LABEL
+    backup.restore(newest.name)
+    assert held.read_text() == "29"
+
+
+def test_the_settings_come_back_while_somebody_changes_them_all_the_time(fake_backup_root, fake_home):
+    import threading
+
+    from ww import settings
+
+    settings.set_user("llm.timeout", 60)
+    settings.set_user("llm.timeout", 61)
+    stop = threading.Event()
+
+    def writer():
+        n = 0
+        while not stop.is_set():
+            n += 1
+            settings.set_user("llm.timeout", 100 + n % 500)
+    other = threading.Thread(target=writer)
+    other.start()
+    try:
+        for _ in range(20):
+            backup.restore("config")
+    finally:
+        stop.set()
+        other.join()
+    assert settings.get("llm.timeout") >= 60

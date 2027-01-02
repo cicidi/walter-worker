@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Walter Worker three-client verification · test-plan · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/walter-worker-prd.html"><span class="tree-ord">1</span>walter-worker — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-dev-tooling.html">walter-worker — PRD: developer tooling</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-feature-list.html">walter-worker — PRD: feature list</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-other-agents.html">walter-worker — PRD: agents beside Claude Code</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-project-files.html">walter-worker — PRD: the project&#x27;s two files</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../decision-history/walter-worker-decision-history.html"><span class="tree-ord">2</span>walter-worker — Decision History</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../decision-history/walter-worker-decision-history-02-project-files.html">walter-worker — Decision History, part 02 (the project&#x27;s two files)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/walter-worker-design.html"><span class="tree-ord">3</span>walter-worker — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-design-dev-tooling.html">walter-worker — Design: developer tooling</a></li><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-design-other-agents.html">walter-worker — Design: agents beside Claude Code</a></li><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-design-project-files-places.html">walter-worker — Design: every place that names the project files</a></li><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-design-project-files.html">walter-worker — Design: the project&#x27;s two files</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/walter-worker-impl-plan.html"><span class="tree-ord">4</span>walter-worker Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html">walter-worker — Implementation Plan, part 02 (developer tooling)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-impl-plan-03-project-files.html">walter-worker — Implementation Plan, part 03 (the project&#x27;s two files)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="walter-worker-test-plan.html"><span class="tree-ord">5</span>walter-worker — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="walter-worker-cli-compatibility-checklist.html">四端兼容性测试计划已迁移</a></li><li class="tree-leaf"><a class="tree-link" href="walter-worker-test-plan-client-parity.html">Claude Code and Codex release checklist</a></li><li class="tree-leaf"><a class="tree-link" href="walter-worker-test-plan-dev-tooling.html">walter-worker — Test Plan: developer tooling</a></li><li class="tree-leaf"><a class="tree-link" href="walter-worker-test-plan-project-files.html">walter-worker — Test Plan: the project&#x27;s two files</a></li><li class="tree-leaf"><a class="tree-link" href="walter-worker-three-client-verification.html" aria-current="page">Walter Worker three-client verification</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>walter-worker</span> / <span>test-plan</span> / <span>Walter Worker three-client verification</span></nav>
+    <article class="doc" data-doc="walter-worker/test-plan/walter-worker-three-client-verification">
+      <header class="doc-head">
+        <p class="eyebrow">walter-worker</p>
+        <h1>Walter Worker three-client verification</h1>
+        <p class="source">Canonical: docs/features/walter-worker/test-plan/walter-worker-three-client-verification.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="walter-worker-three-client-verification">Walter Worker three-client verification</h2>
+<p>Start with the <a href="../prd/walter-worker-prd-feature-list.html">feature inventory</a>, <a href="../design/walter-worker-design-other-agents.html">platform design</a>, and <a href="walter-worker-test-plan.html">parent test plan</a>. For each changed requirement, record its PRD and design IDs, implementation path, supported clients, test case, and expected evidence.</p>
+<h3 id="when-to-run">When to run</h3>
+<ol>
+<li>After each feature, run its cases and the regressions for every downstream surface that uses its data. At the end of each phase, run the full matrix.</li>
+<li>Give Claude Code, OpenCode, and Codex the same immutable commit, synthetic fixture, matrix, and acceptance criteria. Each agent runs independently in a fresh session with its own data directory, tmux socket, and dashboard port. Exercise the real client in addition to replaying the fixture.</li>
+<li>Collect each report before comparing findings. A required case passes the phase when all applicable clients pass it. Record the PRD or observed client capability for any inapplicable case. Treat missing evidence as blocked and rerun affected cases after fixes.</li>
+</ol>
+<h3 id="feature-matrix">Feature matrix</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Feature</th>
+<th>Evidence to collect</th>
+</tr></thead><tbody>
+<tr>
+<td>Install, health and removal</td>
+<td>Preview setup. Install twice in a disposable profile, verify version and <code>ww check</code>, and check that removal preserves existing settings and data. For Codex, verify the enabled marketplace plugin, review its definitions using <code>/hooks</code>, and verify hook output in a new session.</td>
+</tr>
+<tr>
+<td>tmux restore</td>
+<td>Open two checkouts with multiple windows. Verify the folder, waiting count, client and session ID before and after saving and restoring. Check each resume command in its original checkout.</td>
+</tr>
+<tr>
+<td>Projects and settings</td>
+<td>Test add, list, edit and removal with two projects. Verify dependencies, settings provenance and overrides, plus consistent project attribution in all views.</td>
+</tr>
+<tr>
+<td>Feature and handoff</td>
+<td>Create, activate, switch and resume two features in separate worktrees. Verify <code>ww feature</code> writes the correct <code>CLAUDE.local.md</code> feature block, and that a new session sees the right feature, documents, latest decision and handoff. With unique markers, verify that agents follow <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> to read <code>AGENTS.local.md</code> and the existing <code>CLAUDE.local.md</code>. Cover missing files, stale timestamps, update after session restart and cross-checkout isolation. Verify both local files are ignored.</td>
+</tr>
+<tr>
+<td>Edit gate, PR mode and standing rules</td>
+<td>Exercise no-feature, active-feature and toggled rules in a disposable checkout. Verify edit decisions and explanations, rules refresh and PR mode as supported by each client. Use a test repository for operations that alter PRs.</td>
+</tr>
+<tr>
+<td>Status bars</td>
+<td>Verify every row of the <a href="../../ui/features/claude-status-bar/prd/claude-status-bar-prd.html">Claude status bar PRD</a>, including git state, feature, model, context, cost, PR and checks, stale state, changed files, lead, and wrapping. Inspect tmux and native client bars separately. Compare supported fields against actual inputs.</td>
+</tr>
+<tr>
+<td>Hook capture and statistics</td>
+<td>Inventory enabled events from <a href="../../../../../hooks/hooks.json"><code>hooks/hooks.json</code></a>, <a href="../../../../../hooks/codex.json"><code>hooks/codex.json</code></a>, and <code>.opencode/coworker-analytics/</code>. For each client, trigger every configured event and correlate session and event IDs through recording and queries. Reconcile prompts, tool calls, skill use, time, tokens and applicable costs against a hand-calculated fixture. Cover duplicate delivery, session boundaries, unavailable fields and historical imports.</td>
+</tr>
+<tr>
+<td>Web Live and terminal Live</td>
+<td>Check card fields, waiting and unseen counts, sort, selection, session titles, timestamps, client badges, latest prompt, answer state and supported replies. Verify a new session and new events appear without reload, including a slow first response and disconnect or reconnect. Use <a href="../../ui/features/web-dashboard/test-plan/web-dashboard-test-plan.html">the Web plan</a> and <a href="../../ui/features/terminal-dashboard/test-plan/terminal-dashboard-test-plan.html">the terminal plan</a> for detailed cases.</td>
+</tr>
+<tr>
+<td>Dashboard pages and usage</td>
+<td>Cover Overview, Live, Session history, Memory, Tools and skills, Files, Projects, Rules, Flags, Data health, Insights, Evolution, and Spec. From web routes and TUI navigation, enumerate each card, chart, table, filter, time range and detail field. For both views compare labels, values and units with the source queries. Test settings on builds that expose them, plus empty and error states and terminal resizing.</td>
+</tr>
+<tr>
+<td>Session history and search</td>
+<td>Seed two clients with overlapping text and two similar prefixes. Verify search, filters, source attribution, opening a result, asked sessions, timeline and resume commands.</td>
+</tr>
+<tr>
+<td>Memory across sessions</td>
+<td>Capture an approved synthetic lesson, merge and curate it, start a fresh session, and check retrieval, attribution, and the snapshot and dashboard indicators.</td>
+</tr>
+<tr>
+<td>Lead, team and tracker</td>
+<td>Use a disposable feature with two tasks. Check handoff, assignment, state updates, watcher and UI visibility across supported clients. Record which clients can lead.</td>
+</tr>
+<tr>
+<td>Ask another model</td>
+<td>Call each configured client using a synthetic task. Verify the requested target, saved answer, failure and timeout handling, and linkage to the originating session.</td>
+</tr>
+<tr>
+<td>Unattended review</td>
+<td>Run once and test the loop in a disposable project. Verify issue classification, output and restart state against known fixture findings.</td>
+</tr>
+<tr>
+<td>Super Lab</td>
+<td>Inventory the selected release&#x27;s public and imported skills, plus opt-in personal skills when enabled. For each client compare its configured discovery roots and resolved files to the inventory, then invoke every expected skill in a clean session using inputs that avoid external writes. Record version, invocation and an observable result.</td>
+</tr>
+</tbody></table></div>
+<h3 id="dashboard-data-to-reconcile">Dashboard data to reconcile</h3>
+<p>Use the <a href="../../../../../src/ww/dashboard/app.py">Web API</a>, <a href="../../../../../src/ww/dashboard/queries_v2.py">analytics queries</a>, <a href="../../../../../src/ww/dashboard/live.py">live session source</a>, and <a href="../../../../../src/ww/tui/app.py">terminal page registry</a> to expand the fixture checklist as fields are added.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Surface</th>
+<th>Compare with the source</th>
+</tr></thead><tbody>
+<tr>
+<td>Overview</td>
+<td>Session, project, recent activity, prompt and tool-call counts. Error count and rate with the recorded-outcome denominator. Input, output, cached tokens, cost, active minutes and coverage counts. Daily series, client breakdown, heat map and recent session rows.</td>
+</tr>
+<tr>
+<td>Live and Session history</td>
+<td>Session ID, client, project, model, feature, session state and timings. Last prompt and response, tools and prompt counts, context, tokens, cost, commands to resume and supported reply interactions. Check transitions, ordering, filtering, pagination and history search.</td>
+</tr>
+<tr>
+<td>Tools and skills</td>
+<td>Tool family, calls, errors, latency and sessions. Skill use totals and drill-down rows. Usage periods count prompts and calls by event time and deduplicate active sessions within each period.</td>
+</tr>
+<tr>
+<td>Files and Projects</td>
+<td>Read and write counts, distinct sessions, project and path attribution, dependency graph and details, including files with equal basenames in different projects.</td>
+</tr>
+<tr>
+<td>Insights and Data health</td>
+<td>Tool friction and reasons, capability adoption, prompt structure, session shape, tokens, cache share and cost per model. Check missing-data coverage and recent coverage independently and compare partial totals with their labeled sample sizes.</td>
+</tr>
+<tr>
+<td>Memory, Rules, Flags, Evolution and Spec</td>
+<td>Verify memory totals and origin, rule and flag values and provenance, evolution status and approvals, and per-feature document and progress counts. Verify supported write actions against the fixture before and after refresh.</td>
+</tr>
+</tbody></table></div>
+<h3 id="running-and-recording">Running and recording</h3>
+<ul>
+<li>In a disposable virtual environment, install with <code>python -m pip install -e &#x27;.[test,browser-test]&#x27;</code> and install the matching Chromium with <code>python -m playwright install chromium</code>. Put the environment&#x27;s <code>bin</code> directory first in <code>PATH</code> so tests that invoke <code>ww</code> use this checkout. The older-build compatibility fixtures depend on an editable install.</li>
+<li>Run <code>bats tests/setup/ tests/hooks/</code> and <code>python -m pytest tests/</code>. Record browser and terminal suites separately so a skip is visible. Run the terminal renderer checks with color enabled and a truecolor terminal. Use <code>ruff check src tests</code> for code changes.</li>
+<li>Use a synthetic project and capture one evidence row per case and client. Record commit, client and plugin versions, fixture ID, case ID, command, expected and observed values, status, and a redacted screenshot, trace or terminal transcript.</li>
+<li>The README specifies a native Codex status line and no cost source for Codex. Represent unavailable data explicitly in the fixture and confirm that the views do the same.</li>
+</ul>
+<h3 id="baseline-on-walter-worker-08dd9f3a">Baseline on Walter Worker <code>08dd9f3a</code></h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Check</th>
+<th>Result</th>
+<th>Evidence</th>
+</tr></thead><tbody>
+<tr>
+<td>Host installations</td>
+<td>Codex marketplace and plugin are enabled at <code>08dd9f3a</code>. Claude Code is at <code>02bca9b0</code> and the OpenCode checkout is at <code>90652b2f</code>. This installation snapshot does not satisfy the same-commit acceptance gate.</td>
+<td><code>codex plugin marketplace list</code>, <code>claude plugin list --json</code>, <code>git -C ~/.ww/src/walter-worker rev-parse --short HEAD</code>.</td>
+</tr>
+<tr>
+<td>Hook and setup fixtures</td>
+<td>143 Bats cases and 140 targeted Python cases passed. One native Codex probe produced live and session artifacts. The read-only native probes could not complete storage or tool hooks in the child sandbox.</td>
+<td><code>bats tests/setup/ tests/hooks/</code>, <code>status-hooks.log</code>, <code>codex-capture.log</code>, <code>codex-native.log</code>, probe-scoped read-only SQL.</td>
+</tr>
+<tr>
+<td>Web Dashboard</td>
+<td>187 browser tests passed. The optional local-data test was run separately on a temporary read-only copy and passed. The standalone Live polling source assertion failed because it expects the JavaScript replaced by <code>2ece8a51</code>.</td>
+<td><code>browser.log</code>, <code>local-dashboard.log</code>, <code>core.log</code>.</td>
+</tr>
+<tr>
+<td>Terminal Dashboard</td>
+<td>228 cases passed in the first run. Five color-sensitive layout and animation cases failed with <code>NO_COLOR=1</code> and <code>TERM=dumb</code>. All five passed in a targeted rerun with <code>NO_COLOR</code> unset, <code>TERM=xterm-256color</code>, and <code>COLORTERM=truecolor</code>.</td>
+<td><code>terminal.log</code>, <code>terminal-truecolor.log</code>.</td>
+</tr>
+<tr>
+<td>Wider Python regression</td>
+<td>First run had 5,452 passes, 72 skips, 5 failures and 3 setup errors. Correcting the editable install and <code>PATH</code> resolved seven failures or errors in a targeted rerun. The Live source assertion above remains.</td>
+<td><code>full-python.log</code>, <code>python-rerun-setup.log</code>, <code>python-rerun.log</code>.</td>
+</tr>
+<tr>
+<td>Local context</td>
+<td>Codex&#x27;s prompt input includes the repository instructions for both local files. OpenCode returned both fixture markers. The native Codex file-read probe was blocked by its child sandbox, and Claude Code could not run the probe because its usage limit was exhausted.</td>
+<td><code>codex debug prompt-input</code>, <code>opencode-native.log</code>, <code>codex-native.log</code>, <code>claude-native.log</code>.</td>
+</tr>
+<tr>
+<td>Super Lab</td>
+<td>Against the <code>109d3538</code> inventory, Claude Code&#x27;s enabled plugins and OpenCode&#x27;s discovery output cover all 13 public, 6 imported and 10 personal skills. Codex&#x27;s visible catalog has Walter Worker skills and no Super Lab skills. Per-skill invocation remains open.</td>
+<td>Super Lab <code>git ls-tree</code>, <code>claude-plugins.json</code>, <code>opencode-skills.json</code>, <code>codex debug prompt-input</code>.</td>
+</tr>
+</tbody></table></div>
+<p>The read-only local analytics snapshot on January 1, 2027 showed token counts in 3 of 4 recent Codex sessions. It had tool outcomes for all 61 recent Codex calls and duration for none. Compare <code>sessions</code>, <code>session_stats</code>, and <code>tool_calls</code> for the same rolling 30-day window when repeating this check. The README documents Codex cost as unavailable.</p>
+<p>Local run logs are in <code>/tmp/walter-worker-three-client-results/</code>.</p>
+<h3 id="codex-hook-approval-after-a-plugin-refresh">Codex hook approval after a plugin refresh</h3>
+<p>If Codex reports <code>plugin contents changed; hook approval required</code>, record the installed plugin revision and inspect the hook definitions and source. The local cache can be refreshed after an earlier review. Use <code>/hooks</code> to review and approve the current <code>walter-worker@walter-worker</code> entries. Open a fresh session afterward to exercise <code>SessionStart</code>, then send a synthetic prompt and do one read-only tool call. Check start, prompt, tool and stop results and correlate the session ID with the Live record and analytics row.</p>
+<p>In Codex CLI 0.180.0, the review list uses each hook&#x27;s <code>statusMessage</code> as its title. Verify the Walter Worker hooks have distinct titles and the two prompt handlers can be told apart.</p>
+<p>On this run, the installed cache was cloned at <code>08dd9f3a</code> after the saved approvals were written. The tracked manifest and hook scripts matched that revision. Codex&#x27;s read-only <code>hooks/list</code> endpoint nevertheless reported all nine Walter Worker entries as <code>modified</code>, so the native capture result stays blocked until review.</p>
+<p>After approval, <code>hooks/list</code> reported all nine entries as <code>trusted</code> and enabled. A new synthetic Codex session completed the start, both prompt, pre-tool, post-tool, and stop handlers. It returned the shared context marker, created a Live record, and stored one session, three messages, and one tool call. See <code>codex-approved.log</code> and the session ID recorded there. Session end, permission request, and interrupt were outside this native probe.</p>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="walter-worker-test-plan-project-files.html"><span class="label">Previous</span>walter-worker — Test Plan: the project&#x27;s two files</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

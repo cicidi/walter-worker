@@ -225,6 +225,34 @@ _asks() { printf '{"%s": "ask"}' "$(cd "$PROJ" && pwd -P)" > "$WW/pr-mode.json";
   [[ "$output" == "stopped: from the script"* ]]
 }
 
+@test "a hook that times out or is stopped discards what its script already said" {
+  _copy
+  script="$TEST_TMP/copy/src/ww/analytics/hooks/on-pre-tool.sh"
+  printf "printf '%%s' '{\"marker\":\"fixture\"}'\nsleep 30\n" > "$script"
+  cat > "$TEST_TMP/ask.ts" <<'TS'
+const [plugin, script, limit, stop] = process.argv.slice(2)
+const { hook } = await import(plugin + "/hook-scripts.ts")
+const stopping = new AbortController()
+if (stop === "abort") setTimeout(() => stopping.abort(), 100)
+const said = await hook(script, {}, stop === "none" ? undefined : stopping.signal, Number(limit), 1)
+console.log(JSON.stringify(said))
+TS
+  run timeout 20 bun "$TEST_TMP/ask.ts" "$PLUGIN" on-pre-tool.sh 1 none
+  [ "$status" = 0 ]
+  [ "$output" = "{}" ]
+  run timeout 20 bun "$TEST_TMP/ask.ts" "$PLUGIN" on-pre-tool.sh 5 abort
+  [ "$status" = 0 ]
+  [ "$output" = "{}" ]
+  printf "printf '%%s' '{\"marker\":\"fixture\"}'\n" > "$script"
+  run timeout 20 bun "$TEST_TMP/ask.ts" "$PLUGIN" on-pre-tool.sh 5 none
+  [ "$status" = 0 ]
+  [ "$output" = '{"marker":"fixture"}' ]
+  printf "printf '%%s' '{\"marker\":\"fixture\"}'\nexit 1\n" > "$script"
+  run timeout 20 bun "$TEST_TMP/ask.ts" "$PLUGIN" on-pre-tool.sh 5 none
+  [ "$status" = 0 ]
+  [ "$output" = "{}" ]
+}
+
 @test "a script that hangs is stopped with what it started, and the edit goes on" {
   _copy
   printf 'sleep 300 & echo $! > "%s/pid"; wait\n' "$TEST_TMP" > "$TEST_TMP/copy/src/ww/analytics/hooks/on-pre-tool.sh"
@@ -324,6 +352,22 @@ _asks() { printf '{"%s": "ask"}' "$(cd "$PROJ" && pwd -P)" > "$WW/pr-mode.json";
   mkdir "$MARK"
   _drive '[["wait",50]]'
   [[ "$status" = 0 && "$(ls -A "$WW/status")" = opencode-plugin && -z "$(ls -A "$MARK")" ]]
+}
+
+# walter-worker TST-AM, TST-BA.
+@test "OpenCode gets the private file under its new name" {
+  printf 'NEWNAME\n' > "$PROJ/AGENTS.local.md"
+  _drive "[$(_tool write '{"filePath":"AGENTS.local.md","content":"x"}'),$(_system ses_1)]"
+  [[ "${lines[0]}" == "went on"* ]]
+  [[ "${lines[1]}" == *NEWNAME*"has no feature"* ]]
+}
+
+@test "the start is asked again when AGENTS.local.md changed" {
+  printf 'FIRSTWORD\n' > "$PROJ/AGENTS.local.md"
+  printf '%s\n' 'printf "SECONDWORD\n<!-- FEATURE:shop START -->\n<!-- FEATURE:shop END -->\n" > "$1/AGENTS.local.md"' > "$TEST_TMP/activate"
+  _drive "[$(_system ses_1),[\"sh\",\"sh $TEST_TMP/activate $PROJ\"],$(_system ses_1)]"
+  [[ "${lines[0]}" == *FIRSTWORD* ]]
+  [[ "${lines[1]}" == *SECONDWORD*"Feature: shop"* && "${lines[1]}" != *FIRSTWORD* ]]
 }
 
 @test "the edit gate and the PR mode hold whatever the part for the Live page does" {

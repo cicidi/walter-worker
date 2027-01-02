@@ -76,6 +76,14 @@ Button.danger { color: $rose; }
 .search-label { width: 8; color: $ink-3; }
 Input { background: $ocean-700; color: $ink; }
 Input:focus { background: $ocean-500; }
+.setting, .setting-text { height: auto; }
+.setting { margin-bottom: 1; }
+.setting .switch-row { margin-bottom: 0; }
+.setting-text { width: 1fr; }
+.setting .act-row Static { width: 1fr; }
+.setting .act-row Input { width: 1fr; max-width: 60; margin-right: 1; }
+.setting .act-row Input.short { max-width: 20; }
+.setting .act-row Select { width: 36; }
 .lessons, .lesson-rows { height: auto; }
 .lesson-filters { height: 1; margin-bottom: 1; }
 .lesson-filters Input { width: 2fr; margin-right: 1; }

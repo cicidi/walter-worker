@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Core CLI — PRD: one settings file and its page · prd · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="core-cli-prd.html"><span class="tree-ord">1</span>Core CLI — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="core-cli-prd-settings-page.html" aria-current="page">Core CLI — PRD: one settings file and its page</a></li><li class="tree-leaf"><a class="tree-link" href="core-cli-prd-settings.html">Core CLI — PRD: the settings file</a></li><li class="tree-leaf"><a class="tree-link" href="core-cli-prd-skills.html">Core CLI — PRD: the shipped skills</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../decision-history/core-cli-decision-history.html"><span class="tree-ord">2</span>Core CLI — Decision History</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../decision-history/core-cli-decision-history-02-settings-page.html">Core CLI — Decision History, part 02 (one settings file and its page)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/core-cli-design.html"><span class="tree-ord">3</span>Core CLI — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/core-cli-design-secrets.html">Core CLI — Design: secrets in the settings</a></li><li class="tree-leaf"><a class="tree-link" href="../design/core-cli-design-settings-page.html">Core CLI — Design: one settings file and its page</a></li><li class="tree-leaf"><a class="tree-link" href="../design/core-cli-design-settings.html">Core CLI — Design: the settings file</a></li><li class="tree-leaf"><a class="tree-link" href="../design/core-cli-design-skills.html">Core CLI — Design: the shipped skills</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/core-cli-impl-plan.html"><span class="tree-ord">4</span>Core CLI — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/core-cli-impl-plan-02-settings.html">Core CLI — Implementation Plan, part 02 (the settings file)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/core-cli-impl-plan-03-skills.html">Core CLI — Implementation Plan, part 03 (the shipped skills)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/core-cli-impl-plan-04-settings-page.html">Core CLI — Implementation Plan, part 04 (one settings file and its page)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/core-cli-test-plan.html"><span class="tree-ord">5</span>Core CLI — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/core-cli-test-plan-settings-page.html">Core CLI — Test Plan: the settings page</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/core-cli-test-plan-settings.html">Core CLI — Test Plan: the settings file</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/core-cli-test-plan-skills.html">Core CLI — Test Plan: the shipped skills</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>core-cli</span> / <span>prd</span> / <span>Core CLI — PRD: one settings file and its page</span></nav>
+    <article class="doc" data-doc="core-cli/prd/core-cli-prd-settings-page">
+      <header class="doc-head">
+        <p class="eyebrow">core-cli</p>
+        <h1>Core CLI — PRD: one settings file and its page</h1>
+        <p class="source">Canonical: docs/features/core-cli/prd/core-cli-prd-settings-page.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="core-cli--prd-one-settings-file-and-its-page">Core CLI — PRD: one settings file and its page</h2>
+<p>This is a part of the <a href="core-cli-prd.html">core CLI PRD</a>. It holds what the owner asked for in cicidi/walter-worker#302 on 2026-12-28. It goes on from the <a href="core-cli-prd-settings.html">PRD part on the settings file</a>, which describes what is built today. How it is met stands in the <a href="../design/core-cli-design-settings-page.html">design part on the file and the page</a> and the <a href="../design/core-cli-design-secrets.html">design part on secrets</a>. Built so far: a page that shows every setting and changes it on the machine itself, and changes of the file that do not get lost (core-cli <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-V">IMPL-V</a>, <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-W">IMPL-W</a> and <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-X">IMPL-X</a>).</p>
+<p>Identifiers go on from the entry file, which ends at <a class="id-ref" href="core-cli-prd.html#PRD-AK">PRD-AK</a>.</p>
+<h3 id="overview">Overview</h3>
+<p>The owner&#x27;s words, dictated:</p>
+<blockquote class="callout" data-label="NOTE"><p>for dashboard, both web and terminal, need a config page to configure everything if configurable, and let user name what are they, what are the default values, what should be disabled; for example all LLM should be configurable. and there should be one config file as well, this config file is ww-config.json; dashboard is change this file. for the secrete, we can use path here, or config in the json. make sure the LLM cannot read the values</p></blockquote>
+<p>&quot;Let user name&quot; is read as &quot;let the user know&quot;. The order has four parts:</p>
+<ol>
+<li>a page in the web dashboard and in the terminal dashboard on which every setting can be changed, with what it is, its default, and what is off;</li>
+<li>one file, <code>ww-config.json</code>, which the pages change;</li>
+<li>every language model that walter-worker asks can be chosen;</li>
+<li>a secret is a path or a value in that file, and no model may read the values.</li>
+</ol>
+<p>Today a setting can stand in eleven kinds of place (<a href="../design/core-cli-design-settings-page.html#ref-vdn">REF-VDN</a>). The Flags page shows eight of the 37 settings that <a href="../../../../../src/ww/settings.py"><code>src/ww/settings.py</code></a> declares at commit <code>9a14b2d1</code>; the others can only be changed with <code>ww config set</code> or by editing the file.</p>
+<p>The fourth part cannot be promised as it was said. Claude Code, Codex and OpenCode run as the same user as walter-worker, so whatever the program can read, a model with a command tool can read too. What helps, and how far, was tried (<a href="../design/core-cli-design-secrets.html#dsgn-aa">DSGN-AA</a>). The issue also asks for two things that exclude each other: a key as text in the file, and no model that can read it. Whether that is enough is for the owner to say (<a href="../design/core-cli-design.html#open-questions">QUES-AK and QUES-AL</a>).</p>
+<h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Goal</th>
+<th>How we know it is met</th>
+</tr></thead><tbody>
+<tr>
+<td>One file</td>
+<td>After the move no switch of walter-worker is read from another file of the machine, except those that belong to another program or are only typed (<a href="../design/core-cli-design-settings-page.html#dsgn-t">DSGN-T</a>)</td>
+</tr>
+<tr>
+<td>Nothing hidden</td>
+<td>Every name that <code>ww config show</code> lists is on the page, on the web and in the terminal; a test compares the lists</td>
+</tr>
+<tr>
+<td>Understood without the code</td>
+<td>Every setting has a title and a sentence in plain words, and its default stands beside its value</td>
+</tr>
+<tr>
+<td>No value of a secret shown</td>
+<td>A made-up secret is found in no page, output, error, log, backup, check result or database after a run through all of them</td>
+</tr>
+</tbody></table></div>
+<h3 id="user-stories">User Stories</h3>
+<ul>
+<li>As the owner, I open one page, see everything that can be set, find what I look for by a word, and change it there, in the browser or in the terminal.</li>
+<li>As the owner, I see at once what is off and what differs from the default.</li>
+<li>As the owner, when a value on the page cannot be changed, I read what decides it and where I can change that.</li>
+<li>As the owner, I choose which model writes my summaries, my notes and my handoffs.</li>
+<li>As the owner, I type a key once, and it is never shown again, neither to me nor in what a model gets to see.</li>
+</ul>
+<h3 id="functional-requirements">Functional Requirements</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Requirement</th>
+</tr></thead><tbody>
+<tr>
+<td><strong id="PRD-AL"><a id="prd-al"></a><a class="id-ref" href="#PRD-AL">PRD-AL</a></strong></td>
+<td>Every setting of walter-worker on a machine stands in one file, <code>ww-config.json</code>, in walter-worker&#x27;s folder. What counts in an older place is taken over, and the file says which places were.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AM"><a id="prd-am"></a><a class="id-ref" href="#PRD-AM">PRD-AM</a></strong></td>
+<td>A page in the web dashboard and one in the terminal dashboard show every setting: what it is, its value, its default, whether it is off, and where the value comes from. Both change it, and both change this file.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AN"><a id="prd-an"></a><a class="id-ref" href="#PRD-AN">PRD-AN</a></strong></td>
+<td>A value that a variable, a project&#x27;s file or another program decides cannot be changed on the page, and the page says who decides it.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AO"><a id="prd-ao"></a><a class="id-ref" href="#PRD-AO">PRD-AO</a></strong></td>
+<td>The page says when a change takes effect. Before a change that switches a protection off, or that sends content to a model, a service or a repository, it says what follows and asks.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AP"><a id="prd-ap"></a><a class="id-ref" href="#PRD-AP">PRD-AP</a></strong></td>
+<td>Settings are changed only on the machine itself, and those that decide who gets in, where content goes or whose code runs only outside the browser. From another machine they can be looked at (<a class="id-ref" href="../decision-history/core-cli-decision-history-02-settings-page.html#ARD-Z">ARD-Z</a>, the lead&#x27;s decision; <a class="id-ref" href="../design/core-cli-design.html#QUES-AM">QUES-AM</a>).</td>
+</tr>
+<tr>
+<td><strong id="PRD-AQ"><a id="prd-aq"></a><a class="id-ref" href="#PRD-AQ">PRD-AQ</a></strong></td>
+<td>Every language model that walter-worker asks can be chosen in the settings: for its own work, for the stand-in in the cloud, for the agents it starts, and for <code>ww ask</code>.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AR"><a id="prd-ar"></a><a class="id-ref" href="#PRD-AR">PRD-AR</a></strong></td>
+<td>Two changes at the same moment lose nothing. A damaged file is never replaced. While the file is damaged or gone, walter-worker asks no model, sends nothing out, leaves every protection on, and says so (<a class="id-ref" href="../decision-history/core-cli-decision-history-02-settings-page.html#ARD-AA">ARD-AA</a>, the lead&#x27;s decision). A name that nobody knows is kept and named.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AS"><a id="prd-as"></a><a class="id-ref" href="#PRD-AS">PRD-AS</a></strong></td>
+<td>Before a change the file is copied, and the user can go back to the copy.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AT"><a id="prd-at"></a><a class="id-ref" href="#PRD-AT">PRD-AT</a></strong></td>
+<td>An older <code>ww</code>, a session that is already running, its hooks and the plugin in OpenCode keep the values they had. The user can go back to the version before with one command. No change opens a dashboard that is still running.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AU"><a id="prd-au"></a><a class="id-ref" href="#PRD-AU">PRD-AU</a></strong></td>
+<td>The value of a secret is never given back: not by the page, a command, an error, a log, a backup, <code>ww check</code> or the analytics database, and not to a program that <code>ww</code> starts and that does not need it.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AV"><a id="prd-av"></a><a class="id-ref" href="#PRD-AV">PRD-AV</a></strong></td>
+<td>walter-worker keeps the values of secrets away from the models of Claude Code, Codex and OpenCode as far as was tried, and the page and the documents say plainly what gets past.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AW"><a id="prd-aw"></a><a class="id-ref" href="#PRD-AW">PRD-AW</a></strong></td>
+<td>A project&#x27;s own file may set only what a project may set today, never a secret, a model&#x27;s address, a path of the machine or a setting that sends content out.</td>
+</tr>
+</tbody></table></div>
+<p><a class="id-ref" href="#PRD-AL">PRD-AL</a> widens <a href="core-cli-prd-settings.html">PRD-O</a>, which lets the older places go on. <a href="core-cli-prd-settings.html">PRD-Q</a>, no secret as text in a settings file, stays in force; since the owner answered <a class="id-ref" href="../design/core-cli-design.html#QUES-AK">QUES-AK</a> on 2027-01-01 it leaves out the key of the stand-in (<a href="../decision-history/core-cli-decision-history-02-settings-page.html#ard-ac">ARD-AC</a>).</p>
+<h3 id="out-of-scope">Out of Scope</h3>
+<ul>
+<li>Settings of other programs: which model a session of Claude Code uses, Codex&#x27;s <code>config.toml</code>, tmux. The status line is the one exception; the Flags page shows it today, and it stays in Claude Code&#x27;s file.</li>
+<li>Things that are lists of the user&#x27;s own content and have a page or a command of their own: the standing rules, the project catalog, the features, and the servers, skills and permissions that <code>ww sync</code> writes into each tool (<a href="../decision-history/core-cli-decision-history-02-settings-page.html#ard-s">ARD-S</a>).</li>
+<li>Fixed numbers in the code that nobody has asked to change, such as the ten wrong passwords after which the dashboard waits.</li>
+<li>Carrying the settings from one machine to another.</li>
+<li>For the first version, by the lead&#x27;s decision (<a class="id-ref" href="../decision-history/core-cli-decision-history-02-settings-page.html#ARD-Z">ARD-Z</a>): what <a href="../design/core-cli-design-settings-page.html#dsgn-ac">DSGN-AC</a> lists, such as changes from other machines and a model for each kind of work.</li>
+</ul>
+<h3 id="resources-needed">Resources Needed</h3>
+<ul>
+<li><strong>Limits:</strong> The hooks cannot import the <code>ww</code> package. They read the file with Python&#x27;s standard library (<a href="../design/core-cli-design-settings.html">DSGN-K</a>). The OpenCode plugin is TypeScript and reads its switch from a YAML file today.</li>
+<li><strong>Preferences:</strong> The owner wants no second place beside others. The file&#x27;s name is the owner&#x27;s. Privacy first, as in <a class="id-ref" href="core-cli-prd-settings.html#PRD-O">PRD-O</a>.</li>
+<li><strong>Time:</strong> not given. No deadline stands in the issue. The code was to begin when #272 and #301 are merged (comment in #302 of 2026-12-28), and they are.</li>
+<li><strong>Resources:</strong> A sandbox that holds needs an administrator on the owner&#x27;s Linux machine (<a class="id-ref" href="../design/core-cli-design.html#QUES-AL">QUES-AL</a>).</li>
+<li><strong>Tools:</strong> <code>pytest</code>, <code>bats</code>, Playwright for the page, and the stand-in service of <a href="../../../../../scripts/try_ask_tools.py"><code>scripts/try_ask_tools.py</code></a> for the trials with the three tools.</li>
+</ul>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1.0</td>
+<td>2026-12-28</td>
+<td>First draft: <a class="id-ref" href="#PRD-AL">PRD-AL</a> to <a class="id-ref" href="#PRD-AW">PRD-AW</a> (cicidi/walter-worker#302)</td>
+</tr>
+<tr>
+<td>0.2.0</td>
+<td>2026-12-28</td>
+<td>After a review: <a class="id-ref" href="#PRD-AL">PRD-AL</a>, <a class="id-ref" href="#PRD-AO">PRD-AO</a> to <a class="id-ref" href="#PRD-AR">PRD-AR</a> and <a class="id-ref" href="#PRD-AT">PRD-AT</a> changed; the first version is smaller (<a class="id-ref" href="../decision-history/core-cli-decision-history-02-settings-page.html#ARD-Z">ARD-Z</a>)</td>
+</tr>
+<tr>
+<td>0.2.1</td>
+<td>2027-01-01</td>
+<td><a class="id-ref" href="core-cli-prd-settings.html#PRD-Q">PRD-Q</a> after the answer to <a class="id-ref" href="../design/core-cli-design.html#QUES-AK">QUES-AK</a></td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="core-cli-prd.html"><span class="label">Previous</span>Core CLI — PRD</a><a class="next" href="core-cli-prd-settings.html"><span class="label">Next</span>Core CLI — PRD: the settings file</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

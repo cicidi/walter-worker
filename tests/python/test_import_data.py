@@ -1231,3 +1231,44 @@ def test_codex_import_preserves_recorded_id(tmp_path, import_db):
     (tmp_path / "session.yaml").write_text('session_id: "thread-123"\nide: codex\n')
     import_session(tmp_path, import_db)
     assert import_db.execute("SELECT id FROM sessions").fetchone()["id"] == "thread-123"
+
+
+@pytest.mark.parametrize(("agent", "expected"), [("codex", "codex"), ("claude", "claude-code")])
+def test_quoted_hook_metadata_keeps_one_session(tmp_path, import_db, agent, expected):
+    from ww.analytics.auto_import import _hook_ide, _parse_session_id
+    from ww.analytics.import_data import import_session, parse_session_yaml
+
+    for quote in ("", '"', "'"):
+        (tmp_path / "session.yaml").write_text(
+            f"session_id: {quote}demo{quote}\nide: {quote}{agent}{quote}\n"
+            "project: 'owner''s repo'\ncreated: 2025-01-01T10:00:00\n"
+        )
+        assert parse_session_yaml(tmp_path)["session_id"] == "demo"
+        assert _parse_session_id(tmp_path) == "demo"
+        assert _hook_ide(tmp_path) == agent
+        import_session(tmp_path, import_db)
+        rows = import_db.execute("SELECT id, ide, project FROM sessions")
+        assert list(map(tuple, rows)) == [("demo", expected, "owner's repo")]
+
+
+@pytest.mark.parametrize(("indent", "field", "expected"), [
+    ("", "session_id: fixture-id", "fixture-id"),
+    ("  ", "session_id: fixture-id", "fixture-id"),
+    ("  ", 'session_id: "fixture-id"', "fixture-id"),
+    ("  ", "session_id : 'fixture-id'", "fixture-id"),
+    ("  ", "session_id:", "fixture-dir"),
+    ("  ", 'session_id: "  "', "fixture-dir"),
+    ("  ", "", "fixture-dir"),
+])
+def test_codex_hook_dedup_matches_imported_id(tmp_path, import_db, indent, field, expected):
+    from ww.analytics.auto_import import _hook_ide, _parse_session_id
+    from ww.analytics.import_data import import_session
+
+    folder = tmp_path / "fixture-dir"
+    folder.mkdir()
+    (folder / "session.yaml").write_text(f"{indent}ide: codex\n{indent}{field}\n")
+    import_session(folder, import_db)
+    row = import_db.execute("SELECT id, ide FROM sessions").fetchone()
+    assert row["id"] == expected
+    assert _parse_session_id(folder) == row["id"]
+    assert _hook_ide(folder) == row["ide"] == "codex"

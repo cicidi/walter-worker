@@ -50,10 +50,11 @@ class Checked:
 class Checker:
     """Everything a call knows: the settings, the list of models, and the tools it has asked."""
 
-    def __init__(self, off: list[str], provider: str, models: Models, programs: Programs, scratch: Path) -> None:
+    def __init__(self, off: list[str], provider: str, models: Models, programs: Programs, scratch: Path,
+                 fixed: dict[str, str] | None = None) -> None:
         self.off, self.provider, self.models = off, provider, models
         self.sandboxed = in_codex_sandbox()
-        self.tools = {name: kind(programs, scratch, models, Path.cwd()) for name, kind in TOOLS.items()}
+        self.tools = {name: kind(programs, scratch, models, Path.cwd(), fixed) for name, kind in TOOLS.items()}
         listed = [(p, m) for p, held in models.rows.items() for m in held]
         self.no_model = [f"{entry!r} in ask.off fits no model of the list; it stays in force, but may be a typing error"
                          for entry in off if listed and seats.fits_nothing(entry, listed)]

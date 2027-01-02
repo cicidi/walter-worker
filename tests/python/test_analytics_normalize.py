@@ -362,6 +362,29 @@ def test_opencode_hook_duplicates_keep_other_project_with_same_call(monkeypatch,
     conn.close()
 
 
+def test_repair_derives_missing_codex_duration_without_overwriting_zero(monkeypatch, tmp_path):
+    from ww.analytics import auto_import, repair
+    from ww.analytics.db import init_db
+
+    db = tmp_path / "analytics.db"
+    conn = init_db(db)
+    conn.executemany("INSERT INTO sessions (id, ide, created_at, closed_at) VALUES (?, 'codex', ?, ?)", [
+        (sid, "2026-07-01T10:00:00Z", "2026-07-01T10:15:00Z") for sid in ("missing", "null", "zero")
+    ])
+    conn.executemany("INSERT INTO session_stats (session_id, duration_min, updated_at) VALUES (?, ?, '2026-07-01')",
+                     [("null", None), ("zero", 0)])
+    conn.commit()
+    conn.close()
+    monkeypatch.setattr(auto_import, "OPCODE_DB", tmp_path / "absent.db")
+    monkeypatch.setattr(auto_import, "run_once", lambda **_: {})
+
+    for _ in range(2):
+        repair.repair(db, verbose=False)
+        with sqlite3.connect(db) as conn:
+            durations = dict(conn.execute("SELECT session_id, duration_min FROM session_stats"))
+        assert durations == {"missing": 15, "null": 15, "zero": 0}
+
+
 def test_project_from_slug():
     from ww.analytics.normalize import project_from_slug
     home = Path("/home/u")

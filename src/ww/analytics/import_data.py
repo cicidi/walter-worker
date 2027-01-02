@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 from datetime import datetime
 from .. import places
-from .auto_import import _entry
+from .auto_import import _entry, session_fields, session_scalar
 from .db import active_minutes, get_db
 from .normalize import canonical_tool, project_from_cwd, project_from_slug, utc_iso
 
@@ -11,15 +11,7 @@ SESSIONS = BASE / "sessions"
 
 
 def parse_session_yaml(session_dir: Path) -> dict:
-    yaml_file = session_dir / "session.yaml"
-    if not yaml_file.exists():
-        return {}
-    data = {}
-    for line in yaml_file.read_text(encoding="utf-8", errors="replace").strip().split("\n"):
-        if ":" in line:
-            key, _, val = line.partition(":")
-            data[key.strip()] = val.strip().strip('"')
-    return data
+    return {key: session_scalar(value) for key, value in session_fields(session_dir).items()}
 
 
 def import_session(session_dir: Path, conn_or_path=None):
@@ -44,7 +36,7 @@ def import_session(session_dir: Path, conn_or_path=None):
         try:
             import subprocess
             r = subprocess.run(
-                ["git", "branch", "--show-current"],
+                ["git", "-c", "safe.bareRepository=explicit", "branch", "--show-current"],
                 capture_output=True, text=True, cwd=cwd, timeout=5,
             )
             if r.returncode == 0 and r.stdout.strip():
@@ -53,18 +45,18 @@ def import_session(session_dir: Path, conn_or_path=None):
         except Exception:
             pass
 
-    # Auto-detect feature from CLAUDE.local.md if not set
+    # Auto-detect the feature from the private file of the project if not set
     feature = info.get("feature", "")
     if not feature and cwd:
         try:
-            local_md = Path(cwd) / "CLAUDE.local.md"
-            if local_md.exists():
-                import re
-                content = local_md.read_text()
+            import re
+            from ww import project_files
+            for _, content in project_files.private_texts(cwd):
                 m = re.search(r'## Active Feature:[ \t]*(\S+)', content)
                 if m:
                     feature = m.group(1)
                     info["feature"] = feature
+                    break
         except Exception:
             pass
     if not feature and branch:

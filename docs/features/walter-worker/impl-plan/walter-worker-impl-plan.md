@@ -323,3 +323,7 @@ The dashboard gained new views (session monitor, file ops, skill usage, unified 
 | 2026-07-25 | v0.8 | Dashboard expansion – 10+ views, 96% test coverage |
 | 2026-12-25 | v0.9 | Part 02 added: [developer tooling](walter-worker-impl-plan-02-dev-tooling.md), IMPL-A to IMPL-G |
 | 2026-12-27 | v0.9.1 | The Change Log is at the end of the document; the last commit of Milestone 8 says what it did |
+| 2026-12-28 | 0.10.0 | Part 03 added: [the project's two files](walter-worker-impl-plan-03-project-files.md), IMPL-W to IMPL-AD |
+| 2026-12-28 | 0.10.1 | Part 03 goes to IMPL-AE (cicidi/walter-worker#286) |
+| 2026-12-28 | 0.10.2 | Part 03 has IMPL-AF (cicidi/walter-worker#286) |
+| 2026-12-28 | 0.10.3 | Part 03 has IMPL-AG (cicidi/walter-worker#286) |

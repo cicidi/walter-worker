@@ -4,11 +4,12 @@ Uninstalling removes only the software; purge is the second level and runs only
 when the user asks. It refuses while a walter-worker plugin or the opencode/cursor
 script is installed, because the next session start would rebuild what it deleted.
 It also refuses while walter-worker's block is in the user's tmux configuration: what
-`ww setup --remove` puts back is kept in our folder (DSGN-T).
+`ww setup --remove` puts back is kept in our folder (DSGN-T). The same holds while the rule for
+Codex is there, which allows a program in our folder (walter-worker-swarm DSGN-AB).
 
 What it deletes, in this order:
     the services (ww.service.remove)
-    the walter-worker blocks in each catalogued project's CLAUDE.local.md
+    the walter-worker blocks in the private file of each catalogued project
         (the file and everything outside the blocks stay, byte for byte)
     ~/.local/bin/coworker, only when it is a link to bin/coworker in our folder,
         and ~/.local/bin/ww under the same rule
@@ -30,7 +31,7 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import migrate, places, service, tmux_block
+from . import codex_rule, migrate, places, project_files, service, tmux_block
 from .config import read_project_catalog
 from .installer import NAMES, local_link
 from .features.worktree import _git, checkouts
@@ -41,7 +42,7 @@ DEPENDENCIES = ("walter-worker", "the-super-lab", *migrate.IMPORTED)
 PLUGINS = (*DEPENDENCIES, "the-super-lab-personal")
 SCRIPT = "src/walter-worker/setup/opencode-cursor.sh"
 
-#: Every marked block coworker writes into a CLAUDE.local.md: the feature block
+#: Every marked block coworker writes into a private file: the feature block
 #: (FEATURE, or an older WW-FEATURE or INITIATIVE), STATIC, the standing rules, the memory snapshot and
 #: the wrong-history snapshot. A block counts only with its own END marker and no
 #: second START before it: the text after a START left open may be the user's. The
@@ -98,7 +99,7 @@ def blockers(home: Path) -> list[str]:
     """The commands that take out what is still installed, in order; empty when purge may run."""
     names = {k: k.split("@")[0] for k in installed_plugins(home)}
     # First, because it also puts back the status line from before; after `statusline off` it does not.
-    cmds = ["ww setup --remove"] if tmux_block.block_there(home) else []
+    cmds = ["ww setup --remove"] if tmux_block.block_there(home) or codex_rule.standing() else []
     # Purge deletes the command that status line runs.
     path = migrate.settings_path(home)
     settings = _claude_json(path)
@@ -158,7 +159,7 @@ def _bytes(text: str) -> bytes:
 
 
 def local_md_blocks(home: Path) -> tuple[list[tuple[Path, list[str]]], list[str]]:
-    """Each CLAUDE.local.md of a catalogued project (and its worktrees) that holds blocks, and what stays behind."""
+    """Each private file, under either name, of a catalogued project (and its worktrees) that holds blocks, and what stays behind."""
     found: list[tuple[Path, list[str]]] = []
     stays: list[str] = []
     seen: set[Path] = set()
@@ -170,19 +171,19 @@ def local_md_blocks(home: Path) -> tuple[list[tuple[Path, list[str]]], list[str]
             if not folder.is_dir():
                 stays.append(f"{folder} is not there. If it is on a disk that is not mounted, walter-worker's "
                              "blocks stay in it")
-            f = folder / "CLAUDE.local.md"
-            if f in seen or not f.is_file():
-                continue
-            seen.add(f)
-            try:
-                text, names = strip_blocks(_read_md(f))
-            except OSError as exc:
-                raise PurgeError(f"Cannot read {f}: {exc.strerror}. Its walter-worker blocks would stay, and the file "
-                                 "that says where it is would be gone. Nothing was deleted.") from None
-            if names:
-                found.append((f, names))
-            stays += [f"{f}: the block {name} has no end marker of its own, so it stays; take it out by hand"
-                      for name in dict.fromkeys(re.findall(_START, text))]
+            for f in project_files.private_files(folder):
+                if f in seen:
+                    continue
+                seen.add(f)
+                try:
+                    text, names = strip_blocks(_read_md(f))
+                except OSError as exc:
+                    raise PurgeError(f"Cannot read {f}: {exc.strerror}. Its walter-worker blocks would stay, and the file "
+                                     "that says where it is would be gone. Nothing was deleted.") from None
+                if names:
+                    found.append((f, names))
+                stays += [f"{f}: the block {name} has no end marker of its own, so it stays; take it out by hand"
+                          for name in dict.fromkeys(re.findall(_START, text))]
     return found, stays
 
 

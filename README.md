@@ -42,8 +42,10 @@ The data on the pictures is made up. What each feature does in detail is in the 
 
 ## Install
 
-**Prerequisite:** [uv](https://docs.astral.sh/uv/). walter-worker uses it to build its
-program `ww` under `~/.ww/` on the first session start.
+**Prerequisites:** [uv](https://docs.astral.sh/uv/). walter-worker uses it to build its
+program `ww` under `~/.ww/` on the first session start. And git 2.38 or later: an older git ignores
+`safe.bareRepository`, so a bare repository inside a cloned folder can name a program that git runs.
+`ww check` says when the git on the machine is older.
 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -134,6 +136,7 @@ there and everything it would do, and asks before it does it:
 | claude-tmux | Installs it when `cargo` is there. It is optional |
 | status bar | Switches on the status line of Claude Code |
 | Codex | Where Codex is used: asks whether to add the line that lets the Live page answer its sessions |
+| Codex rule | Where Codex is used with the plugin: asks whether its sessions may run `ww ask` without a question ([what that means](#asking-another-model-from-codex)) |
 
 It asks again before it uses `sudo` and before it changes something you made. `~/.tmux.conf` is backed
 up first. You can run it again at any time: what is in place is left alone.
@@ -198,7 +201,15 @@ ww config set profile personal      # writes one setting, keeps the rest
 ww config get llm.fallback
 ```
 
-A secret is never written in the file: it is `{"env": "NAME"}` or `{"command": "..."}`.
+A secret is `{"env": "NAME"}` or `{"command": "..."}`. The key of the stand-in model, `llm.auth`, may also be
+`{"text": "<key>"}` in the file itself, or `{"path": "<file>"}` for a file that holds the key alone (a relative path
+counts from the folder of the settings file). Write these two by hand; `ww config set` refuses them. A key as text is
+used only while the settings file is mode 600 and in no git checkout; a key file only when it is a plain file of mode
+600, in no git checkout, of at most 4096 bytes. The git check looks only at the folders above the file: a copy or hard link of it inside a checkout is not seen.
+A key is one word of at least 16 characters; spaces and line ends
+around it are left out. Neither the page nor `ww config show` shows a key or the path. Every session on this machine
+can still read the file if it tries: walter-worker leaves the key out of its own record of tool calls, not out of what
+a model sees.
 A dashboard password that is set and gives no value closes the dashboard: it answers 503 and says why. The service of
 `ww service install` does not get the variables of your shell, so there the password needs a `command`, or a variable
 in a file of yours in `~/.config/systemd/user/walter-worker-dashboard.service.d/`.
@@ -249,7 +260,8 @@ from the plugin's folder; the message gives the full path).
 `claude` command (`claude -p --model haiku`), on your own Claude login: no key
 needed. A cloud model is used only when `cloud_llm` names one, and then only with
 its key in the environment Claude Code starts in (`DEEPSEEK_API_KEY` or
-`GEMINI_API_KEY`). When no allowed model answers, the job waits in
+`GEMINI_API_KEY`), or where `llm.auth` points (see Settings). When `llm.auth` is written and leads to no key,
+the variable is not used in its place. When no allowed model answers, the job waits in
 `~/.ww/llm-queue/` and runs again at a later session end
 (`ww llm-queue retry`). An answer may take 120 seconds; on a slow network
 `ww config set llm.timeout 300` allows more.
@@ -318,8 +330,30 @@ ww config set ask.off "openai, deepseek"
 ```
 
 A session can call `ww ask` too; `ww ask --help` tells it how. Codex runs commands in a sandbox
-without a network, so it asks you at each call whether it may run outside of it. `ww models` fetches
+without a network, so it asks you at each call whether it may run outside of it, unless you allowed it
+for good (below). `ww models` fetches
 the list of models from models.dev when it is older than seven days, and sends nothing with it.
+
+<a id="asking-another-model-from-codex"></a>
+
+**From Codex without a question.** `ww setup` asks whether to allow it. With your yes it writes the file
+`~/.codex/rules/walter-worker.rules`, which lets every session of Codex that starts after this run one
+form outside the sandbox, by this full path only:
+
+```
+~/.ww/bin/ww-codex ask --from-codex SEAT... --input FILE     # in the command the path is written out, without ~
+```
+
+It takes seats and no models, at most five, sends one file of a project of your catalog or of the folder
+for temporary files, and puts the answers into a new folder that it prints. That is no limit on what can
+be sent: a session can copy a file there first, so anything the session can read can be sent to these
+models without asking you, and each call costs what it costs there. Do not start Codex in your home folder
+then, and not from a shell whose PATH names a folder of a project, such as an active venv: such a session
+could run anything outside the sandbox. The rule is refused where a session could change
+what stands behind it, as with `ww self-install --editable`. Such a call uses the proxy and the other
+variables of the shell that `ww setup` ran in, and no login that is kept in a variable. `LD_PRELOAD` and
+`LD_LIBRARY_PATH` it cannot shut out: never let them name a folder in which a session of Codex can write.
+`ww setup --remove` takes it out; run it before you uninstall.
 
 `ww search --help` lists the options. The program was called `coworker` before; that name still works and will be taken out.
 
