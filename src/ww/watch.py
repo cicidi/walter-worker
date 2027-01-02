@@ -32,13 +32,22 @@ comments(first:100,after:$endCursor){pageInfo{hasNextPage endCursor}
 nodes{id body createdAt author{__typename login} viewerDidAuthor authorAssociation}}}}}"""
 SAID = "nodes{id body createdAt author{__typename login} viewerDidAuthor}"
 REVIEWS = "nodes{id body state createdAt author{__typename login} viewerDidAuthor}"  # a change request needs no words
-# A reply on a pull request, or on an issue after it was closed. Any reply moves its own to the top.
+# What is read of a pull request. Each list holds its newest entries, and an answer is always newer than what it answers,
+# so a cut list hides no reply that waits. Only the line threads are ordered by their first remark: an old one with a
+# new reply can be cut, so a pull request with more threads has them all read (THREADS).
+PULL = f"""id number title url body createdAt author{{__typename login}} viewerDidAuthor labels(first:50){{nodes{{name}}}}
+comments(last:50){{{SAID}}} reviews(last:30){{{REVIEWS}}} reviewThreads(last:30){{totalCount nodes{{comments(last:10){{{SAID}}}}}}}"""
+# Every open pull request, page by page: a reply on one must not drop out of view when others change.
+OPEN_PULLS = f"""query($owner:String!,$name:String!,$endCursor:String){{repository(owner:$owner,name:$name){{
+pullRequests(first:20,after:$endCursor,states:OPEN){{pageInfo{{hasNextPage endCursor}} nodes{{{PULL}}}}}}}}}"""
+# A reply on a merged or closed pull request, or on an issue after it was closed. Any reply moves its own to the top.
 FINISHED = f"""query($owner:String!,$name:String!){{repository(owner:$owner,name:$name){{
 issues(first:30,states:CLOSED,orderBy:{{field:UPDATED_AT,direction:DESC}}){{nodes{{number title url author{{__typename login}} viewerDidAuthor
 labels(first:50){{nodes{{name}}}} comments(last:50){{{SAID}}}}}}}
-pullRequests(first:30,orderBy:{{field:UPDATED_AT,direction:DESC}}){{nodes{{id number title url body createdAt author{{__typename login}} viewerDidAuthor
-labels(first:50){{nodes{{name}}}} comments(last:50){{{SAID}}} reviews(last:30){{{REVIEWS}}}
-reviewThreads(last:30){{nodes{{comments(last:10){{{SAID}}}}}}}}}}}}}}}"""
+pullRequests(first:10,states:[MERGED,CLOSED],orderBy:{{field:UPDATED_AT,direction:DESC}}){{nodes{{{PULL}}}}}}}}}"""
+THREADS = f"""query($owner:String!,$name:String!,$number:Int!,$endCursor:String){{repository(owner:$owner,name:$name){{
+pullRequest(number:$number){{reviewThreads(first:100,after:$endCursor){{pageInfo{{hasNextPage endCursor}}
+nodes{{comments(last:10){{{SAID}}}}}}}}}}}}}"""
 
 
 def mark(name: str) -> str:
@@ -89,14 +98,26 @@ def issues(repo: str) -> list[dict]:
         raise RuntimeError(f"gh gave an answer that cannot be read: {why!r}") from why
 
 
+def _threads(repo: str, pull: dict) -> list[dict]:
+    """All line threads of a pull request: the last 30 that were read, or all of them when it has more."""
+    threads = pull["reviewThreads"]
+    if threads.get("totalCount", 0) <= len(threads["nodes"]):
+        return threads["nodes"]
+    pages = _ask(repo, THREADS, "--paginate", "--slurp", "-F", f"number={pull['number']}")
+    return [t for page in pages for t in page["data"]["repository"]["pullRequest"]["reviewThreads"]["nodes"]]
+
+
 def finished(repo: str) -> list[dict]:
-    """The 30 closed issues and the 30 pull requests that changed last. `kind` says which it is; only a reply makes one wait."""
-    answer = _ask(repo, FINISHED)
+    """The 30 closed issues and 10 merged or closed pull requests that changed last, and every open pull request.
+
+    `kind` says which it is; only a reply makes one wait.
+    """
+    answer, pages = _ask(repo, FINISHED), _ask(repo, OPEN_PULLS, "--paginate", "--slurp")
     try:
         found = answer["data"]["repository"]
         pulls = []
-        for pull in found["pullRequests"]["nodes"]:
-            reviewed = pull["reviews"]["nodes"] + [c for t in pull["reviewThreads"]["nodes"] for c in t["comments"]["nodes"]]
+        for pull in [p for page in pages for p in page["data"]["repository"]["pullRequests"]["nodes"]] + found["pullRequests"]["nodes"]:
+            reviewed = pull["reviews"]["nodes"] + [c for t in _threads(repo, pull) for c in t["comments"]["nodes"]]
             said = pull["comments"]["nodes"] + [{**c, "review": True} for c in reviewed]  # a bot's review counts, its comment does not
             text = [pull, *sorted((c for c in said if c["body"].strip() or c.get("state") == "CHANGES_REQUESTED"),
                                   key=lambda c: c["createdAt"])]  # its text comes first: the lead signs it

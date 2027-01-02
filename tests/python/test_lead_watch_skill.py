@@ -51,6 +51,9 @@ RULES = {
     "who fixes: a new checkout": ["checkout is gone", "`git worktree add", "fetch", "ww feature activate"],
     "who fixes: the new teammate's brief": ["`issue-<number>-2`", "handoff", "spec documents"],
     "resuming was tried": ["2027-01-02", "teammate name", "message to that name arrived", "answered"],
+    "when the resumed session does not answer": ["no answer comes", "list of sessions", "window shows",
+                                                  "name the window to the owner", "go on with 4", "same checkout"],
+    "the old session stops first": ["does not work on", "same files"],
     "a bug of its own feature": ["bug of your own feature", "teammate works in your checkout", "feature's pull request"],
     "the log is read separately": ["end of the log separately", "a pipe hides"],
     "not merged": ["the issue stays open"],
@@ -106,7 +109,11 @@ def test_who_does_what(row, lead, teammate):
 # The comments are filtered by the command's own jq expression, as `gh --jq` does.
 GH = """#!/bin/sh
 case "$2" in
-  view) case "$*" in *"--json comments"*) printf '%s' "$COMMENTS" | jq -r "$7" ;; *) [ "$SAYS" ] && echo "$SAYS" ;; esac ;;
+  view) case "$*" in
+    *"--json comments"*) if [ -s "$READ" ] && [ "$LATER" ]; then said=$LATER; else said=$COMMENTS; fi; echo >> "$READ"
+      printf '%s' "$said" | jq -r "$7" ;;
+    *) [ "$SAYS" ] && echo "$SAYS" ;;
+  esac ;;
   checks) exit "$CHECKS" ;;
   merge) case "$*" in *"--match-head-commit $NOW"*) echo "$3" >> "$MERGED" ;; *) exit 1 ;; esac ;;
 esac
@@ -122,6 +129,7 @@ esac
     ("no review", False), ("the review asks for changes", False), ("the approval names an older head", False),
     ("a later review asks for changes", False), ("an approval after changes", True),
     ("an approval from another account", False), ("an approval without the mark", False),
+    ("a change request comes during the checks", False),
 ])
 def test_the_merge_command(case, merges, shell, tmp_path):
     for tool in (shell, "jq"):
@@ -155,11 +163,14 @@ def test_the_merge_command(case, merges, shell, tmp_path):
                "an approval without the mark": [review("approve", marked=False)]}.get(case, [review("approve")])
     env = {**os.environ, "PATH": f"{tools}{os.pathsep}{os.environ['PATH']}", "MERGED": str(tmp_path / "merged"),
            "SAYS": {"gh fails": "", "the head moved before": other}.get(case, head),
-           "NOW": other if "moved" in case else head, "COMMENTS": json.dumps({"comments": reviews}),
+           "NOW": other if "moved" in case else head, "COMMENTS": json.dumps({"comments": reviews}), "READ": str(tmp_path / "read"),
+           "LATER": json.dumps({"comments": [review("approve"), review("changes")]}) if case == "a change request comes during the checks" else "",
            "CHECKS": {"one failed on GitHub": "1", "one is pending": "8", "no checks": "1"}.get(case, "0")}
     ran = subprocess.run([shell, "-c", command], env=env, capture_output=True, text=True)
     assert (tmp_path / "merged").exists() is merges
     assert (ran.returncode == 0) is merges and ("not merged" in ran.stdout) is not merges, ran.stderr
+    if merges:
+        assert (tmp_path / "read").read_text().count("\n") == 2, "the verdict is read before the checks and again before the merge"
 
 
 def test_the_pr_mode_sees_the_merge(tmp_path):
