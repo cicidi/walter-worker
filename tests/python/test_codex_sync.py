@@ -153,3 +153,19 @@ def test_codex_bootstrap_keeps_disabled_companions(profile, tmp_path, monkeypatc
     ))
     monkeypatch.setattr(codex, "sync_dependencies", lambda _home: pytest.fail("Companions were already configured"))
     assert codex.bootstrap_dependencies(Path.home(), tmp_path) == []
+
+
+@pytest.mark.parametrize("config", [
+    'plugins = "invalid"', 'plugins = []', '[plugins]\n"walter-worker@walter-worker" = true',
+    '[plugins]\n"walter-worker@walter-worker" = {enabled=true}\n"blader-humanizer@walter-worker" = "bad"',
+])
+@pytest.mark.parametrize("bootstrap", [True, False])
+def test_invalid_plugin_tables_fail_before_install(profile, monkeypatch, config, bootstrap):
+    profile.write_text(config)
+    monkeypatch.setattr(codex.subprocess, "run", lambda *a, **kw: pytest.fail("unexpected install"))
+    with pytest.raises(ValueError, match="Codex.*plugins.*table"):
+        if bootstrap:
+            codex.bootstrap_dependencies(Path.home(), profile.parent)
+        else:
+            codex.sync_dependencies(Path.home())
+    assert profile.read_text() == config
