@@ -432,3 +432,43 @@ def test_memory_sql_counts_only_literal_tool_prefixes(home, conn):
     register(conn)
     selected = rows(conn, f"SELECT tool FROM tool_calls tc WHERE {LOOKUP_SQL} ORDER BY tool")
     assert selected == sorted((name,) for name in tools if questions(name, {"query": "fixture"}))
+
+
+@pytest.mark.parametrize("case", [
+    "failed", "success", "exit", "output", "time", "overlap", "multiple", "stdout", "missing",
+    "no-child", "wrong-turn", "nested", "duplicate", "header", "literal", "dynamic", "malformed", "bool", "no-duration",
+])
+def test_exec_helper_needs_one_matching_native_result(home, conn, case):
+    trace = Rollout(home)
+    trace.said("fixture")
+    script = {"literal": 'run({cmd:"other"})', "dynamic": "run({cmd:variable})"}.get(case, "await run(command)")
+    trace.line("response_item", {"type": "custom_tool_call", "name": "exec", "call_id": "wrapper", "input": script})
+    if case in ("overlap", "nested"):
+        _wrapper(trace, "other")
+        if case == "nested":
+            _wrapper_output(trace, "other")
+    code = 0 if case == "success" else 1
+    if case != "no-child":
+        trace.item("CommandExecution", id="native", source="unified_exec_startup", status="failed" if code else "completed",
+                   command=["/bin/sh", "-lc", f"exit {code}"], exit_code=code, aggregated_output="",
+                   duration=None if case == "no-duration" else {"secs": 0, "nanos": 4000})
+    if case == "multiple":
+        _child(trace, name="extra")
+    if case == "wrong-turn":
+        trace.line("turn_context", {"turn_id": "t2"})
+    result = {"chunk_id": "abc123", "wall_time_seconds": 0.000004, "exit_code": code, "original_token_count": 0, "output": ""}
+    result.update({"exit": {"exit_code": 2}, "output": {"output": "conflict"}, "time": {"wall_time_seconds": 0.0002},
+                   "bool": {"exit_code": True}}.get(case, {}))
+    if case == "missing":
+        del result["output"]
+    if case == "duplicate":
+        _wrapper_output(trace)
+    header = "ordinary stdout" if case == "header" else "Script completed in 0.1s\nOutput:\n"
+    parts = [{"type": "input_text", "text": header},
+             {"type": "input_text", "text": "{" if case == "malformed" else json.dumps(result)}]
+    trace.line("response_item", {"type": "custom_tool_call_output", "call_id": "wrapper",
+                                 "output": json.dumps(result) if case == "stdout" else parts})
+    for _ in range(2):
+        assert codex.import_file(trace.path, conn)
+        expected = (code, 0) if case in ("failed", "success") else (0, None)
+        assert rows(conn, "SELECT is_error, duration_ms FROM tool_calls WHERE call_id = 'wrapper'") == [expected]
