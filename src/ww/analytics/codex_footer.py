@@ -200,9 +200,9 @@ def layout(rows, quotas, details, width):
         usage[2] = re.sub("[█░]{20}", lambda m: m[0][::4], usage[2])
     model_width = width - draw.seen(usage[2]) - draw.seen(usage[3]) - 4
     usage[0] = shorten_name(usage[0], model_width, "🤖 model", "peach", "yellow", bold=True)
-    if draw.seen(repo[0]) > width:
-        branch_width = max(width // 2, width - draw.seen(repo[5]) - 2)
-        repo[0] = shorten_name(repo[0], branch_width, "🌿 branch", "mint", "green")
+    reserved = sum(draw.seen(field) + 2 for field in (repo[2], repo[5]) if field)
+    branch_width = max(draw.seen("🌿 branch: ") + 8, width - reserved)
+    repo[0] = shorten_name(repo[0], branch_width, "🌿 branch", "mint", "green")
     if draw.seen(session[0]) > width // 2:
         name = _STYLE.sub("", session[0]).partition(": ")[2][:width // 2]
         while name and draw.seen(name) > max(6, width // 2 - 19):

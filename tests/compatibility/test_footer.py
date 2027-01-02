@@ -165,6 +165,17 @@ def test_long_model_and_branch_leave_room_for_context_and_cost(workspace, monkey
     assert re.search(r"branch: checkout/很长的分支.+…", repo_row)
 
 
+def test_branch_that_fits_alone_leaves_room_for_pr_and_local_changes(workspace, monkeypatch):
+    branch = "topic-" + "a" * 44
+    subprocess.run(["git", "init", "-q", "-b", branch, str(workspace)], check=True)
+    monkeypatch.setattr(footer, "available_width", lambda: 74)
+    monkeypatch.setattr(draw, "github", lambda *_: draw.item("🐙 github", "no PR"))
+    rows = resource({"thread": {"id": "branch-width", "workspace": {"cwd": str(workspace)}}})["children"]
+    line = text(rows[2])
+    assert draw.seen(line) <= 74
+    assert re.search(r"branch: topic-a+….*github: no PR.*local_change: clean", line)
+
+
 @pytest.mark.parametrize("failure", ["missing", "dubious ownership"])
 def test_git_failure_does_not_report_no_repository(workspace, monkeypatch, failure):
     subprocess.run(["git", "init", "-q", str(workspace)], check=True)

@@ -35,7 +35,9 @@ def adapter(client):
                                           "cost": {"total_cost_usd": 4}})
             sid = state["thread"].get("id")
             if sid:
-                (Path.home() / "expanded").write_text(codex_footer.full_view(sid))
+                draft = Path.home() / f"expanded.{os.getpid()}"
+                draft.write_text(codex_footer.full_view(sid))
+                draft.replace(Path.home() / "expanded")
             return actual(state)
         codex_footer.render = fixture
         codex_footer.main()
