@@ -93,5 +93,23 @@ def test_native_gate_rejects_missing_or_mismatched_evidence():
     assert "FAIL claude-code analytics.cost" in problems
 
 
+def test_terminal_capture_uses_an_isolated_codex_when_supported(monkeypatch):
+    import terminals
+
+    env = {"HOME": "/fixture"}
+    monkeypatch.setattr(terminals.shutil, "which", lambda client: f"/bin/{client}")
+
+    def help_text(command, **kwargs):
+        assert command == ["/bin/codex", "--help"]
+        assert kwargs["env"] == env
+        return "  --no-daemon  Run without the shared background server"
+
+    monkeypatch.setattr(terminals.subprocess, "check_output", help_text)
+    assert terminals.client_command("codex", env) == ["/bin/codex", "--no-daemon"]
+    assert terminals.client_command("claude", env) == ["/bin/claude"]
+    monkeypatch.setattr(terminals.subprocess, "check_output", lambda *a, **kw: "Usage: codex")
+    assert terminals.client_command("codex", env) == ["/bin/codex"]
+
+
 if __name__ == "__main__":
     sys.exit(main())

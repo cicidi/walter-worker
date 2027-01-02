@@ -16,12 +16,13 @@ def register_tui(main_group: click.Group) -> None:
 
         It reads the same data itself, so no server has to run. PAGE is the page
         to start on: overview, live, sessions, memory, tools, files, projects,
-        rules, flags, health, insights, evolution or spec; look shows every part
-        of the pages with made-up data. The keys stand at the bottom; ? lists
+        rules, settings, health, insights, evolution or spec; look
+        shows every part of the pages with made-up data. The keys stand at the bottom; ? lists
         them all. The web dashboard is `ww analytics dashboard`.
         """
-        from .tui.app import NAMES, Dashboard  # Textual takes a moment to load, and no other command needs it
+        from .tui.app import MOVED, NAMES, Dashboard  # Textual takes a moment to load, and no other command needs it
 
+        page = MOVED.get(page, page)
         if page not in NAMES:
             raise click.BadParameter(f"{page!r} is not a page. Choose one of {', '.join(NAMES)}.", param_hint="PAGE")
         if not (sys.stdin.isatty() and sys.stdout.isatty()):

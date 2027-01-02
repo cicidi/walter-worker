@@ -151,7 +151,12 @@ merged, and a merge conflict, go to the issue's teammate again. Look at its chec
    The command starts the session in a new window of the teammates' tmux session, types into no
    pane, and prints the teammate name; send the message to that name. Tried on 2027-01-02 with
    Claude Code 2.1.349: the session is listed under its teammate name, a message to that name
-   arrived, and it answered, still knowing its work.
+   arrived, and it answered, still knowing its work. tmux only says that a window was made. When no
+   answer comes, look whether the session is in the list of sessions and what its window shows
+   (`tmux capture-pane -p -t <window>` reads it and types nothing), and name the window to the
+   owner. Then go on with 4 in the same checkout, but first make sure that the old session does
+   not work on: it has ended, or it waits at an empty prompt. Otherwise the owner closes it, or
+   two sessions would change the same files.
 4. It cannot be resumed, and the command says why: a new teammate `issue-<number>-2` in the
    same checkout. Its brief: the issue, the pull request, every review point, the old session's
    id, its handoff and the feature's spec documents.
@@ -169,14 +174,17 @@ command below.
 | `ask` | The call holds your session until the owner says yes, so make it when nothing else can be worked on | Only when the owner tells you to |
 
 Merge only with this command. It tests the very commit that is merged, and merges only when the
-review agent's latest verdict, from your account and with its mark, approves that commit:
+review agent's latest verdict, from your account and with its mark, approves that commit. It
+reads the verdict before the checks, which saves a useless run, and again right before the merge,
+as a change request can come while the checks run:
 
 ```bash
 (cd <checkout> && sha=$(gh pr view <number> --json headRefOid --jq .headRefOid) &&
+  v='[.comments[] | select(.viewerDidAuthor and (.body | contains("<!-- ww-review:"))) | .body] | last // "" | split("\n")[0]' &&
   [ "$(git rev-parse HEAD; git status --porcelain)" = "$sha" ] &&
-  [ "$(gh pr view <number> --json comments --jq '[.comments[] | select(.viewerDidAuthor and
-    (.body | contains("<!-- ww-review:"))) | .body] | last // "" | split("\n")[0]')" = "review: approve $sha" ] &&
+  [ "$(gh pr view <number> --json comments --jq "$v")" = "review: approve $sha" ] &&
   { <check> && <check>; } > /tmp/pr-<number>.log 2>&1 && gh pr checks <number> &&
+  [ "$(gh pr view <number> --json comments --jq "$v")" = "review: approve $sha" ] &&
   gh pr merge <number> --merge --match-head-commit "$sha") || { echo "not merged"; false; }
 ```
 

@@ -155,13 +155,24 @@ def _said(body, at, id="c1", login="cicidi"):
 def _pull(body=f"The fix\n\n{watch.mark(ME)}", comments=(), reviews=(), threads=()):
     return {**_issue(12, labels=(), title="fix: it breaks"), "id": "p12", "body": body, "createdAt": "2026-12-27T10:00:00Z",
             "comments": {"nodes": list(comments)}, "reviews": {"nodes": list(reviews)},
-            "reviewThreads": {"nodes": [{"comments": {"nodes": list(t)}} for t in threads]}}
+            "reviewThreads": {"totalCount": len(threads), "nodes": [{"comments": {"nodes": list(t)}} for t in threads]}}
 
 
-def _later(monkeypatch, pulls=(), closed=()):
-    """The lines for pull requests and closed issues, as GitHub gives them."""
-    answer = {"data": {"repository": {"pullRequests": {"nodes": list(pulls)}, "issues": {"nodes": list(closed)}}}}
-    monkeypatch.setattr(watch.subprocess, "run", lambda argv, **_: subprocess.CompletedProcess(argv, 0, json.dumps(answer), ""))
+def _later(monkeypatch, pulls=(), closed=(), done=(), pages=None, threads=None, asked=None):
+    """The lines for pull requests and closed issues, as GitHub gives them: the open pull requests in `pages`, one page each,
+    the merged and closed ones in `done`, and all line threads of a pull request in `threads`, in pages too."""
+    answer = {"data": {"repository": {"pullRequests": {"nodes": list(done)}, "issues": {"nodes": list(closed)}}}}
+    open_ = [{"data": {"repository": {"pullRequests": {"nodes": list(page)}}}} for page in (pages or [pulls])]
+    every = [{"data": {"repository": {"pullRequest": {"reviewThreads": {"nodes": [{"comments": {"nodes": list(c)}} for c in page]}}}}}
+             for page in (threads or [])]
+
+    def run(argv, **_):
+        query = next(a for a in argv if a.startswith("query="))
+        if asked is not None:
+            asked.append(argv)
+        said = open_ if "states:OPEN" in query else every if "pullRequest(number" in query else answer
+        return subprocess.CompletedProcess(argv, 0, json.dumps(said), "")
+    monkeypatch.setattr(watch.subprocess, "run", run)
     return _lines(*watch.finished("o/r"), labels=("bug",))
 
 
@@ -316,3 +327,36 @@ def test_a_review_of_the_owners_account_is_named_apart_from_a_comment(monkeypatc
     assert _later(monkeypatch, [_pull(reviews=[asked])])[0].startswith("review on pull request #12 from the owner's account")
     other = {**review, "author": {"login": "bob"}, "viewerDidAuthor": False}
     assert _later(monkeypatch, [_pull(reviews=[other])])[0].startswith("answer on pull request #12 by bob (NOT THE OWNER)")
+
+
+# Every pull request that is not merged is read, however many others changed since (ARD-BD, review of cicidi/walter-worker#435).
+def test_every_open_pull_request_is_read_page_by_page(monkeypatch):
+    asked, answer = [], _said("Not in Safari", "11:00", "c1", "bob")
+    quiet = [{**_pull(), "number": n, "id": f"p{n}"} for n in range(100, 120)]
+    found = _later(monkeypatch, pages=[quiet, [_pull(comments=[answer])]], asked=asked)
+    assert found == ["answer on pull request #12 by bob (NOT THE OWNER): fix: it breaks https://github.com/o/r/issues/12"]
+    opened = [a for a in asked if any("states:OPEN" in x for x in a)]
+    assert len(opened) == 1 and "--paginate" in opened[0], "gh reads the pages of the open ones"
+
+
+def test_merged_and_closed_pull_requests_are_still_read(monkeypatch):
+    assert _later(monkeypatch, done=[_pull(comments=[_said("Still broken", "11:00", "c1", "bob")])])[0].startswith(
+        "answer on pull request #12 by bob")
+
+
+def test_only_the_merged_and_closed_ones_are_limited():
+    text = " ".join(watch.FINISHED.split())
+    assert "states:[MERGED,CLOSED]" in text and "states:OPEN" in " ".join(watch.OPEN_PULLS.split())
+    assert "after:$endCursor" in watch.OPEN_PULLS and "pageInfo{hasNextPage endCursor}" in watch.OPEN_PULLS
+
+
+def test_a_reply_in_an_old_line_thread_is_found_beyond_the_last_ones(monkeypatch):
+    """GitHub gives the newest threads; a reply in an older one would be cut off without the further pages."""
+    old = [_said(f"Point {n}", "10:30", f"t{n}", "bob") for n in range(31)]
+    reply = _said("Still wrong", "11:00", "r1", "bob")
+    done = _said(f"1. fixed\n{watch.mark(ME)}", "10:45", "c2")
+    shown = {**_pull(comments=[done], threads=[[c] for c in old[1:]]), "reviewThreads": {"totalCount": 31, "nodes": [
+        {"comments": {"nodes": [c]}} for c in old[1:]]}}
+    assert _later(monkeypatch, [shown], threads=[[[old[0], reply]], [[c] for c in old[1:]]]) == [
+        "answer on pull request #12 by bob (NOT THE OWNER): fix: it breaks https://github.com/o/r/issues/12"]
+    assert _later(monkeypatch, [shown], threads=[[[old[0]]], [[c] for c in old[1:]]]) == [], "nothing after the lead's answer"

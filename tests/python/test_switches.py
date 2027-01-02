@@ -1,4 +1,4 @@
-"""The switches outside flags.json: each changes the place its command reads (web-dashboard TST-HK)."""
+"""The switches that the page Flags had, on the page Settings: each changes the place its command reads (core-cli TST-BT)."""
 from __future__ import annotations
 
 import json
@@ -9,7 +9,7 @@ import yaml
 from click.testing import CliRunner
 from fastapi.testclient import TestClient
 
-from ww import backup, config, migrate, places, settings, switches
+from ww import backup, config, migrate, places, settings, settings_page
 from ww.cli import main
 from ww.dashboard.app import app
 from ww.models import ProjectCatalog, ProjectEntry
@@ -56,64 +56,66 @@ def shop(home):
 
 
 def row(name):
-    return next(r for r in switches.listing()["switches"] if r["name"] == name)
+    return next(r for r in settings_page.listing(True)["settings"] if r["name"] == name)
+
+
+def put(name, value):
+    return settings_page.change(name, {"was": row(name)["value"], "value": value, "confirmed": True}, in_browser=True)
+
+
+ON_OFF = {"hooks.feature_gate": True, "memory.feature_notes": True, "memory.capture": True, "hooks.auto_handoff": True,
+          "hooks.peers": True, "hooks.notify": True, "statusline.github": True}
 
 
 def test_with_nothing_set_each_switch_shows_its_default(home):
-    found = switches.listing()
-    assert {r["name"]: r["on"] for r in found["switches"]} == {
-        "hooks.feature_gate": True, "memory.feature_notes": True, "memory.capture": True, "hooks.auto_handoff": True,
-        "hooks.peers": True, "hooks.notify": True, "statusline.github": True, "opencode": False, "statusline": False}
-    assert all(r["on"] == r["default"] and r["source"] == "default" and r["what"] and not r["locked"] for r in found["switches"])
-    assert found["cloud"]["on"] == "off" and found["cloud"]["choices"] == ["off", "deepseek", "gemini"]
-    assert found["kept"]["on"] == [] and found["kept"]["installed"] == ["spec-write", "wayfinder"]
+    found = settings_page.listing(True)
+    rows = {r["name"]: r for r in found["settings"]}
+    for name, on in {**ON_OFF, "opencode.enabled": False, "statusline": False}.items():
+        assert (rows[name]["value"], rows[name]["default"], rows[name]["source"], rows[name]["locked"]) == (on, on, "default", "")
+    assert rows["llm.fallback"]["value"] == "off" and rows["llm.fallback"]["choices"] == ["off", "deepseek", "gemini"]
+    assert rows["skills.auto_apply"]["value"] == [] and rows["skills.auto_apply"]["offers"] == ["spec-write", "wayfinder"]
     assert found["problems"] == [] and found["pr_mode"] == {"default": "auto", "repos": [], "sessions": []}
 
 
-@pytest.mark.parametrize("name", switches.ON_OFF)
+@pytest.mark.parametrize("name", ON_OFF)
 def test_a_setting_is_written_where_its_command_writes_it(home, name):
     write(settings.user_file(), {"profile": "personal"})
-    switches.put(name, "false")
+    put(name, False)
     assert CliRunner().invoke(main, ["config", "get", name]).output == "false\n"
-    assert not row(name)["on"] and row(name)["source"] == str(settings.user_file())
-    CliRunner().invoke(main, ["config", "set", name, "true"])
-    assert row(name)["on"]
+    assert not row(name)["value"] and row(name)["source"] == str(settings.user_file())
+    CliRunner().invoke(main, ["config", "set", "--yes", name, "true"])
+    assert row(name)["value"]
     assert settings.get("profile") == "personal", "the rest of the file stays"
 
 
 def test_the_older_file_that_switches_off_is_shown_and_can_be_overruled(home):
     (home / ".ww" / "notify-off").touch()
-    assert not row("hooks.notify")["on"] and "notify-off" in row("hooks.notify")["source"]
-    switches.put("hooks.notify", "true")
-    assert row("hooks.notify")["on"] and settings.get("hooks.notify") is True
+    assert not row("hooks.notify")["value"] and "notify-off" in row("hooks.notify")["source"]
+    put("hooks.notify", True)
+    assert row("hooks.notify")["value"] and settings.get("hooks.notify") is True
 
 
 def test_the_cloud_model_is_chosen_and_an_unknown_one_refused(home):
-    switches.put("llm.fallback", "gemini")
-    assert settings.get("llm.fallback") == "gemini" and switches.listing()["cloud"]["on"] == "gemini"
+    put("llm.fallback", "gemini")
+    assert settings.get("llm.fallback") == row("llm.fallback")["value"] == "gemini"
     with pytest.raises(settings.Refused):
-        switches.put("llm.fallback", "other")
-    settings.set_user("llm.provider", "off")
-    assert "no cloud model is asked" in switches.listing()["cloud"]["note"]
+        put("llm.fallback", "other")
 
 
 def test_a_skill_is_kept_on_and_let_go(home):
     settings.set_user("skills.auto_apply", ["my-plugin:coach"])
-    switches.put("keep:wayfinder", "true")
-    assert settings.get("skills.auto_apply") == ["my-plugin:coach", "wayfinder"]
-    assert switches.listing()["kept"]["installed"] == ["spec-write"]
-    switches.put("keep:my-plugin:coach", "false")
+    put("skills.auto_apply", ["my-plugin:coach", "wayfinder"])
+    assert settings.get("skills.auto_apply") == ["my-plugin:coach", "wayfinder"] and row("skills.auto_apply")["offers"] == ["spec-write"]
+    put("skills.auto_apply", ["wayfinder"])
     assert settings.get("skills.auto_apply") == ["wayfinder"]
-    with pytest.raises(KeyError):
-        switches.put("keep:not-there", "true")
 
 
 def test_opencode_changes_its_line_and_keeps_the_rest_of_the_file(home):
     file = write(config.GLOBAL_CONFIG, "# mine\nversion: '1'\n")
-    switches.put("opencode", "true")
+    put("opencode.enabled", True)
     assert file.read_text().startswith("# mine\n") and yaml.safe_load(file.read_text())["opencode"] == {"enabled": True}
-    assert config.opencode_enabled() and row("opencode")["on"]
-    switches.put("opencode", "false")
+    assert config.opencode_enabled() and row("opencode.enabled")["value"]
+    put("opencode.enabled", False)
     assert not config.opencode_enabled()
 
 
@@ -121,30 +123,30 @@ def test_a_file_that_cannot_be_read_is_said_and_never_changed(home):
     file = write(config.GLOBAL_CONFIG, "a: [\n")
     claude = write(home / ".claude" / "settings.json", "{not json")
     own = write(settings.user_file(), "{not json")
-    assert "cannot be read" in row("opencode")["locked"] and "cannot be read" in row("statusline")["locked"]
-    assert any(str(own) in p for p in switches.listing()["problems"])
-    for name in ("opencode", "statusline", "hooks.notify"):
+    assert "cannot be read" in row("opencode.enabled")["locked"] and "cannot be read" in row("statusline")["locked"]
+    assert any(str(own) in p for p in settings_page.listing(True)["problems"])
+    for name in ("opencode.enabled", "statusline", "hooks.notify"):
         with pytest.raises(settings.Refused):
-            switches.put(name, "true")
+            put(name, True)
     assert (file.read_text(), claude.read_text(), own.read_text()) == ("a: [\n", "{not json", "{not json")
 
 
 def test_the_status_line_is_switched_after_a_backup(home):
     file = write(home / ".claude" / "settings.json", {"model": "opus"})
-    said = switches.put("statusline", "true")
-    assert migrate.draws_status_line(json.loads(file.read_text())) and row("statusline")["on"]
+    said = put("statusline", True)
+    assert migrate.draws_status_line(json.loads(file.read_text())) and row("statusline")["value"]
     saved = backup.find("statusline-on")
     assert str(saved) in said and json.loads((saved / str(file.resolve()).lstrip("/")).read_text()) == {"model": "opus"}
-    switches.put("statusline", "false")
+    put("statusline", False)
     assert json.loads(file.read_text()) == {"model": "opus"}
 
 
 def test_a_status_line_of_the_users_own_is_kept(home):
     mine = {"statusLine": {"type": "command", "command": "mine.sh"}}
     file = write(home / ".claude" / "settings.json", mine)
-    assert not row("statusline")["on"] and "--replace" in row("statusline")["locked"]
+    assert not row("statusline")["value"] and "--replace" in row("statusline")["locked"]
     with pytest.raises(settings.Refused, match="--replace"):
-        switches.put("statusline", "true")
+        put("statusline", True)
     assert json.loads(file.read_text()) == mine
 
 
@@ -154,11 +156,11 @@ def test_what_a_project_changes_is_named(home):
         "hooks": {"feature_gate": False, "peers": False}, "skills": {"auto_apply": ["wayfinder"]}})
     local = write(folder / ".claude" / "settings.local.json", {
         "env": {"WW_NOTIFY": "0"}, "statusLine": {"type": "command", "command": "theirs.sh"}})
-    assert row("hooks.feature_gate")["on"] and row("hooks.feature_gate")["overrides"] == [{"where": str(own), "says": "off"}]
+    assert row("hooks.feature_gate")["value"] and row("hooks.feature_gate")["overrides"] == [{"where": str(own), "says": "off"}]
     assert row("hooks.peers")["overrides"] == [], "a setting of the user's file alone is not read from a project's"
     assert row("hooks.notify")["overrides"] == [{"where": str(local), "says": "off"}]
     assert row("statusline")["overrides"] == [{"where": str(local), "says": "a status line of its own"}]
-    assert switches.listing()["kept"]["overrides"] == [{"where": str(own), "says": "wayfinder"}]
+    assert row("skills.auto_apply")["overrides"] == [{"where": str(own), "says": "wayfinder"}]
 
 
 def test_a_variable_that_decides_is_named_and_the_switch_refused(home, monkeypatch):
@@ -166,13 +168,13 @@ def test_a_variable_that_decides_is_named_and_the_switch_refused(home, monkeypat
     write(folder / ".ww" / "walter-worker.json", {"hooks": {"feature_gate": True}})
     file = write(home / ".claude" / "settings.json", {"env": {"WW_FEATURE_GATE": "off"}})
     gate = row("hooks.feature_gate")
-    assert not gate["on"] and gate["source"] == str(file) and str(file) in gate["locked"]
+    assert not gate["value"] and gate["source"] == str(file) and str(file) in gate["locked"]
     assert gate["overrides"] == [], "the variable wins over the project's file too"
     monkeypatch.setenv("WW_NOTIFY", "0")
-    assert not row("hooks.notify")["on"] and "WW_NOTIFY" in row("hooks.notify")["locked"]
+    assert not row("hooks.notify")["value"] and "WW_NOTIFY" in row("hooks.notify")["locked"]
     for name in ("hooks.feature_gate", "hooks.notify"):
-        with pytest.raises(settings.Refused, match="change nothing"):
-            switches.put(name, "true")
+        with pytest.raises(settings.Refused, match="decides this"):
+            put(name, True)
     assert not settings.user_file().exists()
 
 
@@ -190,7 +192,7 @@ def test_a_variable_with_its_old_name_is_found_and_named(home, old_first):
     assert old in row("hooks.notify")["locked"] and new not in row("hooks.notify")["locked"]
     files[not old_first].unlink()
     write(home / ".claude" / "settings.json", {"env": {new: "1"}})
-    assert row("hooks.notify")["on"] and row("hooks.notify")["overrides"] == []
+    assert row("hooks.notify")["value"] and row("hooks.notify")["overrides"] == []
 
 
 def test_the_pr_mode_is_shown_and_has_no_switch(home):
@@ -200,26 +202,10 @@ def test_the_pr_mode_is_shown_and_has_no_switch(home):
     for sid, state in (("s1", "idle"), ("s2", "ended")):
         write(home / ".ww" / "analytics" / "sessions" / sid / "pr-mode", "auto\n")
         write(home / ".ww" / "analytics" / "live" / sid, f"state={state}\nlast={int(time.time())}\ncwd=/p/{sid}\n")
-    assert switches.listing()["pr_mode"] == {
+    assert settings_page.listing(True)["pr_mode"] == {
         "default": "auto", "repos": [{"repo": "/p/shop", "mode": "auto"}], "sessions": [{"id": "s1", "cwd": "/p/s1", "mode": "auto"}]}
     before = file.read_text()
-    client = TestClient(app)
+    client = TestClient(app, base_url="http://127.0.0.1:8099", client=("127.0.0.1", 50000))
     for name in ("pr_mode", "pr-mode", "hooks.pr_mode"):
-        with pytest.raises(KeyError):
-            switches.put(name, "true")
-        assert client.post(f"/api/v2/switches/{name}?value=true", headers=HEADERS).status_code == 404
+        assert client.post(f"/api/v2/settings/{name}", headers=HEADERS, json={"was": "auto", "value": "ask"}).status_code == 404
     assert file.read_text() == before
-
-
-def test_the_api_lists_switches_and_refuses(home):
-    client = TestClient(app)
-    body = client.get("/api/v2/flags").json()
-    assert [r["name"] for r in body["switches"]][:2] == ["hooks.feature_gate", "memory.feature_notes"]
-    assert body["pr_mode"]["default"] == "auto" and body["cloud"]["on"] == "off"
-    assert client.post("/api/v2/switches/hooks.peers?value=false").status_code == 403, "a foreign page cannot send the header"
-    assert settings.get("hooks.peers") is True
-    answer = client.post("/api/v2/switches/hooks.peers?value=false", headers=HEADERS)
-    assert answer.status_code == 200 and answer.json()["said"] == ""
-    assert next(r for r in answer.json()["switches"] if r["name"] == "hooks.peers")["on"] is False
-    assert client.post("/api/v2/switches/dashboard.user?value=true", headers=HEADERS).status_code == 404
-    assert client.post("/api/v2/switches/hooks.peers?value=maybe", headers=HEADERS).status_code == 409

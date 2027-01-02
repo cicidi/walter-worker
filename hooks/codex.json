@@ -19,7 +19,7 @@
           {
             "type": "command",
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/src/ww/analytics/hooks/on-interrupt.sh\"",
-            "timeout": 10,
+            "timeout": 3,
             "statusMessage": "walter-worker: recording an interruption"
           }
         ]
