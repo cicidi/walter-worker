@@ -353,9 +353,10 @@ def launcher_text(program: Path) -> str:
 
     PYTHONEXECUTABLE and __PYVENV_LAUNCHER__ make Python take another venv, whose .pth files run; a program that Python
     or a hook of the system starts by name, such as apport's `grep`, is found on the PATH. The shell needs no PATH for this.
+    With -p, a /bin/sh that is bash reads neither SHELLOPTS, BASH_ENV nor exported functions, which would run code before Python.
     """
     python = program.with_name("python")
-    return ("#!/bin/sh\n# Written by walter-worker's installer for the rule for Codex. It runs nothing but `ask --from-codex`.\n"
+    return ("#!/bin/sh -p\n# Written by walter-worker's installer for the rule for Codex. It runs nothing but `ask --from-codex`.\n"
             '[ "$1" = ask ] && [ "$2" = --from-codex ] || { echo "ww-codex: only ask --from-codex" >&2; exit 2; }\n'
             f"unset PYTHONEXECUTABLE __PYVENV_LAUNCHER__\nPATH={SYSTEM_PATH}\nexport PATH\n"
             f'exec {shlex.quote(str(python))} -I {shlex.quote(str(program))} "$@"\n')

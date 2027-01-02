@@ -331,7 +331,7 @@ A list of the variables to take away was left out, because it can never be whole
 `-I` is not enough. The second safety review found that Python follows `PYTHONEXECUTABLE` and `__PYVENV_LAUNCHER__` also with `-I`, on Linux too: either one that names a `bin/python` in a folder with a `pyvenv.cfg` makes Python take that folder as its venv and run its `.pth` files. And a program that starts while Python begins, before `start.py`, finds programs by the caller's PATH. The review reported that Ubuntu's crash reporter, which the system's Python loads, starts `grep` so when the start fails. On the machine of the build, with `/usr/bin/python3 -I` and a script that fails to import, no program was started from a PATH of logging stand-ins (`grep`, `dpkg-query`, `pidof` and eight others), so this was not seen again. So the rule names a launcher of five lines in place of `bin/ww`:
 
 ```
-#!/bin/sh
+#!/bin/sh -p
 [ "$1" = ask ] && [ "$2" = --from-codex ] || { echo "ww-codex: only ask --from-codex" >&2; exit 2; }
 unset PYTHONEXECUTABLE __PYVENV_LAUNCHER__
 PATH=/usr/local/bin:/usr/bin:/bin
@@ -339,7 +339,7 @@ export PATH
 exec '<build>/bin/python' -I '<build>/bin/ww' "$@"
 ```
 
-It uses only words of the shell itself, so the PATH finds nothing for it. The conditions ask that `bin/ww-codex` holds exactly what the installer would write for the build that `bin/ww` leads to, and that it is no link. `ensure_short_name` writes `-I` and the launcher first and links `bin/ww` to a new build only then; before, the link came first, and for a moment `bin/ww` led to a program without `-I`.
+It uses only words of the shell itself, so the PATH finds nothing for it. `-p` is for a system whose `/bin/sh` is bash: without it, `SHELLOPTS=xtrace` with a `PS4` that holds `$(...)`, `BASH_ENV`, or an exported function in the place of `[` runs code of the caller's before Python begins (a test runs the launcher with bash both ways). dash accepts `-p` and stays as it is. The conditions ask that `bin/ww-codex` holds exactly what the installer would write for the build that `bin/ww` leads to, and that it is no link. `ensure_short_name` writes `-I` and the launcher first and links `bin/ww` to a new build only then; before, the link came first, and for a moment `bin/ww` led to a program without `-I`.
 
 A trial on 2027-01-01 with a real `codex exec` 0.180.0, started with both variables set to a venv of the project whose `.pth` writes into a folder that the sandbox keeps closed: with a rule that named `bin/ww`, the allowed form wrote that file; with the launcher it did not, and the call answered. The same held when the command gave them as variables of its own (`env` of the tool `exec_command`).
 
@@ -424,3 +424,4 @@ See the [PRD part](../prd/walter-worker-swarm-prd-asking-models.md#out-of-scope)
 | 0.9.0 | 2026-12-28 | DSGN-AB as it was built: what a call keeps lies in walter-worker's folder, the folder of the answers is held open, the wait before the look at a file's names, every link counts; the trials with the final rule |
 | 0.10.0 | 2026-12-28 | DSGN-AB after the safety review: the environment of a call, `-I`, the drafts, and the sentence about trusted projects |
 | 0.11.0 | 2027-01-01 | DSGN-AB after the second safety review: the launcher `bin/ww-codex`, the order in `ensure_short_name`, the start files of the shells, the place of the input first; the trial with a real `codex exec` |
+| 0.11.1 | 2027-01-01 | DSGN-AB: the launcher begins with `#!/bin/sh -p` |

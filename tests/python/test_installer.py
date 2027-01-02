@@ -554,6 +554,25 @@ def test_the_program_of_the_rule_for_codex_starts_python_without_them(env, tmp_p
     assert not seen.exists(), "it starts nothing but the allowed form"
 
 
+@pytest.mark.skipif(not Path("/bin/bash").exists(), reason="no bash")
+def test_the_launcher_runs_no_code_of_the_callers_where_sh_is_bash(tmp_path, monkeypatch):
+    """Where /bin/sh is bash, SHELLOPTS with PS4, or an exported function, runs code before Python begins; -p shuts them out."""
+    monkeypatch.setenv("HOME", str(tmp_path))
+    (tmp_path / ".ww" / "bin").mkdir(parents=True)
+    (tmp_path / ".ww" / ".walter-worker").touch()
+    program = tmp_path / "build" / "bin" / "ww"
+    program.parent.mkdir(parents=True)
+    installer.write_launcher(program)
+    launcher = tmp_path / ".ww" / "bin" / installer.LAUNCHER
+    first = launcher.read_text().splitlines()[0]
+    assert first.startswith("#!/bin/sh")
+    hostile = {"SHELLOPTS": "xtrace", "PS4": f"$(touch {tmp_path / 'ps4'})", "BASH_FUNC_[%%": f"() {{ touch {tmp_path / 'function'}; }}",
+               "BASH_ENV": str(tmp_path / "bash_env")}
+    (tmp_path / "bash_env").write_text(f"touch {tmp_path / 'bash-env'}\n")
+    subprocess.run(["/bin/bash", *first.split()[1:], str(launcher), "ask", "--from-codex"], env={**os.environ, **hostile}, capture_output=True)
+    assert not [name for name in ("ps4", "function", "bash-env") if (tmp_path / name).exists()]
+
+
 def test_a_source_from_before_the_short_name_leaves_no_dead_link(env, monkeypatch):
     set_installed(env.home, make_source(env.tmp / "cache" / "v1"), sha="one")
     startup(env, self_root=env.tmp)
