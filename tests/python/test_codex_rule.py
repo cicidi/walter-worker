@@ -110,7 +110,7 @@ CONDITIONS = {
     "Codex without its sandbox": (lambda w: (w.home / ".codex/config.toml").write_text('sandbox_mode = "danger-full-access"\n'),
                                   "danger-full-access"),
     "a profile of Codex without its sandbox": (
-        lambda w: (w.home / ".codex/config.toml").write_text('[profiles.mine]\ndefault_permissions = "danger-full-access"\n'),
+        lambda w: (w.home / ".codex/config.toml").write_text('[profiles.mine]\ndefault_permissions = ":danger-full-access"\n'),
         "danger-full-access"),
     "a file of a profile of Codex in a project": (
         lambda w: (w.home / ".codex/mine.config.toml").symlink_to(w.project / "mine.config.toml"), "the settings of Codex"),

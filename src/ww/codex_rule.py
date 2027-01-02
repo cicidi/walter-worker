@@ -151,7 +151,7 @@ def network_is_on(file: Path) -> str:
         for key, value in table.items():
             at = (*path, key)
             if key == "network_access" and value is not False or \
-                    key in ("sandbox_mode", "default_permissions") and value == "danger-full-access":
+                    key in ("sandbox_mode", "default_permissions") and isinstance(value, str) and value.removeprefix(":") == "danger-full-access":
                 return f"{'.'.join(at)} = {json.dumps(value, default=str)}"
             if key == "network" and "permissions" in path and isinstance(value, dict) and value.get("enabled", True) is not False:
                 return ".".join(at)
