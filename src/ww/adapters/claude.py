@@ -53,7 +53,16 @@ def private_texts_to_change(folder: Path) -> dict[Path, str]:
 
 
 #: The blocks that walter-worker writes into a private file. The feature blocks are of one kind: one feature is active.
-_BLOCK = re.compile(r"<!--\s*((?:WW-FEATURE|FEATURE|INITIATIVE):\S+|MEMORY:[^\n]+?|COWORKER:STATIC|COWORKER:RULES|WRONG-HISTORY)\s+START\s*-->")
+_BLOCK_NAME = r"(?:WW-FEATURE|FEATURE|INITIATIVE):\S+|MEMORY:[^\r\n]+?|COWORKER:STATIC|COWORKER:RULES|WRONG-HISTORY"
+_MARKER_OPEN = r"^[ \t]*<!--[ \t]*"
+_START_CLOSE = r"[ \t]+START[ \t]*-->[ \t]*\r?$"
+_MANAGED_START = rf"{_MARKER_OPEN}(?:{_BLOCK_NAME}){_START_CLOSE}"
+_COMPLETE_BLOCK = re.compile(
+    rf"{_MARKER_OPEN}(?P<name>{_BLOCK_NAME}){_START_CLOSE}"
+    rf"(?:(?!{_MANAGED_START}).)*?"
+    rf"{_MARKER_OPEN}(?P=name)[ \t]+END[ \t]*-->[ \t]*(?:\r?\n|\Z)",
+    re.MULTILINE | re.DOTALL,
+)
 
 
 def _kind(name: str) -> str:
@@ -65,17 +74,12 @@ def take_out_of_others(target: Path) -> list[Path]:
 
     An older session reads only one name, and Claude Code would get a block twice from both. A block without its end stays.
     """
-    kinds = {_kind(name) for name in _BLOCK.findall(Path(target).read_text(encoding="utf-8"))}
+    kinds = {_kind(name) for name in _COMPLETE_BLOCK.findall(Path(target).read_text(encoding="utf-8"))}
     changed = []
     for other in project_files.others(Path(target)):
         with other.open(encoding="utf-8", newline="") as file:
-            text = before = file.read()
-        for name in dict.fromkeys(_BLOCK.findall(before)):
-            if _kind(name) in kinds:
-                marker = rf"<!--\s*{re.escape(name)}\s+"
-                # A later start belongs to its own block, even if this start has no end.
-                pattern = rf"{marker}START\s*-->(?:(?!{_BLOCK.pattern}).)*?{marker}END\s*-->(?:\r?\n)?"
-                text = re.sub(pattern, "", text, flags=re.DOTALL)
+            before = file.read()
+        text = _COMPLETE_BLOCK.sub(lambda block: "" if _kind(block["name"]) in kinds else block[0], before)
         if text != before:
             write_whole(other, text)
             changed.append(other)
