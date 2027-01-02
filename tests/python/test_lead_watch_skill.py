@@ -443,7 +443,7 @@ def test_a_head_from_another_machine_is_fetched(moved, shell, tmp_path):
     ("merged", False), ("not merged", True), ("another pull request builds on it", True), ("it moved on", True),
     ("a branch here", False), ("a branch here with a commit that is not pushed", True), ("a branch here that is checked out", True),
     ("a branch here that is checked out during the fetch", True),
-    ("a branch here that moves on during the fetch", True), ("a branch here with the name of one in a fork", True)])
+    ("a branch here that is checked out and in a rebase", True), ("a branch here that moves on during the fetch", True), ("a branch here with the name of one in a fork", True)])
 def test_the_clean_up_of_a_branch_without_a_checkout(case, stays, shell, tmp_path):
     for tool in (shell, "jq"):
         if not shutil.which(tool):
@@ -475,6 +475,10 @@ def test_the_clean_up_of_a_branch_without_a_checkout(case, stays, shell, tmp_pat
         (tools / "git").chmod(0o755)
     elif "checked out" in case:
         git(main_, "worktree", "add", "-q", str(tmp_path / "piece"), "fix/12-x")
+    if "in a rebase" in case:  # stopped in the middle: no checkout names the branch then
+        subprocess.run(["git", "-C", str(tmp_path / "piece"), "-c", "user.name=t", "-c", "user.email=t@t", "-c", "sequence.editor=echo break >",
+                        "rebase", "-q", "-i", "--root"], check=True, capture_output=True)
+        assert "branch refs/heads/fix/12-x" not in git(main_, "worktree", "list", "--porcelain")
     (tools / "gh").write_text('#!/bin/sh\n[ "$2" = list ] && { echo "$BUILDS"; exit 0; }\nfor last; do :; done\necho "$PR" | jq -r "$last"\n')
     (tools / "gh").chmod(0o755)
     env = {**os.environ, "PATH": f"{tools}{os.pathsep}{os.environ['PATH']}", "PR": _pull_request(case, head),

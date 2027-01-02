@@ -235,13 +235,13 @@ absolute path of `docs/state/removed-checkouts` in your own checkout:
     ':(exclude,glob)**/.*_cache/**' ':(exclude,glob)**/node_modules/**' ':(exclude,glob)**/.venv/**' ':(exclude,glob)**/*.egg-info/**' |
     tar --null -T - -cf - | tar -xf - -C "$kept") &&
   { rmdir "$kept" 2> /dev/null; git worktree remove "$top"; } &&
-  [ "$(git worktree list --porcelain | grep -cxF 'branch refs/heads/<branch>')" = 0 ] && git update-ref -d refs/heads/<branch> "$tip" &&
+  [ "$(git rev-parse refs/heads/<branch>)" = "$tip" ] && git branch -qD <branch> &&
   git push --force-with-lease=<branch>:"$sha" origin :<branch>) || { echo "not cleaned up"; false; }
 ```
 
 Run it from your own checkout, where a relative `<checkout>` counts. It deletes the branch only
 while it stands where it was when the command made sure that the merged head holds it, so a commit
-that comes meanwhile stays, and never while another checkout has it. Of a fork it deletes nothing:
+that comes meanwhile stays. Git itself refuses a branch that another checkout has, also in a rebase. Of a fork it deletes nothing:
 that branch is its author's, and one here with the same name is another. When this machine has no checkout of the branch, as after a review in
 a detached one, this deletes the branch on GitHub and, where there is one, the branch here:
 
@@ -250,7 +250,7 @@ a detached one, this deletes the branch on GitHub and, where there is one, the b
   [ "$(gh pr list --base <branch> --json number --jq length)" = 0 ] &&
   git fetch -q origin pull/<number>/head &&
   { ! tip=$(git rev-parse -q --verify refs/heads/<branch>) || { git merge-base --is-ancestor "$tip" "$sha" &&
-    [ "$(git worktree list --porcelain | grep -cxF 'branch refs/heads/<branch>')" = 0 ] && git update-ref -d refs/heads/<branch> "$tip"; }; } &&
+    [ "$(git rev-parse refs/heads/<branch>)" = "$tip" ] && git branch -qD <branch>; }; } &&
   git push --force-with-lease=<branch>:"$sha" origin :<branch>) || { echo "not cleaned up"; false; }
 ```
 
