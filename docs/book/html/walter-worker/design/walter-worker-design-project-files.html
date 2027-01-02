@@ -659,6 +659,7 @@
 <td>pull that checkout</td>
 </tr>
 </tbody></table></div>
+<p><strong>The running sessions and the yes</strong> (<a href="../decision-history/walter-worker-decision-history-02-project-files.html#ard-ak">ARD-AK</a>). A plugin, a checkout of OpenCode or a hand-over that is off always stops the run. Running sessions without the mark stop it too, unless <code>ww upgrade</code> runs at a terminal and is no dry run: then it names each of them with the command that resumes it, and asks whether to move the files although they run. On a yes it moves them, and the report lists those sessions under &quot;To start again&quot;, because every edit is refused in them until then. Without a terminal, or on a no, nothing is moved. The step that moves the first file also switches the name for new private files on this machine (<code>~/.ww/status/</code>, <code>project_files.switched</code>), so that a new file gets the new name from then on (<a class="id-ref" href="#DSGN-S">DSGN-S</a>).</p>
 <p>A session of OpenCode itself never counts as old: it has no folder, and it runs the scripts of that checkout, which are new as soon as the checkout is.</p>
 <p>A plugin counts although no session of it runs, because one could start tomorrow. When the list of sessions cannot be read, nothing is moved and the report says what could not be read. Where Codex keeps an installed plugin is UNKNOWN here; <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-Z">IMPL-Z</a> finds it out. Until the program can read it, it takes a Codex that has walter-worker&#x27;s hooks for old and says so.</p>
 <p>What this does not see is a <code>ww</code> that somebody starts from another old checkout, and an editor with the old file open. Either can write a new <code>CLAUDE.local.md</code> after the move. Then both names are there with different texts: both are read, nothing is lost, and the next start of a session says so (<a class="id-ref" href="#DSGN-R">DSGN-R</a>). A process that ran on, such as an open <code>ww dashboard</code>, shows no feature for a moved checkout until it is started again; the service of the web dashboard is restarted after each build (<code>installer.py:390</code>).</p>
@@ -853,6 +854,11 @@
 <td>0.6.1</td>
 <td>2027-01-01</td>
 <td>After the second review of the first part: git in a cloned folder starts no program of that folder&#x27;s config</td>
+</tr>
+<tr>
+<td>0.7.0</td>
+<td>2027-01-01</td>
+<td><a class="id-ref" href="#DSGN-V">DSGN-V</a>: what <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-Z">IMPL-Z</a> built, the yes at a terminal for running sessions and the switch of the name for new files (<a class="id-ref" href="../decision-history/walter-worker-decision-history-02-project-files.html#ARD-AK">ARD-AK</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

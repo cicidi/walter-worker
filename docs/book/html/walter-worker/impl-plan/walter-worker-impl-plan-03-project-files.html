@@ -97,7 +97,7 @@
 <p>Files: the rows of the list that name <a class="id-ref" href="#IMPL-Y">IMPL-Y</a>, <a href="../../../../../src/ww/project_files.py"><code>src/ww/project_files.py</code></a></p>
 <p>Verify: after <code>ww init</code>, <code>ww feature activate</code> and a change of the rules in a new project there is one private file, and <code>git status</code> does not show it, in a new worktree either; with an old file there, the same commands change that file and make no second one; with a tracked <code>AGENTS.local.md</code>, or a link to a file that git tracks, nothing is written and the message says why.</p>
 <a id="impl-z--ww-upgrade-moves-the-private-files"></a><h3 id="IMPL-Z"><a id="impl-z"></a><a class="id-ref" href="#IMPL-Z">IMPL-Z</a> — <code>ww upgrade</code> moves the private files</h3>
-<p>Status: todo</p>
+<p>Status: built 2027-01-01 (21f30a2c, fc81d57e), <a class="id-ref" href="../test-plan/walter-worker-test-plan-project-files.html#TST-BN">TST-BN</a> to <a class="id-ref" href="../test-plan/walter-worker-test-plan-project-files.html#TST-BY">TST-BY</a> pass. Not merged before <a class="id-ref" href="#IMPL-AF">IMPL-AF</a> has its answer.</p>
 <p><code>move_private</code>, all checkouts with their subfolders and the folders above them, the look at older sessions and programs, <code>--dry-run</code>, the report, the line at the start of a session, and what the uninstaller says (<a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-T">DSGN-T</a>, <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-V">DSGN-V</a>). The rewriting of old feature markers, which <code>ww upgrade</code> does today, runs first and knows both names.</p>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#IMPL-Y">IMPL-Y</a>, <a class="id-ref" href="#IMPL-AA">IMPL-AA</a>, <a class="id-ref" href="#IMPL-AF">IMPL-AF</a> <strong>Blocks:</strong> <a class="id-ref" href="#IMPL-AB">IMPL-AB</a>, <a class="id-ref" href="#IMPL-AC">IMPL-AC</a></p>
 <p>Files: <a href="../../../../../src/ww/cli.py"><code>src/ww/cli.py</code></a>, <a href="../../../../../src/ww/marker_migration.py"><code>src/ww/marker_migration.py</code></a>, <a href="../../../../../src/ww/project_files.py"><code>src/ww/project_files.py</code></a>, <a href="../../../../../src/ww/analytics/hooks/on-session-start.sh"><code>src/ww/analytics/hooks/on-session-start.sh</code></a>, the uninstaller</p>
@@ -183,6 +183,11 @@
 <td>0.6.0</td>
 <td>2026-12-28</td>
 <td>After the review of <code>c09731f0</code>: <a class="id-ref" href="#IMPL-Y">IMPL-Y</a> gives no file the new name, so <a class="id-ref" href="#IMPL-Z">IMPL-Z</a> and not <a class="id-ref" href="#IMPL-Y">IMPL-Y</a> waits for <a class="id-ref" href="#IMPL-AF">IMPL-AF</a></td>
+</tr>
+<tr>
+<td>0.7.0</td>
+<td>2027-01-01</td>
+<td><a class="id-ref" href="#IMPL-Z">IMPL-Z</a> is built</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -99,7 +99,7 @@ Verify: after `ww init`, `ww feature activate` and a change of the rules in a ne
 
 ## IMPL-Z — `ww upgrade` moves the private files
 
-Status: todo
+Status: built 2027-01-01 (21f30a2c, fc81d57e), TST-BN to TST-BY pass. Not merged before IMPL-AF has its answer.
 
 `move_private`, all checkouts with their subfolders and the folders above them, the look at older sessions and programs, `--dry-run`, the report, the line at the start of a session, and what the uninstaller says (DSGN-T, DSGN-V). The rewriting of old feature markers, which `ww upgrade` does today, runs first and knows both names.
 
@@ -205,3 +205,4 @@ Verify: before the merge, `ww check` names no old private file in any checkout o
 | 0.4.0 | 2026-12-28 | IMPL-AG; nothing waits for the owner's answers any more (QUES-N, QUES-O); IMPL-AB without the start message |
 | 0.5.0 | 2026-12-28 | IMPL-W, IMPL-X, IMPL-AA and IMPL-Y are built; IMPL-Y waits for IMPL-AF |
 | 0.6.0 | 2026-12-28 | After the review of `c09731f0`: IMPL-Y gives no file the new name, so IMPL-Z and not IMPL-Y waits for IMPL-AF |
+| 0.7.0 | 2027-01-01 | IMPL-Z is built |

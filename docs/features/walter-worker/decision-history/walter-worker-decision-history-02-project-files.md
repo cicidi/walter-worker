@@ -15,7 +15,7 @@ This is a part of the [decision history](walter-worker-decision-history.md). It 
 
 | ID | Date | Decision |
 |---|---|---|
-| ARD-AK | 2026-12-28 | A new private file keeps the old name until this machine has been moved. The step that moves the files switches the name, and it names every open session that has to be started again before it asks for the yes. The lead; the owner has not confirmed it yet. |
+| ARD-AK | 2026-12-28 | A new private file keeps the old name until this machine has been moved. The step that moves the files switches the name, and it names every open session that has to be started again before it asks for the yes. The lead; confirmed as decided in the lead's brief of 2027-01-01 for cicidi/walter-worker#286. |
 | ARD-AJ | 2026-12-28 | In a company project the team's file is `CLAUDE.md` and the user's own is `AGENTS.md`. Each leads to the other, and every agent gets both. The owner. That `AGENTS.md` stays out of git unless the team has committed one, and how each agent gets both, is the lead's reading; the owner has not confirmed it yet. |
 | ~~ARD-AI~~ | 2026-12-28 | ~~walter-worker makes no `AGENTS.md` in a company project. Where one stands, Codex and OpenCode are told to read `CLAUDE.md` too, and the user is told. The lead.~~ Replaced by [ARD-AJ](#ard-aj). |
 | ARD-AH | 2026-12-28 | A state that the user knows and leaves is told, and an edit refused for it, once for each change. After that only `ww check` names it. The lead; the owner has not confirmed it yet. |

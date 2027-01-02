@@ -365,6 +365,8 @@ This implements PRD-AN, PRD-AO and PRD-AR.
 | the hand-over in Claude Code | the plugin is off or `disableAllHooks` is set, so that nobody would get the text under the new name | switch it on |
 | the checkout whose plugin OpenCode loads | the same, in the folder that OpenCode's settings name. `ww check` knows that folder, and by the plugin's mark whether it is loaded (`cli_check.py:316,332`) | pull that checkout |
 
+**The running sessions and the yes** ([ARD-AK](../decision-history/walter-worker-decision-history-02-project-files.md#ard-ak)). A plugin, a checkout of OpenCode or a hand-over that is off always stops the run. Running sessions without the mark stop it too, unless `ww upgrade` runs at a terminal and is no dry run: then it names each of them with the command that resumes it, and asks whether to move the files although they run. On a yes it moves them, and the report lists those sessions under "To start again", because every edit is refused in them until then. Without a terminal, or on a no, nothing is moved. The step that moves the first file also switches the name for new private files on this machine (`~/.ww/status/`, `project_files.switched`), so that a new file gets the new name from then on (DSGN-S).
+
 A session of OpenCode itself never counts as old: it has no folder, and it runs the scripts of that checkout, which are new as soon as the checkout is.
 
 A plugin counts although no session of it runs, because one could start tomorrow. When the list of sessions cannot be read, nothing is moved and the report says what could not be read. Where Codex keeps an installed plugin is UNKNOWN here; IMPL-Z finds it out. Until the program can read it, it takes a Codex that has walter-worker's hooks for old and says so.
@@ -478,3 +480,4 @@ DSGN-V, "The way back".
 | 0.5.0 | 2026-12-28 | What the building of IMPL-W, IMPL-X, IMPL-AA and IMPL-Y showed: where Claude Code reads the setting, writes in one step, both files when a rule or a feature ends, when `ww check` fails, both names ignored |
 | 0.6.0 | 2026-12-28 | After the review of the first part (`c09731f0`): new private files keep the old name until the machine is moved (ARD-AK), files below the start folder, no text twice, imports as Claude Code reads them and the transcript, git that gives no answer, the limit with emoji and many folders, files that cannot be written |
 | 0.6.1 | 2027-01-01 | After the second review of the first part: git in a cloned folder starts no program of that folder's config |
+| 0.7.0 | 2027-01-01 | DSGN-V: what IMPL-Z built, the yes at a terminal for running sessions and the switch of the name for new files (ARD-AK) |

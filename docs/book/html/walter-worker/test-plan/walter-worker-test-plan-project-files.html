@@ -481,7 +481,7 @@
 <td>every file has the new name and the same bytes, and no old name is left. No question was asked. The report lists each as old path and new path, and the exit code is 0. <code>~/.ww/backups/&lt;time&gt;-project-files/</code> holds the old bytes, and only the user can read it</td>
 <td>upgrade: <code>test_every_private_file_gets_its_new_name</code>, <code>test_the_copies_are_the_users_alone</code></td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2027-01-01</td>
 </tr>
 <tr>
 <td id="TST-BO"><a id="tst-bo"></a><a class="id-ref" href="#TST-BO">TST-BO</a></td>
@@ -490,7 +490,7 @@
 <td>the old one is removed after a copy; nothing is changed and the report gives the command that shows the difference; nothing is changed and the link is named with where it leads; nothing is changed; an error of its own, the exit code is 1 and the old file stays; nothing is changed and the reason is given</td>
 <td>upgrade: <code>test_each_row_of_the_table</code>, once for each row</td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2027-01-01</td>
 </tr>
 <tr>
 <td id="TST-BP"><a id="tst-bp"></a><a class="id-ref" href="#TST-BP">TST-BP</a></td>
@@ -499,7 +499,7 @@
 <td>after the move <code>git status --porcelain</code> shows no <code>AGENTS.local.md</code>, in the original and in the worktree, the <code>.gitignore</code> is unchanged, and <code>info/exclude</code> has the entry. With the rule that takes the name out nothing is moved. The other repository does not show the file either. The submodule&#x27;s entry is in its own list. Outside git the file is moved</td>
 <td>upgrade: <code>test_the_new_name_is_ignored_in_every_worktree</code>, <code>test_a_rule_that_takes_the_name_out_stops_the_move</code>, <code>test_a_file_above_is_ignored_by_the_repository_around_it</code>, <code>test_a_submodule_has_its_own_list</code></td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2027-01-01</td>
 </tr>
 <tr>
 <td id="TST-BQ"><a id="tst-bq"></a><a class="id-ref" href="#TST-BQ">TST-BQ</a></td>
@@ -508,16 +508,16 @@
 <td>after <code>--dry-run</code> nothing has changed: no file in the projects, no line in <code>info/exclude</code>, nothing under <code>~/.ww</code>. It lists what the real run then does. The second run changes nothing</td>
 <td>upgrade: <code>test_dry_run_changes_nothing_and_lists_the_real_run</code>, <code>test_a_second_run_changes_nothing</code></td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2027-01-01</td>
 </tr>
 <tr>
 <td id="TST-BR"><a id="tst-br"></a><a class="id-ref" href="#TST-BR">TST-BR</a></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AO">PRD-AO</a></td>
 <td>a run that is stopped after each step in turn: after the entry for git, after the copy, after the new name was given, before the old name is removed. The same on a disk that refuses hard links</td>
 <td>after each stop every line of the old file is in the new file, the old file or both, and the new name never holds half a file. The next run finishes the move. Without hard links the result is the same</td>
-<td>upgrade: <code>test_a_run_stopped_at_each_step_loses_no_line</code>, <code>test_the_next_run_finishes_a_stopped_one</code>, <code>test_without_hard_links_no_half_file</code></td>
+<td>upgrade: <code>test_a_run_stopped_at_each_step_loses_no_line</code>, <code>test_without_hard_links_no_half_file</code></td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2027-01-01</td>
 </tr>
 <tr>
 <td id="TST-BS"><a id="tst-bs"></a><a class="id-ref" href="#TST-BS">TST-BS</a></td>
@@ -526,7 +526,7 @@
 <td>in each case no file is moved, and the report names what is old and what the user does about it. With nothing old the files are moved</td>
 <td>upgrade: <code>test_one_older_session_stops_the_whole_run</code>, <code>test_an_older_plugin_stops_the_whole_run</code>, <code>test_an_older_opencode_checkout_stops_the_whole_run</code>, <code>test_an_unreadable_list_of_sessions_moves_nothing</code>, <code>test_a_hand_over_that_is_off_stops_the_whole_run</code>, <code>test_codex_without_hooks_and_opencode_stop_nothing</code></td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2027-01-01</td>
 </tr>
 <tr>
 <td id="TST-BT"><a id="tst-bt"></a><a class="id-ref" href="#TST-BT">TST-BT</a></td>
@@ -535,7 +535,7 @@
 <td>the old gate lets the edit through. After the write both files are read, no line of either is gone, and the next start of a session names both</td>
 <td>upgrade: <code>test_an_older_gate_still_lets_an_edit_through_while_the_machine_waits</code>; files: <code>test_what_an_older_program_writes_is_read_too</code></td>
 <td>the gate: passes; the rest: fails</td>
-<td>not run</td>
+<td>pass 2027-01-01</td>
 </tr>
 <tr>
 <td id="TST-BU"><a id="tst-bu"></a><a class="id-ref" href="#TST-BU">TST-BU</a></td>
@@ -544,7 +544,7 @@
 <td>the report has its four parts and names each of these lines. The two files of the user are the same bytes as before. The approval in Codex stands under what is still to be done. The exit code is 1</td>
 <td>upgrade: <code>test_the_report_names_what_to_look_at</code>, <code>test_the_users_own_files_are_only_read</code></td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2027-01-01</td>
 </tr>
 <tr>
 <td id="TST-BV"><a id="tst-bv"></a><a class="id-ref" href="#TST-BV">TST-BV</a></td>
@@ -553,7 +553,7 @@
 <td>none of them moves or renames a file. The start tells the user how many old files there are and to run <code>ww upgrade</code>. After the move it says nothing</td>
 <td>start: &quot;old private files are counted and ww upgrade is named&quot;, &quot;nothing is said when no old private file is left&quot;; files: <code>test_a_writer_never_moves_a_file</code></td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2027-01-01</td>
 </tr>
 <tr>
 <td id="TST-BW"><a id="tst-bw"></a><a class="id-ref" href="#TST-BW">TST-BW</a></td>
@@ -562,7 +562,7 @@
 <td>every old file is back in its place with its old bytes. The report of the move lists the new files, which the user then deletes</td>
 <td>upgrade: <code>test_restore_puts_the_old_files_back</code></td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2027-01-01</td>
 </tr>
 <tr>
 <td id="TST-BX"><a id="tst-bx"></a><a class="id-ref" href="#TST-BX">TST-BX</a></td>
@@ -571,7 +571,7 @@
 <td>it lists the private files it knows. It says that no agent reads <code>AGENTS.local.md</code> by itself, that Claude Code reads such notes under the name <code>CLAUDE.local.md</code>, and that a file of that name hides <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>. It renames nothing</td>
 <td><a href="../../../../../tests/setup/test_uninstall.bats"><code>tests/setup/test_uninstall.bats</code></a>: &quot;the uninstaller says where the private files are and renames none&quot;</td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2027-01-01</td>
 </tr>
 <tr>
 <td id="TST-BY"><a id="tst-by"></a><a class="id-ref" href="#TST-BY">TST-BY</a></td>
@@ -580,7 +580,7 @@
 <td><code>ww upgrade</code> rewrites the markers in both, before anything is moved</td>
 <td><a href="../../../../../tests/python/test_marker_migration.py"><code>tests/python/test_marker_migration.py</code></a>: <code>test_the_markers_are_rewritten_under_both_names</code></td>
 <td>the old name: passes; the new one: fails</td>
-<td>not run</td>
+<td>pass 2027-01-01</td>
 </tr>
 </tbody></table></div>
 <a id="impl-ab-and-impl-ag--the-shared-file-by-the-kind-of-the-project"></a><h4 id="IMPL-AB"><a id="impl-ab"></a><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AB">IMPL-AB</a> and <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AG">IMPL-AG</a> — the shared file, by the kind of the project</h4>
@@ -977,6 +977,11 @@
 <td>0.5.1</td>
 <td>2027-01-01</td>
 <td>After the second review of the first part: <a class="id-ref" href="#TST-DG">TST-DG</a>, run</td>
+</tr>
+<tr>
+<td>0.6.0</td>
+<td>2027-01-01</td>
+<td><a class="id-ref" href="#TST-BN">TST-BN</a> to <a class="id-ref" href="#TST-BY">TST-BY</a> run (<a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-Z">IMPL-Z</a>); <a class="id-ref" href="#TST-BR">TST-BR</a> names the one test that also runs the next upgrade</td>
 </tr>
 </tbody></table></div>
       </div>
