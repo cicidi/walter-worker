@@ -489,9 +489,14 @@ def test_the_key_and_the_choice_are_never_sent(judged):
         draft = ask._draft(judged.run, file.name)
         draft.write_bytes(file.read_bytes())
         never_sent(draft)
-        cut = ask._draft(judged.run, file.name)  # a draft that a kill cut off is known by its name
-        cut.write_bytes(file.read_bytes()[:40])
+        data = file.read_bytes()
+        cut = ask._draft(judged.run, file.name)  # a draft that a kill cut off, behind the first writer of a key
+        cut.write_bytes(data[:data.index(b'"seat"') + 30] if file == key else data[:40])
         never_sent(cut)
+        os.link(cut, judged.work / f"cut-{file.name}.md")  # and under another name: it is known by how it begins
+        never_sent(f"cut-{file.name}.md")
+        (judged.work / f"cut-copy-{file.name}.md").write_bytes(cut.read_bytes())
+        never_sent(f"cut-copy-{file.name}.md")
         copy = judged.work / f"copy-{file.name}.md"  # a copy under another name is known by what it holds
         copy.write_bytes(file.read_bytes())
         never_sent(copy.name)

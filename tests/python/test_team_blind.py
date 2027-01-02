@@ -226,9 +226,9 @@ def test_at_most_26_answers(team):
 # ── TST-KZ ──────────────────────────────────────────────────────────────────
 
 
-def two_of_three(team):
+def two_of_three(team, model=None):
     """A step in which astra and glm have answered and deepseek does not answer."""
-    team.answers(astra={"pieces": ["one"]})
+    team.answers(astra={"pieces": ["one"], **({"model": model} if model else {})})
     team.plan("opencode", replies={"zai-coding-plan/glm-5.4": {"pieces": ["two"]}, "deepseek/deepseek-v4-pro": {"do": "time.sleep(60)"}})
     call = team.begin_step("test-plan")
     wait_until(lambda: all((team.run / "01-test-plan" / f"{seat}.md").exists() for seat in ("astra", "glm")))
@@ -240,6 +240,21 @@ def test_a_killed_step_and_a_running_one(three):
     no_set(three, three.blind("01-test-plan", good=False), "still runs")
     end(call, signal.SIGKILL)
     assert len(copies(three, three.blind("01-test-plan").out.splitlines()[0].rpartition("/")[2])) == 2
+
+
+def test_a_killed_step_keeps_the_model_that_answered(three):
+    """facts.json has no answering model after KILL; the record has it, and the key and `reveal` take it from there (DSGN-AN)."""
+    call = two_of_three(three, "gpt-6.3-astra")
+    facts = json.loads((three.run / "01-test-plan/facts.json").read_text())
+    record = three.asks / f"{facts['call']}.json"
+    wait_until(lambda: any(seat["seat"] == "astra" and seat["model_answered"] for seat in json.loads(record.read_text())["seats"]))
+    end(call, signal.SIGKILL)
+    three.blind("01-test-plan")
+    (copy,) = [copy for copy in three.key()["copies"].values() if copy["seat"] == "astra"]
+    assert copy["model_answered"] == "gpt-6.3-astra"
+    letter = next(letter for letter, copy in three.key()["copies"].items() if copy["seat"] == "astra")
+    line = next(line for line in three.reveal(letter).out.splitlines() if line.startswith(f"{letter}: astra"))
+    assert "answered by gpt-6.3-astra" in line, line
 
 
 def test_a_killed_step_without_a_record(three):

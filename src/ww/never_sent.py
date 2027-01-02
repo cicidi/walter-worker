@@ -117,8 +117,15 @@ def holds_input() -> bool:
     return _is_env(real.name) or bool(SET_FILE.fullmatch(real.name)) or _is_one(real, found)
 
 
+#: How a key and a choice begin, as `team_run.as_json` writes them; so a draft that a kill cut off is known too. A key that is
+#: cut before `copies` names nobody.
+_BEGINS = re.compile(rb'\A\s*\{\s*("session"\s*:\s*\{[^{}]*\}\s*,\s*"made"\s*:\s*"[^"]*"\s*,\s*"copies"\s*:|"chosen"\s*:\s*"[^"]*"\s*,\s*"at"\s*:)')
+
+
 def tells_writers(data: bytes) -> bool:
-    """Whether a text is the key of a set of blind copies or the file with its choice, under whatever name (PRD-BQ)."""
+    """Whether a text is the key of a set of blind copies or the file with its choice, whole or cut off, under whatever name (PRD-BQ)."""
+    if _BEGINS.match(data):
+        return True
     if not data.lstrip().startswith(b"{"):
         return False
     try:

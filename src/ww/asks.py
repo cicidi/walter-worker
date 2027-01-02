@@ -349,6 +349,21 @@ def lives(call: str) -> bool | None:
         return None
 
 
+def answered(call: str) -> dict[str, str]:
+    """The model that answered, by seat, as the record of a call has it: its file, or after 48 hours the table. Writes nothing."""
+    from .analytics.db import _default_db_path
+
+    if not _NAME.fullmatch(f"{call}.json"):
+        return {}
+    if record := _read(folder() / f"{call}.json"):
+        return {seat["seat"]: seat["model_answered"] for seat in record["seats"] if seat.get("model_answered")}
+    try:
+        with contextlib.closing(sqlite3.connect(f"{_default_db_path().absolute().as_uri()}?mode=ro", uri=True)) as conn:
+            return dict(conn.execute("SELECT seat, model_answered FROM asks WHERE call = ? AND model_answered IS NOT NULL", (call,)).fetchall())
+    except sqlite3.Error:
+        return {}
+
+
 def look_at(file: Path) -> dict | None:
     """The record as it is to be shown: the open seats of a call that is gone are broken off. Writes nothing."""
     record = _read(file)

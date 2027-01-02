@@ -133,13 +133,14 @@ def _answers(given: tuple[str, ...]) -> tuple[Path, list[dict]]:
     for step, _, facts in found:
         if facts["ended"] is None and (lives := asks.lives(facts["call"])) is not False:
             raise Refused(f"{step} still runs" if lives else f"it cannot be known whether {step} still runs, because its call is not recorded")
+        recorded = asks.answered(facts["call"]) if facts["ended"] is None else {}  # after KILL facts.json has no answering model
         for seat in facts["seats"]:
             file = step / answer_file(seat["seat"])
             if file.is_file() and not file.is_symlink():
                 if any(answer["seat"] == seat["seat"] for answer in answers):
                     raise Refused(f"{seat['seat']} has an answer in two of these steps; name one of them")
                 answers.append({"step": step.name, "seat": seat["seat"], "file": _in_run(str(file)), "call": facts["call"],
-                                "model_asked": seat.get("model_asked"), "model_answered": None if seat.get("model_answered") == "unknown" else seat.get("model_answered")})
+                                "model_asked": seat.get("model_asked"), "model_answered": by if (by := seat.get("model_answered")) not in (None, "unknown") else recorded.get(seat["seat"])})
     if not 2 <= len(answers) <= MOST:
         raise Refused(f"there {'is 1 answer' if len(answers) == 1 else f'are {len(answers)} answers'}; a set has 2 to {MOST}, so there is nothing to choose from")
     return run, answers
