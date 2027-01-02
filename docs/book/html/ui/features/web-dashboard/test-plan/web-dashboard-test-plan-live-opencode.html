@@ -163,8 +163,8 @@
 <tr>
 <td><strong id="TST-IO"><a id="tst-io"></a><a class="id-ref" href="#TST-IO">TST-IO</a></strong></td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-live-opencode.html#PRD-GJ">PRD-GJ</a>, <a class="id-ref" href="../prd/web-dashboard-prd-live-opencode.html#PRD-GL">PRD-GL</a></td>
-<td>The door refuses, with a reason and without a call to OpenCode: <code>always</code>, a text, a prompt, an unknown field, an unknown form, a line over 4 kB, a line that is no JSON, a request of another main session, and every line while the support is off. A connection ends after 2 seconds, and a ninth is turned away</td>
-<td><code>opencode-live.bats</code> &quot;the door takes allow once and reject and nothing else&quot;</td>
+<td>The door refuses, with a reason and without a call to OpenCode: <code>always</code>, a text, a prompt, an unknown field, an unknown form, a line over 4 kB, a line that is no JSON, a request of another main session, and every line while the support is off. A guest with no whole line is sent away after 2 seconds; after a whole line the desk has 10 seconds, and when it does not answer the connection ends and the dashboard reports the answer as unknown (real <code>send()</code>, time checked); a ninth guest is turned away</td>
+<td><code>opencode-live.bats</code> &quot;the door takes allow once and reject and nothing else&quot;, &quot;the real send() confirms a slow answer, and reports one the desk did not answer in time&quot;</td>
 <td>pass 2026-12-28</td>
 </tr>
 <tr>
