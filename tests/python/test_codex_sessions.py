@@ -208,6 +208,110 @@ def test_a_confirmed_failed_wrapper_keeps_the_native_duration(home, conn):
     assert rows(conn, "SELECT is_error, duration_ms FROM tool_calls") == [(1, 512)]
 
 
+@pytest.mark.parametrize("case,code", [
+    ("match", 0), ("match", 1), ("colon-header", 1), ("between-polls", 1), ("single-poll", 1), ("chunked", 1),
+    ("bound-launch", 1), ("bound-polls", 1), ("bound-both", 1), ("wrong-launch-binding", 1),
+    ("wrong-poll-binding", 1), ("multiple-bound-launch", 1), ("dynamic-bound-command", 1),
+    ("dynamic-bound-handle", 1), ("reused-bound-handle", 1),
+    ("wrong-handle", 1), ("reused-handle", 1), ("duplicate-native", 1), ("wrong-command", 1), ("dynamic-command", 1),
+    ("wrong-turn", 1), ("wrong-output", 1), ("wrong-exit", 1), ("plain-stdout", 1), ("overlapping-command", 1),
+    ("wrong-intermediate", 1), ("duplicate-result", 1), ("dynamic-handle", 1), ("other-rollout", 1),
+    ("independent-completion", 1), ("independent-helper", 1),
+])
+def test_exec_polling_attributes_the_native_completion_once(home, conn, case, code):
+    trace = Rollout(home)
+    trace.said("Run the fixture")
+    command = f"sleep 3; exit {code}"
+    handle = 73125
+
+    def call(key, script):
+        trace.line("response_item", {
+            "type": "custom_tool_call", "name": "exec", "call_id": key, "input": script,
+        })
+
+    def output(key, **result):
+        structured = json.dumps({"chunk_id": "fixture", "output": "", **result})
+        separator = ":" if case == "colon-header" else ""
+        parts = [
+            {"type": "input_text", "text": f"Script completed\nWall time{separator} 0.1 seconds\nOutput:\n"},
+            {"type": "input_text", "text": structured},
+        ]
+        trace.line("response_item", {"type": "custom_tool_call_output", "call_id": key,
+                                    "output": structured if key == "terminal" and case == "plain-stdout" else parts})
+
+    chunks = ("first\n", "middle\n", "last\n") if case in {"chunked", "wrong-output"} else ("", "", "")
+    source = "dynamicCommand" if case in {"dynamic-command", "dynamic-bound-command"} else json.dumps(command)
+    launch = f"await tools.exec_command({{cmd: {source}, yield_time_ms: 250}})"
+    if case in {"bound-launch", "bound-both", "wrong-launch-binding", "dynamic-bound-command", "reused-bound-handle"}:
+        printed = "other" if case == "wrong-launch-binding" else "result"
+        call("launch", f"const result = {launch};\ntext({printed});")
+    elif case == "multiple-bound-launch":
+        call("launch", f"const result = {launch}; await run(); text(result);")
+    else:
+        call("launch", f"text({launch});")
+    output("launch", session_id=handle, wall_time_seconds=0.25, output=chunks[0])
+    if case in {"reused-handle", "reused-bound-handle"}:
+        call("second-launch", f"text(await tools.exec_command({{cmd: {json.dumps(command)}}}));")
+        output("second-launch", session_id=handle, wall_time_seconds=0.25)
+    poll_handle = "handle" if case in {"dynamic-handle", "dynamic-bound-handle"} else handle
+    read = f'await tools.write_stdin({{session_id: {poll_handle}, chars: "", yield_time_ms: 250}})'
+    if case in {"bound-polls", "bound-both", "wrong-poll-binding", "dynamic-bound-handle"}:
+        printed = "other" if case == "wrong-poll-binding" else "$poll"
+        poll = f"const $poll = {read}\ntext({printed})"
+    else:
+        poll = f"text({read});"
+    if case != "single-poll":
+        call("intermediate", poll)
+        output("intermediate", session_id=handle + (case == "wrong-intermediate"), wall_time_seconds=0.25, output=chunks[1])
+    if case == "wrong-turn":
+        trace.line("turn_context", {"turn_id": "t2"})
+    independent = case in {"independent-completion", "independent-helper"}
+    interleaved = independent or case == "overlapping-command"
+    early_completion = interleaved or case in {"between-polls", "single-poll"}
+    wrapper_command = "printf ok" if independent else command
+    if interleaved:
+        script = "await run(command)" if case == "independent-helper" else (
+            f"text(await tools.exec_command({{cmd: {json.dumps(wrapper_command)}}}));"
+        )
+        call("wrapper", script)
+    if not early_completion:
+        call("terminal", poll)
+    native = Rollout(home, sid=SUB, session_id=SID) if case == "other-rollout" else trace
+    for native_id in ("native", "second-native") if case == "duplicate-native" else ("native",):
+        native.item("CommandExecution", id=native_id, source="unified_exec_startup",
+                    process_id=str(handle + (case == "wrong-handle")), status="failed" if code else "completed", exit_code=code,
+                    command=["/bin/sh", "-lc", "another command" if case == "wrong-command" else command],
+                    aggregated_output="".join(chunks), duration={"secs": 3})
+    if independent:
+        trace.item("CommandExecution", id="wrapper-native", source="unified_exec_startup", status="completed", exit_code=0,
+                   command=["/bin/sh", "-lc", wrapper_command], duration={"nanos": 12_000_000}, aggregated_output="")
+    if interleaved:
+        output("wrapper", exit_code=0, wall_time_seconds=0.012, original_token_count=0)
+        assert codex.import_file(trace.path, conn)
+        expected_ms = 12 if independent else None
+        assert rows(conn, "SELECT is_error, duration_ms FROM tool_calls WHERE call_id = 'wrapper'") == [(0, expected_ms)]
+    if early_completion:
+        call("terminal", poll)
+    output("terminal", exit_code=code + (case == "wrong-exit"), wall_time_seconds=2.5, original_token_count=0,
+           output="another command" if case == "wrong-output" else chunks[2])
+    if case == "duplicate-result":
+        output("terminal", exit_code=code, wall_time_seconds=2.5, original_token_count=0)
+
+    matched = {"match", "colon-header", "between-polls", "single-poll", "chunked", "overlapping-command",
+               "independent-completion", "independent-helper", "bound-launch", "bound-polls", "bound-both"}
+    expected = [("launch", code, 3000)] if case in matched else [("launch", 0, None)]
+    if case in {"reused-handle", "reused-bound-handle"}:
+        expected.append(("second-launch", 0, None))
+    if case != "single-poll":
+        expected.append(("intermediate", 0, None))
+    if interleaved:
+        expected.append(("wrapper", 0, expected_ms))
+    expected.append(("terminal", 0, None))
+    for _ in range(2):
+        assert codex.import_file(trace.path, conn)
+        assert rows(conn, "SELECT call_id, is_error, duration_ms FROM tool_calls ORDER BY seq_before") == expected
+
+
 def test_failed_template_command_keeps_its_result_after_reimport(home, conn):
     trace = Rollout(home)
     trace.said("fixture")
@@ -263,6 +367,16 @@ def test_a_sub_agent_counts_in_the_session_it_works_for(home, conn):
     assert rows(conn, "SELECT content FROM messages") == [("ask somebody",)]
     assert rows(conn, "SELECT session_id, parent_call_id FROM tool_calls") == [(SID, SUB)]
     assert rows(conn, "SELECT reply_id, agent_id, tokens_output FROM replies") == [("r9", SUB, 5)]
+
+
+@pytest.mark.parametrize("thread_spawn", ["invalid", [SID], 42, None, {}, {"parent_thread_id": [SID]},
+                                          {"parent_thread_id": 42}])
+def test_a_malformed_thread_spawn_does_not_break_other_session_families(home, thread_spawn):
+    malformed = Rollout(home, "malformed", source={"subagent": {"thread_spawn": thread_spawn}})
+    main = Rollout(home)
+    child = Rollout(home, SUB, source={"subagent": {"thread_spawn": {"parent_thread_id": SID}}})
+
+    assert codex.families([malformed.path, main.path, child.path]) == {SID: [main.path, child.path]}
 
 
 @pytest.mark.parametrize("source, kept", [("exec", True), ({"custom": "my-tool"}, True),
@@ -432,3 +546,46 @@ def test_memory_sql_counts_only_literal_tool_prefixes(home, conn):
     register(conn)
     selected = rows(conn, f"SELECT tool FROM tool_calls tc WHERE {LOOKUP_SQL} ORDER BY tool")
     assert selected == sorted((name,) for name in tools if questions(name, {"query": "fixture"}))
+
+
+@pytest.mark.parametrize("case", [
+    "failed", "success", "timer-skew", "zero-wrapper-time", "exit", "output", "time", "overlap", "multiple", "stdout", "missing",
+    "no-child", "wrong-turn", "nested", "duplicate", "duplicate-key", "header", "literal", "dynamic", "malformed", "bool", "no-duration",
+])
+def test_exec_helper_needs_one_matching_native_result(home, conn, case):
+    trace = Rollout(home)
+    trace.said("fixture")
+    script = {"literal": 'run({cmd:"other"})', "dynamic": "run({cmd:variable})"}.get(case, "await run(command)")
+    trace.line("response_item", {"type": "custom_tool_call", "name": "exec", "call_id": "wrapper", "input": script})
+    if case in ("overlap", "nested"):
+        _wrapper(trace, "other")
+        if case == "nested":
+            _wrapper_output(trace, "other")
+    code = 0 if case == "success" else 1
+    if case != "no-child":
+        trace.item("CommandExecution", id="native", source="unified_exec_startup", status="failed" if code else "completed",
+                   command=["/bin/sh", "-lc", f"exit {code}"], exit_code=code, aggregated_output="",
+                   duration=None if case == "no-duration" else {"secs": 0, "nanos": 10064913 if case == "zero-wrapper-time" else 4000})
+    if case == "multiple":
+        _child(trace, name="extra")
+    if case == "wrong-turn":
+        trace.line("turn_context", {"turn_id": "t2"})
+    result = {"chunk_id": "abc123", "wall_time_seconds": 0.000004, "exit_code": code, "original_token_count": 0, "output": ""}
+    result.update({"exit": {"exit_code": 2}, "output": {"output": "conflict"}, "time": {"wall_time_seconds": 0.0002},
+                   "timer-skew": {"wall_time_seconds": 0.000024519}, "zero-wrapper-time": {"wall_time_seconds": 0},
+                   "bool": {"exit_code": True}}.get(case, {}))
+    if case == "missing":
+        del result["output"]
+    if case == "duplicate":
+        _wrapper_output(trace)
+    header = "ordinary stdout" if case == "header" else "Script completed\nWall time 0.0 seconds\nOutput:\n"
+    parts = [{"type": "input_text", "text": header},
+             {"type": "input_text", "text": "{" if case == "malformed" else json.dumps(result)}]
+    if case == "duplicate-key":
+        parts[1]["text"] = '{"exit_code": 0, ' + json.dumps(result)[1:]
+    trace.line("response_item", {"type": "custom_tool_call_output", "call_id": "wrapper",
+                                 "output": json.dumps(result) if case == "stdout" else parts})
+    for _ in range(2):
+        assert codex.import_file(trace.path, conn)
+        expected = (code, 0) if case in ("failed", "success", "timer-skew") else (0, None)
+        assert rows(conn, "SELECT is_error, duration_ms FROM tool_calls WHERE call_id = 'wrapper'") == [expected]

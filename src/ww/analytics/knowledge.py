@@ -12,15 +12,17 @@ from .normalize import utc_iso
 
 
 def _semantic_key(card: dict) -> str:
-    text = (
-        (card.get("title", "") or "")
-        + " "
-        + (card.get("summary", "") or "")
-        + " "
-        + (card.get("type", "") or "")
-    ).lower()
-    words = sorted(set(w for w in text.split() if len(w) > 3))[:20]
-    return hashlib.md5(" ".join(words).encode()).hexdigest()[:12]
+    title = card.get("title") or ""
+    summary = card.get("summary") or ""
+    kind = card.get("type") or ""
+    words = {word for word in f"{title} {summary}".lower().split() if len(word) > 3}
+    if not words:
+        # A shared card type gives no evidence that two short insights match.
+        key = json.dumps([title, summary, kind])
+    else:
+        words.update(word for word in kind.lower().split() if len(word) > 3)
+        key = " ".join(sorted(words)[:20])
+    return hashlib.md5(key.encode()).hexdigest()[:12]
 
 
 def _levenshtein(a: str, b: str) -> int:
@@ -83,12 +85,14 @@ def _is_duplicate(new_card: dict, existing_for_session: list[dict]) -> bool:
         if e.get("title") == new_card.get("title"):
             return True
 
-    # Very similar titles (within edit distance 3)
+    title = str(new_card.get("title") or "")
     for e in candidates:
-        if (
-            e.get("type") == new_card.get("type")
-            and _levenshtein(str(e.get("title") or ""), str(new_card.get("title") or "")) <= 3
-        ):
+        if e.get("type") != new_card.get("type"):
+            continue
+        other_title = str(e.get("title") or "")
+        # Three edits can replace a short title in full.
+        limit = min(3, min(len(title), len(other_title)) // 4)
+        if limit and _levenshtein(title, other_title) <= limit:
             return True
 
     # LLM semantic check
@@ -377,8 +381,11 @@ def _parse_summary(content: str) -> dict:
             return {}
         try:
             parsed = json.loads(text[start : end + 1])
-        except json.JSONDecodeError:
+        except ValueError:
             return {}
+    except ValueError:
+        # The JSON decoder also raises ValueError for an oversized integer.
+        return {}
     return parsed if isinstance(parsed, dict) else {}
 
 

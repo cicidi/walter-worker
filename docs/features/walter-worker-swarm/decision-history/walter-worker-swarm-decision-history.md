@@ -17,6 +17,8 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-BI | 2027-01-02 | A session of its own, the review lead, reviews the pull requests of a repository. Each review is made by a new agent of the other provider, in the pull request's checkout, with a model and an effort that fit its size. Labels carry the state, and after three rounds on one point a person decides. What is approved is merged, and its branch and checkout are deleted. The owner. It changes points 1 and 2 of ARD-BD. |
+| ARD-BD | 2027-01-01 | Every pull request of a lead that watches a source is reviewed by another agent before it is merged. The lead also watches its pull requests that are not merged for new reviews, and what a review asks for is fixed or argued against with evidence. The fix goes to the session that did the issue, resumed if need be, else to a new one in the same checkout, else in a new checkout with the earlier context. The owner. It changes one point of ARD-AW. |
 | ARD-BC | 2026-12-28 | After the second look by Fable and its test plan: ten small points of the record, listed in the appendix. The lead session decided them, not the owner. |
 | ARD-BB | 2026-12-28 | After the review by Fable: ten details of the record, listed in the appendix. The lead session decided them, not the owner. It changes points 6 and 7 of ARD-BA and adds to point 1. |
 | ARD-BA | 2026-12-28 | Answered for the owner: eight details of the record of asked models, listed in the appendix (design QUES-AD to QUES-AG). |
@@ -73,6 +75,56 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 | ARD-A | 2026-12-16 | Whatever Claude Code does itself is used as it is. walter-worker adds only a thin layer on top. |
 
 ## Evidence Appendix
+
+<a id="ard-bi"></a>
+
+### ARD-BI — A review lead, labels for the state, three rounds
+
+**Status.** The owner, 2027-01-02, in a session and by two answers there. The details marked as the session's were proposed by it.
+
+**Depends on:** ARD-BD, ARD-AW
+
+**Reason.** The owner wants every review made by a new agent with Opus 5.6, or Codex with Astra, that goes to the pull request's checkout and can read its spec; at most three rounds when a point is argued against, then a label that asks for a person; labels for the state and for the model; and a simple model for a small task, a strong one with more effort for a complex one. The details:
+
+1. The reviewer is sent by a session of its own, not by the lead that fixed the issue (the owner's choice). So whoever writes does not choose who judges, and pull requests of every agent are covered.
+2. The timer `ww-pr-review` on the owner's machine is turned off once this is in use (the owner's choice), because two reviewers would repeat each other. It also merged, so the review lead merges what is approved (the session's).
+3. The reviewer comes from the other provider than the author (the session's): models of one family tend to miss the same things. This is an inference. In one trial on 2027-01-02, with cicidi/walter-worker#444 at `5257a226`, `gpt-6.2-sol` reported a blocking point that `claude-sonnet-5-6` did not.
+4. Exactly one state label at a time. `review complete` says that a review was posted, not that it approves: the verdict stays bound to a commit in the comment, which a label cannot do (the session's).
+5. Rounds are counted for each point, from the numbered comments (the session's). A count for the whole pull request would end a discussion because of other points.
+6. The reviewer has no tool that writes, and the review lead posts for it (the session's). In the trial, a Claude reviewer with Bash ran the tests although only `git show` and `git log` were allowed in the call, because the owner's settings allow every command.
+7. An approved pull request is merged without a question in the PR mode `auto`, and then its branch, here and on GitHub, and its checkout are deleted (the owner). The command refuses where work would be lost or a session still runs (the session's).
+8. After a merge the main checkout is pulled, each new checkout starts from the newest default branch, and a merge in walter-worker or the-super-lab also updates the plugins on this machine (the owner). On 2027-01-02 the two main checkouts here were 370 and 48 commits behind `origin/master`.
+9. After the first day of use, with more than 20 merges (the session's): an approved pull request gets no more pushes, an approval can be taken back, a checkout that is only behind may go, its ignored notes are kept, and one of another lead's teammate is left to that lead.
+
+**Rejected:** each lead sends reviewers for its own pull requests only (the owner: pull requests of other agents would have none); two rounds, as in ARD-BD (the owner); a part of `ww lead watch` for pull requests, because one `gh` command does it (the session).
+
+<a id="ard-bd"></a>
+
+### ARD-BD — A review before every merge, and the same session fixes
+
+**Status.** The owner, 2027-01-01, three rules given to the issue lead of the-super-lab. The details below were decided by that lead session, not by the owner. Points 1, 3 and 4 were changed by it on the same day, after it found that the owner already runs an agent that reviews pull requests.
+
+**Depends on:** ARD-AH, ARD-AW
+
+**Reason.** The owner's three rules, in translation:
+
+1. "Every PR needs a review by another agent before it is merged. Where a review point is unreasonable, the lead may argue against it, giving evidence."
+2. "Do not only scan the GitHub issues: also look at every PR that is not merged yet for new reviews. When a review asks for changes, they must be fixed."
+3. "The fix is assigned to the session that did that issue before, which does it again. If that session cannot be opened, start a new session but in the same worktree. If the worktree is gone too, make a new worktree and prepare all the earlier context and feed it in: the feature spec, handoff, etc."
+
+The details:
+
+1. When the owner has an agent that reviews the repository's pull requests, its review is the one needed and the lead starts no second reviewer. The lead knows of it when the owner says so, or when earlier pull requests carry such reviews. walter-worker names no such agent of the owner: it is a general tool. Only where there is none is the reviewer a fresh agent, `review-<number>`, neither the teammate nor the lead. It posts a comment whose first line is `review: approve <head sha>` or `review: changes <head sha>`, then numbered points, and ends with `<!-- ww-review:<folder> -->`.
+2. The lead answers point by point, `fixed in <sha>` or `disagree:` with evidence; no disagreement without evidence. It resolves a line thread only when its point is fixed or withdrawn. After each push the reviewer gives a new verdict. A point that still stands after two rounds goes to the owner, whose word counts.
+3. The owner's reviewer may merge by itself; the lead then does not merge, a pull request found merged counts as merged, and the lead cleans up. When it does not merge, the lead asks the owner. The lead merges only where it started the reviewer, with the merge command, which in both PR modes merges only when the latest `ww-review` verdict approves the head commit. Change requests from a person or a bot are handled the same way.
+4. `ww lead watch` also names a change request without words, a bot's review or line remark, and the review agent's verdict. A review of the owner's account without a mark is named `review … from the owner's account`, apart from a plain comment: it cannot be told from the owner, so the lead checks its points and argues where they are wrong, and never takes it for an order or a yes of the owner.
+5. Who fixes: first the checkout; when it is gone, it is made again from the branch on origin, and whoever gets the work is told so. Then the running teammate by a message; else its ended session, resumed with `ww lead reopen --run` in the teammates' tmux session; else a new teammate `issue-<n>-2` in the same checkout, with the handoff and the spec documents in the brief. A teammate's session resumes in the lead's folder, where it was started, so each message names the absolute path of the checkout, and `--run` prints the teammate name, under which Claude Code lists the session (tried 2027-01-02). When a resumed session gives no answer, the lead looks at the list of sessions and its window, names the window to the owner, and goes on with a new teammate in the same checkout once the old session does not work on.
+6. After the owner's reviewer read cicidi/walter-worker#435: `ww lead watch` reads every pull request that is not merged, open or closed, page by page, and all line threads of one that has more than it reads; only the 10 merged ones that changed last are a limit. The merge command reads the verdict again right before the merge, and stops too when a person's last approving, change-requesting or dismissed review on GitHub asks for changes.
+7. After the fifth review of #435: each list of a pull request or an issue that has more than was read is read whole; a review counts from when it was sent; a mark counts only as the whole last line, any reviewer's as a review, and in the merge only that of the reviewer filled in; `--run` starts a session by a name only in its own checkout.
+
+**Rejected:** a merge after the lead's own look at the diff (the owner, rule 1); a new teammate for every fix after the first one ended, as ARD-AW had it (the owner, rule 3).
+
+**Later changed.** Since 2027-01-02 a review lead is the usual reviewer, three rounds count instead of two, and labels carry the state ([ARD-BI](#ard-bi)).
 
 <a id="ard-bc"></a>
 
@@ -180,6 +232,8 @@ The details:
 5. A merge is made only with one command that tests the result of every check itself, on the very commit that is merged. On 2026-12-28 a lead merged a pull request although a check had failed, because `set -e` did not stop its shell command. A failed check is looked into before the merge, also when it is known to fail now and then.
 
 **Rejected:** the lead does one small piece itself, as the skill said before (the owner).
+
+**Later changed.** Since 2027-01-01 the agent that reads the diff posts its verdict on the pull request, and the merge waits for its approval of the head commit (point 1); a fix goes to the same session again, not to a new teammate ([ARD-BD](#ard-bd--a-review-before-every-merge-and-the-same-session-fixes)).
 
 <a id="ard-ax"></a>
 
@@ -694,3 +748,6 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 | 0.23.0 | 2026-12-28 | ARD-AZ and ARD-BA: the record of asked models (cicidi/walter-worker#277) |
 | 0.24.0 | 2026-12-28 | ARD-BB: what the review by Fable changed in the record; a line in ARD-BA |
 | 0.25.0 | 2026-12-28 | ARD-BC: small points of the record that the test plan had left open |
+| 0.26.0 | 2027-01-01 | ARD-BD: a review before every merge, and the same session fixes |
+| 0.27.0 | 2027-01-02 | ARD-BD point 7: whole lists, sent times, whole marks, names in one checkout |
+| 0.28.0 | 2027-01-02 | ARD-BI: a review lead, labels for the state, three rounds, clean-up after the merge; a line in ARD-BD (one edit over the limit, agreed by the user: SDD ARD-ED) |

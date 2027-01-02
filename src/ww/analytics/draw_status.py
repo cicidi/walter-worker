@@ -61,11 +61,12 @@ GIT_SECONDS = 2.0  # for all calls of one drawing together: the line is drawn ag
 _git_used = 0.0
 
 
-def git(folder: str, *args: str, leave=0.0) -> str | None:
+def git(folder: str, *args: str, leave=0.0, outside="") -> str | None:
     """What git says, "" when it fails, and None when it does not answer in time. `leave`: seconds kept for the calls after it.
 
     No call takes the lock on the index: a commit made at that moment would fail. A bare repository that git finds
     in a cloned folder is not used: its config could name a program that `git status` runs (core.fsmonitor).
+    With `outside` set, return it on Git's explicit not-a-repository diagnostic.
     """
     global _git_used
     began = time.monotonic()
@@ -73,14 +74,17 @@ def git(folder: str, *args: str, leave=0.0) -> str | None:
         return None
     try:
         said = subprocess.run(["git", "--no-optional-locks", "-c", "safe.bareRepository=explicit", "-C", folder, *args], capture_output=True, encoding="utf-8",
-                              errors="replace", timeout=max(0.05, GIT_SECONDS - _git_used - leave))
+                              errors="replace", timeout=max(0.05, GIT_SECONDS - _git_used - leave),
+                              env={**os.environ, "LC_ALL": "C"} if outside else None)
     except subprocess.TimeoutExpired:
         return None
     except OSError:
         return ""
     finally:
         _git_used += time.monotonic() - began
-    return said.stdout.strip() if said.returncode == 0 else ""
+    if said.returncode == 0:
+        return said.stdout.strip()
+    return outside if outside and said.stderr.startswith("fatal: not a git repository (") else ""
 
 
 def family(model) -> str:
@@ -209,7 +213,8 @@ def on_remote(folder: str, branch: str, state: dict[str, str], held: dict[str, s
     follows, merges = held.get(f"branch.{branch}.remote", ""), held.get(f"branch.{branch}.merge", "")
     push = held.get(f"branch.{branch}.pushremote") or held.get("remote.pushdefault") or follows
     counts, upstream, name = state.get("branch.ab", ""), state.get("branch.upstream", ""), ""
-    if state.get("branch.oid") == "(initial)":  # no commit yet
+    head = state.get("branch.oid", "")
+    if head == "(initial)":  # no commit yet
         return paint("not pushed", "yellow"), "", ""
     if follows == ".":  # a branch of this machine
         merges = upstream = ""
@@ -225,15 +230,28 @@ def on_remote(folder: str, branch: str, state: dict[str, str], held: dict[str, s
         remote = push if push == follows or push in copies or push not in names else ""
     elif copies:
         remote = min(copies, key=lambda one: (one != push, one != "origin", one))
-        both = git(folder, "rev-list", "--left-right", "--count", f"HEAD...{copies[remote]}", "--")
-        upstream, counts = remote, "+{} -{}".format(*both.split()) if both else "?"
     elif not merges:
         return paint("not pushed", "yellow"), "", ""
     else:
         remote, name = "", upstream
-    if upstream and not counts:
-        return paint("gone", "silver"), remote, state.get("branch.oid", "")
     commit = copies.get(remote, "")
+    if own and remote == follows and upstream and counts and not commit:
+        # A custom fetch refspec may leave only the captured branch's upstream.
+        commit = git(folder, "rev-parse", "--verify", "--end-of-options", f"{branch}@{{upstream}}") or ""
+        if not commit:
+            counts = "?"
+    if commit and not head and not own:
+        # A timed-out status leaves only the branch name. Resolve that branch, which can differ from HEAD now.
+        head = git(folder, "rev-parse", "--verify", "--end-of-options", f"refs/heads/{branch}") or ""
+    if commit and head == commit:
+        counts = "+0 -0"
+    elif commit or (remote and (not own or remote != follows)):
+        # Compare captured commits: the remote ref and HEAD can move after git status.
+        both = git(folder, "rev-list", "--left-right", "--count", f"{head}...{commit}", "--") if head and commit else None
+        pair = re.fullmatch(r"(\d+)\s+(\d+)", both or "")
+        counts = f"+{pair[1]} -{pair[2]}" if pair else "?"
+    if upstream and not counts:
+        return paint("gone", "silver"), remote, head
     if not (ahead_behind := re.fullmatch(r"\+(\d+) -(\d+)", counts)):
         return paint("-", "gray"), remote, commit
     ahead, behind = map(int, ahead_behind.groups())
@@ -429,12 +447,16 @@ def draw(data: dict, home: Path, cost: float | None, size: int | None) -> str:
     return "\n".join(line for row in status_rows(data, home, cost, size) for line in fold(row, columns()))
 
 
-def status_rows(data: dict, home: Path, cost: float | None, size: int | None) -> list[list[str]]:
+def status_rows(data: dict, home: Path, cost: float | None, size: int | None, *, codex_footer=False) -> list[list[str]]:
     """Logical rows shared by the terminal renderer and the Codex MCP provider."""
     global _git_used
     _git_used = 0.0
     folder = str(at(data, "workspace", "current_dir") or at(data, "cwd") or here())
-    top = git(folder, "rev-parse", "--show-toplevel")
+    outside = "no Git repository"
+    top = git(folder, "rev-parse", "--show-toplevel", outside=outside) if codex_footer else git(folder, "rev-parse", "--show-toplevel")
+    no_repo = top == outside
+    if no_repo:
+        top = ""
     is_codex = data.get("client") == "codex"
     count, start = (data.get("turn_count"), data.get("start", "unknown")) if is_codex else turns(data)
     elapsed, waited = number(at(data, "cost", "total_duration_ms")), number(at(data, "cost", "total_api_duration_ms"))
@@ -503,4 +525,6 @@ def status_rows(data: dict, home: Path, cost: float | None, size: int | None) ->
     ]
     if not is_codex:
         rows[3][:2] = ["      ".join(rows[3][:2])]
+    if no_repo:
+        rows[2][0] = item("🌿 branch", paint(outside, "gray"), "green")
     return rows

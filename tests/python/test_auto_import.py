@@ -5,6 +5,7 @@ import json
 import os
 import sqlite3
 import time
+from contextlib import closing
 from datetime import datetime
 from pathlib import Path
 
@@ -745,6 +746,34 @@ def test_import_claude_hooks_fallback_matches_dedup_id(auto_db, tmp_path, monkey
 
     # Dedup recognises it, so a second pass skips rather than re-importing.
     assert ai_mod._parse_session_id(session_dir) == "fallback-1"
+
+
+@pytest.mark.parametrize("feature", ["alpha", "", None])
+def test_hook_fallback_keeps_session_imported_by_another_writer(tmp_path, monkeypatch, feature):
+    from ww.analytics import auto_import as ai_mod
+    from ww.analytics.db import get_db
+
+    db_path = str(tmp_path / "analytics.db")
+    session_dir = tmp_path / "hooks-fallback"
+    session_dir.mkdir()
+    (session_dir / "session.yaml").write_text("session_id: 'fallback-1'\nide: 'codex'\nproject: p\n")
+
+    def competing_import_then_error(*_):
+        with closing(get_db(db_path)) as writer, writer:
+            writer.execute("INSERT INTO sessions (id, ide, feature, created_at) VALUES (?, ?, ?, ?)",
+                           ("fallback-1", "codex", feature, "2027-01-01"))
+            writer.execute("INSERT INTO session_stats (session_id, message_count, updated_at) VALUES (?, ?, ?)",
+                           ("fallback-1", 7, "2027-01-01"))
+        raise RuntimeError("simulate full import failure after another writer committed")
+
+    monkeypatch.setattr("ww.analytics.import_data.import_session", competing_import_then_error)
+    with closing(get_db(db_path)) as reader:
+        ai_mod.import_claude_hooks(session_dir, reader)
+        stored = reader.execute(
+            "SELECT feature, message_count FROM sessions JOIN session_stats ON id = session_id WHERE id = ?",
+            ("fallback-1",),
+        ).fetchone()
+        assert tuple(stored) == (feature, 7)
 
 
 # ===================================================================
@@ -1610,6 +1639,39 @@ def test_cli_import_session_reads_hook_payload(tmp_path, monkeypatch):
     assert [x[0] for x in rows] == ["hello", "again"]
 
 
+def test_cli_import_session_imports_opencode_after_a_turn(tmp_path, monkeypatch):
+    """The OpenCode plugin calls this when a turn ended (walter-worker DSGN-N). OpenCode keeps no
+    transcript, so none is named: the sessions of opencode.db that changed are imported, again on
+    the next turn. With the support off nothing is read."""
+    from click.testing import CliRunner
+    from ww import config
+    from ww.analytics import auto_import as ai_mod
+    from ww.analytics.db import get_db
+    from ww.cli import main
+
+    db, oc = tmp_path / "a.db", _oc_fixture(tmp_path)
+    monkeypatch.setattr(ai_mod, "get_db", lambda: get_db(db))
+    monkeypatch.setattr(ai_mod, "OPCODE_DB", oc)
+    monkeypatch.setattr(config, "opencode_enabled", lambda: True)
+    payload = json.dumps({"agent": "opencode", "session_id": "ses_root"})
+
+    def closed():
+        return get_db(db).execute("SELECT closed_at FROM sessions WHERE id='ses_root'").fetchone()[0]
+
+    assert CliRunner().invoke(main, ["analytics", "import-session"], input=payload).exit_code == 0
+    assert closed() == ai_mod.utc_iso(1700000060000)
+    with sqlite3.connect(oc) as con:
+        con.execute("UPDATE session SET time_updated = 1700000070000 WHERE id = 'ses_root'")
+    assert CliRunner().invoke(main, ["analytics", "import-session"], input=payload).exit_code == 0
+    assert closed() == ai_mod.utc_iso(1700000070000)
+
+    monkeypatch.setattr(config, "opencode_enabled", lambda: False)
+    other = tmp_path / "off.db"
+    monkeypatch.setattr(ai_mod, "get_db", lambda: get_db(other))
+    assert CliRunner().invoke(main, ["analytics", "import-session"], input=payload).exit_code == 0
+    assert get_db(other).execute("SELECT COUNT(*) FROM sessions").fetchone()[0] == 0
+
+
 def test_the_end_of_a_session_catches_up_on_interrupted_turns(tmp_path, monkeypatch):
     """The Stop hook imports after a finished reply. A turn the user stopped, and the last turn of a
     closed terminal, never came into the database. A session unknown to it had its hooks off."""
@@ -1661,6 +1723,45 @@ def test_cli_import_session_quiet_without_transcript(auto_db):
     r = CliRunner().invoke(main, ["analytics", "import-session"], input="{}")
     assert r.exit_code == 0
     assert auto_db.execute("SELECT COUNT(*) FROM sessions").fetchone()[0] == 0
+
+
+@pytest.mark.parametrize("command", ["import-session", "summarize-session"])
+@pytest.mark.parametrize("path", [123, True, ["rollout.jsonl"], {"file": "rollout.jsonl"}, None, ""])
+def test_analytics_hook_skips_invalid_transcript_path(monkeypatch, command, path):
+    from click.testing import CliRunner
+    from ww.analytics import auto_import, outcome
+    from ww.cli import main
+
+    def unexpected(*_):
+        pytest.fail("invalid transcript path reached the database or summary service")
+
+    monkeypatch.setattr(auto_import, "get_db", unexpected)
+    monkeypatch.setattr(outcome, "after_end", unexpected)
+    payload = json.dumps({"session_id": "demo", "transcript_path": path})
+    result = CliRunner().invoke(main, ["analytics", command], input=payload)
+    assert result.exit_code == 0, result.exception
+    assert result.output == ""
+
+
+def test_cli_summarize_session_dispatches_string_transcript(tmp_path, monkeypatch):
+    from click.testing import CliRunner
+    from ww.analytics import outcome
+    from ww.cli import main
+
+    transcript = tmp_path / "rollout.jsonl"
+    transcript.touch()
+    calls = []
+
+    def after_end(session, path):
+        calls.append((session, path))
+        return ["fixture summary"]
+
+    monkeypatch.setattr(outcome, "after_end", after_end)
+    payload = json.dumps({"session_id": "demo", "transcript_path": str(transcript)})
+    result = CliRunner().invoke(main, ["analytics", "summarize-session"], input=payload)
+    assert result.exit_code == 0, result.exception
+    assert result.output.endswith(" fixture summary\n")
+    assert calls == [("demo", transcript)]
 
 
 def test_import_claude_jsonl_keeps_every_prompt_the_user_wrote(auto_db, tmp_path):

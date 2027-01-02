@@ -215,13 +215,14 @@ def test_a_file_that_is_swapped_while_the_call_runs(ruled, secret):
     ruled.patch.setattr(codex_rule, "PAUSE", 0.012)
     try:
         # A file of the wrong place is refused at once, so the tries are many while the name is a link: they count until both were seen.
-        for tries in range(5000):
+        # One run in a hundred needs more than 5000 tries, but less than a second: the limit is a time.
+        tries, until = 0, time.monotonic() + 30
+        while not (tries >= 200 and len(seen) == 2) and time.monotonic() < until:
             try:
                 seen.add(codex_rule.text_of_input(str(name), [ruled.project]))
             except codex_rule.Refused:
                 seen.add(None)
-            if tries >= 200 and len(seen) == 2:
-                break
+            tries += 1
         for _ in range(5):
             ruled.from_codex("opus", "--input", "swap.md")
     finally:

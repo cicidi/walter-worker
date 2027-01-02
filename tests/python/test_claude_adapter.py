@@ -1359,6 +1359,24 @@ def test_sync_installs_a_skill_the_repo_does_not_ship_as_it_is(tmp_path, monkeyp
 # ── the record of what we wrote ───────────────────────────────────────────────
 
 
+@pytest.mark.parametrize("root", [[], None, 42, "text"])
+def test_managed_mcp_ignores_non_object_roots_without_rewriting(tmp_path, root):
+    record = claude._managed_mcp_path()
+    original = json.dumps(root) + "\n"
+    record.write_text(original)
+    assert claude._load_managed_mcp(tmp_path / "config.toml") == {}
+    assert record.read_text() == original
+
+
+def test_managed_mcp_reads_only_the_requested_object(tmp_path):
+    target = tmp_path / "config.toml"
+    other = tmp_path / "settings.json"
+    entries = {"docs": {"command": "serve"}}
+    claude._managed_mcp_path().write_text(json.dumps({str(target): entries, str(other): []}))
+    assert claude._load_managed_mcp(target) == entries
+    assert claude._load_managed_mcp(other) == {}
+
+
 def _save_targets(record, targets, barrier):
     claude._managed_mcp_path = lambda: record
     for target in targets:

@@ -46,7 +46,7 @@ What counts as a prompt is the same as on every page ([design](web-dashboard-des
 
 One property of the owner's sessions matters here. The owner's global instructions make Claude open each answer by restating the prompt, so the first piece of a turn repeats the question and the later pieces carry the answer. This was seen in session `b433a4a3`. Counting each piece as a reply is what keeps the answers in the input.
 
-The outcome is stored with the session's existing summary, together with the time it was generated and the model that wrote it. The four existing values stay, and writing either half of the row leaves the other unchanged. A session with no outcome shows "No summary yet" and the Regenerate button (DSGN-H); it never shows an empty outcome as if the session did nothing.
+The outcome is stored with the session's existing summary, together with the generation time, the model and a hash of the input sent to the model. The four existing values stay, and writing either half of the row leaves the other unchanged. A session with no outcome shows "No summary yet" and the Regenerate button (DSGN-H). An outcome with no stored input hash uses the generation time to check for new messages until it is regenerated.
 
 The model is Claude Haiku; DeepSeek or Gemini is asked only when the user allowed that model as a fallback ([memory-platform DSGN-H](../../../../memory-platform/design/memory-platform-design.md)). Before that, the model was `deepseek-flash`, the name DeepSeek gave its newest Flash model, which was V4.1 on 2026-12-14 (ARD-CP). Two real sessions summarised with it on 2026-12-14 took about four seconds each and gave a Chinese paragraph and one offer each.
 
@@ -60,13 +60,14 @@ The page shows a Regenerate button beside a session's summary (PRD-J, ARD-H). Pr
 
 | Case | Result |
 |---|---|
-| The model answers and the answer can be read | The stored summary is replaced and the new one is returned |
+| The model answers and the answer can be read, subject to the concurrent update below | The stored summary is replaced and the new one is returned |
+| Another process saves a summary while the model runs, its input differs from the previously stored input, and this answer covers neither the saved input nor the current input | The stored summary is returned. This can happen even if this answer covers more messages than the stored summary, because the input hashes establish equality and the session may have changed again. The current input is still due for summarization if it differs from what was saved |
 | The session id is unknown, or the session holds no prompt | 404; nothing is stored |
 | No model may be asked: there is no `claude` command and no allowed cloud model with its key, or Haiku does not answer and no cloud model is allowed | 503 with a message that says which; nothing is stored |
 | The model fails, times out, or returns an answer that cannot be read | 502; the stored summary is unchanged |
 | A regeneration of the same session is still running | 409; the running one continues |
 
-The old summary is not kept; the owner chose to overwrite it (ARD-H). While a request runs the button is disabled and says so. After it finishes the page shows the new summary with its generation time and model.
+On replacement, only the new summary is kept (ARD-H). While a request runs the button is disabled and says so. After a successful request the page shows the returned summary with its generation time and model.
 
 Each press costs one model call. The model gets the seconds of `llm.timeout`, but 300 at most, so that a high setting does not hold the request for an hour. The model is chosen as above: Claude Haiku, and a cloud model such as DeepSeek only when the user allowed it.
 
@@ -138,7 +139,7 @@ The `SessionEnd` hook starts one process in the background that outlives the ter
 | Case | What happens |
 |---|---|
 | A session with prompts ends | It is summarised |
-| It was resumed and ends again | It is summarised again when it has new messages, and the new summary replaces the old |
+| It was resumed and ends again | It is summarised again when the current input hash differs from the stored hash. Older outcomes without a hash use their generation time. If the input changes while the model runs, the new messages remain due |
 | Nobody wrote in it | Nothing is sent |
 | No model may be asked, or the model fails | The stored summary stays, the log says so, and the button of DSGN-H is still there. For a killed session, the end of the next session tries again, within the 48 hours |
 | The terminal was killed, so no hook ran | The end of the next session finds it and summarises it: a session of the last 48 hours whose process is gone, at most three at a time |
@@ -189,3 +190,5 @@ The entry design was read from the code at `a0f4ce0`. Three of its statements no
 | 0.17.0 | 2026-12-28 | DSGN-I: the command of a Codex session |
 | 0.18.0 | 2026-12-27 | DSGN-G: the notes are shown; the language is a setting |
 | 0.19.0 | 2026-12-28 | DSGN-H: a request waits for the model five minutes at most (cicidi/walter-worker#301) |
+| 0.20.0 | 2027-01-02 | DSGN-G, DSGN-H and DSGN-CY describe summary input coverage, concurrent writes and retry behavior (#446). |
+| 0.20.1 | 2027-01-02 | DSGN-H specifies how Regenerate handles a concurrent save of the same input (#446). |

@@ -71,6 +71,10 @@ def register_analytics(main_group: click.Group) -> None:
         other sessions left behind. A
         re-import adds only new lines. Quiet and exit 0 on a payload without a
         transcript, so a hook never nags.
+
+        The plugin of OpenCode runs it when a turn ended, with `agent` set to
+        opencode and no transcript, for OpenCode keeps none: then the sessions
+        of opencode.db that changed since the last import are read (DSGN-N).
         """
         import json
         import sys
@@ -80,10 +84,28 @@ def register_analytics(main_group: click.Group) -> None:
 
         try:
             payload = json.loads(sys.stdin.read() or "{}")
-            path = Path(payload.get("transcript_path") or "")
+            transcript = payload.get("transcript_path")
         except (ValueError, AttributeError):
             return
-        if not path.name or not path.is_file():
+        if payload.get("agent") == "opencode":
+            from .config import opencode_enabled
+            try:
+                on = opencode_enabled()
+            except Exception:  # noqa: BLE001 - a damaged coworker.yaml does not say whether the support is on
+                return
+            if not on:
+                return
+            conn = auto_import.get_db()
+            try:
+                auto_import.import_opencode(conn)
+                asks.take_in(conn)
+            finally:
+                conn.close()
+            return
+        if not isinstance(transcript, str) or not transcript:
+            return
+        path = Path(transcript)
+        if not path.is_file():
             return
         conn = auto_import.get_db()
         try:
@@ -116,7 +138,7 @@ def register_analytics(main_group: click.Group) -> None:
             session, transcript = payload.get("session_id"), payload.get("transcript_path")
         except (ValueError, AttributeError):
             return
-        if session and transcript:
+        if session and isinstance(transcript, str) and transcript:
             for line in outcome.after_end(session, Path(transcript)):
                 click.echo(f"{time.strftime('%Y-%m-%d %H:%M')} {line}")
 

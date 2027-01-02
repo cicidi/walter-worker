@@ -99,11 +99,12 @@ exit $(cat "{m.claude_rc}")
 
     monkeypatch.setattr(llm, "OpenAI", FakeOpenAI)
 
-    def no_network(self, request, **_):
+    def no_network(self, request):
         m.cloud_requests.append(str(request.url))
         raise AssertionError(f"a request left the machine: {request.url}")
 
-    monkeypatch.setattr(httpx.Client, "send", no_network)
+    # The transport that goes out: the TestClient of the dashboard has its own, and some versions of it are an httpx.Client.
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", no_network)
 
     # mem0 stand-in: records the config it is built with and each add.
     m.mem0_configs, m.mem0_adds = [], []

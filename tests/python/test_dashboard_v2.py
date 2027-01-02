@@ -1169,23 +1169,27 @@ def test_a_session_silent_for_two_days_is_taken_as_closed(db, tmp_path, monkeypa
     assert "forgotten" in {s["id"] for s in live.live_sessions(now=now)["sessions"]}
 
 
-def test_a_running_session_says_which_tmux_pane_it_is_in(db, tmp_path, monkeypatch):
+@pytest.mark.parametrize(("base", "first"), [(0, True), (1, False)])
+def test_a_running_session_says_which_tmux_pane_it_is_in(db, tmp_path, monkeypatch, base, first):
     """The user goes to that pane to carry on, so it comes from the process, not from the last hook event."""
     from ww.dashboard import live
 
     answers = {
         "claude": json.dumps([{"sessionId": "solo", "pid": 300}, {"sessionId": "paired", "pid": 410},
                               {"sessionId": "bare", "pid": 500}]),
-        # One tmux session with one pane, one with two, as `pane_pid name window.pane pane_id terminal`.
-        "tmux": "100\tmain\t0.0\t%1\t/dev/pts/1\n200\twork\t0.0\t%2\t/dev/pts/2\n400\twork\t0.1\t%3\t/dev/pts/3\n",
+        # One tmux session with one pane, one with two, with tmux base indices and the first-window flag.
+        "tmux": (f"100\tmain\t{base}.{base}\t%1\t/dev/pts/1\t{base}\t{base}\t1\n"
+                 f"200\twork\t{base}.{base}\t%2\t/dev/pts/2\t{base}\t{base}\t1\n"
+                 f"400\twork\t{base * 2}.{base + 1}\t%3\t/dev/pts/3\t{base}\t{base}\t{int(first)}\n"),
         # claude 300 runs in a shell that the shell of pane 100 started; 500 is in no pane.
         "ps": "".join(f"  {pid}  {parent} {terminal} 10:00 x\n" for pid, parent, terminal in (
             (100, 1, "pts/1"), (250, 100, "pts/1"), (300, 250, "pts/1"), (400, 1, "pts/3"), (410, 400, "pts/3"), (500, 1, "?"))),
     }
     monkeypatch.setattr(live, "_claude", lambda: "claude")
     monkeypatch.setattr(live, "_run", lambda *command: answers.get(command[0], ""))  # a machine with WezTerm asks that too
+    target = f"work:{base * 2}.{base + 1}"
     alive = live._ask_claude()
-    assert {sid: e["tmux"] for sid, e in alive.items()} == {"solo": "main", "paired": "work:0.1", "bare": None}
+    assert {sid: e["tmux"] for sid, e in alive.items()} == {"solo": "main", "paired": target, "bare": None}
     assert {sid: e["pane"] for sid, e in alive.items()} == {"solo": "%1", "paired": "%3", "bare": None}  # where keys go
 
     _, folder = _live_folder(tmp_path, monkeypatch, alive=alive)
@@ -1193,7 +1197,9 @@ def test_a_running_session_says_which_tmux_pane_it_is_in(db, tmp_path, monkeypat
     _live_record(folder, "solo", state="idle", since=1, last=2_000_000_000 - 60, tmux="old-name", cwd="/p/alpha")
     _live_record(folder, "gone", state="ended", since=1, last=2_000_000_000 - 60, tmux="main", cwd="/p/alpha")
     by_id = {s["id"]: s for s in live.live_sessions(now=2_000_000_000)["sessions"]}
-    assert (by_id["solo"]["tmux"], by_id["paired"]["tmux"], by_id["bare"]["tmux"]) == ("main", "work:0.1", None)
+    assert (by_id["solo"]["tmux"], by_id["paired"]["tmux"], by_id["bare"]["tmux"]) == ("main", target, None)
+    assert by_id["paired"]["tmux_position"] == (base + 1, 2, first)
+    assert all(by_id[sid]["tmux_position"] is None for sid in ("solo", "bare", "gone"))
     assert by_id["gone"]["tmux"] == "main"  # closed: the name its last event recorded
 
     answers["tmux"] = ""  # no tmux server, or no tmux
@@ -1259,7 +1265,7 @@ def test_the_sessions_page_watches_the_live_states():
     # A row of the board: the user's last prompt, the question it waits on, and the turn it is on.
     assert 'liveSlot("prompt", id)' in page and '["🔄", "turns", "prompts"]' in page
     # What each side said last, each in its own color, with the one who spoke last below.
-    assert 'liveSlot("reply", id)' in page and '(AGENT_CHIP[s.agent] || "Claude").toLowerCase() + ": " + plain(s.reply)' in page and '"you: " + s.prompt' in page
+    assert 'liveSlot("reply", id)' in page and 'speaker + ": " + plain(s.reply)' in page and '"you: " + s.prompt' in page
     assert ".live-you { -webkit-line-clamp: 2; color: var(--you); " in css and "--you: #ffffff;" in css
     assert ".live-claude { -webkit-line-clamp: 3; color: var(--claude-ink); " in css
     assert 'classList.toggle("is-answered", s.state === "working")' in page

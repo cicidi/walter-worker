@@ -4,7 +4,8 @@
 // ["sh", command] runs a command while everything else stands still, and ["do", command] while the plugin goes on.
 // ["wait", ms] lets time pass, ["clock", ms] sets the clock that far off, ["say", text] is what the model said last, and
 // ["die"] kills the driver. ["ask", name, session, request, call] is a tool call that asks, as it was recorded in
-// tests/python/fixtures/live_opencode. FAST=10 lets the plugin's time limits pass ten times as fast.
+// tests/python/fixtures/live_opencode. FAST=10 lets the plugin's time limits pass ten times as fast,
+// and with FAST_LIMIT=30000 only the limit of 30000 ms.
 //
 // START says how OpenCode was started: "window", or the words behind `opencode`. Without it the plugin sees the driver's
 // own command, which is none of them. VERSION is the version it gives; "none" gives no answer. GETUID is who runs it.
@@ -20,7 +21,10 @@ if (start === "window") {
 } else if (start) process.argv = ["bun", "/$bunfs/root/opencode", ...start.split(" ")]
 if (process.env.GETUID) process.getuid = () => Number(process.env.GETUID)
 const wait = setTimeout
-if (process.env.FAST) (globalThis as any).setTimeout = (what: any, ms: number, ...more: any[]) => wait(what, ms / Number(process.env.FAST), ...more)
+const only = Number(process.env.FAST_LIMIT)
+if (process.env.FAST)
+  (globalThis as any).setTimeout = (what: any, ms: number, ...more: any[]) =>
+    wait(what, !only || ms === only ? ms / Number(process.env.FAST) : ms, ...more)
 let asked = 0
 let last = "Done."
 const client = {
@@ -46,6 +50,13 @@ const client = {
     console.log(`reply: ${path.id} ${path.permissionID} ${JSON.stringify(body)}`)
     if (path.permissionID === "per_bad") throw new Error("the call failed")
     if (path.permissionID === "per_page") return { data: "<!doctype html>" }
+    // per_slow takes longer than the idle time of the door, and the answer still reaches the guest.
+    if (path.permissionID === "per_slow") {
+      await new Promise((done) => wait(done, 2600))
+      return { data: true }
+    }
+    // per_stuck never answers: the door's time for the desk to answer has to end the wait.
+    if (path.permissionID === "per_stuck") return new Promise(() => {})
     return path.permissionID === "per_gone" ? { error: { name: "NotFoundError" } } : { data: true }
   },
   tui: { showToast: async ({ body }: any) => console.log("toast: " + body.message) },

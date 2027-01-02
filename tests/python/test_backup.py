@@ -1,10 +1,13 @@
 """Tests for the backup layer (F-BACKUP)."""
 from __future__ import annotations
 
+import multiprocessing
 import os
 import shutil
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Event, current_thread
 
 import pytest
 
@@ -134,6 +137,106 @@ def test_a_second_snapshot_in_the_same_second_keeps_the_first(fake_backup_root, 
     assert made == sorted(made) and all(backup.is_snapshot(d) for d in made)
 
 
+@pytest.mark.parametrize("same_file", [True, False])
+def test_overlapping_snapshots_preserve_copy_order(fake_backup_root, tmp_path, monkeypatch, same_file):
+    clock = [1_800_000_000.0]
+    monkeypatch.setattr(backup.time, "time", lambda: clock[0])
+    first_path = tmp_path / "config.toml"
+    second_path = first_path if same_file else tmp_path / "other.toml"
+    first_path.write_text("first")
+    first_copied = Event()
+    second_at_lock = Event()
+    second_waited = Event()
+    finish_first = Event()
+    first_thread = None
+    copy = shutil.copy2
+    flock = backup.fcntl.flock
+
+    def copy_then_pause(source, target):
+        copy(source, target)
+        if target.read_text() == "first":
+            first_copied.set()
+            assert finish_first.wait(10)
+
+    def observe_lock(fd, operation):
+        if current_thread() is first_thread:
+            flock(fd, operation)
+            return
+        try:
+            flock(fd, operation | backup.fcntl.LOCK_NB)
+        except BlockingIOError:
+            second_waited.set()
+            second_at_lock.set()
+            flock(fd, operation)
+        else:
+            second_at_lock.set()
+
+    def save_first():
+        nonlocal first_thread
+        first_thread = current_thread()
+        return backup.snapshot([first_path], "codex-sync", trim=False)
+
+    monkeypatch.setattr(shutil, "copy2", copy_then_pause)
+    monkeypatch.setattr(backup.fcntl, "flock", observe_lock)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        first = pool.submit(save_first)
+        try:
+            assert first_copied.wait(10)
+            second_path.write_text("second")
+            clock[0] += backup.RUN_S + 1
+            second = pool.submit(backup.snapshot, [second_path], "codex-sync", trim=False)
+            assert second_at_lock.wait(10)
+            if not second_waited.is_set():
+                second.result(timeout=10)
+        finally:
+            finish_first.set()
+        first_dest = first.result(timeout=10)
+        second_dest = second.result(timeout=10)
+
+    assert backup.find("codex-sync") == second_dest
+    assert first_dest < second_dest
+    assert (first_dest / backup._mirror(first_path)).read_text() == "first"
+    assert (second_dest / backup._mirror(second_path)).read_text() == "second"
+    assert second_waited.is_set()
+
+
+def test_two_processes_keep_every_snapshot_in_one_second(fake_backup_root, tmp_path, monkeypatch):
+    monkeypatch.setattr(backup.time, "time", lambda: 1_800_000_000.0)
+    shared = tmp_path / "config.toml"
+    shared.write_text("shared configuration")
+    ctx = multiprocessing.get_context("fork")
+    start = ctx.Barrier(2)
+
+    def take_snapshots(report):
+        start.wait(timeout=10)
+        folders = [backup.snapshot([shared], "codex-sync", trim=False, quiet=True) for _ in range(8)]
+        report.send(folders)
+        report.close()
+
+    channels = [ctx.Pipe(duplex=False) for _ in range(2)]
+    processes = [ctx.Process(target=take_snapshots, args=(sender,)) for _, sender in channels]
+    for process in processes:
+        process.start()
+    try:
+        folders = []
+        for reader, sender in channels:
+            sender.close()
+            assert reader.poll(10)
+            folders.extend(reader.recv())
+        assert len(set(folders)) == 16
+        assert list(sorted(folders)) == backup._labelled("codex-sync")
+        assert all((d / backup._mirror(shared)).read_text() == "shared configuration" for d in folders)
+    finally:
+        for process in processes:
+            process.join(timeout=2)
+            if process.is_alive():
+                process.kill()
+                process.join(timeout=2)
+        for reader, sender in channels:
+            reader.close()
+            sender.close()
+
+
 def test_files_changed_in_one_run_are_restored_as_one(fake_backup_root, tmp_path):
     a, b = tmp_path / "a.json", tmp_path / "b.json"
     for run in ("1", "2"):  # the second run comes within the same second
@@ -161,6 +264,51 @@ def test_one_run_is_restored_as_one_when_the_second_changes_under_it(fake_backup
     c.write_text("before")
     backup.snapshot([c], "json-sync")
     assert backup.restore("json-sync") == [c]
+
+
+@pytest.mark.parametrize("with_history", [False, True])
+def test_clock_rollback_keeps_newest_snapshot_separate(fake_backup_root, tmp_path, monkeypatch, with_history):
+    first, second = tmp_path / "before.toml", tmp_path / "after.toml"
+    first.write_text("before rollback")
+    second.write_text("after rollback")
+    label = "codex-sync"
+    clock = 1_800_000_000
+    monkeypatch.setattr(backup.time, "time", lambda: clock)
+    previous = backup.snapshot([first], label)
+    if with_history:
+        for number in range(backup.KEEP_PER_LABEL - 1):
+            stamp = f"{previous.name[:15]}.{981 + number:03}"
+            (fake_backup_root / f"{stamp}-{label}").mkdir()
+
+    clock -= 60
+    current = backup.snapshot([second], label)
+
+    expected_number = 1000 if with_history else 1
+    assert current.name == f"{previous.name[:15]}.{expected_number:03}-{label}"
+    assert backup.find(label) == current
+    assert (current / backup._mirror(second)).read_text() == "after rollback"
+    assert not (current / backup._mirror(first)).exists()
+    assert len(list(fake_backup_root.iterdir())) == (backup.KEEP_PER_LABEL if with_history else 2)
+
+
+def test_one_run_restores_both_files_after_clock_rollback(fake_backup_root, tmp_path, monkeypatch):
+    old, first, second = (tmp_path / name for name in ("old.toml", "first.toml", "second.toml"))
+    for path in (old, first, second):
+        path.write_text("original")
+    clock = 1_800_000_000
+    monkeypatch.setattr(backup.time, "time", lambda: clock)
+    previous = backup.snapshot([old], "codex-sync")
+
+    clock -= 60
+    current = backup.snapshot([first], "codex-sync")
+    assert current != previous
+    clock += 1
+    assert backup.snapshot([second], "codex-sync") == current
+    for path in (first, second):
+        path.write_text("changed")
+
+    assert set(backup.restore("codex-sync")) == {first, second}
+    assert all(path.read_text() == "original" for path in (first, second))
 
 
 def test_a_restore_can_be_undone_at_once(fake_backup_root, tmp_path):

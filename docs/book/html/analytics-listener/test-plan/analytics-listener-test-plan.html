@@ -157,9 +157,9 @@
 <tr>
 <td><strong id="TST-Q"><a id="tst-q"></a><a class="id-ref" href="#TST-Q">TST-Q</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-M">PRD-M</a></td>
-<td>A repair keeps what it cannot import again</td>
-<td><code>test_analytics_normalize.py</code> <code>test_repair_removes_seed_and_duplicates_and_keeps_orphans</code></td>
-<td>pass 2026-12-26</td>
+<td>A repair keeps what it cannot import again: an OpenCode hook session (named or unnamed, with a stored folder or project compared when known) is removed only when its project and folder, or an empty one as unknown, agree with one native session family whose root is stored with the matched calls, and every call matches that family&#x27;s call by id, time, tool and arguments, all held by both sides; equal id at a different time, an extra call, a call missing tool or arguments, a call with an empty id, a concurrent session with the same call id but missing fields, calls split across two native families, equal messages, an empty stored native row, a failed import, and OpenCode support off keep the session, its messages and calls. Two repairs in the same second report distinct backups with their respective pre-repair Codex data. A failed backup is removed, the connection is closed, and repair leaves the source rows unchanged.</td>
+<td><code>test_analytics_normalize.py</code> <code>test_repair_removes_seed_and_duplicates_and_keeps_orphans</code>, <code>test_opencode_hook_duplicates_need_corroborating_identity</code>, <code>test_opencode_hook_duplicates_keep_independent_concurrent_sessions</code>, <code>test_opencode_hook_duplicates_keep_matching_messages_without_shared_call</code>, <code>test_repair_keeps_independent_session_with_same_two_rounds_of_text</code>, <code>test_opencode_hook_duplicates_keep_call_with_missing_fields</code>, <code>test_repair_keeps_concurrent_session_with_same_call_id_without_fields</code>, <code>test_opencode_hook_duplicates_keep_same_call_id_at_different_time</code>, <code>test_repair_keeps_independent_session_with_same_call_id_at_different_time</code>, <code>test_repair_keeps_session_with_extra_call_the_native_one_lacks</code>, <code>test_opencode_hook_duplicates_keep_legacy_calls_split_across_native_sessions</code>, <code>test_repair_keeps_legacy_session_with_calls_split_across_native_sessions</code>, <code>test_opencode_hook_duplicates_treat_empty_cwd_as_unknown</code>, <code>test_opencode_hook_duplicates_keep_copy_when_native_not_stored</code>, <code>test_repair_keeps_session_when_opencode_support_is_off</code>, <code>test_opencode_hook_duplicates_accept_native_session_whose_root_is_stored</code>, <code>test_opencode_hook_duplicates_keep_other_project_with_same_call</code>, <code>test_repair_keeps_unnamed_session_in_other_folder</code>, <code>test_repair_keeps_hook_session_when_stored_native_row_is_empty</code>, <code>test_repair_removes_hook_duplicate_after_import_fills_empty_native_row</code>, <code>test_opencode_hook_duplicates_keep_session_with_empty_call_id</code>, <code>test_repair_removes_hook_copy_with_calls_of_root_and_subagent</code>, <code>test_opencode_hook_duplicates_treat_empty_arguments_as_neutral</code>, <code>test_repairs_in_the_same_second_preserve_both_codex_backups</code>, <code>test_failed_repair_backup_leaves_codex_data_unchanged</code></td>
+<td>pass 2027-01-02</td>
 </tr>
 <tr>
 <td><strong id="TST-R"><a id="tst-r"></a><a class="id-ref" href="#TST-R">TST-R</a></strong></td>
@@ -220,9 +220,9 @@
 <tr>
 <td><strong id="TST-Z"><a id="tst-z"></a><a class="id-ref" href="#TST-Z">TST-Z</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-T">PRD-T</a></td>
-<td>Everything <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-T">PRD-T</a> names is stored once, also after a second import; a sub-agent counts in its session; what Codex does for itself, a broken file and an empty session are left out; the hook, <code>once</code> and the end of a session know Codex</td>
-<td><code>test_codex_sessions.py</code>; by hand, the two real sessions on the owner&#x27;s machine</td>
-<td>pass 2026-12-28</td>
+<td>Everything <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-T">PRD-T</a> names is stored once, also after a second import; a sub-agent counts in its session; what Codex does for itself, a broken file and an empty session are left out; the hook, <code>once</code> and the end of a session know Codex. The hook importer uses named and empty start snapshots, preserves historical feature attribution after a checkout switches features, and keeps metadata and statistics saved by another importer before fallback</td>
+<td><code>test_codex_sessions.py</code>, <code>test_import_data.py</code>, <code>test_auto_import.py</code>; by hand, the two real sessions on the owner&#x27;s machine</td>
+<td>automated pass 2027-01-02; manual pass 2026-12-28</td>
 </tr>
 <tr>
 <td><strong id="TST-AA"><a id="tst-aa"></a><a class="id-ref" href="#TST-AA">TST-AA</a></strong></td>
@@ -232,6 +232,7 @@
 <td>pass 2026-12-28</td>
 </tr>
 </tbody></table></div>
+<p><a class="id-ref" href="#TST-Z">TST-Z</a> also checks Codex 0.180 exec polling. A unique terminal poll assigns one native duration and result to the launch across two imports, including a completion recorded before the only or final poll and output delivered in multiple chunks. An interleaved wrapper can match its own completion by literal command or helper result while the running command&#x27;s completion stays reserved for the poll. Ambiguous, conflicting or out-of-scope evidence leaves the rows unchanged. The case is <code>test_exec_polling_attributes_the_native_completion_once</code> in <a href="../../../../../tests/python/test_codex_sessions.py"><code>tests/python/test_codex_sessions.py</code></a>.</p>
 <p>The following behavior is not covered by any test today:</p>
 <ul>
 <li>The redaction that <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-G">PRD-G</a> asks for (<a class="id-ref" href="../design/analytics-listener-design.html#QUES-A">QUES-A</a>).</li>
@@ -455,6 +456,16 @@
 <td>1.10.1</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#TST-E">TST-E</a>: several processes that open a new database at once</td>
+</tr>
+<tr>
+<td>1.10.2</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#TST-Q">TST-Q</a>: check same-second backup paths and contents (#490)</td>
+</tr>
+<tr>
+<td>1.10.3</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#TST-Q">TST-Q</a>: unnamed folders, session family calls, empty call ids, empty arguments, stored root holding calls (cicidi/walter-worker#420)</td>
 </tr>
 </tbody></table></div>
       </div>

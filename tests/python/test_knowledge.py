@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import sys
 import time
 from datetime import datetime, timedelta, timezone
 
@@ -10,6 +11,22 @@ import pytest
 
 
 # ── Pure function tests ────────────────────────────────────────────────────────
+
+
+@pytest.mark.parametrize("prefix", ["", "Model notes: "])
+def test_parse_summary_rejects_oversized_integers(prefix):
+    from ww.analytics.knowledge import _parse_summary
+
+    previous_limit = sys.get_int_max_str_digits()
+    limit = sys.int_info.str_digits_check_threshold
+    sys.set_int_max_str_digits(limit)
+    try:
+        oversized = '{"n":' + "9" * (limit + 1) + "}"
+        assert _parse_summary(prefix + oversized) == {}
+        assert _parse_summary(prefix + '{"n":42}') == {"n": 42}
+        assert _parse_summary(prefix + '{"n":}') == {}
+    finally:
+        sys.set_int_max_str_digits(previous_limit)
 
 
 def test_semantic_key_basic():
@@ -393,6 +410,37 @@ def test_write_knowledge_skips_duplicate(knowledge_db, monkeypatch):
     assert len(rows) == 1
     links = knowledge_db.execute("SELECT knowledge_id, session_id FROM knowledge_sessions").fetchall()
     assert [tuple(r) for r in links] == [(rows[0]["id"], "s1")]
+
+
+@pytest.mark.parametrize("kind", ["tip", "pattern"])
+@pytest.mark.parametrize("first,second", [
+    (("DNS", "TTL"), ("CPU", "RAM")),
+    (("网络", "缓存"), ("磁盘", "读写")),
+    (("DNS", "TTL"), ("DNS", "TCP")),
+    (("DNS", "Check TTL"), ("CPU", "Check RAM")),
+    (("缓存", "用 Redis 存"), ("队列", "用 Redis 排")),
+    (("Run npm", "Check npm"), ("Run git", "Check git")),
+], ids=["acronyms", "chinese", "same-title", "shared-word", "shared-word-chinese", "short-title-edit-limit"])
+def test_codex_knowledge_keeps_distinct_short_cards(knowledge_db, monkeypatch, kind, first, second):
+    from ww.analytics import knowledge
+
+    monkeypatch.setattr(knowledge, "_ask_llm_is_duplicate", lambda *_: False)
+
+    knowledge_db.execute(
+        "INSERT INTO sessions (id, ide, created_at) VALUES ('codex-short', 'codex', '2027-01-02')"
+    )
+    knowledge_db.commit()
+    cards = [
+        {"session_id": "codex-short", "type": kind, "title": title, "summary": summary}
+        for title, summary in (first, second)
+    ]
+
+    assert knowledge.write_knowledge(cards) == 2
+    assert knowledge.write_knowledge(cards) == 0
+    rows = knowledge_db.execute(
+        "SELECT title, summary FROM knowledge WHERE session_id = 'codex-short' ORDER BY id"
+    )
+    assert [tuple(row) for row in rows] == [first, second]
 
 
 def test_write_knowledge_empty_list(knowledge_db):
