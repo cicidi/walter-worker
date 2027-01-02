@@ -31,7 +31,7 @@ This is a part of the [test plan](web-dashboard-test-plan-session-history.md). I
 
 ## Test Execution Order
 
-The concurrent-write case of TST-FN commits a deletion or insertion on a second SQLite connection between the count and excerpt queries for a Codex session. The result reports its count, time and excerpt from the original snapshot. The read connection closes after success and after a failed excerpt query. The case is covered by `test_codex_search_reads_counts_and_snippets_from_one_snapshot` in `tests/python/test_session_search.py`.
+The concurrent-write case of TST-FN passed on 2027-01-02. It commits a deletion or insertion on a second SQLite connection between the count and excerpt queries for a Codex session. The result reports its count, time and excerpt from the original snapshot. The read connection closes after success and after a failed excerpt query. The case is covered by `test_codex_search_reads_counts_and_snippets_from_one_snapshot` in `tests/python/test_session_search.py`.
 
 The automated cases run with the rest: `python -m pytest tests/python tests/analytics tests/browser`. TST-FW runs with `bats tests/hooks/`. TST-FQ runs last, on the branch before the merge.
 
@@ -74,3 +74,4 @@ Every case passes. A case that fails stops the delivery of its task.
 | 0.11.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.11.2 | 2026-12-27 | TST-FM names both programs, `ww search` and `coworker search` |
 | 0.12.0 | 2026-12-27 | TST-FO: a cut list says that there are more |
+| 0.12.1 | 2027-01-02 | TST-FN records the concurrent-write search regression (#465) |

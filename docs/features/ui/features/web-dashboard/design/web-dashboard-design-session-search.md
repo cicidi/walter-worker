@@ -181,3 +181,4 @@ Removing the command and the bar removes the search. Nothing was stored for it, 
 | 0.11.2 | 2026-12-27 | Drawbacks: the time of a search is the one measured as built (DSGN-DN) |
 | 0.12.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.13.0 | 2026-12-27 | DSGN-DR: a list that `--limit` cut says that there are more |
+| 0.13.1 | 2027-01-02 | DSGN-DP keeps search counts, dates and excerpts in one read snapshot (#465) |
