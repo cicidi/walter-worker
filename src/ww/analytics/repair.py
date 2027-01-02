@@ -42,36 +42,98 @@ def _delete_sessions(conn, ids: list[str]) -> None:
         conn.execute(f"DELETE FROM sessions WHERE id IN ({marks})", chunk)
 
 
+_CALL_TOLERANCE_S = 5.0
+
+
+def _epoch(ts) -> float | None:
+    iso = utc_iso(ts)
+    if not iso:
+        return None
+    return datetime.fromisoformat(iso.replace("Z", "+00:00")).timestamp()
+
+
+def _args(raw):
+    if isinstance(raw, str):
+        try:
+            raw = json.loads(raw)
+        except (TypeError, ValueError):
+            return raw or None
+    if isinstance(raw, dict) and not raw:
+        return None
+    return raw or None
+
+
+def _same_call(candidate: dict, native_call: dict) -> bool:
+    """Whether two tool calls are the same one, not merely the same id.
+
+    DSGN-CO: a call id alone identifies nothing, since models number their calls
+    anew in each session. The time of the call and, where both sides hold them,
+    its tool name and arguments must agree too.
+    """
+    if candidate["ts"] is None or native_call["ts"] is None:
+        return False
+    if abs(candidate["ts"] - native_call["ts"]) > _CALL_TOLERANCE_S:
+        return False
+    if candidate["tool"] and native_call["tool"] and (
+            canonical_tool(candidate["tool"]) != canonical_tool(native_call["tool"])):
+        return False
+    if candidate["args"] is not None and native_call["args"] is not None and candidate["args"] != native_call["args"]:
+        return False
+    return True
+
+
 def _opencode_hook_duplicates(conn) -> list[str]:
     """OpenCode sessions not from opencode.db that duplicate a session there.
 
-    A start within two minutes only makes a candidate. It is removed only when
-    identity evidence confirms the same session: the same project and working
-    folder and a tool call whose callID is shared with the native session.
-    Messages, even identical ones in the same roles and order, do not identify
-    a session; without a shared call the candidate is kept. Also removes those
-    of an unnamed agent whose calls all stand in a session of opencode.db, for
-    the hooks once wrote neither the agent nor a start. Only real callIDs from
-    opencode.db count: the importer's fallback to a part row id identifies no
-    call."""
+    A start within two minutes only makes a candidate for a session with an
+    agent. It is removed only when one native session stored in the analytics
+    database can be imported again in its place and identity evidence confirms
+    the same session: the same project and working folder (an empty folder is
+    unknown, not a contradiction), and every tool call of the candidate is a
+    call of that one native session with the same id, a time within a few
+    seconds and, where both sides hold them, the same tool and arguments. One
+    equal id, or calls split across two native sessions, identify nothing;
+    messages, even identical ones in the same roles and order, do not either.
+    Also removes those of an unnamed agent whose calls all agree with one
+    native session of opencode.db, for the hooks once wrote neither the agent
+    nor a start. Only real callIDs from opencode.db count: the importer's
+    fallback to a part row id identifies no call."""
     if not auto_import.OPCODE_DB.exists():
         return []
     oc = sqlite3.connect(f"file:{auto_import.OPCODE_DB}?mode=ro", uri=True)
+    rows = oc.execute("SELECT id, parent_id, directory, time_created FROM session").fetchall()
+    parent_of = {nid: parent for nid, parent, _, _ in rows}
+
+    def root_of(nid):
+        seen = set()
+        while parent_of.get(nid) in parent_of and nid not in seen:
+            seen.add(nid)
+            nid = parent_of[nid]
+        return nid
+
     native = []
-    for nid, directory, created in oc.execute("SELECT id, directory, time_created FROM session"):
-        calls = set()
-        for (data,) in oc.execute(
-                "SELECT data FROM part WHERE session_id = ?", (nid,)):
+    for nid, _parent, directory, created in rows:
+        calls = {}
+        for ts_ms, data in oc.execute(
+                "SELECT time_created, data FROM part WHERE session_id = ?", (nid,)):
             try:
                 d = json.loads(data) if data else {}
             except (TypeError, ValueError):
                 continue
-            if isinstance(d, dict) and d.get("type") == "tool":
-                call_id = d.get("callID")
-                if isinstance(call_id, str) and call_id:
-                    calls.add(call_id)
+            if not isinstance(d, dict) or d.get("type") != "tool":
+                continue
+            call_id = d.get("callID")
+            if not (isinstance(call_id, str) and call_id) or call_id in calls:
+                continue
+            st = d.get("state") if isinstance(d.get("state"), dict) else {}
+            calls[call_id] = {
+                "ts": (ts_ms or 0) / 1000 if ts_ms else None,
+                "tool": d.get("tool") if isinstance(d.get("tool"), str) else "",
+                "args": _args(st.get("input")) if isinstance(st.get("input"), (dict, list)) else None,
+            }
         native.append({
             "id": nid,
+            "root": root_of(nid),
             "project": project_from_cwd(directory or ""),
             "cwd": (directory or "").rstrip("/"),
             "start": (created or 0) / 1000,
@@ -79,36 +141,62 @@ def _opencode_hook_duplicates(conn) -> list[str]:
         })
     oc_ids = {n["id"] for n in native}
     oc.close()
+    stored = {r[0] for r in conn.execute("SELECT id FROM sessions WHERE ide = 'opencode'")}
+
+    def candidate_calls(sid):
+        calls = {}
+        for call_id, tool, args, ts in conn.execute(
+                "SELECT call_id, tool, args, ts FROM tool_calls WHERE session_id = ?", (sid,)):
+            if isinstance(call_id, str) and call_id:
+                calls[call_id] = {
+                    "ts": _epoch(ts),
+                    "tool": tool if isinstance(tool, str) else "",
+                    "args": _args(args),
+                }
+        return calls
+
+    def matches_one_native(calls: dict) -> bool:
+        if not calls:
+            return False
+        for n in native:
+            if n["root"] not in stored:
+                continue
+            if not set(calls) <= set(n["calls"]):
+                continue
+            if all(_same_call(c, n["calls"][cid]) for cid, c in calls.items()):
+                return True
+        return False
+
     dups = []
     for sid, created, project, cwd in conn.execute(
             "SELECT id, created_at, project, cwd FROM sessions WHERE ide = 'opencode'"):
         if sid in oc_ids:
             continue
-        iso = utc_iso(created)
-        if not iso:
+        t = _epoch(created)
+        if t is None:
             continue
-        t = datetime.fromisoformat(iso.replace("Z", "+00:00")).timestamp()
-        calls = {r[0] for r in conn.execute(
-            "SELECT call_id FROM tool_calls WHERE session_id = ?", (sid,))}
+        calls = candidate_calls(sid)
+        if not calls:
+            continue
         candidate_project = project_from_cwd(cwd) if cwd else (project or "")
         candidate_cwd = (cwd or "").rstrip("/")
         for n in native:
-            if abs(n["start"] - t) >= 120:
+            if abs(n["start"] - t) >= 120 or n["root"] not in stored:
                 continue
-            if candidate_project != n["project"] or candidate_cwd != n["cwd"]:
+            if candidate_cwd and n["cwd"] and candidate_cwd != n["cwd"]:
                 continue
-            if calls & n["calls"]:
+            if candidate_project and n["project"] and candidate_project != n["project"]:
+                continue
+            if not set(calls) <= set(n["calls"]):
+                continue
+            if all(_same_call(c, n["calls"][cid]) for cid, c in calls.items()):
                 dups.append(sid)
                 break
-    native_calls = set().union(*(n["calls"] for n in native))
-    if native_calls:
-        for (sid,) in conn.execute(
-                "SELECT DISTINCT t.session_id FROM tool_calls t JOIN sessions s ON s.id = t.session_id "
-                "WHERE s.ide = ''"):
-            calls = {r[0] for r in conn.execute(
-                "SELECT call_id FROM tool_calls WHERE session_id = ?", (sid,))}
-            if calls <= native_calls:
-                dups.append(sid)
+    for (sid,) in conn.execute(
+            "SELECT DISTINCT t.session_id FROM tool_calls t JOIN sessions s ON s.id = t.session_id "
+            "WHERE s.ide = ''"):
+        if matches_one_native(candidate_calls(sid)):
+            dups.append(sid)
     return dups
 
 
