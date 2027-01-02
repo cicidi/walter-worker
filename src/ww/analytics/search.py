@@ -131,6 +131,8 @@ def search(terms: list[str], project: str | None = None, since: date | None = No
     conn = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True, timeout=WAIT_SECONDS)
     conn.row_factory = sqlite3.Row
     try:
+        # Keep each session's best message in the snapshot used for its count and date.
+        conn.execute("BEGIN")
         found = [dict(r) for r in conn.execute(f"""
             SELECT s.id, s.ide, s.project, s.feature, s.name, s.cwd, s.created_at,
                    COUNT(*) AS matches, MAX(m.ts) AS matched_at

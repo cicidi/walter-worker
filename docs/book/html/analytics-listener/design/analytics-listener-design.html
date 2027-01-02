@@ -111,7 +111,7 @@
 </tr>
 <tr>
 <td><code>repair</code></td>
-<td>Copies the database beside itself, removes invented and duplicate rows and whatever a session copied from the session it continues (<a href="../../ui/features/web-dashboard/design/web-dashboard-design-usage-pages.html">web dashboard</a>, DSGN-CO), imports every source again, and fills the relations between sessions; <code>--db</code> names another database</td>
+<td>Reserves a fresh file beside the database and backs up to it with SQLite before repairing any rows. It then removes invented and duplicate rows and whatever a session copied from the session it continues (<a href="../../ui/features/web-dashboard/design/web-dashboard-design-usage-pages.html">web dashboard</a>, DSGN-CO), imports every source again, and fills the relations between sessions. <code>--db</code> names another database.</td>
 </tr>
 <tr>
 <td><code>daemon</code></td>
@@ -177,7 +177,9 @@
 <td>The first line and the start of each turn</td>
 </tr>
 </tbody></table></div>
-<p>Codex 0.180 can give a child command completion its own ID. The importer first checks native call and response IDs in the same rollout. An independent child is attributed only when one recorded exec call encloses it in the same turn, the call has a recorded output, and its literal command matches the single native completion. Concurrent, interrupted and multi-command results without a proven match leave duration unknown. Replaying a rollout fills confirmed durations on existing rows (#339).</p>
+<p>Codex 0.180 can give a child command completion its own ID. The importer first checks native call and response IDs in the same rollout. An independent child is attributed only when one recorded exec call encloses a single native completion in the same turn and has a recorded output. When the script has a <code>cmd</code> field, its literal command must match the completion. When the field is absent, the call must have no overlapping exec call and exactly one output with a script header and a separate structured result. The result must corroborate the native status, exit code, output and duration before conversion to milliseconds. The two times may differ by up to 50 microseconds to allow for the observed difference between wrapper and native timings. A zero wrapper time only corroborates a zero native duration. JSON appearing in stdout is never searched for a result (#441). Concurrent, interrupted and multi-command results without a proven match leave duration unknown. Replaying a rollout fills confirmed durations on existing rows (#339).</p>
+<p>A Codex 0.180 exec script can return a running shell&#x27;s <code>session_id</code> and later poll it with <code>write_stdin</code>. The launch and the polls must identify one handle in the same turn and rollout. The launch must name the literal command, and the unique native completion must occur after the launch call and before the terminal poll returns. Its status and exit code must agree with the terminal poll. The launch and successive poll output chunks, joined in order, must match the native aggregate. Only the launch receives the shell failure and native duration. The poll&#x27;s timing measures the poll itself and does not supply the shell duration. Ambiguous or reused handles remain unattributed (#464).</p>
+<p>A completion for a recorded running handle stays with that handle while terminal evidence is pending. An overlapping wrapper running the same command cannot take that completion on the strength of timing alone. The overlapping wrapper can still match its own single unreserved completion using the literal command or the corroborated helper result above.</p>
 <p>A sub-agent has a file of its own, whose first line names the session it works for. Its calls and tokens count there, as <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-O">PRD-O</a> asks. A file of a review or another task that Codex starts for itself names no session and is left out.</p>
 <p>The Stop hook and <code>once</code> import a Codex session as they do a transcript: again when a file changed, and only new lines are added. A session has no price, because Codex writes none. The files are read without a switch, as those of Claude Code are.</p>
 <p>Three limits are known. Codex once wrote prompts and replies in another form, which is read too, but the importer was tried on no real file of that kind. A session that goes on from another one under a new id may bring its old calls along, and they are not told apart. The name a user gave a session is not stored.</p>
@@ -645,6 +647,11 @@
 <td>0.28.1</td>
 <td>2026-12-28</td>
 <td>Further Notes and <a class="id-ref" href="#QUES-S">QUES-S</a>: the OpenCode plugin has the state and the process written for the Live page (cicidi/walter-worker#273)</td>
+</tr>
+<tr>
+<td>0.28.2</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#DSGN-C">DSGN-C</a>: each repair reserves its own backup file (#490)</td>
 </tr>
 </tbody></table></div>
       </div>

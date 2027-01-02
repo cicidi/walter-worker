@@ -64,7 +64,7 @@ A message is found when its text holds every term, anywhere in it and in any ord
 
 Every term is searched as plain text, whatever its length. Signs that a search language would read as instructions, such as `*`, `-`, `:`, `%`, `_`, `AND`, and a quote sign, are looked for as the characters they are. The terms reach the database as values of the query and are never written into its text. This implements PRD-DO.
 
-The sessions found are ordered by time: the session whose newest found message is newest comes first. That newest found message is the session's best message, the one DSGN-DQ shows.
+The sessions found are ordered by time: the session whose newest found message is newest comes first. That newest found message is the session's best message, the one DSGN-DQ shows. Session selection, counts, times and excerpts use one read snapshot, including when an import or repair commits while the search runs.
 
 `--project <name>` keeps the sessions whose recorded project is that name. The folder that holds a project's checkouts, `<name>-worktrees`, stands for the project, as in the memory search. `--since <YYYY-MM-DD>` keeps the messages of that day and later; the day is counted in the local time of the machine, and the database stores times in UTC. `--limit <n>` gives at most that many sessions. It is 10 when it is not given, and a number under 1 or over 100 is refused. This implements PRD-DQ.
 
@@ -181,3 +181,4 @@ Removing the command and the bar removes the search. Nothing was stored for it, 
 | 0.11.2 | 2026-12-27 | Drawbacks: the time of a search is the one measured as built (DSGN-DN) |
 | 0.12.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.13.0 | 2026-12-27 | DSGN-DR: a list that `--limit` cut says that there are more |
+| 0.13.1 | 2027-01-02 | DSGN-DP keeps search counts, dates and excerpts in one read snapshot (#465) |

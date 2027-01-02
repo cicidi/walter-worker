@@ -255,6 +255,29 @@ def test_a_place_that_cannot_be_looked_at_is_a_refusal(world):
         tool.login("openai")
 
 
+@pytest.mark.parametrize("name", [".env", "cloud-config-bundle-cache.json", "managed-config-demo.json"])
+def test_codex_check_names_the_file_that_failed(world, monkeypatch, name):
+    monkeypatch.setattr(ask_codex, "MANAGED", ())
+    path = world.home / ".codex" / name
+    path.parent.mkdir(exist_ok=True)
+    path.write_text("{")
+    reason = "Expecting property name"
+    if name == ".env":
+        read_text = Path.read_text
+        reason = "fixture read denied"
+
+        def read(path_to_read, *args, **kwargs):
+            if path_to_read == path:
+                raise PermissionError(reason)
+            return read_text(path_to_read, *args, **kwargs)
+
+        monkeypatch.setattr(Path, "read_text", read)
+
+    (row,) = world.check("astra")
+    assert not row["ok"] and str(path) in row["reason"] and reason in row["reason"]
+    assert world.record("codex", asked=None) == []
+
+
 # ── Claude Code: variables that it sets for itself ──────────────────────────
 
 

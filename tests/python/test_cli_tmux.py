@@ -39,6 +39,7 @@ def entered(server, monkeypatch):
 def _checkout(server, name, parent="work"):
     at = server.root / parent / name
     (at / ".git").mkdir(parents=True)
+    (at / ".git" / "HEAD").write_text("ref: refs/heads/main\n")
     return at
 
 

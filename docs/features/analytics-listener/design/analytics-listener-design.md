@@ -82,7 +82,7 @@ The importers look for the files where the programs keep them: the transcripts u
 | `create-db` | Creates the database with its schema |
 | `import` | The same pass as `once`, with a line for each session |
 | `once` | One pass: Claude Code transcripts under `~/.claude/projects/`, then sessions of Codex (DSGN-G), then hook directories, then OpenCode sessions from `opencode.db`. A transcript or an OpenCode session is imported again when it changed after its last import; a hook directory is skipped when its session is in the database, has a transcript, or comes from OpenCode (`run_once` in `auto_import.py`) |
-| `repair` | Copies the database beside itself, removes invented and duplicate rows and whatever a session copied from the session it continues ([web dashboard](../../ui/features/web-dashboard/design/web-dashboard-design-usage-pages.md), DSGN-CO), imports every source again, and fills the relations between sessions; `--db` names another database |
+| `repair` | Reserves a fresh file beside the database and backs up to it with SQLite before repairing any rows. It then removes invented and duplicate rows and whatever a session copied from the session it continues ([web dashboard](../../ui/features/web-dashboard/design/web-dashboard-design-usage-pages.md), DSGN-CO), imports every source again, and fills the relations between sessions. `--db` names another database. |
 | `daemon` | Runs `once` every 30 minutes, forever; nothing starts it automatically |
 | `import-session` | Imports the one transcript named in a hook payload on standard input; quiet with exit 0 when there is none. The Stop hook runs it after every reply (`cli_analytics.py:49-73` at `634adf1`) |
 
@@ -165,6 +165,23 @@ time only corroborates a zero native duration. JSON appearing
 in stdout is never searched for a result (#441). Concurrent, interrupted and
 multi-command results without a proven match leave duration unknown. Replaying
 a rollout fills confirmed durations on existing rows (#339).
+
+A Codex 0.180 exec script can return a running shell's `session_id` and later
+poll it with `write_stdin`. The launch and the polls must identify one handle
+in the same turn and rollout. The launch must name the literal command, and
+the unique native completion must occur after the launch call and before the
+terminal poll returns. Its status and exit code must agree with the terminal
+poll. The launch and successive poll output chunks, joined in order, must
+match the native aggregate. Only the launch receives the shell
+failure and native duration. The poll's timing measures the poll itself and
+does not supply the shell duration. Ambiguous or reused handles remain
+unattributed (#464).
+
+A completion for a recorded running handle stays with that handle while
+terminal evidence is pending. An overlapping wrapper running the same
+command cannot take that completion on the strength of timing alone.
+The overlapping wrapper can still match its own single unreserved completion
+using the literal command or the corroborated helper result above.
 
 A sub-agent has a file of its own, whose first line names the session it works for. Its calls and tokens count there, as PRD-O asks. A file of a review or another task that Codex starts for itself names no session and is left out.
 
@@ -318,3 +335,4 @@ Removing the hook entries from `~/.claude/settings.json`, or running the uninsta
 | 0.27.3 | 2026-12-28 | DSGN-H: how the Live page answers Codex, and what 0.180.0 changes (cicidi/walter-worker#275) |
 | 0.28.0 | 2026-12-28 | DSGN-C, DSGN-E: the records of asked models (cicidi/walter-worker#277) |
 | 0.28.1 | 2026-12-28 | Further Notes and QUES-S: the OpenCode plugin has the state and the process written for the Live page (cicidi/walter-worker#273) |
+| 0.28.2 | 2027-01-02 | DSGN-C: each repair reserves its own backup file (#490) |

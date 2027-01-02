@@ -155,13 +155,35 @@ def _said(body, at, id="c1", login="cicidi"):
 def _pull(body=f"The fix\n\n{watch.mark(ME)}", comments=(), reviews=(), threads=()):
     return {**_issue(12, labels=(), title="fix: it breaks"), "id": "p12", "body": body, "createdAt": "2026-12-27T10:00:00Z",
             "comments": {"nodes": list(comments)}, "reviews": {"nodes": list(reviews)},
-            "reviewThreads": {"nodes": [{"comments": {"nodes": list(t)}} for t in threads]}}
+            "reviewThreads": {"totalCount": len(threads), "nodes": [{"comments": {"nodes": list(t)}} for t in threads]}}
 
 
-def _later(monkeypatch, pulls=(), closed=()):
-    """The lines for pull requests and closed issues, as GitHub gives them."""
-    answer = {"data": {"repository": {"pullRequests": {"nodes": list(pulls)}, "issues": {"nodes": list(closed)}}}}
-    monkeypatch.setattr(watch.subprocess, "run", lambda argv, **_: subprocess.CompletedProcess(argv, 0, json.dumps(answer), ""))
+def _later(monkeypatch, pulls=(), closed=(), done=(), pages=None, threads=None, asked=None, lists=None):
+    """The lines for pull requests and closed issues, as GitHub gives them: the pull requests that are not merged in
+    `pages`, one page each, the merged ones in `done`. `lists` holds the whole lists that are read when a pull request or
+    an issue says it has more: "comments", "reviews", "reviewThreads" (also `threads`), "thread" and "issue", in pages."""
+    answer = {"data": {"repository": {"pullRequests": {"nodes": list(done)}, "issues": {"nodes": list(closed)}}}}
+    open_ = [{"data": {"repository": {"pullRequests": {"nodes": list(page)}}}} for page in (pages or [pulls])]
+    lists = {**({"reviewThreads": threads} if threads else {}), **(lists or {})}
+
+    def whole(field, page):
+        if field == "reviewThreads":
+            page = [{"id": f"t{n}", "comments": {"totalCount": len(c), "nodes": list(c)}} for n, c in enumerate(page)]
+        if field == "thread":
+            return {"data": {"node": {"comments": {"nodes": page}}}}
+        if field == "issue":
+            return {"data": {"repository": {"issue": {"comments": {"nodes": page}}}}}
+        return {"data": {"repository": {"pullRequest": {field: {"nodes": page}}}}}
+
+    def run(argv, **_):
+        query = next(a for a in argv if a.startswith("query="))
+        if asked is not None:
+            asked.append(argv)
+        field = ("thread" if "PullRequestReviewThread" in query else "issue" if "issue(number" in query
+                 else next((f for f in ("reviewThreads", "reviews", "comments") if f"pullRequest(number:$number){{{f}(" in query), None))
+        said = open_ if "states:[OPEN,CLOSED]" in query else [whole(field, page) for page in lists[field]] if field else answer
+        return subprocess.CompletedProcess(argv, 0, json.dumps(said), "")
+    monkeypatch.setattr(watch.subprocess, "run", run)
     return _lines(*watch.finished("o/r"), labels=("bug",))
 
 
@@ -169,7 +191,9 @@ def _later(monkeypatch, pulls=(), closed=()):
 def test_a_reply_on_the_leads_pull_request_waits(monkeypatch, where):
     reply = _said("Not in Safari", "11:00")
     said = {where: [[reply]] if where == "threads" else [reply]}
-    assert _later(monkeypatch, [_pull(**said)]) == ["answer on pull request #12 by cicidi (owner): fix: it breaks https://github.com/o/r/issues/12"]
+    # A review or line remark of the owner's account may be the owner's reviewing agent: it cannot be told apart (ARD-BD).
+    what = "answer on pull request #12 by cicidi (owner)" if where == "comments" else "review on pull request #12 from the owner's account"
+    assert _later(monkeypatch, [_pull(**said)]) == [f"{what}: fix: it breaks https://github.com/o/r/issues/12"]
     done = _said(f"Mended\n{watch.mark(ME)}", "11:30", "c2")
     assert _later(monkeypatch, [_pull(**{**said, "comments": [*said.get("comments", []), done]})]) == [], "the lead answered"
 
@@ -265,3 +289,200 @@ def test_an_answer_that_cannot_be_used_is_trouble(monkeypatch, code, out):
     monkeypatch.setattr(watch.subprocess, "run", lambda argv, **_: subprocess.CompletedProcess(argv, code, out, "bad"))
     with pytest.raises(RuntimeError):
         watch.issues("o/r")
+
+
+# TST-FA: change requests, bot reviewers and the review agent (ARD-BD).
+def _bot(said):
+    return {**said, "author": {**said["author"], "__typename": "Bot"}}
+
+
+def test_github_is_asked_for_the_state_of_a_review():
+    assert "reviews(last:30){totalCount nodes{id body state " in " ".join(watch.FINISHED.split())
+
+
+def test_a_change_request_without_words_waits(monkeypatch):
+    asked = {**_said("", "11:00", "r1", "bob"), "state": "CHANGES_REQUESTED"}
+    assert _later(monkeypatch, [_pull(reviews=[asked])]) == [
+        "review on pull request #12 by bob (NOT THE OWNER): fix: it breaks https://github.com/o/r/issues/12"]
+    assert _later(monkeypatch, [_pull(reviews=[{**asked, "state": "APPROVED"}])]) == [], "an approval without a word"
+    assert _later(monkeypatch, [_pull(reviews=[{**asked, "state": "COMMENTED"}])]) == [], "an empty review that holds line remarks"
+
+
+@pytest.mark.parametrize("where", ["reviews", "threads"])
+def test_a_bots_review_or_line_remark_waits(monkeypatch, where):
+    said = _bot({**_said("Use a context manager here", "11:00", "b1", "copilot"), "state": "COMMENTED"})
+    found = _later(monkeypatch, [_pull(**{where: [[said]] if where == "threads" else [said]})])
+    assert found == ["review on pull request #12 by copilot (NOT THE OWNER): fix: it breaks https://github.com/o/r/issues/12"]
+
+
+def test_a_bots_comment_on_a_pull_request_still_does_not_wait(monkeypatch):
+    assert _later(monkeypatch, [_pull(comments=[_bot(_said("Coverage is 91%", "11:00", "b1", "codecov"))])]) == []
+
+
+def test_the_review_agent_is_named_as_such(monkeypatch):
+    body = f"review: changes {'a' * 40}\n\n1. The test does not fail without the fix.\n\n{watch.review_mark(ME)}"
+    assert _later(monkeypatch, [_pull(comments=[_said(body, "11:00", "v1")])]) == [
+        "review on pull request #12 by the review agent: fix: it breaks https://github.com/o/r/issues/12"]
+    copied = _said(body, "11:00", "v1", "ann")
+    assert _later(monkeypatch, [_pull(comments=[copied])]) == [
+        "answer on pull request #12 by ann (NOT THE OWNER): fix: it breaks https://github.com/o/r/issues/12"], "anybody can copy the mark"
+    answered = _said(f"1. fixed in {'b' * 7}\n{watch.mark(ME)}", "11:30", "c2")
+    assert _later(monkeypatch, [_pull(comments=[_said(body, "11:00", "v1"), answered])]) == [], "the lead answered"
+
+
+def test_a_review_of_the_owners_account_is_named_apart_from_a_comment(monkeypatch):
+    review = {**_said("1. The test passes without the fix.", "11:00", "r1"), "state": "COMMENTED"}
+    assert _later(monkeypatch, [_pull(reviews=[review])]) == [
+        "review on pull request #12 from the owner's account: fix: it breaks https://github.com/o/r/issues/12"]
+    asked = {**_said("", "11:00", "r2"), "state": "CHANGES_REQUESTED"}
+    assert _later(monkeypatch, [_pull(reviews=[asked])])[0].startswith("review on pull request #12 from the owner's account")
+    other = {**review, "author": {"login": "bob"}, "viewerDidAuthor": False}
+    assert _later(monkeypatch, [_pull(reviews=[other])])[0].startswith("review on pull request #12 by bob (NOT THE OWNER)")
+
+
+# Every pull request that is not merged is read, however many others changed since (ARD-BD, review of cicidi/walter-worker#435).
+def test_every_unmerged_pull_request_is_read_page_by_page(monkeypatch):
+    asked, answer = [], _said("Not in Safari", "11:00", "c1", "bob")
+    quiet = [{**_pull(), "number": n, "id": f"p{n}"} for n in range(100, 120)]
+    found = _later(monkeypatch, pages=[quiet, [_pull(comments=[answer])]], asked=asked)
+    assert found == ["answer on pull request #12 by bob (NOT THE OWNER): fix: it breaks https://github.com/o/r/issues/12"]
+    opened = [a for a in asked if any("states:[OPEN,CLOSED]" in x for x in a)]
+    assert len(opened) == 1 and "--paginate" in opened[0], "gh reads the pages of the open ones"
+
+
+def test_merged_pull_requests_are_still_read(monkeypatch):
+    assert _later(monkeypatch, done=[_pull(comments=[_said("Still broken", "11:00", "c1", "bob")])])[0].startswith(
+        "answer on pull request #12 by bob")
+
+
+def test_only_the_merged_ones_are_limited():
+    """The owner: every pull request that is not merged (ARD-BD); a closed one may be opened again."""
+    text = " ".join(watch.FINISHED.split())
+    assert "pullRequests(first:10,states:[MERGED]" in text and "states:[OPEN,CLOSED]" in " ".join(watch.UNMERGED_PULLS.split())
+    assert "after:$endCursor" in watch.UNMERGED_PULLS and "pageInfo{hasNextPage endCursor}" in watch.UNMERGED_PULLS
+
+
+@pytest.mark.parametrize("page", [0, 1])
+def test_a_closed_unmerged_pull_request_is_read_beyond_the_merged_ones(monkeypatch, page):
+    merged = [{**_pull(), "number": n, "id": f"p{n}", "createdAt": "2027-01-02T12:00:00Z"} for n in range(200, 210)]
+    closed = {**_pull(reviews=[{**_said("Reopen it: the bug is back", "11:00", "r1", "bob"), "state": "COMMENTED"}]), "state": "CLOSED"}
+    quiet = [{**_pull(), "number": n, "id": f"q{n}"} for n in range(100, 120)]
+    pages = [[closed]] if page == 0 else [quiet, [closed]]
+    assert _later(monkeypatch, done=merged, pages=pages) == [
+        "review on pull request #12 by bob (NOT THE OWNER): fix: it breaks https://github.com/o/r/issues/12"]
+
+
+def test_a_reply_in_an_old_line_thread_is_found_beyond_the_last_ones(monkeypatch):
+    """GitHub gives the newest threads; a reply in an older one would be cut off without the further pages."""
+    old = [_said(f"Point {n}", "10:30", f"t{n}", "bob") for n in range(31)]
+    reply = _said("Still wrong", "11:00", "r1", "bob")
+    done = _said(f"1. fixed\n{watch.mark(ME)}", "10:45", "c2")
+    shown = {**_pull(comments=[done], threads=[[c] for c in old[1:]]), "reviewThreads": {"totalCount": 31, "nodes": [
+        {"comments": {"nodes": [c]}} for c in old[1:]]}}
+    assert _later(monkeypatch, [shown], threads=[[[old[0], reply]], [[c] for c in old[1:]]]) == [
+        "review on pull request #12 by bob (NOT THE OWNER): fix: it breaks https://github.com/o/r/issues/12"]
+    assert _later(monkeypatch, [shown], threads=[[[old[0]]], [[c] for c in old[1:]]]) == [], "nothing after the lead's answer"
+
+
+# The review of cicidi/walter-worker#435 at 7737712a (ARD-BD): whole lists, the time a remark was sent, whole marks.
+def _bots(n, at="11:"):
+    return [_bot(_said(f"Coverage {k}", f"{at}{10 + k}", f"b{k}", "codecov")) for k in range(n)]
+
+
+def test_a_cut_list_of_comments_is_read_whole(monkeypatch):
+    answered = _said(f"Mended\n{watch.mark(ME)}", "10:30", "c0")
+    reply = _said("Not in Safari", "10:40", "c1", "bob")
+    shown = {**_pull(comments=_bots(2)), "comments": {"totalCount": 4, "nodes": _bots(2)}}
+    assert _later(monkeypatch, [shown], lists={"comments": [[answered, reply, *_bots(2)]]}) == [
+        "answer on pull request #12 by bob (NOT THE OWNER): fix: it breaks https://github.com/o/r/issues/12"]
+
+
+def test_a_cut_list_of_reviews_is_read_whole(monkeypatch):
+    review = {**_said("1. Wrong", "11:00", "r1", "bob"), "state": "COMMENTED", "submittedAt": "2026-12-27T11:00:00Z"}
+    shown = {**_pull(), "reviews": {"totalCount": 1, "nodes": []}}
+    assert _later(monkeypatch, [shown], lists={"reviews": [[review]]})[0].startswith("review on pull request #12 by bob")
+
+
+def test_a_cut_line_thread_is_read_whole(monkeypatch):
+    remark = _said("Still wrong", "10:40", "l0", "bob")
+    sessions = [_said(f"note {k}\n<!-- session:s{k} -->", f"11:{10 + k}", f"s{k}") for k in range(10)]
+    shown = {**_pull(), "reviewThreads": {"totalCount": 1, "nodes": [{"id": "t0", "comments": {"totalCount": 11, "nodes": sessions}}]}}
+    assert _later(monkeypatch, [shown], lists={"thread": [[remark, *sessions]]})[0].startswith("review on pull request #12 by bob")
+
+
+@pytest.mark.parametrize("state", [None, "CLOSED"])
+def test_a_cut_list_of_an_issue_is_read_whole(monkeypatch, state):
+    """Bots' comments pushed the person's answer, and the lead's question, out of the last ones read."""
+    full = [ASKED, _comment("Firefox", "a", "ann"), *_bots(2)]
+    issue = {**_issue(comments=_bots(2)), "comments": {"totalCount": 4, "nodes": _bots(2)}}
+    if state:
+        assert _later(monkeypatch, closed=[issue], lists={"issue": [full]}) == [
+            "answer on closed #7 by ann (NOT THE OWNER): It breaks https://github.com/o/r/issues/7"]
+        return
+    pages = [{"data": {"repository": {"issue": {"comments": {"nodes": full}}}}}]
+    monkeypatch.setattr(watch, "_ask", lambda repo, query, *o: pages)
+    assert _lines(watch.whole("o/r", issue)) == ["answer on #7 by ann (NOT THE OWNER): It breaks https://github.com/o/r/issues/7"]
+
+
+def test_all_labels_are_read():
+    assert all("labels(first:100)" in q and "labels(first:50)" not in q for q in (watch.QUERY, watch.FINISHED, watch.PULL))
+
+
+def test_a_review_counts_from_when_it_was_sent(monkeypatch):
+    """Drafted at 10:00 and sent at 11:00, after the lead's answer of 10:30: it waits."""
+    answered = _said(f"Mended\n{watch.mark(ME)}", "10:30", "c0")
+    review = {**_said("1. Wrong", "10:00", "r1", "bob"), "state": "COMMENTED", "submittedAt": "2026-12-27T11:00:00Z"}
+    line = {**_said("Here", "10:00", "l1", "bob"), "publishedAt": "2026-12-27T11:00:00Z"}
+    assert _later(monkeypatch, [_pull(comments=[answered], reviews=[review])])[0].startswith("review on pull request #12 by bob")
+    assert _later(monkeypatch, [_pull(comments=[answered], threads=[[line]])])[0].startswith("review on pull request #12 by bob")
+
+
+def test_what_is_not_sent_yet_is_not_shown(monkeypatch):
+    pending = {**_said("1. Draft", "11:00", "r1"), "state": "PENDING", "submittedAt": None}
+    draft = {**_said("Draft remark", "11:00", "l1"), "publishedAt": None}
+    assert _later(monkeypatch, [_pull(reviews=[pending], threads=[[draft]])]) == []
+
+
+def test_a_mark_counts_only_at_the_end(monkeypatch):
+    quoted = _said(f"You wrote {watch.mark(ME)} and then nothing.", "11:00", "c1")
+    assert _later(monkeypatch, [_pull(comments=[quoted])])[0].startswith("answer on pull request #12 by cicidi (owner)")
+    session = _said("It says <!-- session:1 --> in the middle.", "11:00", "c2")
+    assert _later(monkeypatch, [_pull(comments=[session])])[0].startswith("answer on pull request #12 by cicidi (owner)")
+    other = {**_said(f"review: changes {'a' * 40}\n\n1. X\n\n{watch.review_mark('another')}", "11:00", "r1"), "state": "COMMENTED"}
+    assert _later(monkeypatch, [_pull(reviews=[other])])[0].startswith("review on pull request #12 by the review agent")
+    owners = _said(f"review: changes {'a' * 40}\n\n1. X\n\n<!-- ww-review:walter-worker-github-pr-review -->\n", "11:00", "c4")
+    assert _later(monkeypatch, [_pull(comments=[owners])])[0].startswith("review on pull request #12 by the review agent"), "the owner's reviewer"
+    for last in (f"> {watch.review_mark(ME)}", f"Thanks {watch.review_mark(ME)}", f"> {watch.mark(ME)}", f"Thanks {watch.mark(ME)}",
+                 "> <!-- session:1 -->", "Thanks <!-- session:1 -->"):
+        signed = _said(f"review: approve {'a' * 40}\n\n{last}\n", "11:00", "c5")
+        assert _later(monkeypatch, [_pull(comments=[signed])])[0].startswith("answer on pull request #12 by cicidi (owner)"), last
+    stranger = {**owners, "viewerDidAuthor": False, "author": {"__typename": "User", "login": "eve"}}
+    assert _later(monkeypatch, [_pull(comments=[stranger])])[0].startswith("answer on pull request #12 by eve")
+    inside = _said(f"It quotes {watch.review_mark(ME)} here.", "11:00", "c3")
+    assert _later(monkeypatch, [_pull(comments=[inside])])[0].startswith("answer on pull request #12 by cicidi (owner)")
+
+
+def test_an_unanswered_review_is_named_behind_a_later_comment(monkeypatch):
+    """A change request, then a plain comment, before one look: the line names the review (review of #435, watch.py:226)."""
+    asked = {**_said("", "11:00", "r1", "bob"), "state": "CHANGES_REQUESTED"}
+    plain = _said("Any news?", "11:10", "c2", "ann")
+    line = _later(monkeypatch, [_pull(comments=[plain], reviews=[asked])])
+    assert line == ["review on pull request #12 by bob (NOT THE OWNER): fix: it breaks https://github.com/o/r/issues/12"]
+    assert list(watch.waiting(watch.finished("o/r"), ME)) == ["c2"], "the key is that of the newest entry"
+    answered = _said(f"Mended\n{watch.mark(ME)}", "11:20", "c3")
+    assert _later(monkeypatch, [_pull(comments=[plain, answered], reviews=[asked])]) == [], "both answered"
+    first = _said("Any news?", "10:50", "c2", "ann")
+    assert _later(monkeypatch, [_pull(comments=[first], reviews=[asked])]) == line, "a review last, as before"
+
+
+def test_both_kinds_of_review_each_behind_a_comment_of_the_owner(monkeypatch):
+    """A native change request and a marked `review: changes`, each followed by a plain comment of the owner (review of #435)."""
+    native = {**_said("", "11:00", "r1", "bob"), "state": "CHANGES_REQUESTED"}
+    marked = _said(f"review: changes {'a' * 40}\n\n1. X\n\n{watch.review_mark(ME)}\n", "11:10", "c2")
+    plain = [_said("Look at this", "11:05", "c1"), _said("And this", "11:15", "c3")]
+    pull = _pull(comments=[plain[0], marked, plain[1]], reviews=[native])
+    assert _later(monkeypatch, [pull]) == [
+        "review on pull request #12 by the review agent: fix: it breaks https://github.com/o/r/issues/12"]
+    assert list(watch.waiting(watch.finished("o/r"), ME)) == ["c3"], "the key is that of the newest entry"
+    answered = _said(f"Both fixed in 1234567\n{watch.mark(ME)}", "11:20", "c4")
+    assert _later(monkeypatch, [_pull(comments=[plain[0], marked, plain[1], answered], reviews=[native])]) == []
