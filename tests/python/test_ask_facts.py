@@ -22,8 +22,8 @@ def test_failed_write_removes_its_draft(tmp_path, monkeypatch, publish, failure_
     error = OSError(errno.ENOSPC, "No space left on device")
 
     class FullFile:
-        def __init__(self, fd, mode):
-            self.held = open(fd, mode)
+        def __init__(self, fd, mode, **kwargs):
+            self.held = open(fd, mode, **kwargs)
 
         def __enter__(self):
             return self
@@ -66,6 +66,48 @@ def test_answer_creation_keeps_existing_drafts_and_answers(tmp_path, monkeypatch
         ask.save_answer(tmp_path, answer.name, "second answer")
     assert answer.read_text() == "first answer"
     assert not draft.exists()
+
+
+@pytest.mark.parametrize("fallback", [False, True])
+def test_failed_write_leaves_a_replacement_file_alone(tmp_path, monkeypatch, fallback):
+    folder = tmp_path / "answers"
+    folder.mkdir()
+    draft = folder / ".astra.md.fixed"
+    answer = folder / "astra.md"
+    target = answer if fallback else draft
+    error = OSError(errno.ENOSPC, "No space left on device")
+    monkeypatch.setattr(ask, "_draft", lambda *_: draft)
+
+    def no_link(*_, **__):
+        raise OSError(errno.EOPNOTSUPP, "hard links unavailable")
+
+    if fallback:
+        monkeypatch.setattr(ask.os, "link", no_link)
+
+    class ReplacedFile:
+        def __init__(self, fd, mode, **kwargs):
+            self.held = open(fd, mode, **kwargs)
+
+        def __enter__(self):
+            return self
+
+        def write(self, data):
+            if not target.exists():
+                return self.held.write(data)
+            replacement = folder / "replacement"
+            replacement.write_bytes(b"another writer")
+            replacement.replace(target)
+            raise error
+
+        def __exit__(self, *_):
+            self.held.close()
+
+    monkeypatch.setattr(ask, "open", ReplacedFile, raising=False)
+    with pytest.raises(OSError) as caught:
+        ask.save_answer(folder, answer.name, "some text")
+    assert caught.value is error
+    assert list(folder.iterdir()) == [target]
+    assert target.read_bytes() == b"another writer"
 
 
 def test_the_facts_hold_every_field(world):  # TST-BY

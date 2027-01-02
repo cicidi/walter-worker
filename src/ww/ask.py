@@ -73,13 +73,16 @@ def _make(file: Path, data: bytes) -> None:
     """Make a file that is not there yet. Sessions can write in the folder too: a link of this name is not followed."""
     fd = os.open(file, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC, 0o666)
     try:
-        with open(fd, "wb") as held:
+        with open(fd, "wb", closefd=False) as held:
             held.write(data)
     except BaseException:
-        # Only clean up after exclusive creation succeeds, and keep the original error.
+        # Keep the original inode open through cleanup so a replacement is distinguishable.
         with suppress(OSError):
-            file.unlink(missing_ok=True)
+            if os.path.samestat(os.fstat(fd), file.lstat()):
+                file.unlink()
         raise
+    finally:
+        os.close(fd)
 
 
 def _draft(folder: Path, name: str) -> Path:
