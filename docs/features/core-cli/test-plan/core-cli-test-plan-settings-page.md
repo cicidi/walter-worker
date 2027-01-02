@@ -11,7 +11,7 @@ last_verified: 2026-12-28
 
 This is a part of the [test plan](core-cli-test-plan.md). It tests three tasks of the [plan for the settings page](../impl-plan/core-cli-impl-plan-04-settings-page.md) (cicidi/walter-worker#302): core-cli IMPL-V, the page that shows every setting; IMPL-W, changes that do not get lost; and IMPL-X, the page that changes settings on the machine itself. The requirements are in the [PRD part](../prd/core-cli-prd-settings-page.md), the behavior in the [design part](../design/core-cli-design-settings-page.md). IMPL-V and IMPL-W are built and their cases have run; IMPL-X is not built. Two test files of one name cannot be run together, so those of the browser and the terminal are called `test_settings_in_browser.py` and `test_settings_in_terminal.py`.
 
-The later tasks have no cases here. What they owe stands in the [traceability table](#traceability). Theirs are written when cicidi/walter-worker#286 is merged and the owner has answered QUES-AK and QUES-AL in the [table of open questions](../design/core-cli-design.md#open-questions).
+IMPL-AH has TST-CD to TST-CL. The other later tasks have no cases here. What they owe stands in the [traceability table](#traceability). Theirs are written when cicidi/walter-worker#286 is merged and the owner has answered QUES-AK and QUES-AL in the [table of open questions](../design/core-cli-design.md#open-questions).
 
 These words come back in the cases:
 
@@ -67,6 +67,20 @@ Every automated test has a home folder of its own, with no variable of `ww` set.
 | TST-CB | PRD-AM, PRD-AP | the owner's machine after the merge, with the owner's agreement to the change | `hooks.notify` is switched and switched back in the browser and in the terminal, and the file is as before; another machine shows the page with every control off | by hand: note the value, change it in one place, look in the other, change it back; then open the page from a phone with the password | not run |
 | TST-CC | PRD-AU | `ww config set llm.auth` and a request for it, each with the marked word as bare text; then a change of another setting while both secrets are set | the marked word is in no answer, output, error, log of the dashboard, or copy that the change makes | `tests/python/test_settings_page.py` | pass 2026-12-28 |
 
+### IMPL-AH: a key of the stand-in as text or in a file
+
+| ID | Covers | Given | Expect | How it runs | Result |
+|---|---|---|---|---|---|
+| TST-CD | PRD-AU | the marked word as `{"text": ...}` in a file of mode 600 | the stand-in gets it; page, `config show` and `get` say "text" only | `tests/python/test_secret_text.py` | pass 2027-01-01 |
+| TST-CE | PRD-AU | that text at mode 644, in a git checkout, behind a link into one | not used; a reason without the word; no variable instead | `tests/python/test_secret_text.py` | pass 2027-01-01 |
+| TST-CF | PRD-AU | that text in a project's file, as the password; `ww config set` of text or path | not used or refused; no word in the reason | `tests/python/test_secret_text.py` | pass 2027-01-01 |
+| TST-CG | PRD-AU | `{"path": ...}`, relative and absolute; at mode 644, missing, in git | the key alone is read, else a reason | `tests/python/test_secret_text.py` | pass 2027-01-01 |
+| TST-CH | PRD-AU | the word as text; another setting changed; `ww restore config` | the copy says `[secret removed]`; the restore keeps today's key | `tests/python/test_secret_text.py` | pass 2027-01-01 |
+| TST-CI | PRD-AU | the word as text or in a file; a tool call and its result hold it | `tools.jsonl` holds `[secret removed]`, mode 600 | `tests/python/test_secret_text.py` | pass 2027-01-01 |
+| TST-CJ | PRD-AU | refused forms; the word as the path; `[secret removed]` as the key | no variable instead; nowhere shown; not used | `tests/python/test_secret_text.py` | pass 2027-01-01 |
+| TST-CK | PRD-AU | a folder, a pipe, a big file, a short key, spaces around | refused without hanging or chmod advice; spaces left out | `tests/python/test_secret_text.py` | pass 2027-01-01 |
+| TST-CL | PRD-AU | the word in six shapes; a restore with a key that no copy has, also under the flat name | no copy holds it, mode 600 from the start; kept and said | `tests/python/test_secret_text.py` | pass 2027-01-01 |
+
 ## Test Execution Order
 
 The order of the tasks. IMPL-V and IMPL-W do not need each other, so TST-BC to TST-BI and TST-BK to TST-BR can run in either order. IMPL-X comes after both: first TST-BV, TST-BW and TST-CC, because a mistake there opens something, then the others. The cases by hand come last: TST-BJ after IMPL-V, TST-CB after IMPL-X. Every pull request runs the whole suite as well, because the page takes over switches that other tests use.
@@ -92,7 +106,7 @@ A requirement with something in the last column is not met by these three tasks 
 | PRD-AR | TST-BH, TST-BK, TST-BL, TST-BM, TST-BN, TST-BP, TST-BR, TST-BU | IMPL-AG: with a damaged or missing file no model is asked, nothing is sent, and no protection is off |
 | PRD-AS | TST-BO | IMPL-Y: the copy of the move and `ww config undo-move` |
 | PRD-AT | TST-BQ, in part | IMPL-Y: older programs after the move, and the way back. IMPL-AA, IMPL-AF: no running dashboard opens |
-| PRD-AU | TST-BG, TST-CC | IMPL-AF: the new forms and `ww config secret`. IMPL-AB: records, import, database, the variables of agents. IMPL-AC: a file that a text names as `@path` |
+| PRD-AU | TST-BG, TST-CC, TST-CD to TST-CL | IMPL-AF: the new forms and `ww config secret`. IMPL-AB: records, import, database, the variables of agents. IMPL-AC: a file that a text names as `@path` |
 | PRD-AV | none | IMPL-AC, IMPL-AB |
 | PRD-AW | TST-BD; today's limits are tested by TST-Z in the [part on the settings file](core-cli-test-plan-settings.md) | IMPL-Y, IMPL-AD: a project may not set the new names either |
 
@@ -103,3 +117,6 @@ A requirement with something in the last column is not met by these three tasks 
 | 0.1.0 | 2026-12-28 | TST-BC to TST-CC: the tasks IMPL-V, IMPL-W and IMPL-X (cicidi/walter-worker#302) |
 | 0.2.0 | 2026-12-28 | TST-BC to TST-BI and TST-BK to TST-BR have run; the names of two test files |
 | 0.3.0 | 2026-12-28 | TST-BS to TST-CA and TST-CC have run; TST-BG, TST-BH and TST-BO after the review of the page that shows |
+| 0.4.0 | 2027-01-01 | TST-CD to TST-CH for IMPL-AH |
+| 0.5.0 | 2027-01-01 | TST-CI to TST-CL after a review of IMPL-AH |
+| 0.5.1 | 2027-01-02 | TST-CL: going back with a reference in the copy, and under the flat name |
