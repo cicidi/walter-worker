@@ -98,7 +98,7 @@ The board has two views, chosen with two buttons above it and remembered in the 
 |---|---|
 | State label | grey, blue, yellow, or green (PRD-CD) |
 | Session name | the page's text color, bold |
-| tmux place | brown; tmux writes the target as `name:window.pane`. Each index is shown as tmux reports it when its configured base is nonzero. The default zero-based index is displayed from 1, so `lab:0.1` still says "lab · screen 2". The row omits the window number for the first window. The exact target shows on hover |
+| tmux place | brown; tmux writes the target as `name:window.pane`. Each index is shown as tmux reports it when its configured base is nonzero. The default zero-based index is displayed from 1, so `lab:0.1` shows "lab" in the tmux row and "screen 2" in the tmux position row. The position omits the window number for the first window. The exact target shows on hover |
 | Feature, files, and progress | DSGN-CQ; hidden while the card is folded (DSGN-DD, ARD-CV) |
 | What Claude said last | light clay on a brown background ([ui DSGN-D](../../../design/ui-design.md#dsgn-d)) |
 | What the user said last | white on a bluish background |
@@ -361,3 +361,4 @@ Where the database has another cost, the status line's is shown, because the dat
 | 0.47.1 | 2026-12-28 | DSGN-CE: the colors of what was said last (ui ARD-E) |
 | 0.48.0 | 2026-12-28 | DSGN-CM: the field `asks` (cicidi/walter-worker#277) |
 | 0.48.1 | 2027-01-02 | DSGN-CE and DSGN-CM: tmux location respects configured indices (cicidi/walter-worker#332) |
+| 0.48.2 | 2027-01-02 | DSGN-CE: separate rows for the tmux session and position (cicidi/walter-worker#332) |
