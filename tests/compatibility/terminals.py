@@ -40,6 +40,16 @@ def adapter(client):
         codex_footer.main()
 
 
+def client_command(client, env):
+    executable = shutil.which(client)
+    if client == "codex":
+        # A shared app-server can fail to create its socket under a temporary CODEX_HOME.
+        help_text = subprocess.check_output([executable, "--help"], env=env, text=True, timeout=8)
+        if "--no-daemon" in help_text.split():
+            return [executable, "--no-daemon"]
+    return [executable]
+
+
 def capture(client, color, root, target):
     import shlex
 
@@ -83,7 +93,7 @@ status_line_provider = {{server = "ww", tool = "statusline"}}
     def tmux(*args):
         return subprocess.check_output(["tmux", "-L", socket, *args], text=True, env=env, timeout=8)
 
-    tmux("-f", "/dev/null", "new-session", "-d", "-x", "80", "-y", "45", "-s", "sample", "-c", str(work), shutil.which(client))
+    tmux("-f", "/dev/null", "new-session", "-d", "-x", "80", "-y", "45", "-s", "sample", "-c", str(work), *client_command(client, env))
     try:
         for width in WIDTHS:
             tmux("resize-window", "-x", str(width))
