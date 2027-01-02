@@ -116,8 +116,13 @@ def cloud_provider() -> dict[str, str] | None:
 
 
 def cloud_key(cloud: dict[str, str]) -> str:
-    """The cloud model's key: what llm.auth points at, else the service's own variable."""
-    return settings.secret("llm.auth") or os.environ.get(cloud["api_key_env"], "")
+    """The cloud model's key: what llm.auth points at, else the service's own variable.
+
+    A key that is set and leads to no value is not replaced by that variable (core-cli DSGN-Z): it may be
+    meant for another address than llm.base_url. Nor is one that is written in a form that is not used.
+    """
+    key, why = settings.secret_or_why("llm.auth")
+    return key if key or why else os.environ.get(cloud["api_key_env"], "")
 
 
 def model_available() -> bool:
@@ -254,6 +259,8 @@ class LLMClient:
         if not providers:
             if settings.get("llm.provider") == "off":
                 reason = "llm.provider is off, so no cloud model may stand in"
+            elif cloud and (why := settings.secret_or_why("llm.auth")[1]):
+                reason = f"cloud_llm is {allowed} but llm.auth leads to no key: {why}"
             elif cloud:
                 reason = f"cloud_llm is {allowed} but {cloud['api_key_env']} is not set"
             else:

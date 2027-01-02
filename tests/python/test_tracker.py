@@ -410,3 +410,14 @@ def test_a_catalog_projects_own_settings_file_decides_for_that_project(home):
 def test_with_no_settings_file_nothing_changed(home):
     home.option("me/tracker")
     assert resolved(home) == ("github", "me/tracker", "option")
+
+
+def test_the_tracker_line_is_read_from_the_new_file(home):
+    """walter-worker TST-AJ, TST-AK."""
+    home.option("me/tracker")
+    (home.root / "AGENTS.local.md").write_text("tracker: github:me/proj\n")
+    assert resolved(home) == ("github", "me/proj", "project")
+    (home.root / "CLAUDE.local.md").write_text("tracker: jira\n")
+    assert resolved(home) == ("github", "me/proj", "project")
+    (home.root / "AGENTS.local.md").write_text("no line here\n")
+    assert resolved(home) == ("jira", "", "project")
