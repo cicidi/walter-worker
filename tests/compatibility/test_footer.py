@@ -145,6 +145,42 @@ def test_codex_quota_does_not_displace_shared_usage_fields(workspace, monkeypatc
         assert "5h 83% left" not in line
 
 
+def test_long_model_and_branch_leave_room_for_context_and_cost(workspace, monkeypatch):
+    branch = "checkout/" + "很长的分支" * 12
+    subprocess.run(["git", "init", "-q", "-b", branch, str(workspace)], check=True)
+    monkeypatch.setattr(footer, "available_width", lambda: 74)
+
+    def estimate(self, data, *_):
+        data["estimate"] = "partial"
+        return 12
+
+    monkeypatch.setattr(Meter, "enrich", estimate)
+    thread = dict(id="long-fields", model={"display_name": "模型" * 5},
+                  workspace={"cwd": str(workspace)},
+                  usage={"context": {"used_tokens": 70, "context_window_size": 100}})
+    rows = resource({"thread": thread})["children"]
+    usage_row, repo_row = map(text, rows[1:3])
+    assert draw.seen(usage_row) <= 74 and draw.seen(repo_row) <= 74
+    assert re.search(r"model: 模型.+….*ctx:.*70%.*cost: ~\$12.00 API partial", usage_row)
+    assert re.search(r"branch: checkout/很长的分支.+…", repo_row)
+
+
+@pytest.mark.parametrize("failure", ["missing", "dubious ownership"])
+def test_git_failure_does_not_report_no_repository(workspace, monkeypatch, failure):
+    subprocess.run(["git", "init", "-q", str(workspace)], check=True)
+    monkeypatch.setattr(footer, "available_width", lambda: 74)
+
+    def fail(args, **_):
+        if failure == "missing":
+            raise FileNotFoundError("git")
+        return subprocess.CompletedProcess(args, 128, "", f"fatal: {failure}\n")
+
+    monkeypatch.setattr(draw.subprocess, "run", fail)
+    rows = resource({"thread": {"id": "git-error", "workspace": {"cwd": str(workspace)}}})["children"]
+    assert "branch: -" in text(rows[2])
+    assert "no Git repository" not in text(rows[2])
+
+
 def usage(rid, model="gpt-6.2-sol", n=272000):
     return dict(thread_id="abc", response_id=rid, model=model,
                 usage=dict(input_tokens=n, cached_input_tokens=100000, output_tokens=1000,

@@ -173,6 +173,16 @@ def fit_row(fields, priority, width):
     return "  ".join(field for index, field in enumerate(fields) if index in chosen)
 
 
+def shorten_name(field, width, label, color, label_color, *, bold=False):
+    limit = width - draw.seen(label + ": …")
+    if limit < 1 or draw.seen(field) <= width:
+        return field
+    name = _STYLE.sub("", field).partition(": ")[2][:limit]
+    while draw.seen(name) > limit:
+        name = name[:-1]
+    return draw.item(label, draw.paint(name + "…", color, bold), label_color)
+
+
 def layout(rows, quotas, details, width):
     """Keep workspace, usage, repository and session fields on four fixed lines."""
     workspace, usage, repo, session = (list(row) for row in rows)
@@ -188,6 +198,11 @@ def layout(rows, quotas, details, width):
         workspace[0] = draw.item("📁 project path", draw.paint("…" + short, "teal", True), "green")
     if width < 110:
         usage[2] = re.sub("[█░]{20}", lambda m: m[0][::4], usage[2])
+    model_width = width - draw.seen(usage[2]) - draw.seen(usage[3]) - 4
+    usage[0] = shorten_name(usage[0], model_width, "🤖 model", "peach", "yellow", bold=True)
+    if draw.seen(repo[0]) > width:
+        branch_width = max(width // 2, width - draw.seen(repo[5]) - 2)
+        repo[0] = shorten_name(repo[0], branch_width, "🌿 branch", "mint", "green")
     if draw.seen(session[0]) > width // 2:
         name = _STYLE.sub("", session[0]).partition(": ")[2][:width // 2]
         while name and draw.seen(name) > max(6, width // 2 - 19):
