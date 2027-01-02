@@ -265,6 +265,16 @@ def test_a_sub_agent_counts_in_the_session_it_works_for(home, conn):
     assert rows(conn, "SELECT reply_id, agent_id, tokens_output FROM replies") == [("r9", SUB, 5)]
 
 
+@pytest.mark.parametrize("thread_spawn", ["invalid", [SID], 42, None, {}, {"parent_thread_id": [SID]},
+                                          {"parent_thread_id": 42}])
+def test_a_malformed_thread_spawn_does_not_break_other_session_families(home, thread_spawn):
+    malformed = Rollout(home, "malformed", source={"subagent": {"thread_spawn": thread_spawn}})
+    main = Rollout(home)
+    child = Rollout(home, SUB, source={"subagent": {"thread_spawn": {"parent_thread_id": SID}}})
+
+    assert codex.families([malformed.path, main.path, child.path]) == {SID: [main.path, child.path]}
+
+
 @pytest.mark.parametrize("source, kept", [("exec", True), ({"custom": "my-tool"}, True),
                                           ({"subagent": "review"}, False), ({"internal": "memory_consolidation"}, False)])
 def test_what_codex_does_for_itself_is_no_session(home, conn, source, kept):
