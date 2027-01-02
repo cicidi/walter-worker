@@ -67,8 +67,8 @@ state: draft
 
 | ID | Covers | Case | Test | Result |
 |---|---|---|---|---|
-| **TST-N** | PRD-Q | Compare field order, presence, labels, icons, units, values, bold weight and colors for identical fixtures in Claude output and the Codex UI tree. Cover lead, tmux, nested folders, clean and dirty repositories, missing Git, stale checks, cost and context color transitions. | Automated comparison required in CI. Add a regression case for each omission. | see PR evidence |
-| **TST-O** | PRD-Q | Restart both real clients with the same WW revision. Capture the default footer at 80, 120, 153 and 200 columns in color and with NO_COLOR. Include a long multilingual session name. Check every visible field, wrapping and clipping. Open the full view for overflow. | Terminal captures with versions and dimensions | see PR evidence |
+| **TST-N** | PRD-Q | Compare field order, presence, labels, icons, units, values, bold weight and colors for identical fixtures in Claude output and the Codex UI tree. Cover lead, tmux, nested folders, clean and dirty repositories, missing Git, stale checks, cost and context color transitions. Check that Codex keeps each group on its own line at all tested widths. | Automated comparison required in CI. Add a regression case for each omission. | see PR evidence |
+| **TST-O** | PRD-Q | Restart both real clients with the same WW revision. Capture the default footer at 80, 120, 153 and 200 columns in color and with NO_COLOR. Include a long multilingual session name. Check every visible field, wrapping and clipping. Resize Codex to a low window and compare its visible lines to the start of the tall footer. Open the full view for overflow. | Terminal captures with versions and dimensions | see PR evidence |
 | **TST-P** | PRD-Q | Start, resume and switch threads. Check identity, time, prompts, API calls, edits and cost against events. Include duplicate responses, mixed models, cache hits, long requests, host USD, zero, missing rates and unknown usage. | Fixture replay and live session comparison | see PR evidence |
 
 每个字段和场景记录来源、预期、实测值和样式、默认可见性、完整入口、证据和结论。结论分为已验证一致、已证实宿主限制、缺失和未验证。默认底栏差异单列，完整视图不能替代底栏验收。只有全部一致才能宣称完全兼容。
