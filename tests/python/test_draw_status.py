@@ -241,6 +241,7 @@ def test_it_shows_the_pr_mode_and_what_set_it(home, tmp_path, monkeypatch):
     monkeypatch.setattr(draw_status.pr_mode.feature_gate, "HOME", str(home))
     folder = tmp_path / "shop"
     (folder / ".git").mkdir(parents=True)
+    (folder / ".git/HEAD").write_text("ref: refs/heads/main\n")
     assert "PR:" not in draw(told(folder)), "a repo outside the catalog is not checked"
     (home / ".ww/project.yaml").write_text(f"projects:\n- name: shop\n  local_path: {folder}\n")
     assert "PR: auto (default)" in draw(told(folder))
