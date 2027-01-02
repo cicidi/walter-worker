@@ -3,6 +3,7 @@ from pathlib import Path
 from datetime import datetime
 from .. import places
 from .auto_import import _entry, session_fields, session_scalar
+from .codex import captured_feature
 from .db import active_minutes, get_db
 from .normalize import canonical_tool, project_from_cwd, project_from_slug, utc_iso
 
@@ -45,32 +46,35 @@ def import_session(session_dir: Path, conn_or_path=None):
         except Exception:
             pass
 
-    # Auto-detect the feature from the private file of the project if not set
-    feature = info.get("feature", "")
-    if not feature and cwd:
-        try:
-            import re
-            from ww import project_files
-            for _, content in project_files.private_texts(cwd):
-                m = re.search(r'## Active Feature:[ \t]*(\S+)', content)
-                if m:
-                    feature = m.group(1)
-                    info["feature"] = feature
-                    break
-        except Exception:
-            pass
-    if not feature and branch:
-        # e.g., "feat/self-evolving-agent" → "self-evolving-agent"
-        if branch.startswith("feat/") or branch.startswith("fix/") or branch.startswith("feature/"):
-            feature = branch.split("/", 1)[1] if "/" in branch else branch
-            info["feature"] = feature
+    ide = info.get("ide", "")
+    feature = info.get("feature") or (captured_feature(session_id) if ide == "codex" else None)
+    recorded_feature = feature is not None
+    if not recorded_feature:
+        feature = ""
+        if cwd:
+            try:
+                import re
+                from ww import project_files
+                for _, content in project_files.private_texts(cwd):
+                    m = re.search(r'## Active Feature:[ \t]*(\S+)', content)
+                    if m:
+                        feature = m.group(1)
+                        break
+            except (OSError, UnicodeError):
+                pass
+        if not feature and branch.startswith(("feat/", "fix/", "feature/")):
+            feature = branch.split("/", 1)[1]
 
+    # Resolve historical attribution at write time, including stored NULLs.
     conn.execute(
         """INSERT OR REPLACE INTO sessions (id, ide, project, cwd, model, feature, branch, created_at, closed_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-        (session_id, "claude-code" if info.get("ide") == "claude" else info.get("ide", ""),
+           VALUES (?, ?, ?, ?, ?,
+                   CASE WHEN NOT ? AND EXISTS (SELECT 1 FROM sessions WHERE id = ?)
+                        THEN (SELECT feature FROM sessions WHERE id = ?) ELSE ? END,
+                   ?, ?, ?)""",
+        (session_id, "claude-code" if ide == "claude" else ide,
          info.get("project", ""), info.get("cwd", ""),
-         info.get("model", ""), info.get("feature", ""), info.get("branch", ""),
+         info.get("model", ""), recorded_feature, session_id, session_id, feature, info.get("branch", ""),
          utc_iso(info.get("created", "")), utc_iso(info.get("closed", ""))),
     )
 

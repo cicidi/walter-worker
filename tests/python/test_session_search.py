@@ -91,6 +91,54 @@ def test_all_terms_must_stand_in_one_message(words):
     assert _ids("search", "whale") == []          # one in the prompt, one in the reply of the same session
 
 
+# TST-FN — concurrent writes between the session and excerpt queries.
+@pytest.mark.parametrize("change", ["delete", "insert", "read failure"])
+def test_codex_search_reads_counts_and_snippets_from_one_snapshot(monkeypatch, change):
+    old = "2026-12-20T10:00:00.000Z"
+    new = "2026-12-20T11:00:00.000Z"
+    _store([("codex-one", "codex", "p", "/w", [("user", "old needle", old)])])
+    path = _db_path()
+    connect = sqlite3.connect
+    writer = connect(path)
+    reader = None
+
+    class Reader(sqlite3.Connection):
+        def execute(self, sql, parameters=()):
+            if "SELECT m.content" in sql:
+                if change == "read failure":
+                    raise sqlite3.OperationalError("fixture snippet read failed")
+                if change == "delete":
+                    writer.execute("DELETE FROM messages WHERE session_id = ?", ("codex-one",))
+                else:
+                    writer.execute(
+                        "INSERT INTO messages (session_id, seq, type, content, ts) VALUES (?, ?, ?, ?, ?)",
+                        ("codex-one", 2, "assistant", "new needle", new),
+                    )
+                writer.commit()
+            return super().execute(sql, parameters)
+
+    def open_reader(*args, **kwargs):
+        nonlocal reader
+        reader = connect(*args, **kwargs, factory=Reader)
+        return reader
+
+    try:
+        assert writer.execute("PRAGMA journal_mode=WAL").fetchone()[0] == "wal"
+        monkeypatch.setattr(search_mod.sqlite3, "connect", open_reader)
+        if change == "read failure":
+            with pytest.raises(sqlite3.OperationalError, match="fixture snippet"):
+                search(["needle"], db_path=path)
+        else:
+            row, = search(["needle"], db_path=path)
+            assert (row["id"], row["ide"], row["matches"], row["matched_at"], row["snippet"]) == (
+                "codex-one", "codex", 1, old, "old [needle]",
+            )
+        with pytest.raises(sqlite3.ProgrammingError, match="closed"):
+            reader.execute("SELECT 1")
+    finally:
+        writer.close()
+
+
 # ── TST-FK ───────────────────────────────────────────────────────────────────
 
 SIGNS = ["*", "-", ":", "%", "_", "AND", "OR", "NOT", "(", ")", "[", "]", '"', "'", "--resume", "100%_done"]
@@ -273,9 +321,20 @@ def test_a_search_adds_nothing_to_the_database(words):
 
 # ── TST-FM: the name ww (the links are tested in test_installer.py and test_purge.py) ──
 
-def test_ww_and_coworker_start_the_same_program():
+def test_ww_and_coworker_start_the_same_program(monkeypatch):
+    from ww import cli, start
+
     scripts = tomllib.loads((REPO / "pyproject.toml").read_text())["project"]["scripts"]
     assert scripts == {**scripts, "ww": "ww.start:main", "coworker": "ww.cli:old_name"}
+    calls = []
+    monkeypatch.setattr(cli, "main", lambda: calls.append("main"))
+    monkeypatch.setattr("sys.argv", ["ww", "search", "example"])
+    start.main()
+    assert calls == ["main"]
+    calls.clear()
+    monkeypatch.setattr("sys.argv", ["coworker", "search", "example"])
+    cli.old_name()
+    assert calls == ["main"]
 
 
 def test_the_help_of_both_names_lists_the_same_commands(words):

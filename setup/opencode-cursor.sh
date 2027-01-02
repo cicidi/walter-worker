@@ -59,6 +59,11 @@ OPENCODE_SKILLS="$OPENCODE_DIR/skills"
 OPENCODE_CONFIG="$OPENCODE_DIR/config.json"
 CURSOR_SKILLS="$HOME/.cursor/skills"
 SKIPPED=""
+FAILED=""
+LINKED=""
+LINKS_MADE=0
+LINKS_SKIPPED=0
+LINKS_FAILED=0
 unset ARG_TRACKER ARG_CLOUD
 
 # A new machine gets ~/.ww with its marker, and ~/.coworker as a link to it, before anything is
@@ -182,6 +187,31 @@ build() {
   fi
 }
 
+in_list() {
+  printf '%s\n' "$1" | grep -Fxq -e "  $2"
+}
+
+add_skipped() {
+  in_list "$SKIPPED" "$1" && return 0
+  SKIPPED="$SKIPPED
+  $1"
+  LINKS_SKIPPED=$((LINKS_SKIPPED + 1))
+}
+
+add_failed() {
+  in_list "$FAILED" "$1" && return 0
+  FAILED="$FAILED
+  $1"
+  LINKS_FAILED=$((LINKS_FAILED + 1))
+}
+
+add_linked() {
+  in_list "$LINKED" "$1" && return 0
+  LINKED="$LINKED
+  $1"
+  LINKS_MADE=$((LINKS_MADE + 1))
+}
+
 # Link every skill folder under `root` into `dest`. A folder counts when it holds
 # SKILL.md or other .md files (spec-html-standard/ holds standards skills read).
 link_tree() {
@@ -194,18 +224,21 @@ link_tree() {
     name=${dir##*/}
     target="$dest/$name"
     if [ -L "$target" ]; then
-      if ours "$target"; then rm -f "$target"
+      if ours "$target"; then
+        if ! rm -f "$target" 2>/dev/null; then add_failed "$target"; continue; fi
       else
-        SKIPPED="$SKIPPED
-  $target"
+        add_skipped "$target"
         continue
       fi
     elif [ -e "$target" ]; then
-      SKIPPED="$SKIPPED
-  $target"
+      add_skipped "$target"
       continue
     fi
-    ln -s "$dir" "$target"
+    if ! ln -s "$dir" "$target" 2>/dev/null; then
+      add_failed "$target"
+    else
+      add_linked "$target"
+    fi
   done
 }
 
@@ -215,7 +248,9 @@ unlink_ours() {
   [ -d "$dest" ] || return 0
   for link in "$dest"/*; do
     [ -L "$link" ] || continue
-    if ours "$link"; then rm -f "$link"; fi
+    if ours "$link"; then
+      rm -f "$link" 2>/dev/null || add_failed "$link"
+    fi
   done
 }
 
@@ -243,24 +278,52 @@ personal_profile() {
 
 refresh_links() {
   linked=""
+  no_links=""
+  found=0
   for tool in opencode cursor; do
     if [ "$tool" = opencode ]; then has_opencode || continue; dest=$OPENCODE_SKILLS
     else has_cursor || continue; dest=$CURSOR_SKILLS; fi
+    found=1
+    LINKS_MADE=0
+    LINKS_SKIPPED=0
+    LINKS_FAILED=0
+    LINKED=""
     mkdir -p "$dest" || die "cannot create $dest."
     unlink_ours "$dest"
     link_tree "$WW/skills" "$dest"
     link_tree "$TSL/skills" "$dest"
     link_tree "$TSL/import-skills" "$dest"
     [ "$PERSONAL" = 1 ] && link_tree "$TSL/personal-skills" "$dest"
-    linked="$linked $dest"
+    if [ "$LINKS_MADE" -gt 0 ]; then
+      detail="$LINKS_MADE linked"
+      if [ "$LINKS_FAILED" -gt 0 ]; then detail="$detail, $LINKS_FAILED failed"; fi
+      if [ "$LINKS_SKIPPED" -gt 0 ]; then detail="$detail, $LINKS_SKIPPED left alone"; fi
+      linked="$linked
+  $dest ($detail)"
+    elif [ "$LINKS_FAILED" -gt 0 ]; then
+      detail="0 new links, $LINKS_FAILED failed"
+      if [ "$LINKS_SKIPPED" -gt 0 ]; then detail="$detail, $LINKS_SKIPPED left alone"; fi
+      no_links="$no_links
+  $dest ($detail)"
+    elif [ "$LINKS_SKIPPED" -gt 0 ]; then
+      no_links="$no_links
+  $dest (0 new links, $LINKS_SKIPPED left alone)"
+    else
+      no_links="$no_links
+  $dest (0 new links, no candidate skills)"
+    fi
   done
-  if [ -z "$linked" ]; then
+  if [ "$found" = 0 ]; then
     log "Neither opencode nor cursor was found (no opencode command, no ~/.config/opencode, no ~/.cursor); no skills linked."
   else
-    log "Skills linked into:$linked"
+    if [ -n "$linked" ]; then log "Skills linked into:$linked"; fi
+    if [ -n "$no_links" ]; then log "No new skill links:$no_links"; fi
   fi
   if [ -n "$SKIPPED" ]; then
     log "Left alone, because something that is not this script's link is already there (an older install may have copied it; remove it to get the link):$SKIPPED"
+  fi
+  if [ -n "$FAILED" ]; then
+    log "Could not link or remove, because ln -s or rm failed:$FAILED"
   fi
 }
 
@@ -394,7 +457,11 @@ remove_clone() {
 do_uninstall() {
   unlink_ours "$OPENCODE_SKILLS"
   unlink_ours "$CURSOR_SKILLS"
-  log "Skill links removed from opencode and cursor."
+  if [ -n "$FAILED" ]; then
+    log "Some skill links were not removed, because rm failed:$FAILED"
+  else
+    log "Skill links removed from opencode and cursor."
+  fi
   if [ -f "$OPENCODE_CONFIG" ]; then
     py plugin-remove "$OPENCODE_CONFIG" "$PLUGIN_PATH" \
       "$HOME/.ww/src/walter-worker/.opencode/coworker-analytics" \

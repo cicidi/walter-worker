@@ -21,6 +21,8 @@ walter-worker is developed mostly by AI agents on the author's machine, where ev
 
 This implements PRD-J. `.github/workflows/ci.yml` starts on every pull request and on every push to `master`. Its seven jobs run independently, each with Python 3.11 where it needs Python. The job `macos` runs only on a push.
 
+The CI workflow groups pull request runs by PR number and cancels unfinished runs in the same group. Each push uses its own GitHub run ID, so two pushes to `master` can both finish even if they point to the same commit.
+
 | Job | What it runs | What it catches |
 |---|---|---|
 | `test` | `pip install -e ".[test]"` and `python -m pytest tests/ -q`, on Linux, started with an empty home folder | A failing test; a test that cannot be loaded without optional packages; anything the tests left in that home folder |
@@ -35,7 +37,7 @@ Only the job `macos` runs on a Mac, and no pull request waits for it (ARD-N, ARD
 
 Anyone who works on a Mac runs `python -m pytest tests/ -q` and `bats tests/setup/ tests/hooks/` there before opening the pull request, and says so in it. Outside the files of that job, a command that works only on Linux is therefore found when somebody works on a Mac, and not by GitHub.
 
-Ruff's version is fixed exactly. The shellcheck action is fixed to the commit of its version 2.0.0, and the program it downloads to v0.12.0 (QUES-H). `test_skill_versions.py` checks that the workflow names these versions and runs the skill check; nothing else in the file has a test. Whether GitHub refuses a merge when a job fails is UNKNOWN, because that is a setting outside the repository.
+Ruff's version is fixed exactly. The shellcheck action is fixed to the commit of its version 2.0.0, and the program it downloads to v0.12.0 (QUES-H). `test_skill_versions.py` checks that the workflow names these versions and runs the skill check. `test_ci_workflow.py` checks the concurrency configuration. Whether GitHub refuses a merge when a job fails is UNKNOWN, because that is a setting outside the repository.
 
 ### DSGN-F — The test suite
 
@@ -184,3 +186,4 @@ The workflow, the tests and the hook are files under version control. What some 
 | 0.11.0 | 2026-12-28 | DSGN-E: the job `macos` (ARD-AG) |
 | 0.11.1 | 2026-12-28 | DSGN-E: the job `macos` asks for a Mac with Intel, and its steps have limits |
 | 0.11.2 | 2026-12-28 | DSGN-E: where the job `macos` gets tmux and `bats` from |
+| 0.11.3 | 2027-01-02 | DSGN-E: group CI runs by pull request and isolate push runs (#482) |

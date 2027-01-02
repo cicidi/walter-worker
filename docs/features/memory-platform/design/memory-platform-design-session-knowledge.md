@@ -66,8 +66,8 @@ Nine more columns are written by no command: `sop_workflows`, `effective_operati
 
 **The cards.** Each entry of a list named `cards` in the answer that has a title and a type is a candidate. It belongs to the session that was summarized, whatever session the answer names. The prompt asks for at most three (QUES-G). A candidate is compared only with the stored cards of the same session, in three stages:
 
-1. A key is made from up to twenty different words longer than three letters in the title, summary and type. Only stored cards with the same key are looked at further.
-2. The same title makes the candidate a duplicate. So does the same type with a title at most three single-character edits away.
+1. A key is made from up to twenty different words longer than three characters in the title, summary and type. Only stored cards with the same key are looked at further. When the title and summary have no such words, the full title, summary and type form the key, so different short cards remain separate.
+2. The same title makes the candidate a duplicate. For cards of the same type, a different title can match within three single-character edits if the edits affect at most a quarter of the shorter title's character count.
 3. Otherwise the model is asked whether the two are the same insight (DSGN-O). "Yes" makes it a duplicate, and any failure counts as "no".
 
 A candidate that is not a duplicate is stored in the table `knowledge`, and one row in the table `knowledge_sessions` links it to its session. The printed number counts only the cards that were stored. A card comes from one session: nothing compares sessions with each other (QUES-U). Cards stored before 2026-12-26 have no link row.
@@ -131,3 +131,4 @@ Summarizing a session again replaces its notes; the earlier ones are not kept. N
 | 0.7.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.8.0 | 2026-12-27 | The prompt asks for cards (QUES-G) |
 | 0.9.0 | 2026-12-27 | DSGN-K: where the notes are shown; DSGN-O: the language of the answer |
+| 0.9.1 | 2027-01-02 | DSGN-N distinguishes short cards by their full text when the word key lacks content words and limits fuzzy title matches by title length ([#494](https://github.com/cicidi/walter-worker/issues/494)). |

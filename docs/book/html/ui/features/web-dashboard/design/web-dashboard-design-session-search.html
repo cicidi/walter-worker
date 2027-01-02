@@ -112,7 +112,7 @@
 <p>The words typed after the command are the query. Each argument is one term. The shell hands over what is typed inside quotes as one argument, so <code>ww search &quot;session search&quot; orca</code> has two terms: the text <code>session search</code> with its space, and <code>orca</code>. An argument is not divided again at its spaces.</p>
 <p>A message is found when its text holds every term, anywhere in it and in any order. The letters A to Z count the same in capitals and in small letters. A session is found when one of its messages is found (<a class="id-ref" href="web-dashboard-design.html#QUES-CQ">QUES-CQ</a>).</p>
 <p>Every term is searched as plain text, whatever its length. Signs that a search language would read as instructions, such as <code>*</code>, <code>-</code>, <code>:</code>, <code>%</code>, <code>_</code>, <code>AND</code>, and a quote sign, are looked for as the characters they are. The terms reach the database as values of the query and are never written into its text. This implements <a class="id-ref" href="../prd/web-dashboard-prd-session-search.html#PRD-DO">PRD-DO</a>.</p>
-<p>The sessions found are ordered by time: the session whose newest found message is newest comes first. That newest found message is the session&#x27;s best message, the one <a class="id-ref" href="#DSGN-DQ">DSGN-DQ</a> shows.</p>
+<p>The sessions found are ordered by time: the session whose newest found message is newest comes first. That newest found message is the session&#x27;s best message, the one <a class="id-ref" href="#DSGN-DQ">DSGN-DQ</a> shows. Session selection, counts, times and excerpts use one read snapshot, including when an import or repair commits while the search runs.</p>
 <p><code>--project &lt;name&gt;</code> keeps the sessions whose recorded project is that name. The folder that holds a project&#x27;s checkouts, <code>&lt;name&gt;-worktrees</code>, stands for the project, as in the memory search. <code>--since &lt;YYYY-MM-DD&gt;</code> keeps the messages of that day and later; the day is counted in the local time of the machine, and the database stores times in UTC. <code>--limit &lt;n&gt;</code> gives at most that many sessions. It is 10 when it is not given, and a number under 1 or over 100 is refused. This implements <a class="id-ref" href="../prd/web-dashboard-prd-session-search.html#PRD-DQ">PRD-DQ</a>.</p>
 <a id="dsgn-dq--what-a-session-found-shows"></a><h3 id="DSGN-DQ"><a id="dsgn-dq"></a><a class="id-ref" href="#DSGN-DQ">DSGN-DQ</a> — What a session found shows</h3>
 <p>Each session found is shown once, with:</p>
@@ -354,6 +354,11 @@
 <td>0.13.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#DSGN-DR">DSGN-DR</a>: a list that <code>--limit</code> cut says that there are more</td>
+</tr>
+<tr>
+<td>0.13.1</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#DSGN-DP">DSGN-DP</a> keeps search counts, dates and excerpts in one read snapshot (#465)</td>
 </tr>
 </tbody></table></div>
       </div>

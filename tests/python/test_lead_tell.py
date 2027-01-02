@@ -216,6 +216,7 @@ def who(tmp_path):
     here, there = tmp_path / "here", tmp_path / "there"
     for folder in (here, there):
         (folder / ".git").mkdir(parents=True)
+        (folder / ".git" / "HEAD").write_text("ref: refs/heads/main\n")
     (here / "docs").mkdir()
     conn = sqlite3.connect(":memory:")
     conn.executescript(SCHEMA)
