@@ -443,3 +443,13 @@ def test_a_folder_keeps_the_rules_and_the_switches_when_its_feature_ends(two_rul
     text = (repo / "CLAUDE.local.md").read_text()
     assert str(repo / "CLAUDE.local.md") in body["synced"]
     assert "FEATURE:" not in text and "Stage explicit paths only." in text and "Write derived content" in text
+
+
+def test_the_rules_go_into_the_private_file_of_either_name(two_rules, catalog_project):
+    """walter-worker TST-BF: a folder with the old name keeps it, and with both no old rule stays behind."""
+    repo, tree = catalog_project
+    (tree / "AGENTS.local.md").write_text((tree / "CLAUDE.local.md").read_text())
+    TestClient(app).post("/api/v2/rules/explicit-add?enabled=false", headers=HEADERS)
+    for file in (repo / "CLAUDE.local.md", tree / "CLAUDE.local.md", tree / "AGENTS.local.md"):
+        assert RULES_START not in file.read_text() and "Active Feature: feat-a" in file.read_text(), file
+    assert not (repo / "AGENTS.local.md").exists()

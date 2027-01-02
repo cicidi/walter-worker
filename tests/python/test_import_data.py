@@ -1276,7 +1276,8 @@ def test_codex_hook_dedup_matches_imported_id(tmp_path, import_db, indent, field
 
 
 @pytest.mark.parametrize("agent", ["codex", "claude"])
-def test_hook_reimport_keeps_historical_feature(tmp_path, import_db, agent):
+@pytest.mark.parametrize("private_file", ["AGENTS.local.md", "CLAUDE.local.md"])
+def test_hook_reimport_keeps_historical_feature(tmp_path, import_db, agent, private_file):
     from ww.analytics.import_data import import_session
 
     def load(sid, recorded=""):
@@ -1286,7 +1287,7 @@ def test_hook_reimport_keeps_historical_feature(tmp_path, import_db, agent):
         import_session(tmp_path, import_db)
         return import_db.execute("SELECT feature FROM sessions WHERE id = ?", (sid,)).fetchone()[0]
 
-    local = tmp_path / "CLAUDE.local.md"
+    local = tmp_path / private_file
     local.write_text("## Active Feature: alpha\n")
     assert load("first") == "alpha"
     local.write_text("## Active Feature: beta\n")

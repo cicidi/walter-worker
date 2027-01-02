@@ -43,7 +43,7 @@ def plan_tasks(folder: Path) -> dict[str, bool]:
 
 def refusal(title: str, cwd: str) -> str:
     """Why a task of this title may not be created by a session in the folder `cwd`; "" when it may."""
-    from ww import lead
+    from ww import lead, project_files
     from ww.dashboard.spec_progress import checkout_of, named
 
     title = title.strip()
@@ -55,7 +55,7 @@ def refusal(title: str, cwd: str) -> str:
                 "Go back to the lead's checkout and create the task there.")
     feature = lead.feature_of(checkout)["feature"]
     if not feature:
-        return (f"A task is checked against the plan of the checkout's feature, and {checkout / 'CLAUDE.local.md'} "
+        return (f"A task is checked against the plan of the checkout's feature, and {project_files.named(checkout)} "
                 "is not there or does not name one feature. Ask the owner.")
     plan = (named(checkout, feature) or checkout / "docs" / "features" / feature) / "impl-plan"
     shut = lead.gate(checkout, feature)

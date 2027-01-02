@@ -37,7 +37,7 @@ def import_session(session_dir: Path, conn_or_path=None):
         try:
             import subprocess
             r = subprocess.run(
-                ["git", "branch", "--show-current"],
+                ["git", "-c", "safe.bareRepository=explicit", "branch", "--show-current"],
                 capture_output=True, text=True, cwd=cwd, timeout=5,
             )
             if r.returncode == 0 and r.stdout.strip():
@@ -54,10 +54,12 @@ def import_session(session_dir: Path, conn_or_path=None):
         if cwd:
             try:
                 import re
-                content = (Path(cwd) / "CLAUDE.local.md").read_text()
-                match = re.search(r'## Active Feature:[ \t]*(\S+)', content)
-                if match:
-                    feature = match.group(1)
+                from ww import project_files
+                for _, content in project_files.private_texts(cwd):
+                    m = re.search(r'## Active Feature:[ \t]*(\S+)', content)
+                    if m:
+                        feature = m.group(1)
+                        break
             except (OSError, UnicodeError):
                 pass
         if not feature and branch.startswith(("feat/", "fix/", "feature/")):

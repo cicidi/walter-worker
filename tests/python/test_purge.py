@@ -515,6 +515,16 @@ def test_human(n, text):
 OPEN, CLOSE = "<!-- COWORKER:RULES START -->", "<!-- COWORKER:RULES END -->"
 
 
+def test_the_blocks_go_from_both_names(env):
+    """walter-worker TST-AM."""
+    new, old = env.project / "AGENTS.local.md", env.project / "CLAUDE.local.md"
+    new.write_bytes(LOCAL_MD.encode())
+    r = run(input="yes\n")
+    assert r.exit_code == 0, r.output
+    assert new.read_bytes() == old.read_bytes() == KEPT_MD.encode()
+    assert str(new) in r.output and str(old) in r.output
+
+
 def test_text_after_a_block_left_open_is_kept(env):
     """The next whole block of the same name must not take the user's text above it along."""
     f = env.project / "CLAUDE.local.md"
