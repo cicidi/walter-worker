@@ -914,8 +914,8 @@
 <tr>
 <td id="TST-DR"><a id="tst-dr"></a><a class="id-ref" href="#TST-DR">TST-DR</a></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AT">PRD-AT</a></td>
-<td>a company project whose user&#x27;s own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> is copied twice in one run</td>
-<td><code>ww restore project-files</code> restores both folders of the run, and the files are as before it</td>
+<td>a company project whose user&#x27;s own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> is changed twice in one run</td>
+<td>it is copied once, there is one folder of copies, and <code>ww restore project-files</code> puts the files back as they were before the run</td>
 <td>upgrade: <code>test_restore_puts_back_all_of_the_last_run</code></td>
 <td>fails</td>
 <td>pass 2027-01-02</td>
@@ -1290,7 +1290,7 @@
 <tr>
 <td>0.11.0</td>
 <td>2027-01-02</td>
-<td>After the review of part 2 (<code>ee467d53</code>), <a class="id-ref" href="../decision-history/walter-worker-decision-history-02-project-files.html#ARD-AM">ARD-AM</a>: <a class="id-ref" href="#TST-CZ">TST-CZ</a> and <a class="id-ref" href="#TST-DN">TST-DN</a> to <a class="id-ref" href="#TST-DV">TST-DV</a>, run; <a class="id-ref" href="#TST-DW">TST-DW</a> for note G of the review of <code>9095c5d8</code>, run; the tests of <code>ww upgrade</code> and of the markers get a home of their own, because <code>ww upgrade</code> now refuses one that changed after the start</td>
+<td>After the review of part 2 (<code>ee467d53</code>), <a class="id-ref" href="../decision-history/walter-worker-decision-history-02-project-files.html#ARD-AM">ARD-AM</a>: <a class="id-ref" href="#TST-CZ">TST-CZ</a> and <a class="id-ref" href="#TST-DN">TST-DN</a> to <a class="id-ref" href="#TST-DV">TST-DV</a>, run; <a class="id-ref" href="#TST-DW">TST-DW</a> for note G of the review of <code>9095c5d8</code>, run; the case of <code>on-session-start.bats</code> for the copy of the user&#x27;s own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> expects it in a personal project too; the tests of <code>ww upgrade</code> and of the markers get a home of their own, because <code>ww upgrade</code> now refuses one that changed after the start</td>
 </tr>
 </tbody></table></div>
       </div>

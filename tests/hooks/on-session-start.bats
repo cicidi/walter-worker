@@ -1070,11 +1070,15 @@ _copied() { cat "$WW/backups/own-agents-md/${PROJ#/}/AGENTS.md"; }
   echo "mine, changed" > "$PROJ/AGENTS.md"
   _as_codex "$PROJ"
   [ "$(_copied)" = "mine, changed" ]
-  # Not in a project of another kind, and not one that git tracks.
+  # In a project of any kind in git too (ARD-AM), but not one that git tracks.
   printf 'projects:\n- name: demo\n  local_path: %s\n  kind: personal\n' "$PROJ" > "$WW/project.yaml"
   echo other > "$PROJ/AGENTS.md"
   _run_hook "$PROJ"
-  [ "$(_copied)" = "mine, changed" ]
+  [ "$(_copied)" = other ]
+  git -C "$PROJ" add -f AGENTS.md
+  echo "the team's" > "$PROJ/AGENTS.md"
+  _run_hook "$PROJ"
+  [ "$(_copied)" = other ]
 }
 
 @test "a team's AGENTS.md in its place is told once" {

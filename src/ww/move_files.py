@@ -154,16 +154,25 @@ def older_programs(home: Path) -> list[str]:
 # ── the move ────────────────────────────────────────────────────────────────
 
 
+_kept: dict[Path, Path] = {}  # of this run: a file, and the folder that holds its copy from before the run
+
+
 def copy(files: list[Path], label: str) -> Path:
-    """Copies that only the user can read. OSError when one is not the same as its file."""
+    """Copies that only the user can read. OSError when one is not the same as its file. A file copied already in this
+    run is not copied again: its first copy is the state before the run, and a second would go to a folder of its own,
+    which `ww restore <label>` would take as the newest (review of part 2, probe p9)."""
+    new = [file for file in files if file not in _kept]
+    if not new:
+        return _kept[files[0]]
     before = os.umask(0o077)
     try:
-        folder = backup.snapshot(files, label)
+        folder = backup.snapshot(new, label)
     finally:
         os.umask(before)
-    for file in files:
+    for file in new:
         if not filecmp.cmp(file, folder / backup._mirror(file), shallow=False):
             raise OSError(f"the copy of {file} in {folder} is not the same")
+        _kept[file] = folder
     return folder
 
 
@@ -344,6 +353,7 @@ def run(dry_run: bool, auto_confirm: bool = False) -> Report:
         raise SystemExit(f"Nothing was moved: the folder of walter-worker is {places.folder()} for this home, but the program read "
                          f"its settings from {config.GLOBAL_DIR}. Start ww upgrade again from a shell with the home it is meant for.")
     home, report = Path.home(), Report()
+    _kept.clear()
     projects = load_project_catalog().projects
     folders = {project.name: real_checkouts(project) for project in projects}
     report.left += [f"{p.name}: {p.local_path} is not there" for p in projects if not folders[p.name]]

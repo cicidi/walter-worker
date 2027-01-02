@@ -713,7 +713,7 @@ def test_a_personal_project_outside_git_gets_one_agents_file(machine):
 
 
 def test_restore_puts_back_all_of_the_last_run(machine):
-    """TST-DR (p9): a company project whose own AGENTS.md is copied twice in one run."""
+    """TST-DR (p9): a company project whose own AGENTS.md would be copied twice in one run: only the first copy is kept."""
     seed = machine.project("seed", files={CLAUDE: "# company rules\n"}, catalog=False)
     corp = machine.home / "project" / "corp"
     git(machine.home, "clone", "-q", str(seed), str(corp))
@@ -721,7 +721,7 @@ def test_restore_puts_back_all_of_the_last_run(machine):
     write(corp / SHARED, "my own notes\n")
     write(corp / OLD, "private\n")
     machine.upgrade()
-    assert len(machine.backups()) == 2
+    assert len(machine.backups()) == 1
     from click.testing import CliRunner
     from ww.cli import main
     done = CliRunner().invoke(main, ["restore", "project-files", "--yes"])
