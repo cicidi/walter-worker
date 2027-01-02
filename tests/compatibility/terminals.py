@@ -32,6 +32,9 @@ def adapter(client):
             state["thread"].update(name=TITLE, model={"display_name": "Sol", "reasoning_level": "high"},
                                    usage={"context": {"used_tokens": 83, "context_window_size": 100},
                                           "cost": {"total_cost_usd": 4}})
+            sid = state["thread"].get("id")
+            if sid:
+                (Path.home() / "expanded").write_text(codex_footer.full_view(sid))
             return actual(state)
         codex_footer.render = fixture
         codex_footer.main()
@@ -99,6 +102,21 @@ status_line_provider = {{server = "ww", tool = "statusline"}}
             allowed = {"$4.00", "session ID:"} if client == "claude" and width == 80 else set()
             if set(fields) - allowed:
                 raise RuntimeError(f"{name}: missing {fields}")
+            if client == "codex":
+                labels = ("project path:", "feature:", "Agent Lead:", "tmux:", "user:", "start:",
+                          "model:", "effort:", "ctx:", "cost:", "turns:", "elapsed:", "avg_api:",
+                          "branch:", "session change:", "local_change:", "worktree:", "last_commit:",
+                          "session name:", "session ID:")
+                visible = [label for label in labels if label in screen]
+                missing = [label for label in labels if label not in screen]
+                print(name, "overflow", missing, flush=True)
+                if visible != sorted(visible, key=screen.index) or {"branch:", "local_change:"}.intersection(missing):
+                    raise RuntimeError(f"{name}: unexpected default fields {visible}")
+                expanded = (root / "expanded").read_text()
+                (target / (name + "-expanded")).write_text(expanded)
+                sid = screen.split("session ID:", 1)[1].split()[0]
+                if sid not in expanded or any(label not in expanded for label in missing):
+                    raise RuntimeError(f"{name}: missing same-thread overflow")
             usage = next(line for line in raw.splitlines() if "💭" in line)
             red = "38;5;131m" if client == "claude" else "38;2;175;95;95m"
             if color and (red + "█" not in usage or (width >= 120 and red + "$4.00" not in usage)):

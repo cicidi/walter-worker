@@ -75,8 +75,15 @@ def test_claude_fields_in_codex_resource(workspace, monkeypatch, pct, cost, bar,
         assert nodes[labels.index(value)]["props"]["color"] == footer.xterm_color(draw.COLORS[color])
 
 
+@pytest.mark.parametrize("plain", [False, True])
 @pytest.mark.parametrize("width", [80, 120, 153, 200])
-def test_terminal_width_and_overflow(workspace, monkeypatch, width):
+def test_terminal_width_and_overflow(workspace, monkeypatch, width, plain):
+    if plain:
+        monkeypatch.setenv("NO_COLOR", "1")
+    else:
+        monkeypatch.delenv("NO_COLOR", raising=False)
+    subprocess.run(["git", "init", "-q", "-b", "check", str(workspace)], check=True)
+    (workspace / "new").touch()
     monkeypatch.setattr(footer, "available_width", lambda: width - 6)
     thread = dict(id="12345678-test", name="会话 ABC " * 20, model={"display_name": "GPT-6.3 Astra"},
                   usage={"context": {"used_tokens": 70, "context_window_size": 100}, "cost": {"total_cost_usd": 12}})
@@ -86,7 +93,18 @@ def test_terminal_width_and_overflow(workspace, monkeypatch, width):
         assert draw.seen(text(row)) <= width - 6
     for field in ("💰 cost: $12.00", "💭 ctx:", "70%", "🪪 session name:", "session ID: 12345678"):
         assert field in text(rows[0]) + text(rows[1]) + text(rows[2])
-    assert "Full ID:" in footer.full_view(thread["id"])
+    default = "\n".join(map(text, rows))
+    full = footer.full_view(thread["id"])
+    assert "12345678-test" in full
+    labels = ("project path:", "feature:", "Agent Lead:", "tmux:", "user:", "start:",
+              "model:", "effort:", "ctx:", "cost:", "turns:", "elapsed:", "avg_api:",
+              "branch:", "PR:", "session change:", "local_change:", "worktree:",
+              "last_commit:", "session name:", "session ID:", "walter-worker:")
+    assert "branch: check" in default and "model:" in default
+    for label in labels:
+        assert label in full
+    visible = [label for label in labels if label in default]
+    assert visible == sorted(visible, key=default.index)
 
 
 def usage(rid, model="gpt-6.2-sol", n=272000):
@@ -256,3 +274,19 @@ def test_large_record_read_budget(tmp_path, monkeypatch, terminated):
     meter.refresh()
     assert meter.priced == 2 and not meter.catching_up
     assert sum(reads) + budget == path.stat().st_size
+
+
+@pytest.mark.parametrize("used,window,percent,fields", [
+    (-1, 100, 25, []),
+    (0, 100, 0, ["0/100"]),
+    (400, 1000, 40, ["400/1,000"]),
+    (1, 0, 25, []),
+    (1, -100, 25, []),
+])
+def test_context_counts_and_percentage_agree(workspace, monkeypatch, used, window, percent, fields):
+    monkeypatch.setattr(draw, "paint", lambda value, color: value)
+    thread = {"usage": {"context": {"used_tokens": used, "context_window_size": window, "used_percentage": 25}}}
+    meter = Meter("abc")
+    data, _ = footer.snapshot(thread, meter)
+    assert data["context_percent"] == percent
+    assert footer.extras(thread, meter) == fields
