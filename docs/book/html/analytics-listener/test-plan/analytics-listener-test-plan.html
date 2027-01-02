@@ -143,9 +143,9 @@
 <tr>
 <td><strong id="TST-O"><a id="tst-o"></a><a class="id-ref" href="#TST-O">TST-O</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-I">PRD-I</a></td>
-<td>The state follows the events</td>
-<td><a href="../../../../../tests/analytics/test_hooks.py"><code>tests/analytics/test_hooks.py</code></a> <code>test_the_live_state_follows_the_events</code></td>
-<td>pass 2026-12-26</td>
+<td>The state follows the events. A Codex hook writes after taking a lock near the cutoff and exits quietly if the lock stays busy</td>
+<td><a href="../../../../../tests/analytics/test_hooks.py"><code>tests/analytics/test_hooks.py</code></a> <code>test_the_live_state_follows_the_events</code>, <code>test_codex_live_write_survives_lock_near_deadline</code>, <code>test_codex_live_lock_times_out_quietly</code></td>
+<td>event transitions passed 2026-12-26. Lock tests passed 2027-01-02.</td>
 </tr>
 <tr>
 <td><strong id="TST-P"><a id="tst-p"></a><a class="id-ref" href="#TST-P">TST-P</a></strong></td>
