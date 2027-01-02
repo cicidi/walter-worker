@@ -248,7 +248,7 @@ def diary_path(root: str) -> Path | None:
     here = Path(root).absolute()
     if not here.is_dir():
         return None
-    return next((p / DIARY for p in (here, *here.parents) if (p / ".git").is_file() or (p / ".git" / "HEAD").is_file()), None)
+    return next((p / DIARY for p in (here, *here.parents) if os.path.isfile(p / ".git") or os.path.lexists(p / ".git" / "HEAD")), None)
 
 
 def _diary(path: Path | None, feature: str) -> list[dict]:

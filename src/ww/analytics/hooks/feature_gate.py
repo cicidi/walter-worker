@@ -87,7 +87,7 @@ def checkout_of(path):
     folder = path
     while True:
         mark = os.path.join(folder, ".git")
-        if os.path.isfile(os.path.join(mark, "HEAD")):
+        if os.path.lexists(os.path.join(mark, "HEAD")):  # lexists: an old HEAD is a link, and dangles on a new branch
             return folder
         if os.path.isfile(mark):
             with open(mark, encoding="utf-8", errors="replace") as f:

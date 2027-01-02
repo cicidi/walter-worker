@@ -13,6 +13,7 @@ or a test without its mark is counted apart, not taken as undone.
 
 from __future__ import annotations
 
+import os
 import re
 from pathlib import Path
 
@@ -55,7 +56,7 @@ def spec_folder(path: str) -> Path | None:
 def checkout_of(folder: Path) -> Path:
     """The top of the repository a folder is in, or the folder itself. A folder .git without HEAD is none, as for git."""
     for at in (folder, *folder.parents):
-        if (at / ".git").is_file() or (at / ".git" / "HEAD").is_file():
+        if os.path.isfile(at / ".git") or os.path.lexists(at / ".git" / "HEAD"):  # os.path: a .git that cannot be entered is none, no error
             return at
     return folder
 

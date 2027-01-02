@@ -605,3 +605,23 @@ def test_an_empty_folder_git_is_no_checkout(tmp_path):
     (tmp_path / ".git" / "HEAD").write_text("ref: refs/heads/main\n")
     assert feature_gate.checkout_of(str(inside)) == str(tmp_path) and spec_progress.checkout_of(inside) == tmp_path
     assert handoff.diary_path(str(inside)) == tmp_path / handoff.DIARY
+
+
+def test_a_git_folder_that_cannot_be_entered_or_a_linked_head_is_no_error(tmp_path):
+    """HEAD was a link in old repositories, one that dangles on a new branch; a .git of another user cannot be entered."""
+    from ww import handoff
+    from ww.analytics.hooks import feature_gate
+    from ww.dashboard import spec_progress
+
+    linked, closed = tmp_path / "linked", tmp_path / "closed"
+    (linked / ".git").mkdir(parents=True)
+    (linked / ".git" / "HEAD").symlink_to("refs/heads/unborn")
+    assert feature_gate.checkout_of(str(linked)) == str(linked) and spec_progress.checkout_of(linked) == linked
+    assert handoff.diary_path(str(linked)) == linked / handoff.DIARY
+    (closed / ".git").mkdir(parents=True)
+    (closed / ".git").chmod(0)
+    try:
+        assert feature_gate.checkout_of(str(closed)) == "" and spec_progress.checkout_of(closed) == closed
+        assert handoff.diary_path(str(closed)) is None
+    finally:
+        (closed / ".git").chmod(0o700)
