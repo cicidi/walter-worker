@@ -46,6 +46,7 @@ The specifications were backfilled on 2026-11-24 from the code at `a0f4ce0`, so 
 | The lead of a feature, teams and the list of running sessions | `src/ww/lead.py`, `cli_lead.py`, `analytics/roster.py` | [walter-worker-swarm design](../../walter-worker-swarm/design/walter-worker-swarm-design.md) | PRD-I |
 | Developer tooling: the repository's checks, tests and scripts | `.github/workflows/`, `tests/`, `.githooks/`, `scripts/` | [the part of this design](walter-worker-design-dev-tooling.md) | PRD-J to PRD-P |
 | Agents beside Claude Code: what a session of Codex is given | `AGENTS.md`, `src/ww/analytics/hooks/` | [the part of this design](walter-worker-design-other-agents.md) | PRD-AA, PRD-AD |
+| The project's two files (planned) | `src/ww/project_files.py` | [the part of this design](walter-worker-design-project-files.md) | PRD-AE to PRD-AS |
 
 <a id="dsgn-k"></a>
 
@@ -195,6 +196,13 @@ The names are taken from the owner's words, "use `ww` for all" (ARD-P). `walter-
 | QUES-H | The shellcheck action comes from its `master` branch, while ruff's version is fixed so that a new release cannot fail the repository. Fix the action's version too? | A newer shellcheck raised a finding that commit `99ffc81` had to fix. **Answer (2026-12-26, the lead, on the owner's order to decide):** yes. Built 2026-12-26 (IMPL-I). | cicidi | no |
 | QUES-I | In CI the tests that need a key, mem0, Qdrant or the-super-lab always skip, and nothing reports which requirements go unchecked. Is that accepted? | The tests of the pages were such a case until they got a job of their own (DSGN-E). **Answer (2026-12-26, the lead, on the owner's order to decide):** accepted; the lead runs them by hand before a release. | cicidi | no |
 | QUES-J | With `DEEPSEEK_API_KEY` exported, a plain `python -m pytest tests/` sends real requests. Leave the marker `real` out unless it is asked for? | Yes: tests marked `real` run only with `-m real`, and every other test runs without keys (DSGN-F, built by IMPL-H on 2026-12-26). | cicidi | no |
+| QUES-K | `ww upgrade` moves a project's committed `CLAUDE.md` to `AGENTS.md`. Also where other people commit? | decided (the owner, 2026-12-28): in a personal project yes; in a company project the file stays and gets lines that lead to the new ones ([ARD-AF](../decision-history/walter-worker-decision-history-02-project-files.md#ard-af)) | cicidi | no |
+| QUES-L | Private text in a folder above a checkout reaches Claude Code today. With R5 of #286 it no longer does. Is that wanted? | decided (the lead, 2026-12-28): nothing is taken away, those files are handed over too ([ARD-AD](../decision-history/walter-worker-decision-history-02-project-files.md#ard-ad)); the owner said yes in QUES-N | cicidi | no |
+| QUES-M | Does Codex run a `SubagentStart` hook, and does the helper get the text? | decided by a trial with Codex 0.180.0: yes, and the start hook runs again after the conversation was shortened ([DSGN-Q](walter-worker-design-project-files.md#dsgn-q)). From the plugin it was not tried; IMPL-X does | cicidi | no |
+| QUES-N | The lead changed three things in the words of #286. The change of a shared file is one commit on a local branch, not "commits nothing" (R10). The private files of the folders above are handed over, not only the checkout's own (R5). And "automatic" means one command, `ww upgrade`, which a line at the start of a session names. Does the owner agree? | decided (the owner, 2026-12-28): yes to all three 「可以」 ([ARD-AA, ARD-AB, ARD-AD](../decision-history/walter-worker-decision-history-02-project-files.md#ard-aa)) | cicidi | no |
+| QUES-O | A company project has an `AGENTS.md`. May the commit that adds the lines to `CLAUDE.md` also add one line there, that says to read `CLAUDE.md` too? | decided (the owner, 2026-12-28): there the user's own file is `AGENTS.md`, it says to read `CLAUDE.md` too, and both have to be read ([ARD-AJ](../decision-history/walter-worker-decision-history-02-project-files.md#ard-aj)). An `AGENTS.md` that the team has committed gets the line on the local branch: the lead's reading | cicidi | no |
+| QUES-Q | A folder that somebody unpacked or copied into the checkout, that git neither tracks nor ignores, can hold a private file. It is handed over as the user's own. Should it count as theirs? | open; until it is decided it counts as the user's, as before (review of `3a513dc8`, cicidi/walter-worker#286) | cicidi | no |
+| QUES-R | A `CLAUDE.local.md` that is a link to a file of another name, such as `~/notes.md`, is no longer handed to Codex and OpenCode: a link counts only when it leads to a file under a private name ([DSGN-S](walter-worker-design-project-files.md#dsgn-s)). Claude Code still reads it by itself. Should such a link count again? | open; until it is decided it does not count (review of `3a513dc8`, cicidi/walter-worker#286) | cicidi | no |
 
 ## Reversibility
 
@@ -217,6 +225,7 @@ Terms used across walter-worker's specifications. Sub-feature designs may add th
 | LaunchAgent | A macOS per-user background service, the counterpart of a systemd user unit on Linux |
 | Feature | A named piece of work that may span projects, recorded under `~/.ww/features/` |
 | `CLAUDE.local.md` | A personal, uncommitted instruction file Claude Code reads at the start of every session |
+| `AGENTS.local.md` | The planned name of that file, for every agent ([DSGN-P](walter-worker-design-project-files.md#dsgn-p)) |
 | Manifest | `~/.ww/install-manifest.json`, the installer's record of what it wrote |
 | Backup label | The word at the end of a backup folder's name, naming the command that took it |
 | Transcript | The file Claude Code keeps for each session under `~/.claude/projects/` |
@@ -278,3 +287,8 @@ Terms used across walter-worker's specifications. Sub-feature designs may add th
 | 0.25.0 | 2026-12-28 | DSGN-L: `--dry-run`; the move ran on a Mac of GitHub |
 | 0.25.1 | 2026-12-28 | DSGN-A: PRD-AD, a feature works in both agents |
 | 0.25.2 | 2026-12-28 | DSGN-L: a file that comes into `~/.ww` during the move is not replaced |
+| 0.26.0 | 2026-12-28 | Part added: the project's two files, DSGN-P to DSGN-W; QUES-K to QUES-M (cicidi/walter-worker#286) |
+| 0.27.0 | 2026-12-28 | QUES-K, QUES-L and QUES-M decided, QUES-N added; PRD-AR (cicidi/walter-worker#286) |
+| 0.27.1 | 2026-12-28 | QUES-O added (cicidi/walter-worker#286) |
+| 0.27.2 | 2026-12-28 | QUES-N and QUES-O decided; PRD-AS (cicidi/walter-worker#286) |
+| 0.27.3 | 2027-01-02 | QUES-Q and QUES-R added (cicidi/walter-worker#286) |

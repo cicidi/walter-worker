@@ -17,6 +17,7 @@ import time
 from pathlib import Path
 
 from .. import places, settings
+from ..config import write_whole
 
 logger = logging.getLogger(__name__)
 
@@ -83,10 +84,10 @@ def inject_into_local_md(local_md_path: str, snapshot: str, project: str | None 
     if not path.exists():
         logger.info("CLAUDE.local.md not found at %s; creating with snapshot.", local_md_path)
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(snapshot + "\n")
+        write_whole(path, snapshot + "\n")
         return True
 
-    content = path.read_text()
+    content = path.read_text(encoding="utf-8")
     start_marker = MARKER_START.format(project=project)
     end_marker = MARKER_END.format(project=project)
 
@@ -96,17 +97,17 @@ def inject_into_local_md(local_md_path: str, snapshot: str, project: str | None 
         end_idx = content.index(end_marker) + len(end_marker)
         new_content = content[:start_idx] + snapshot + content[end_idx:]
         if new_content != content:
-            path.write_text(new_content)
+            write_whole(path, new_content)
             logger.info("Updated memory snapshot in %s", local_md_path)
             return True
         return False
 
     # Append if no existing block
-    path.write_text(content.rstrip() + "\n\n" + snapshot + "\n")
+    write_whole(path, content.rstrip() + "\n\n" + snapshot + "\n")
 
     # Verify the injection actually worked (R-1, C-10)
     try:
-        verify = path.read_text()
+        verify = path.read_text(encoding="utf-8")
         if start_marker in verify and end_marker in verify:
             logger.info("Appended memory snapshot to %s (verified)", local_md_path)
         else:
@@ -128,7 +129,7 @@ def remove_snapshot(local_md_path: str, project: str | None = None) -> bool:
     if not path.exists():
         return False
 
-    content = path.read_text()
+    content = path.read_text(encoding="utf-8")
     start_marker = MARKER_START.format(project=project)
     end_marker = MARKER_END.format(project=project)
 
@@ -139,7 +140,7 @@ def remove_snapshot(local_md_path: str, project: str | None = None) -> bool:
         while start_idx > 0 and content[start_idx - 1] == "\n":
             start_idx -= 1
         new_content = content[:start_idx] + content[end_idx:]
-        path.write_text(new_content)
+        write_whole(path, new_content)
         return True
     return False
 

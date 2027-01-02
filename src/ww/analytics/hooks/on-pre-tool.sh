@@ -47,6 +47,33 @@ if [[ -n "$looks" && "$said" != *'"deny"'* ]]; then
   if [[ "$raw" == *'"turn_id"'* || "$AGENT" == opencode ]]; then asks=${asks/'"ask"'/'"deny"'}; fi
   [[ -n "$asks" ]] && said=$asks
 fi
+
+# A private file below the folder the session started in: Claude Code reads the old name when a file beside it is touched,
+# and the new one never (walter-worker DSGN-R). It waits for the next call when this one has a reply already.
+# A program is started only for a file that this agent was not asked about before.
+if [[ -z "$said" && "$AGENT" == claude-code && "$call" =~ \"(file_path|notebook_path|path)\":\ ?\"(/[^\"\\]*)\" ]]; then
+  at=${BASH_REMATCH[2]}
+  helper=
+  if [[ "$raw" =~ \"agent_id\":\ ?\"([^\"/]+)\" ]]; then helper=-${BASH_REMATCH[1]}; fi
+  new=
+  while [[ "$at" == */* && "$at" != "$HOME" ]]; do
+    if [[ -f "$at/AGENTS.local.md" ]]; then
+      new+="$at/AGENTS.local.md"$'\n'
+    fi
+    at=${at%/*}
+  done
+  if [[ -n "$new" ]]; then
+    given=$'\n'$(cat "$SESSIONS/$SESSION_ID"/private-{own,above,"below$helper"} 2>/dev/null)$'\n' || true
+    while IFS= read -r at; do
+      if [[ -n "$at" && "$given" != *[$'\n'?]"$at"$'\n'* ]]; then
+        # The names as this call has them are kept too: a folder of the path can be a link.
+        said=$(printf '%s' "$raw" | "$PY" "${0%/*}/private_context.py" below 2>/dev/null) &&
+          printf '%s' "$new" >> "$SESSIONS/$SESSION_ID/private-below$helper" || true
+        break
+      fi
+    done <<< "$new"
+  fi
+fi
 [[ -n "$said" ]] && printf '%s\n' "$said"
 
 # A skill switched off on the dashboard's Settings page is refused (ww/flags.py).
