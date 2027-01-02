@@ -219,14 +219,14 @@ The owner alone switches the mode. When it becomes `auto`, go on with the pull r
 
 Delete the branch, here and on GitHub, and its checkout, only with this command. `<main>` is the
 repository's main checkout. It deletes nothing when the pull request is not merged, the checkout
-holds a change or a commit that is not in it, a program runs in the checkout or `lsof` fails,
+holds a change or a commit that is not in it, the branch is in a fork, a program runs in the checkout or `lsof` fails,
 or another open pull request has the branch as its base. Files that git ignores would go with the
 checkout without a word, so all but caches are copied first to a new folder in `<kept>`, the
 absolute path of `docs/state/removed-checkouts` in your own checkout:
 
 ```bash
 (top=$(cd <checkout> && pwd -P) && cd <main> && git fetch -q origin pull/<number>/head &&
-  sha=$(gh pr view <number> --json state,headRefOid --jq 'select(.state == "MERGED") | .headRefOid') && [ "$sha" ] &&
+  sha=$(gh pr view <number> --json state,headRefOid,isCrossRepository --jq 'select(.state == "MERGED" and (.isCrossRepository | not)) | .headRefOid') && [ "$sha" ] &&
   [ "$(gh pr list --base <branch> --json number --jq length)" = 0 ] &&
   [ "$(git -C "$top" status --porcelain | wc -l)" -eq 0 ] && git -C "$top" merge-base --is-ancestor HEAD "$sha" &&
   tip=$(git rev-parse refs/heads/<branch>) && git merge-base --is-ancestor "$tip" "$sha" && open=$(lsof -a -d cwd -Fn 2> /dev/null) && [ "$open" ] &&
@@ -234,20 +234,23 @@ absolute path of `docs/state/removed-checkouts` in your own checkout:
   mkdir -p <kept> && kept=$(mktemp -d "<kept>/${top##*/}.XXXXXX") && (set -o pipefail; cd "$top" && git ls-files -oiz --exclude-standard -- . ':(exclude,glob)**/__pycache__/**' \
     ':(exclude,glob)**/.*_cache/**' ':(exclude,glob)**/node_modules/**' ':(exclude,glob)**/.venv/**' ':(exclude,glob)**/*.egg-info/**' |
     tar --null -T - -cf - | tar -xf - -C "$kept") &&
-  { rmdir "$kept" 2> /dev/null; git worktree remove "$top"; } && [ "$(git rev-parse refs/heads/<branch>)" = "$tip" ] && git branch -qD <branch> &&
+  { rmdir "$kept" 2> /dev/null; git worktree remove "$top"; } &&
+  [ "$(git worktree list --porcelain | grep -cxF 'branch refs/heads/<branch>')" = 0 ] && git update-ref -d refs/heads/<branch> "$tip" &&
   git push --force-with-lease=<branch>:"$sha" origin :<branch>) || { echo "not cleaned up"; false; }
 ```
 
 Run it from your own checkout, where a relative `<checkout>` counts. It deletes the branch only
 while it stands where it was when the command made sure that the merged head holds it, so a commit
-that comes meanwhile stays; git itself refuses a branch that is checked out. When this machine has no checkout of the branch, as after a review in
+that comes meanwhile stays, and never while another checkout has it. Of a fork it deletes nothing:
+that branch is its author's, and one here with the same name is another. When this machine has no checkout of the branch, as after a review in
 a detached one, this deletes the branch on GitHub and, where there is one, the branch here:
 
 ```bash
-(cd <main> && sha=$(gh pr view <number> --json state,headRefOid --jq 'select(.state == "MERGED") | .headRefOid') && [ "$sha" ] &&
+(cd <main> && sha=$(gh pr view <number> --json state,headRefOid,isCrossRepository --jq 'select(.state == "MERGED" and (.isCrossRepository | not)) | .headRefOid') && [ "$sha" ] &&
   [ "$(gh pr list --base <branch> --json number --jq length)" = 0 ] &&
-  { ! tip=$(git rev-parse -q --verify refs/heads/<branch>) || { git fetch -q origin pull/<number>/head &&
-    git merge-base --is-ancestor "$tip" "$sha" && git branch -qD <branch>; }; } &&
+  git fetch -q origin pull/<number>/head &&
+  { ! tip=$(git rev-parse -q --verify refs/heads/<branch>) || { git merge-base --is-ancestor "$tip" "$sha" &&
+    [ "$(git worktree list --porcelain | grep -cxF 'branch refs/heads/<branch>')" = 0 ] && git update-ref -d refs/heads/<branch> "$tip"; }; } &&
   git push --force-with-lease=<branch>:"$sha" origin :<branch>) || { echo "not cleaned up"; false; }
 ```
 

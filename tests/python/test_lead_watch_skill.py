@@ -314,6 +314,10 @@ def test_the_reviewers_cannot_write():
         assert "<model>" in one and "<level>" in one and "<dir>/brief.md" in one and "<dir>/review.md" in one
 
 
+def _pull_request(case, head):
+    return json.dumps({"state": "OPEN" if case == "not merged" else "MERGED", "headRefOid": head, "isCrossRepository": "fork" in case})
+
+
 @pytest.mark.parametrize("shell", ["bash", "zsh"])
 @pytest.mark.parametrize("case, checkout_stays, github_stays", [
     ("merged", False, False), ("the checkout is behind", False, False), ("lsof fails", True, True), ("lsof fails half way", True, True), ("not merged", True, True), ("gh fails", True, True),
@@ -323,10 +327,12 @@ def test_the_reviewers_cannot_write():
     ("a program runs in the checkout", True, True), ("a program runs in a folder of it", True, True),
     ("a program runs beside it", False, False), ("another pull request builds on it", True, True),
     ("the branch on GitHub moved on", False, True), ("a commit comes meanwhile", False, True),
+    ("a fork has a branch of this name", True, True),
 ])
 def test_the_clean_up(case, checkout_stays, github_stays, shell, tmp_path):
-    if not shutil.which(shell):
-        pytest.skip(f"{shell} is not installed")
+    for tool in (shell, "jq"):
+        if not shutil.which(tool):
+            pytest.skip(f"{tool} is not installed")
     hub, main_, piece, tools = (tmp_path / name for name in ("hub.git", "main", "piece", "bin"))
 
     def git(at, *words):
@@ -357,7 +363,7 @@ def test_the_clean_up(case, checkout_stays, github_stays, shell, tmp_path):
         later = git(main_, "commit-tree", "-p", head, "-m", "later", f"{head}^{{tree}}")
         git(main_, "push", "-q", str(hub), f"{later}:refs/heads/fix/12-x")
     tools.mkdir()
-    (tools / "gh").write_text('#!/bin/sh\n[ "$2" = list ] && { echo "$BUILDS"; exit 0; }\n[ "$FAILS" ] && exit 1\necho "$SHA"\n')
+    (tools / "gh").write_text('#!/bin/sh\n[ "$2" = list ] && { echo "$BUILDS"; exit 0; }\n[ "$FAILS" ] && exit 1\nfor last; do :; done\necho "$PR" | jq -r "$last"\n')
     (tools / "lsof").write_text('#!/bin/sh\nprintf "p1\\nn/\\np2\\nn%s\\n" "$CWD"\n')
     if case == "lsof fails":
         (tools / "lsof").write_text("#!/bin/sh\nexit 1\n")
@@ -373,7 +379,7 @@ def test_the_clean_up(case, checkout_stays, github_stays, shell, tmp_path):
     cwd = {"a long list, with pipefail": piece, "the path is relative, and a program runs there": piece, "a program runs in the checkout": piece, "a program runs in a folder of it": piece / "src",
            "a program runs beside it": tmp_path / "piece-2"}.get(case, main_)
     env = {**os.environ, "PATH": f"{tools}{os.pathsep}{os.environ['PATH']}", "CWD": str(cwd), "PIECE": str(piece), "FAILS": "1" if case == "gh fails" else "",
-           "SHA": "" if case == "not merged" else head, "BUILDS": "1" if case == "another pull request builds on it" else "0"}
+           "PR": _pull_request(case, head), "BUILDS": "1" if case == "another pull request builds on it" else "0"}
     command = _commands("(top=")
     for name, value in {"<main>": main_, "<checkout>": "../../piece" if "relative" in case else piece, "<kept>": tmp_path / "kept", "<branch>": "fix/12-x", "<number>": 12}.items():
         command = command.replace(name, str(value))
@@ -436,10 +442,12 @@ def test_a_head_from_another_machine_is_fetched(moved, shell, tmp_path):
 @pytest.mark.parametrize("case, stays", [
     ("merged", False), ("not merged", True), ("another pull request builds on it", True), ("it moved on", True),
     ("a branch here", False), ("a branch here with a commit that is not pushed", True), ("a branch here that is checked out", True),
-    ("a branch here that is checked out during the fetch", True)])
+    ("a branch here that is checked out during the fetch", True),
+    ("a branch here that moves on during the fetch", True), ("a branch here with the name of one in a fork", True)])
 def test_the_clean_up_of_a_branch_without_a_checkout(case, stays, shell, tmp_path):
-    if not shutil.which(shell):
-        pytest.skip(f"{shell} is not installed")
+    for tool in (shell, "jq"):
+        if not shutil.which(tool):
+            pytest.skip(f"{tool} is not installed")
     hub, main_, tools = (tmp_path / name for name in ("hub.git", "main", "bin"))
 
     def git(at, *words):
@@ -460,14 +468,16 @@ def test_the_clean_up_of_a_branch_without_a_checkout(case, stays, shell, tmp_pat
         git(main_, "branch", "-f", "fix/12-x", git(main_, "commit-tree", "-p", head, "-m", "more", f"{head}^{{tree}}"))
     tools.mkdir()
     if "during the fetch" in case:
-        (tools / "git").write_text(f'#!/bin/sh\n[ "$1" != fetch ] || {shutil.which("git")} worktree add -q "{tmp_path}/piece" fix/12-x\n'
+        more = git(main_, "commit-tree", "-p", head, "-m", "more", f"{head}^{{tree}}")
+        act = f"branch -f fix/12-x {more}" if "moves on" in case else f'worktree add -q "{tmp_path}/piece" fix/12-x'
+        (tools / "git").write_text(f'#!/bin/sh\n[ "$1" != fetch ] || {shutil.which("git")} {act}\n'
                                    f'exec {shutil.which("git")} "$@"\n')
         (tools / "git").chmod(0o755)
     elif "checked out" in case:
         git(main_, "worktree", "add", "-q", str(tmp_path / "piece"), "fix/12-x")
-    (tools / "gh").write_text('#!/bin/sh\n[ "$2" = list ] && { echo "$BUILDS"; exit 0; }\necho "$SHA"\n')
+    (tools / "gh").write_text('#!/bin/sh\n[ "$2" = list ] && { echo "$BUILDS"; exit 0; }\nfor last; do :; done\necho "$PR" | jq -r "$last"\n')
     (tools / "gh").chmod(0o755)
-    env = {**os.environ, "PATH": f"{tools}{os.pathsep}{os.environ['PATH']}", "SHA": "" if case == "not merged" else head,
+    env = {**os.environ, "PATH": f"{tools}{os.pathsep}{os.environ['PATH']}", "PR": _pull_request(case, head),
            "BUILDS": "1" if "builds" in case else "0"}
     command = _commands("(cd <main>")
     for name, value in {"<main>": main_, "<branch>": "fix/12-x", "<number>": 12}.items():
