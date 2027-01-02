@@ -38,6 +38,7 @@
 <h3 id="design">Design</h3>
 <a id="dsgn-e--the-checks-github-runs"></a><h4 id="DSGN-E"><a id="dsgn-e"></a><a class="id-ref" href="#DSGN-E">DSGN-E</a> — The checks GitHub runs</h4>
 <p>This implements <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-J">PRD-J</a>. <code>.github/workflows/ci.yml</code> starts on every pull request and on every push to <code>master</code>. Its seven jobs run independently, each with Python 3.11 where it needs Python. The job <code>macos</code> runs only on a push.</p>
+<p>The CI workflow groups pull request runs by PR number and cancels unfinished runs in the same group. Each push uses its own GitHub run ID, so two pushes to <code>master</code> can both finish even if they point to the same commit.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Job</th>
 <th>What it runs</th>
@@ -81,7 +82,7 @@
 </tbody></table></div>
 <p>Only the job <code>macos</code> runs on a Mac, and no pull request waits for it (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-N">ARD-N</a>, <a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-AG">ARD-AG</a>). It has the shell of macOS, bash 3.2, <code>bats</code> from npm, and tmux 3.8a as the tmux project builds it, fixed by its checksum. Homebrew has no ready packages for Intel any more and would build tmux and what it needs from source. It fetches the two tmux plugins, so a tmux test that would skip fails, as in the job <code>test</code>. It puts a stand-in for an installed Claude Code into <code>/usr/local/bin</code>: the login profile of macOS puts that folder first, and no test may run what stands there. It asks for a Mac with Intel (<code>macos-15-intel</code>), because GitHub cancels a job that got no machine for 15 minutes (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-AG">ARD-AG</a>). A step that hangs ends at a limit of its own and leaves its output. A run costs about 5 minutes of a Mac and at most 25. That is an estimate: the job took under 3 minutes on Apple Silicon (run 52446214546), and older jobs took about twice as long on Intel as there. <a href="https://docs.github.com/en/billing/concepts/product-billing/github-actions">GitHub&#x27;s standard machines are free for a public repository</a>.</p>
 <p>Anyone who works on a Mac runs <code>python -m pytest tests/ -q</code> and <code>bats tests/setup/ tests/hooks/</code> there before opening the pull request, and says so in it. Outside the files of that job, a command that works only on Linux is therefore found when somebody works on a Mac, and not by GitHub.</p>
-<p>Ruff&#x27;s version is fixed exactly. The shellcheck action is fixed to the commit of its version 2.0.0, and the program it downloads to v0.12.0 (<a class="id-ref" href="walter-worker-design.html#QUES-H">QUES-H</a>). <code>test_skill_versions.py</code> checks that the workflow names these versions and runs the skill check; nothing else in the file has a test. Whether GitHub refuses a merge when a job fails is UNKNOWN, because that is a setting outside the repository.</p>
+<p>Ruff&#x27;s version is fixed exactly. The shellcheck action is fixed to the commit of its version 2.0.0, and the program it downloads to v0.12.0 (<a class="id-ref" href="walter-worker-design.html#QUES-H">QUES-H</a>). <code>test_skill_versions.py</code> checks that the workflow names these versions and runs the skill check. <code>test_ci_workflow.py</code> checks the concurrency configuration. Whether GitHub refuses a merge when a job fails is UNKNOWN, because that is a setting outside the repository.</p>
 <a id="dsgn-f--the-test-suite"></a><h4 id="DSGN-F"><a id="dsgn-f"></a><a class="id-ref" href="#DSGN-F">DSGN-F</a> — The test suite</h4>
 <p>This implements <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-K">PRD-K</a> and <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-L">PRD-L</a>, except for <a class="id-ref" href="walter-worker-design.html#QUES-I">QUES-I</a>.</p>
 <div class="table-wrap"><table><thead><tr>
@@ -374,6 +375,11 @@
 <td>0.11.2</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-E">DSGN-E</a>: where the job <code>macos</code> gets tmux and <code>bats</code> from</td>
+</tr>
+<tr>
+<td>0.11.3</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#DSGN-E">DSGN-E</a>: group CI runs by pull request and isolate push runs (#482)</td>
 </tr>
 </tbody></table></div>
       </div>

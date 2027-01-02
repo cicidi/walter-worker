@@ -5,6 +5,7 @@ import json
 import os
 import sqlite3
 import time
+from contextlib import closing
 from datetime import datetime
 from pathlib import Path
 
@@ -745,6 +746,34 @@ def test_import_claude_hooks_fallback_matches_dedup_id(auto_db, tmp_path, monkey
 
     # Dedup recognises it, so a second pass skips rather than re-importing.
     assert ai_mod._parse_session_id(session_dir) == "fallback-1"
+
+
+@pytest.mark.parametrize("feature", ["alpha", "", None])
+def test_hook_fallback_keeps_session_imported_by_another_writer(tmp_path, monkeypatch, feature):
+    from ww.analytics import auto_import as ai_mod
+    from ww.analytics.db import get_db
+
+    db_path = str(tmp_path / "analytics.db")
+    session_dir = tmp_path / "hooks-fallback"
+    session_dir.mkdir()
+    (session_dir / "session.yaml").write_text("session_id: 'fallback-1'\nide: 'codex'\nproject: p\n")
+
+    def competing_import_then_error(*_):
+        with closing(get_db(db_path)) as writer, writer:
+            writer.execute("INSERT INTO sessions (id, ide, feature, created_at) VALUES (?, ?, ?, ?)",
+                           ("fallback-1", "codex", feature, "2027-01-01"))
+            writer.execute("INSERT INTO session_stats (session_id, message_count, updated_at) VALUES (?, ?, ?)",
+                           ("fallback-1", 7, "2027-01-01"))
+        raise RuntimeError("simulate full import failure after another writer committed")
+
+    monkeypatch.setattr("ww.analytics.import_data.import_session", competing_import_then_error)
+    with closing(get_db(db_path)) as reader:
+        ai_mod.import_claude_hooks(session_dir, reader)
+        stored = reader.execute(
+            "SELECT feature, message_count FROM sessions JOIN session_stats ON id = session_id WHERE id = ?",
+            ("fallback-1",),
+        ).fetchone()
+        assert tuple(stored) == (feature, 7)
 
 
 # ===================================================================
