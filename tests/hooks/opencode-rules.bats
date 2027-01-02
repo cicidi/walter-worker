@@ -126,6 +126,24 @@ _asks() { printf '{"%s": "ask"}' "$(cd "$PROJ" && pwd -P)" > "$WW/pr-mode.json";
   [[ "$output" == "stopped: "*"You are a subagent"* ]]
 }
 
+# The environment of a command, as the shell tool asks for it; without a session, as for a terminal of the user.
+_env() { printf '["shell.env",{"cwd":"%s"%s,"callID":"c1"},{"env":{"KEEP":"1"}}]' "$PROJ" "${1:+,\"sessionID\":\"$1\"}"; }
+
+@test "a command knows the session the user talks to, also in a subagent, for ww ask (walter-worker-swarm DSGN-AD)" {
+  FAST=10 _drive "[$(_env ses_1),$(_env ses_sub),$(_env ses_lost),$(_env ses_mute),$(_env ses_late),$(_env ses_late),$(_env)]"
+  [ "${lines[0]}" = 'went on: {"env":{"KEEP":"1","WW_OPENCODE_SESSION":"ses_1"}}' ]
+  [ "${lines[1]}" = 'went on: {"env":{"KEEP":"1","WW_OPENCODE_SESSION":"ses_1"}}' ]
+  # Of which OpenCode does not say whose it is, within its time: nothing, and it is asked again the next time.
+  [ "${lines[2]}" = 'went on: {"env":{"KEEP":"1"}}' ]
+  [ "${lines[3]}" = 'went on: {"env":{"KEEP":"1"}}' ]
+  [ "${lines[4]}" = 'went on: {"env":{"KEEP":"1"}}' ]
+  [ "${lines[5]}" = 'went on: {"env":{"KEEP":"1","WW_OPENCODE_SESSION":"ses_late"}}' ]
+  [ "${lines[6]}" = 'went on: {"env":{"KEEP":"1"}}' ]
+  printf 'opencode:\n  enabled: false\n' > "$WW/coworker.yaml"
+  _drive "[$(_env ses_1)]"
+  [ "$output" = 'went on: {"env":{"KEEP":"1"}}' ]
+}
+
 @test "in ask a pull request is refused, until the user types /pr-mode auto" {
   _feature; _asks
   pr="$(_tool bash '{"command":"git push && gh pr create --fill"}')"

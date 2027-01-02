@@ -4,7 +4,7 @@ type: design
 state: draft
 health: active
 owner: cicidi
-last_verified: 2026-12-28
+last_verified: 2027-01-02
 ---
 
 # walter-worker Swarm — Design: the record of asked models
@@ -53,7 +53,7 @@ The reason is one of the phrases of PRD-BH. The places in the code that refuse o
 | Tool | The id | A mark is one of | A command of a started agent has |
 |---|---|---|---|
 | Codex | `CODEX_SESSION_ID`, else `CODEX_THREAD_ID` | These two and `CODEX_TOOL_CALL_ID` | The main session's id in the first and its own in the second (tried) |
-| OpenCode | `WW_OPENCODE_SESSION`, which walter-worker's plugin sets | This one, `OPENCODE_PID`, and `OPENCODE` with the value 1 | The main session's id, because the plugin looks it up |
+| OpenCode | `WW_OPENCODE_SESSION`, which walter-worker's plugin sets | This one, `OPENCODE_PID`, and `OPENCODE` with the value 1 | The main session's id, because the plugin looks it up (tried) |
 | Claude Code | `CLAUDE_CODE_SESSION_ID` | The same | The main session's id (seen in a real session) |
 
 What the trial of 2026-12-28 saw in the environment of a command:
@@ -66,13 +66,15 @@ What the trial of 2026-12-28 saw in the environment of a command:
 | OpenCode 1.19.5 | An agent it started | The same |
 | Claude Code 2.1.349, a real session | A subagent | `CLAUDE_CODE_SESSION_ID` with the main session's id, and `CLAUDE_PID`, the main session's process |
 
-OpenCode's plugins are asked for the environment of each command by the hook `shell.env`, which names the session; what a plugin adds arrives in the command (tried). For an agent the hook names the agent's own session, so the plugin uses its function that finds the topmost one. That function exists for the hooks already (walter-worker design, DSGN-N) and remembers what it found, so a session is looked up once. When it finds none within its time limit, the plugin sets nothing, and the call has no caller.
+OpenCode's plugins are asked for the environment of each command by the hook `shell.env`, which names the session; what a plugin adds arrives in the command (tried). For an agent the hook names the agent's own session, so the plugin uses its function that finds the topmost one. That function exists for the hooks already (walter-worker design, DSGN-N) and remembers what it found, so a session is looked up once. When it finds none within its time limit, the plugin sets nothing, and the call has no caller. It sets nothing either while walter-worker is off in OpenCode (walter-worker design, DSGN-N), and in a terminal that the user opens, for which OpenCode names no session.
+
+Tried on 2027-01-02 with OpenCode 1.19.5, `opencode run`, a stand-in service and a home folder of its own, twice with the plugin and once without: with it, the records of a command of the main session and of a command of an agent that it started both named OpenCode and the main session's id; without it, both had no caller. The hook added 0.16 and 0.36 ms to the first command of the main session and 0.08 and 0.09 ms to the first one of the agent. It costs so little because the hook before each tool call has looked the session up already; the same lookup without what is remembered took 41 ms for the main session and 5 ms for the agent. A later command of a session goes the same way, through what is remembered; it was not timed apart.
 
 Codex stands first because `ww task` has the same order for the same reason: a Codex that Claude Code started has the names of both (`me()` in `src/ww/tasks.py`). Who is nearer in the chain of processes is not looked up (ARD-BB).
 
 When `CLAUDE_PID` is set and no process has that number, the id of Claude Code counts as missing. In the same way the marks of OpenCode do not count when `OPENCODE_PID` is set and no process has that number; then the next row is tried. This is one question to the system and starts no program. A value is used when it holds only letters, digits, `-` and `_` and at most 80 of them; otherwise it counts as missing.
 
-Not tried: the interactive Codex (IMPL-AV does), a Codex older than 0.180.0, and what a hook of Claude Code has in its environment. This implements PRD-BF.
+Not tried: the interactive Codex (IMPL-AV does), a Codex older than 0.180.0, the OpenCode with its screen, and what a hook of Claude Code has in its environment. This implements PRD-BF.
 
 ### DSGN-AE — When recording fails
 
@@ -82,7 +84,7 @@ This is needed because the ends of the seats are taken in one loop of the main t
 
 **The lock.** For as long as it lives, a call holds the system's lock (`flock`) on an empty file beside its record, `<call id>.lock`. It takes the lock before the first writing and removes the file after the last one. Right after that it opens the file a second time and asks again. When it gets the lock twice, the lock holds nothing on this file system. When it cannot have the lock, or has it twice, the call is not recorded, and that is said like any other error of the record. The open file belongs to the call and not to the thread, so an end of the thread does not free the lock. The system gives a lock back when its holder ends, for whatever reason, and the started tools do not inherit it, because Python does not hand open files to a started program.
 
-A record with a running seat was **broken off** when nobody holds its lock or the file is gone. The reader then reads the record once more, because the call may have written its end in the meantime. If a seat is still running, it is broken off.
+A record with a running seat was **broken off** when nobody holds its lock or the file is gone. Something else than a plain file in its place, such as a folder, a pipe or a link, counts as a file that is gone, and nothing is opened through a link. The reader then reads the record once more, because the call may have written its end in the meantime. If a seat is still running, it is broken off.
 
 - Tried on Linux on 2026-12-28, 20 times: the lock was held while the call ran and free right after KILL, while three started programs still ran. A look at the lock took about a thousandth of a millisecond.
 - macOS has the same call with the same rule. It was not tried there: no Mac was at hand when IMPL-AP was built.
@@ -177,3 +179,4 @@ As in the [PRD](../prd/walter-worker-swarm-prd-call-record.md#out-of-scope).
 | 0.4.0 | 2026-12-28 | DSGN-AE as built: the trouble of the record is said at the end of the call, and only when the last writing failed; the lock was not tried on macOS |
 | 0.5.0 | 2026-12-28 | DSGN-AG as built: the lines are a part of their own in the terminal |
 | 0.6.0 | 2026-12-28 | After the review of the code: DSGN-AC, DSGN-AE: a bad file costs only itself, the mode of a folder that was there; DSGN-AG: a card gets only the lines it shows |
+| 0.7.0 | 2027-01-02 | DSGN-AD: the plugin of OpenCode as built and tried, with the time it adds; DSGN-AE: something else than a plain file in place of the lock counts as gone |

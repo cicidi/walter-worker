@@ -4,7 +4,7 @@ type: design
 state: draft
 health: active
 owner: cicidi
-last_verified: 2026-12-28
+last_verified: 2027-01-02
 ---
 
 # walter-worker — Design: agents beside Claude Code
@@ -51,6 +51,7 @@ OpenCode starts the plugin in `.opencode/coworker-analytics/` inside its own pro
 |---|---|---|
 | `tool.execute.before`, for a tool that changes files, `bash`, or a tool named after a pull request | `on-pre-tool.sh` | Throws the refusal, which ends the call and reaches the model. It keeps a note for `tool.execute.after`, which puts it behind the output of the session's next tool that succeeds |
 | `command.execute.before`, for the command `pr-mode` | `on-user-prompt.sh` | Shows the answer as a notice and stops the command (feature-system DSGN-R) |
+| `shell.env`, before each command of the shell tool or of a `!` line | None | Puts the id of the session at the top into `WW_OPENCODE_SESSION`, where `ww ask` looks for its caller ([walter-worker-swarm](../../walter-worker-swarm/design/walter-worker-swarm-design-call-record.md) DSGN-AD). A terminal that the user opens names no session and gets nothing, and so does every command while walter-worker is off in OpenCode |
 | `experimental.chat.system.transform`, before each request to the model | `on-session-start.sh` | Adds the text to the system prompt. The text is added every time, so it is still there after OpenCode shortened the conversation. The script runs once for a session, and again when a `CLAUDE.local.md` of its folder or of one above changed, for example because a feature was activated |
 
 **What the start tells.** It is the text of DSGN-M with three differences. OpenCode reads `CLAUDE.md` when there is no `AGENTS.md`, so it is not told to. No automatic handoff is promised, because none is written when a session of OpenCode ends. A line for the user, such as the result of the health check, is not shown.
@@ -91,4 +92,5 @@ PRD-AD is a rule for documents and is checked in the review of each feature. TST
 | 0.2.2 | 2026-12-28 | DSGN-N: a call that the user stops is not made; what 60 seconds do not cover |
 | 0.2.3 | 2026-12-28 | DSGN-N: the mark for `ww check` (cicidi/walter-worker#285) |
 | 0.3.0 | 2026-12-28 | DSGN-O (cicidi/walter-worker#275) |
+| 0.3.1 | 2027-01-02 | DSGN-N: `shell.env` gives a command the session at the top (cicidi/walter-worker#277) |
 | 0.3.1 | 2026-12-28 | DSGN-N: the state and the process of a session are kept for the Live page (cicidi/walter-worker#273) |
