@@ -3,6 +3,7 @@ from pathlib import Path
 from datetime import datetime
 from .. import places
 from .auto_import import _entry, session_fields, session_scalar
+from .codex import captured_feature
 from .db import active_minutes, get_db
 from .normalize import canonical_tool, project_from_cwd, project_from_slug, utc_iso
 
@@ -45,32 +46,31 @@ def import_session(session_dir: Path, conn_or_path=None):
         except Exception:
             pass
 
-    # The checkout may have switched features since this session was first imported.
-    feature = info.get("feature", "")
-    if not feature:
+    ide = info.get("ide", "")
+    feature = info.get("feature") or (captured_feature(session_id) if ide == "codex" else None)
+    if feature is None:
         stored = conn.execute("SELECT feature FROM sessions WHERE id = ?", (session_id,)).fetchone()
-        if stored and stored[0]:
+        if stored is not None:
+            # An existing empty value also describes the historical session.
             feature = stored[0]
-    if not feature and cwd:
-        try:
-            local_md = Path(cwd) / "CLAUDE.local.md"
-            if local_md.exists():
-                import re
-                content = local_md.read_text()
-                m = re.search(r'## Active Feature:[ \t]*(\S+)', content)
-                if m:
-                    feature = m.group(1)
-        except Exception:
-            pass
-    if not feature and branch:
-        # e.g., "feat/self-evolving-agent" → "self-evolving-agent"
-        if branch.startswith("feat/") or branch.startswith("fix/") or branch.startswith("feature/"):
-            feature = branch.split("/", 1)[1] if "/" in branch else branch
+        else:
+            feature = ""
+            if cwd:
+                try:
+                    import re
+                    content = (Path(cwd) / "CLAUDE.local.md").read_text()
+                    match = re.search(r'## Active Feature:[ \t]*(\S+)', content)
+                    if match:
+                        feature = match.group(1)
+                except (OSError, UnicodeError):
+                    pass
+            if not feature and branch.startswith(("feat/", "fix/", "feature/")):
+                feature = branch.split("/", 1)[1]
 
     conn.execute(
         """INSERT OR REPLACE INTO sessions (id, ide, project, cwd, model, feature, branch, created_at, closed_at)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-        (session_id, "claude-code" if info.get("ide") == "claude" else info.get("ide", ""),
+        (session_id, "claude-code" if ide == "claude" else ide,
          info.get("project", ""), info.get("cwd", ""),
          info.get("model", ""), feature, info.get("branch", ""),
          utc_iso(info.get("created", "")), utc_iso(info.get("closed", ""))),

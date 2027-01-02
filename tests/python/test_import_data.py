@@ -1295,3 +1295,39 @@ def test_hook_reimport_keeps_historical_feature(tmp_path, import_db, agent):
     local.unlink()
     assert load("first") == "recorded"
     assert load("third") == "fallback"
+
+
+@pytest.mark.parametrize("stored", ["", None])
+def test_hook_reimport_preserves_an_unknown_feature(tmp_path, import_db, stored):
+    from ww.analytics.import_data import import_session
+
+    (tmp_path / "session.yaml").write_text(
+        f"session_id: first\nide: codex\ncwd: {tmp_path}\nbranch: main\n"
+    )
+    import_session(tmp_path, import_db)
+    import_db.execute("UPDATE sessions SET feature = ? WHERE id = 'first'", (stored,))
+    (tmp_path / "CLAUDE.local.md").write_text("## Active Feature: beta\n")
+
+    import_session(tmp_path, import_db)
+
+    assert import_db.execute("SELECT feature FROM sessions WHERE id = 'first'").fetchone()[0] == stored
+
+
+@pytest.mark.parametrize("captured", ["alpha", ""])
+def test_codex_hook_import_prefers_the_start_snapshot(tmp_path, import_db, monkeypatch, captured):
+    from ww import places
+    from ww.analytics.import_data import import_session
+
+    box = tmp_path / "ww"
+    monkeypatch.setattr(places, "folder", lambda: box)
+    hooks = box / "analytics" / "sessions" / "first"
+    hooks.mkdir(parents=True)
+    (hooks / "feature-at-start").write_text(captured)
+    (hooks / "session.yaml").write_text(
+        f"session_id: first\nide: codex\ncwd: {tmp_path}\nbranch: feat/fallback\n"
+    )
+    (tmp_path / "CLAUDE.local.md").write_text("## Active Feature: beta\n")
+
+    for _ in range(2):
+        import_session(hooks, import_db)
+        assert import_db.execute("SELECT feature FROM sessions WHERE id = 'first'").fetchone()[0] == captured
