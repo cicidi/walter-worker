@@ -20,6 +20,8 @@ import click
 EVERY_S = 60
 # A session's mark counts only at the end of a comment, where sessions put it: a text may quote one.
 MARK = re.compile(r"<!-- (?:session|ww-lead):[^<>]*-->\s*\Z")
+# The mark of any reviewer, at the end: the lead's own `review-<number>` and the owner's review lead alike.
+REVIEWER = re.compile(r"<!-- ww-review:[^<>]*-->\s*\Z")
 WORD = re.compile(r"\s*(?:claimed-by|released|handed-off|done):")
 CLAIMED = re.compile(r"\s*claimed-by:")
 GIVEN_BACK = re.compile(r"\s*(?:released|handed-off):")
@@ -173,9 +175,9 @@ def _by_bot(written: dict) -> bool:
     return (written["author"] or {}).get("__typename") == "Bot"
 
 
-def _by_reviewer(written: dict, name: str) -> bool:
-    """Whether the review agent of the lead `name` wrote it: its mark at the end, from the owner's account, which it shares."""
-    return written["viewerDidAuthor"] and _ends(written, review_mark(name))
+def _by_reviewer(written: dict) -> bool:
+    """Whether a review agent wrote it: a reviewer's mark at the end, from the owner's account, which it shares."""
+    return written["viewerDidAuthor"] and bool(REVIEWER.search(written["body"]))
 
 
 def _by_session(written: dict) -> bool:
@@ -220,7 +222,7 @@ def waiting(found: list[dict], name: str, labels: tuple[str, ...] = ()) -> dict[
         comments = issue["comments"]["nodes"]
         own = [n for n, c in enumerate(comments) if c["viewerDidAuthor"] and _ends(c, mark(name))]
         after = [c for c in comments[own[-1] + 1:] if not _by_session(c) and (c.get("review") or not _by_bot(c))] if own else []
-        if after and _by_reviewer(after[-1], name):
+        if after and _by_reviewer(after[-1]):
             key, what = after[-1]["id"], f"review on {kind}#{issue['number']} by the review agent"
         elif after and after[-1].get("review") and after[-1]["viewerDidAuthor"]:
             # The owner's own reviewing agent writes so too, without a mark: the line cannot say which one it was (ARD-BD).

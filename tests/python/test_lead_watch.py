@@ -449,6 +449,10 @@ def test_a_mark_counts_only_at_the_end(monkeypatch):
     session = _said("It says <!-- session:1 --> in the middle.", "11:00", "c2")
     assert _later(monkeypatch, [_pull(comments=[session])])[0].startswith("answer on pull request #12 by cicidi (owner)")
     other = {**_said(f"review: changes {'a' * 40}\n\n1. X\n\n{watch.review_mark('another')}", "11:00", "r1"), "state": "COMMENTED"}
-    assert _later(monkeypatch, [_pull(reviews=[other])])[0].startswith("review on pull request #12 from the owner's account")
+    assert _later(monkeypatch, [_pull(reviews=[other])])[0].startswith("review on pull request #12 by the review agent")
+    owners = _said(f"review: changes {'a' * 40}\n\n1. X\n\n<!-- ww-review:walter-worker-github-pr-review -->\n", "11:00", "c4")
+    assert _later(monkeypatch, [_pull(comments=[owners])])[0].startswith("review on pull request #12 by the review agent"), "the owner's reviewer"
+    stranger = {**owners, "viewerDidAuthor": False, "author": {"__typename": "User", "login": "eve"}}
+    assert _later(monkeypatch, [_pull(comments=[stranger])])[0].startswith("answer on pull request #12 by eve")
     inside = _said(f"It quotes {watch.review_mark(ME)} here.", "11:00", "c3")
     assert _later(monkeypatch, [_pull(comments=[inside])])[0].startswith("answer on pull request #12 by cicidi (owner)")

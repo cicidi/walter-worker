@@ -38,6 +38,8 @@ RULES = {
                                         "check its points", "argue where they are wrong", "not an order of the owner",
                                         "never a yes"],
     "the verdict": ["`review: approve <head sha>`", "`review: changes <head sha>`", "numbered points", "ww-review:<folder>"],
+    "the reviewer's mark in the merge": ["`<reviewer>`", "checkout of whoever reviews", "your own folder", "at the very end"],
+    "every reviewer's mark is a review": ["`ww-review:`", "any reviewer", "walter-worker-github-pr-review"],
     "point by point, with evidence": ["point by point", "`fixed in <sha>`", "`disagree:`", "evidence", "No disagreement without evidence"],
     "a new verdict on the new head": ["new verdict", "new head"],
     "two rounds, then the owner": ["two rounds", "When you do not understand", "owner's word counts"],
@@ -142,6 +144,7 @@ esac
     # the whole mark of this checkout at the end, and a verdict in the first line (review of #435 at 7737712a)
     ("an approval with another checkout's mark", False), ("an approval that quotes the mark", False),
     ("a marked note after the approval", True), ("a verdict in the second line", False),
+    ("the reviewer's folder is filled in", True), ("a mark that is not at the end", False),
 ])
 def test_the_merge_command(case, merges, shell, tmp_path):
     for tool in (shell, "jq"):
@@ -160,12 +163,13 @@ def test_the_merge_command(case, merges, shell, tmp_path):
         (repo / "new.py").touch()
     checks = iter(["false" if case == "the first check failed" else "true", "false" if case == "the last check failed" else "true"])
     command = re.sub("<check>", lambda _: next(checks), command)
-    command = command.replace("<checkout>", str(repo)).replace("<number>", "12").replace("<folder>", "app").replace("/tmp/pr-", f"{tmp_path}/pr-")
+    reviewer = "walter-worker-github-pr-review" if case == "the reviewer's folder is filled in" else "app"
+    command = command.replace("<checkout>", str(repo)).replace("<number>", "12").replace("<reviewer>", reviewer).replace("/tmp/pr-", f"{tmp_path}/pr-")
     assert not re.search(r"<[a-z]+>", command)
     other = "0" * 40
 
     def review(verdict, sha=head, mine=True, marked=True):
-        body = f"review: {verdict} {sha}\n\n1. A point.\n" + (f"\n{watch.review_mark('app')}" if marked else "")
+        body = f"review: {verdict} {sha}\n\n1. A point.\n" + (f"\n{watch.review_mark(reviewer)}" if marked else "")
         return {"body": body, "viewerDidAuthor": mine}
     def native(state, who="bob", at="2027-01-02T10:00:00Z"):
         return {"id": f"r-{state}-{at}", "state": state, "author": {"login": who} if who else None, "submittedAt": at}
@@ -176,12 +180,13 @@ def test_the_merge_command(case, merges, shell, tmp_path):
                "a change request of a deleted account": [native("APPROVED", at=later), native("CHANGES_REQUESTED", None)],
                "an approval listed before the change request it replaced": [native("APPROVED", at=later), native("CHANGES_REQUESTED")],
                }.get(case, [])
-    def marked(body, mark=watch.review_mark("app")):
+    def marked(body, mark=watch.review_mark(reviewer)):
         return {"body": f"{body}\n{mark}" if mark else body, "viewerDidAuthor": True}
     reviews = {"an approval with another checkout's mark": [marked(f"review: approve {head}", watch.review_mark("other"))],
                "an approval that quotes the mark": [marked(f"review: approve {head}\n\nIt ends with {watch.review_mark('app')}.", "")],
                "a marked note after the approval": [review("approve"), marked("Thanks for the answers.")],
-               "a verdict in the second line": [marked(f"Done.\nreview: approve {head}")]}.get(case)
+               "a verdict in the second line": [marked(f"Done.\nreview: approve {head}")],
+               "a mark that is not at the end": [marked(f"review: approve {head}", f"{watch.review_mark('app')}\nOne more thing.")]}.get(case)
     reviews = reviews if reviews is not None else {"no review": [], "the review asks for changes": [review("changes")],
                "the approval names an older head": [review("approve", other)],
                "a later review asks for changes": [review("approve"), review("changes")],
