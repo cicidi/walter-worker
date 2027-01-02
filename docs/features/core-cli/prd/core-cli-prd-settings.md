@@ -44,7 +44,7 @@ What a setting does is a requirement of the feature that reads it: the model swi
 
 ## Out of Scope
 
-- A settings page in the dashboard. A setting is changed by editing the file, with `ww config set`, or through its environment variable or its older place.
+- A settings page in the dashboard. It is asked for since 2026-12-28 and has a [part of its own](core-cli-prd-settings-page.md) (ARD-Q). Until it is built, a setting is changed by editing the file, with `ww config set`, or through its environment variable or its older place.
 - Storing sessions anywhere but in the SQLite database on the machine. `session.storage.type` accepts only `sqlite`.
 - Removing the older places. They keep working: the plugin options `cloud_llm` and `tracker_repo`, the line `sdd_scope: all` in `~/.ww/coworker.yaml`, and the empty files whose presence switches something off, such as `~/.ww/notify-off` (design DSGN-K).
 
@@ -63,3 +63,4 @@ What a setting does is a requirement of the feature that reads it: the model swi
 | 0.1 | 2026-12-25 | Moved from install-and-uninstall, where these were PRD-Q to PRD-S (parent ARD-C) |
 | 0.1.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.2.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
+| 0.3.0 | 2026-12-28 | Out of Scope: the settings page has a part of its own (ARD-Q) |

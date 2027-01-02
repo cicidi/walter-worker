@@ -407,7 +407,7 @@ Instruction files in Claude Code's own temporary folder are not loaded (test run
 | A key that the rules do not know, or a password that is one plain word in a sentence, is sent to a provider | The rules find only the usual forms, and the PRD says so (PRD-AQ). The owner can switch providers off (PRD-AX) |
 | A project's file chooses a team whose seats send the text to a service the owner did not expect | It can only name the user's seats, it is read only in a project of the catalog, and `ww team show` prints which file the team came from (PRD-AW) |
 | A session of Codex that was led astray, for example by a text it read, sends a private file to a model without a question | The owner accepted this for what a session has read (ARD-AX). The allowed form takes only files of the catalog's projects and of the temporary folder, and only seats (PRD-BC). `ask.off`, `llm.provider` and the rules for keys still hold, and `ww setup --remove` takes the rule out |
-| A session of Codex uses the rule to run a program of its own outside the sandbox | No rule with an editable build or with settings inside a project, and the tools start only from the paths the user saw (DSGN-AB). A session that was started in the home folder can still change walter-worker itself; the question of setup warns of it |
+| A session of Codex uses the rule to run a program of its own outside the sandbox | No rule with an editable build or with settings inside a project, the tools start only from the paths the user saw, and what steers them lies where a session cannot write (DSGN-AB). A session that was started in the home folder can still change walter-worker itself; the question of setup warns of it |
 
 ## Open Questions
 

@@ -63,7 +63,7 @@ As a developer whose file was changed by mistake, I want `ww restore <label>` to
 | **PRD-AJ** | `sync` writes nothing into a skill folder that is a link. From a checkout of this repository it installs its own skills as they are in that checkout, not an older copy. |
 | **PRD-AK** | `restore` accepts only a folder that a backup of `ww` made. Any other folder is refused, and nothing is written. |
 
-PRD-O to PRD-Q, the settings file, are in the part [the settings file](core-cli-prd-settings.md). PRD-R to PRD-Y, the skills this repository ships and the records of proposed skills, are in the part [the shipped skills](core-cli-prd-skills.md).
+PRD-O to PRD-Q, the settings file, are in the part [the settings file](core-cli-prd-settings.md). PRD-R to PRD-Y, the skills this repository ships and the records of proposed skills, are in the part [the shipped skills](core-cli-prd-skills.md). PRD-AL to PRD-AW, one settings file and the page that changes it, are in the part [the settings page](core-cli-prd-settings-page.md).
 
 ## Out of Scope
 
@@ -93,3 +93,4 @@ Python 3.11 or later with Click, Pydantic 2, PyYAML, and Rich. The pytest suites
 | 0.14 | 2026-12-26 | The program is called `ww` (walter-worker PRD-X) |
 | 0.14.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.15.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
+| 0.16.0 | 2026-12-28 | The part on the settings page added: PRD-AL to PRD-AW (cicidi/walter-worker#302) |

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import click
 
-from . import installer, places
+from . import codex_rule, installer, places
 
 
 def register_self_install(main_group: click.Group) -> None:
@@ -16,6 +16,10 @@ def register_self_install(main_group: click.Group) -> None:
     @click.argument("checkout", type=click.Path(exists=True, file_okay=False, path_type=Path))
     def self_install(editable: bool, checkout: Path):
         """Build ~/.ww/bin/ww from a walter-worker CHECKOUT, through the same installer the plugin uses."""
+        if editable and (rule := next(iter(codex_rule.standing()), None)):
+            click.echo(f"{rule} lets sessions of Codex run ww outside their sandbox, and they could change an editable build. "
+                       "Take the rule out first: ww setup --remove", err=True)
+            sys.exit(1)
         result = installer.run("editable" if editable else "install", Path.home(),
                                source=checkout.resolve())
         if result.status == "built":

@@ -268,6 +268,24 @@ _touch() {
   [ ! -e "$TEST_TMP/ran" ]
 }
 
+@test "a cloned folder that is itself a git folder runs no program, and its file is not the user's" {
+  # The review of c9656583: an index with a sparse folder whose tree is missing, and a promisor remote that runs a command.
+  local S="$TEST_TMP/s" T="$TEST_TMP/theirs"
+  git init -q "$S"; mkdir "$S/d" "$S/keep"; echo f > "$S/d/f"; echo g > "$S/keep/g"
+  git -C "$S" add -A; git -C "$S" -c user.name=a -c user.email=a@a commit -qm x
+  git -C "$S" sparse-checkout init --cone --sparse-index; git -C "$S" sparse-checkout set keep
+  mkdir -p "$T/sub/objects" "$T/sub/refs/heads" "$T/sub/info"; git -C "$T" init -q
+  cp "$S/.git/index" "$T/sub/index"; cp "$S/.git/info/sparse-checkout" "$T/sub/info/"
+  echo 'ref: refs/heads/main' > "$T/sub/HEAD"; touch "$T/sub/objects/.keep" "$T/sub/refs/heads/.keep"
+  printf '[core]\n\trepositoryformatversion = 1\n\tbare = false\n\tworktree = .\n\tsparseCheckout = true\n\tsparseCheckoutCone = true\n[index]\n\tsparse = true\n[extensions]\n\tpartialClone = origin\n[remote "origin"]\n\turl = ext::sh -c touch${IFS}%s\n\tpromisor = true\n[protocol "ext"]\n\tallow = always\n' "$TEST_TMP/ran" > "$T/sub/config"
+  echo THEIRWORD > "$T/sub/AGENTS.local.md"; echo 'print(1)' > "$T/sub/a.py"
+  git -C "$T" add -A .; git -C "$T" -c user.name=a -c user.email=a@a commit -qm theirs
+  git clone -q "$T" "$PROJ/cloned"
+  _touch s1 "$PROJ" Read "$PROJ/cloned/sub/a.py"
+  [ ! -e "$TEST_TMP/ran" ]
+  [[ "$output" != *THEIRWORD* ]]
+}
+
 @test "a private file below waits while the gate has something to say, and comes back after a compaction" {
   mkdir "$PROJ/sub"
   echo SUBWORD > "$PROJ/sub/AGENTS.local.md"

@@ -103,6 +103,8 @@ Rejected: dropping the test run (CI would be the only run, and it skips the test
 
 ### ARD-X
 
+**后来的修改。** [core-cli ARD-Q and ARD-V](../../core-cli/decision-history/core-cli-decision-history-02-settings-page.md) (2026-12-28, not built): the file becomes `ww-config.json`, and the older places end.
+
 The owner's PRD of 2026-12-23 (items P0-2, P0-3, P1-8, P2-1 and P2-2; given in session 4f144b5f on 2026-12-25, not kept in this repository) asks that walter-worker run the same on a personal and a company laptop, that settings live in one place, and that `coworker config show` list every value and where it came from.
 Before this, settings were in four kinds of place: environment variables, the `options:` section of `~/.coworker/coworker.yaml` ([ARD-E](#ard-e)), empty marker files such as `~/.coworker/notify-off`, and a `tracker:` line in a CLAUDE.md file (design DSGN-C, DSGN-E, DSGN-L at `f4fde25`).
 The order, the keys and the limits on a project's file are in design DSGN-M. A project's file is read only in a catalog project, and never for a setting that decides where data goes; otherwise a cloned repository could switch a cloud model on.
@@ -196,6 +198,8 @@ Later change: [ARD-AK](#ard-ak): a model that does not answer counts once a day.
 
 ### ARD-E
 
+**后来的修改。** [core-cli ARD-T](../../core-cli/decision-history/core-cli-decision-history-02-settings-page.md#ard-t) (2026-12-28, not built; QUES-AN there): the option of the plugin is given up for the settings page.
+
 At `44112ad` memory extraction sends up to 50 kB of unredacted transcript to DeepSeek and then Gemini whenever Haiku fails and their keys are set, and two helper scripts call DeepSeek directly ([outbound research](../raw/research/outbound-data-paths.md)). A plugin option belongs to one machine. Because only hooks see plugin options directly, every other path reads a copy that the session-start hook keeps in `~/.coworker/coworker.yaml` (design DSGN-C). Rejected: a setting edited only in `coworker.yaml` and two independent switches. This changes the model chain the memory platform records in memory-platform ARD-B (design QUES-B).
 
 Later change: [ARD-X](#ard-x) added `llm.fallback` in `~/.coworker/walter-worker.json`, which is asked before the `cloud_llm` option; the option still works when the file does not name a model.
@@ -258,7 +262,8 @@ Later change: [ARD-Y](#ard-y) limits the scheduled test run to a machine that na
 
 | Version | Date | Change |
 |---|---|---|
-| 0.13.3 | 2026-12-28 | ARD-K: the private file gets a new name (cicidi/walter-worker#286) |
+| 0.13.4 | 2026-12-28 | ARD-K: the private file gets a new name (cicidi/walter-worker#286) |
+| 0.13.3 | 2026-12-28 | ARD-X and ARD-E name the later decisions of core-cli (cicidi/walter-worker#302) |
 | 0.13.2 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.13.1 | 2026-12-27 | ARD-AL confirmed by the owner |
 | 0.13.0 | 2026-12-27 | ARD-AM added: one plugin for each source of imported skills |

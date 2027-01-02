@@ -126,6 +126,8 @@ class AutoWorkerAgent:
                 local_md = project_files.private_file_for_writing(Path.home())
                 snapshot = build_snapshot()
                 inject_into_local_md(local_md, snapshot)
+                from ww.adapters.claude import take_out_of_others
+                take_out_of_others(local_md)
                 logger.info("Injected %d critical wrong-history rules into %s", len(critical), local_md)
             else:
                 logger.debug("No critical wrong-history rules to inject")

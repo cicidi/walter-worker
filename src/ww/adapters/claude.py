@@ -52,6 +52,33 @@ def private_texts_to_change(folder: Path) -> dict[Path, str]:
     return {file: file.read_text(encoding="utf-8") for file in files}
 
 
+#: The blocks that walter-worker writes into a private file. The feature blocks are of one kind: one feature is active.
+_BLOCK = re.compile(r"<!--\s*((?:WW-FEATURE|FEATURE|INITIATIVE):\S+|MEMORY:[^\n]+?|COWORKER:STATIC|COWORKER:RULES|WRONG-HISTORY)\s+START\s*-->")
+
+
+def _kind(name: str) -> str:
+    return "feature" if re.match(r"(?:WW-FEATURE|FEATURE|INITIATIVE):", name) else name
+
+
+def take_out_of_others(target: Path) -> list[Path]:
+    """Take the kinds of block that the written file holds out of the other private files beside it, so that each stands once.
+
+    An older session reads only one name, and Claude Code would get a block twice from both. A block without its end stays.
+    """
+    kinds = {_kind(name) for name in _BLOCK.findall(Path(target).read_text(encoding="utf-8"))}
+    changed = []
+    for other in project_files.others(Path(target)):
+        text = before = other.read_text(encoding="utf-8")
+        for name in dict.fromkeys(_BLOCK.findall(before)):
+            if _kind(name) in kinds:
+                text = re.sub(rf"<!--\s*{re.escape(name)}\s+START\s*-->.*?<!--\s*{re.escape(name)}\s+END\s*-->\n*", "", text,
+                              flags=re.DOTALL)
+        if text != before:
+            write_whole(other, re.sub(r"\n{3,}", "\n\n", text).rstrip() + "\n" if text.strip() else "")
+            changed.append(other)
+    return changed
+
+
 class OpenBlock(click.ClickException):
     """A block has its start marker and no end marker, so nobody can say where it ends."""
 
@@ -537,6 +564,7 @@ def inject_static_context(
 
     target.parent.mkdir(parents=True, exist_ok=True)
     write_whole(target, content)
+    take_out_of_others(target)
 
     verb = "updated" if had_block else "injected"
     actions.append(f"{verb} static context in {target.name}")
@@ -569,6 +597,8 @@ def inject_feature(
         actions.append(f"standing rules not written into {target}: {error}")
     target.parent.mkdir(parents=True, exist_ok=True)
     write_whole(target, updated)
+    for other in take_out_of_others(target):
+        actions.append(f"took the blocks of {target.name} out of {other.name}, so that each stands once")
     actions.append(f"injected feature '{config.name}' into {target.name}")
     if rule_count:
         actions.append(f"injected {rule_count} standing rule(s) into {target.name}")
@@ -620,8 +650,10 @@ def rules_blocks(rules: list[Rule]) -> tuple[dict[Path, str], list[str]]:
             raise RulesError(f"Nothing was changed, because {target} cannot be read as UTF-8 text: {error}") from None
         if RULES_START not in content and not _FEATURE_MARK.search(content):
             continue
+        # With two private files in one folder the rules stand once, in the one the writer picks (ARD-AK, ARD-AL).
+        beside = project_files.written_to(target.parent)
         try:
-            updated, _ = _apply_rules_block(content, rules)
+            updated, _ = _apply_rules_block(content, [] if beside != target and beside in targets else rules)
         except OpenBlock:
             skipped.append(str(target))
             continue

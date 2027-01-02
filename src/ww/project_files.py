@@ -284,22 +284,33 @@ def hidden_by(folder) -> tuple[Path | None, list[str]]:
 
 
 # The folder can be a repository somebody else made, cloned into the checkout. Its config must start no program:
-# ls-files and check-ignore run core.fsmonitor (git 2.45.2), and a write of the index runs its hooks.
-SAFE = ("--no-optional-locks", "-c", "core.fsmonitor=false", "-c", f"core.hooksPath={os.devnull}")
+# ls-files and check-ignore run core.fsmonitor (git 2.45.2), and a write of the index runs its hooks. A folder of it that
+# looks like a git folder is not used (safe.bareRepository), and git fetches nothing it misses (GIT_NO_LAZY_FETCH): a
+# promisor remote of such a folder ran a command in the review of c9656583.
+SAFE = ("--no-optional-locks", "-c", "core.fsmonitor=false", "-c", f"core.hooksPath={os.devnull}", "-c", "safe.bareRepository=explicit",
+        "-c", "protocol.allow=never")
+
+
+def safe_env() -> dict:
+    """The environment for git in a folder of somebody else; its messages in English, because one of them is read."""
+    return {**os.environ, "GIT_NO_LAZY_FETCH": "1", "LC_ALL": "C"}
 
 
 def _git(folder, *args) -> subprocess.CompletedProcess | None:
     try:
         return subprocess.run(["git", *SAFE, "-C", str(folder), *args], capture_output=True, text=True, errors="surrogateescape",
-                              timeout=10)
+                              timeout=10, env=safe_env())
     except (OSError, subprocess.SubprocessError):
         return None
 
 
 def in_git(folder) -> bool:
-    """Whether the folder is in a repository, also when git refuses to look at it."""
+    """Whether the folder is in a repository, also when git refuses to look at it. A `.git` that git takes for none does not count."""
     at = Path(os.path.realpath(folder))
-    return any(os.path.lexists(up / ".git") for up in (at, *at.parents))
+    if not any(os.path.lexists(up / ".git") for up in (at, *at.parents)):
+        return False
+    said = _git(at, "rev-parse", "--git-dir")
+    return not (said and said.returncode and "not a git repository" in said.stderr)
 
 
 def tracked(path) -> bool | None:
@@ -330,15 +341,29 @@ def shared_in_git(folder) -> bool:
 def is_ours(path) -> bool | None:
     """Whether it is the user's own file: it belongs to them, and git does not track it. Another may be somebody else's text.
 
-    None when it belongs to them and git does not answer.
+    A link is the user's only when it leads to the other private name beside it. What lies in a folder that git ignores,
+    such as node_modules, is a package's. None when it belongs to them and git does not answer.
     """
+    path = Path(path)
+    if path.is_symlink() and Path(os.path.realpath(path)) not in [Path(os.path.realpath(path.parent / name)) for name in PRIVATE_NAMES
+                                                                    if name != path.name]:
+        return False
     try:
         if os.stat(path).st_uid != os.getuid():
             return False
     except OSError:
         return False
     said = tracked(path)
-    return None if said is None else not said
+    if said is None or said:
+        return None if said is None else False
+    return not _in_ignored_folder(path)
+
+
+def _in_ignored_folder(path: Path) -> bool:
+    if not in_git(path.parent):
+        return False
+    said = _git(path.parent, "check-ignore", "-q", "--no-index", "--", "./")
+    return bool(said) and said.returncode == 0
 
 
 # ── writing ─────────────────────────────────────────────────────────────────
@@ -351,22 +376,33 @@ class NotWritten(OSError):
         return str(self.args[0])
 
 
-def private_file_for_writing(folder) -> Path:
-    """Where to write the user's private text: the file under the new name when it is there, else the one under the old name,
-    else a new one (new_name). After the switch, where git has no AGENTS.md, the user's own AGENTS.md comes before the
-    old name (ARD-AL).
-
-    Nothing is moved, and no file is made here. Before a new one is made git is told to ignore it. NotWritten when git
-    could take the text, or the file cannot be written.
-    """
+def written_to(folder) -> Path:
+    """The file that private_file_for_writing picks, without a change and without asking git to ignore it."""
     new, old, own = Path(folder, PRIVATE), Path(folder, OLD_PRIVATE), Path(folder, SHARED)
-    # A link counts as there, also one whose target is missing: the text goes to where it leads.
-    there = next((path for path in (new, old) if path.is_file() or path.is_symlink()), None)
-    if (there is None or there == old and own.is_file()) and new_name(folder) == SHARED:
-        may_be_written(own)
-        make_ignored(own)
+    name = new_name(folder)
+    there = next((path for path in ((old,) if name == OLD_PRIVATE else (new, old)) if path.is_file() or path.is_symlink()), None)
+    if (there is None or there == old and own.is_file()) and name == SHARED:
         return own
-    target = there or Path(folder, new_name(folder))
+    return there or Path(folder, name)
+
+
+def private_file_for_writing(folder) -> Path:
+    """Where to write the user's private text. Before the switch it is the file under the old name, the name that every
+    open session reads, also when a file under the new name is there (ARD-AK). After it, the file under the new name when it
+    is there, else the one under the old name, else a new one (new_name); where git has no AGENTS.md, the user's own
+    AGENTS.md comes before the old name (ARD-AL).
+
+    A block written there is taken out of the other names by the writer (`others`), so that it stands once. Nothing is moved.
+    Before a new file is made git is told to ignore it. NotWritten when git could take the text, or the file cannot be written.
+    """
+    target = written_to(folder)
+    old = Path(folder, OLD_PRIVATE)
+    if target.name == SHARED:
+        may_be_written(target)
+        make_ignored(target)
+        return target
+    # A link counts as there, also one whose target is missing: the text goes to where it leads.
+    there = target if target.is_file() or target.is_symlink() else None
     may_be_written(target)
     known = tracked(target)
     if there == old and not old.is_symlink():  # it was written before without a look at git
@@ -383,6 +419,11 @@ def private_file_for_writing(folder) -> Path:
         return old
     make_ignored(target)
     return target
+
+
+def others(target: Path) -> list[Path]:
+    """The private files beside the one that is written, under the other names, that are the user's own and no link."""
+    return [path for path in private_files(target.parent) if path.name != target.name and not path.is_symlink() and is_ours(path)]
 
 
 def may_be_written(path) -> None:

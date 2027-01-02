@@ -201,6 +201,20 @@ def test_a_secret_is_a_reference_never_text(home, monkeypatch):
     assert settings.secret("dashboard.password") == "pw"
 
 
+@pytest.mark.parametrize("model", ["--dangerously-skip-permissions", "sonnet,-p", " -x"])
+def test_a_model_that_begins_with_a_dash_is_refused_as_a_seat_is(home, monkeypatch, model):
+    """It goes to `claude --model` and would be read as an option there."""
+    with pytest.raises(settings.Refused) as refused:
+        settings.set_user("llm.model", model)
+    assert model.strip() not in str(refused.value) and not (home / ".ww/walter-worker.json").exists()
+    write(home / ".ww/walter-worker.json", {"llm": {"model": model}})
+    assert settings.get("llm.model") == ""
+    monkeypatch.setenv("WW_LLM_MODELS", model)
+    assert settings.get("llm.model") == ""
+    settings.set_user("llm.model", "sonnet,opus")  # the variable that cannot be taken leaves the file in force
+    assert settings.get("llm.model") == "sonnet,opus"
+
+
 def test_a_value_the_key_cannot_take_is_said_and_skipped(home):
     file = write(home / ".ww/walter-worker.json", {
         "session": {"storage": {"type": "postgres"}}, "llm": {"fallback": "openai"},
@@ -210,9 +224,9 @@ def test_a_value_the_key_cannot_take_is_said_and_skipped(home):
     assert settings.get("memory.skill_threshold") == 10
     assert sorted(problems) == sorted([
         f"{file}: colour is not a setting",
-        f"{file}: session.storage.type: 'postgres' is not one of sqlite",
-        f"{file}: llm.fallback: 'openai' is not one of off, deepseek, gemini",
-        f"{file}: memory.skill_threshold: 'many' is not a int",
+        f"{file}: session.storage.type: the value is not one of sqlite",
+        f"{file}: llm.fallback: the value is not one of off, deepseek, gemini",
+        f"{file}: memory.skill_threshold: the value is not a whole number from 1 to 1000",
     ])
 
 
@@ -267,7 +281,7 @@ def test_config_set_writes_one_value_and_keeps_the_rest(home):
     assert out.exit_code == 0, out.output
     assert "profile" in out.output and "walter-worker.json" in out.output
     CliRunner().invoke(main, ["config", "set", "skills.auto_apply", '["guardrail"]'])
-    CliRunner().invoke(main, ["config", "set", "hooks.feature_gate", "false"])
+    CliRunner().invoke(main, ["config", "set", "--yes", "hooks.feature_gate", "false"])
     assert json.loads(file.read_text()) == {
         "hooks": {"notify": False, "feature_gate": False}, "mine": 1,
         "profile": "personal", "skills": {"auto_apply": ["guardrail"]}}
@@ -289,7 +303,7 @@ def test_config_set_leaves_a_file_it_cannot_read_alone(home):
     out = CliRunner().invoke(main, ["config", "set", "profile", "work"])
     assert out.exit_code != 0 and "is not changed" in out.output
     assert file.read_text(encoding="utf-8") == '{"profile": "personal",'
-    assert sorted(p.name for p in file.parent.iterdir()) == [places.MARKER, "walter-worker.json"]  # no half-written file
+    assert sorted(p.name for p in file.parent.iterdir()) == [places.MARKER, ".walter-worker.json.lock", "walter-worker.json"]  # no half-written file
 
 
 def test_a_hook_can_ask_without_the_command_line(home):
@@ -485,3 +499,22 @@ def test_a_time_for_the_model_that_cannot_be_is_refused(home, value):
 def test_the_time_for_the_model_is_kept(home, value):
     assert CliRunner().invoke(main, ["config", "set", "llm.timeout", str(value)]).exit_code == 0
     assert settings.get("llm.timeout") == value
+
+
+@pytest.mark.parametrize("value, taken", [("1", True), ("1000", True), ("0", False), ("-5", False), ("1001", False), ("many", False)])
+def test_the_steps_before_a_skill_have_limits(home, monkeypatch, value, taken):
+    """core-cli TST-BR: by command, in the file and in the variable."""
+    said = CliRunner().invoke(main, ["config", "set", "memory.skill_threshold", "--", value])
+    assert said.exit_code == (0 if taken else 1)
+    file = home / ".ww/walter-worker.json"
+    if taken:
+        assert settings.get("memory.skill_threshold") == int(value)
+    else:
+        assert "from 1 to 1000" in said.output and not file.exists()
+    write(file, {"memory": {"skill_threshold": int(value) if value != "many" else value}})
+    values, problems = settings.explain(only="memory.skill_threshold")
+    assert (values[0].layer, bool(problems)) == (("user", False) if taken else ("default", True))
+    write(file, {"memory": {"skill_threshold": 7}})
+    monkeypatch.setenv("WW_SKILL_THRESHOLD", value)
+    values, problems = settings.explain(only="memory.skill_threshold")
+    assert (values[0].value, bool(problems)) == ((int(value), False) if taken else (7, True))

@@ -626,7 +626,10 @@ def register_memory_commands(main_group: click.Group) -> None:
         except Exception as e:
             console.print(f"[yellow]Wrong-history injection failed: {e}[/yellow]")
 
-        if not changed:
+        if changed:
+            from ww.adapters.claude import take_out_of_others
+            take_out_of_others(local_md)
+        else:
             console.print("[dim]Both snapshots unchanged.[/dim]")
 
 
