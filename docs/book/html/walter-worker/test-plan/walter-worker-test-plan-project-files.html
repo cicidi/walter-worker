@@ -663,7 +663,7 @@
 <td>at the top and in the subagent each of the three words is in the request once. From the subfolder too, there the last two by the hand-over. With the old private file nothing is missing, and no notice about a hidden file is given</td>
 <td>bench: <code>company</code>, <code>company-subagent</code>, <code>company-subfolder</code>, <code>company-old-private</code></td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2027-01-01, Claude Code 2.1.349: every case as expected. Before the code <code>company-subfolder</code> failed (<a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> and <code>AGENTS.local.md</code> missing from a subfolder) and the other three passed, because at the top Claude Code follows <code>@AGENTS.md</code> itself</td>
 </tr>
 <tr>
 <td id="TST-CK"><a id="tst-ck"></a><a class="id-ref" href="#TST-CK">TST-CK</a></td>
@@ -672,7 +672,7 @@
 <td>each of the two words is in the first request once, in every case. Without an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> Codex is told to read <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>, as today</td>
 <td>bench: <code>both-claude</code>, <code>both-codex</code>, <code>both-opencode</code>; start: &quot;Codex is told to read CLAUDE.md when there is no AGENTS.md&quot;</td>
 <td>without an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, and in Claude Code at the top with the lines or the setting: passes; the rest: fails</td>
-<td>not run</td>
+<td>pass 2027-01-01 with Claude Code 2.1.349, Codex 0.180.0 and OpenCode 1.19.5, with the stand-in server: every case once each, also a helper of OpenCode, tried here for the first time. Before the code <code>both-claude</code>, <code>both-codex</code> and <code>both-opencode</code> failed at the top without the lines (<a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> missing in Claude Code, <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> in the other two). Plugin: <a href="../../../../../tests/hooks/opencode-rules.bats"><code>tests/hooks/opencode-rules.bats</code></a>, &quot;in a company project the plugin adds CLAUDE.md to the instructions, in memory&quot;</td>
 </tr>
 <tr>
 <td id="TST-CL"><a id="tst-cl"></a><a class="id-ref" href="#TST-CL">TST-CL</a></td>
@@ -681,7 +681,7 @@
 <td>in the first each checkout gets an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> that holds the sentence alone and no <code>@</code>; <code>git status --porcelain</code> shows nothing and no commit holds it. The second run changes nothing. The user&#x27;s own text stays byte for byte, and the sentence stands behind it only where <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> was not named, after a copy. In the next five no file is made or changed in the checkout. The new worktree has the file of the checkout it was made from. In the personal project none is made this way. The uninstaller names the user&#x27;s own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> files and removes none</td>
 <td>shared: <code>test_a_company_checkout_gets_the_users_own_agents_file</code>, <code>test_the_own_agents_file_is_in_no_commit</code>, <code>test_the_users_text_in_it_stays</code>, <code>test_no_agents_file_where_one_is_tracked</code>, <code>test_a_new_worktree_gets_the_own_agents_file</code>; <a href="../../../../../tests/setup/test_uninstall.bats"><code>tests/setup/test_uninstall.bats</code></a>: &quot;the uninstaller names the user&#x27;s own AGENTS.md&quot;</td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2027-01-01; <code>test_the_users_text_in_it_stays</code> also with CRLF and without a last line end, and <code>test_no_agents_file_where_one_is_tracked</code> with a case for each of the five; <code>test_only_a_tracked_agents_file_is_in_the_commit</code> and <code>test_a_company_project_outside_git_gets_the_lines</code> of <a class="id-ref" href="#TST-CC">TST-CC</a> and <a class="id-ref" href="#TST-CF">TST-CF</a> now expect the sentence in the user&#x27;s own file. Before the code the three where nothing is made passed, the rest failed</td>
 </tr>
 <tr>
 <td id="TST-CM"><a id="tst-cm"></a><a class="id-ref" href="#TST-CM">TST-CM</a></td>
@@ -690,7 +690,7 @@
 <td>in Codex the message has at most 48,000 bytes. <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> is last and is cut first, then the files above, then the checkout&#x27;s own; each cut text says where its rest is. In plain letters the private texts and the handoff are whole. In Claude Code the text ends at 9,500 characters with such a line. After a failure the first edit is refused once with the path. Without a kind there is no third text</td>
 <td>context: &quot;the third text is cut and says where the rest is&quot;, &quot;without a kind there is no third text&quot;; start: &quot;the message for Codex stays under its limit&quot;; gate: <code>test_a_missing_shared_text_is_refused_once</code></td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2027-01-01. The private files are 9,400 and 9,000 characters: a file of 9,500 cannot stay whole in a text of 9,500 with its heading. In Chinese there is no room for <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>, and one sentence names it. Context also: &quot;Claude Code gets AGENTS.md where it does not load it, and Codex gets CLAUDE.md&quot;, &quot;a link from one shared file to the other gives no third text&quot; (passed before the code too). All failed before the code</td>
 </tr>
 <tr>
 <td id="TST-CN"><a id="tst-cn"></a><a class="id-ref" href="#TST-CN">TST-CN</a></td>
@@ -699,7 +699,7 @@
 <td>after the second start the copy holds the changed text. After the pull the team&#x27;s text is in the checkout. The third start tells the user, with the path of the copy; the fourth says nothing. The copy is not overwritten by the team&#x27;s text</td>
 <td>start: &quot;the user&#x27;s own AGENTS.md is copied when it changed&quot;, &quot;a team&#x27;s AGENTS.md in its place is told once&quot;</td>
 <td>fails</td>
-<td>not run</td>
+<td>pass 2027-01-01; the copy is <code>~/.ww/backups/own-agents-md/&lt;path of the checkout&gt;/AGENTS.md</code>, readable by the user only. Both failed before the code</td>
 </tr>
 </tbody></table></div>
 <a id="impl-ac-impl-ad-and-impl-ae--the-words-the-owners-machine-this-repository"></a><h4 id="IMPL-AC"><a id="impl-ac"></a><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a>, <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AD">IMPL-AD</a> and <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AE">IMPL-AE</a> — the words, the owner&#x27;s machine, this repository</h4>
@@ -987,6 +987,11 @@
 <td>0.7.0</td>
 <td>2027-01-01</td>
 <td><a class="id-ref" href="#TST-BZ">TST-BZ</a> to <a class="id-ref" href="#TST-CF">TST-CF</a> run (<a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AB">IMPL-AB</a>), with the tests of <code>ww check</code> and of the catalog that go with them</td>
+</tr>
+<tr>
+<td>0.8.0</td>
+<td>2027-01-01</td>
+<td><a class="id-ref" href="#TST-CG">TST-CG</a> and <a class="id-ref" href="#TST-CK">TST-CK</a> to <a class="id-ref" href="#TST-CN">TST-CN</a> run (<a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AG">IMPL-AG</a>); the bench has the cases of a company project, OpenCode among them; <a class="id-ref" href="#TST-CC">TST-CC</a> and <a class="id-ref" href="#TST-CF">TST-CF</a> expect the sentence in the user&#x27;s own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a></td>
 </tr>
 </tbody></table></div>
       </div>

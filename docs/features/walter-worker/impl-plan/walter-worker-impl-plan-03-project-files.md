@@ -143,7 +143,7 @@ Verify:
 
 ## IMPL-AG — A company project: every agent has both files
 
-Status: todo
+Status: built 2027-01-01 (75cd9330, 182813da, 884ad6fd), TST-CG and TST-CK to TST-CN pass, the bench with Claude Code 2.1.349, Codex 0.180.0 and OpenCode 1.19.5. The third pair of entries in `hooks/hooks.json` came with IMPL-Z and is unchanged; the text is made in `src/ww/analytics/hooks/private_context.py`, the user's own `AGENTS.md` in `src/ww/shared_file.py`.
 
 The user's own `AGENTS.md`, the third text of the hand-over, the entry in OpenCode's list, and the copy against `git pull` (PRD-AS, DSGN-U). First the hand-over and the plugin, then the making of the file. The third text is one more pair of hook entries, which the user approves once in Codex.
 
@@ -207,3 +207,4 @@ Verify: before the merge, `ww check` names no old private file in any checkout o
 | 0.6.0 | 2026-12-28 | After the review of `c09731f0`: IMPL-Y gives no file the new name, so IMPL-Z and not IMPL-Y waits for IMPL-AF |
 | 0.7.0 | 2027-01-01 | IMPL-Z is built |
 | 0.8.0 | 2027-01-01 | IMPL-AB is built |
+| 0.9.0 | 2027-01-01 | IMPL-AG is built |
