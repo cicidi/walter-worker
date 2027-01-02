@@ -82,7 +82,16 @@ CONDITIONS = {
     "Codex's folder in the temporary folder": (lambda w: move(w, w.home / ".codex", w.tmp / "codex"), ".codex"),
     "Codex's folder over a link in a project": (link_through_the_project, ".codex"),
     "the program over a link in a project": (lambda w: move(w, w.home / ".ww/bin/ww", w.project / "ww"), "bin/ww"),
-    "a program that follows the variables of Python": (lambda w: (w.home / ".ww/bin/ww").write_text("#!/usr/bin/python3\n"), "-I"),
+    "the launcher over a link in a project": (lambda w: move(w, w.home / ".ww/bin/ww-codex", w.project / "ww-codex"), "bin/ww-codex"),
+    "a launcher that is not the installer's": (lambda w: (w.home / ".ww/bin/ww-codex").write_text("#!/bin/sh\nexec /usr/bin/python3 \"$@\"\n"),
+                                                "ww-codex"),
+    "no launcher": (lambda w: (w.home / ".ww/bin/ww-codex").unlink(), "ww-codex"),
+    "zsh's first start file in a project": (lambda w: (w.home / ".zshenv").symlink_to(w.project / "zshenv"), ".zshenv"),
+    "zsh's start file in a project": (lambda w: (w.home / ".zshrc").symlink_to(w.project / "zshrc"), ".zshrc"),
+    "zsh's login file in a project": (lambda w: linked(w, w.home / ".zprofile", w.project / "zprofile"), ".zprofile"),
+    "bash's start file in a project": (lambda w: (w.home / ".bashrc").symlink_to(w.project / "bashrc"), ".bashrc"),
+    "bash's login file in a project": (lambda w: (w.home / ".bash_profile").symlink_to(w.project / "bash_profile"), ".bash_profile"),
+    "the shell's profile in a project": (lambda w: (w.home / ".profile").symlink_to(w.project / "profile"), ".profile"),
     "the records in a project": (lambda w: linked(w, w.home / ".ww/analytics", w.project / "analytics"), "analytics"),
     "Claude Code's folder in a project": (lambda w: linked(w, w.home / ".claude", w.project / "claude"), ".claude"),
     "OpenCode's login in a project": (lambda w: linked(w, w.home / ".local/share/opencode", w.project / "opencode"), "auth.json"),
@@ -219,10 +228,11 @@ def test_yes_writes_the_rule(world, folder):
         world.patch.setattr(ask_places, "CODE", str(world.home / folder / "tools/build/lib/ww/ask_places.py"))
         world.patch.setattr("ww.config.PROJECT_CATALOG_PATH", world.home / folder / "project.yaml")
         world.settings_file = world.home / folder / "walter-worker.json"
+        world.launcher()
     world.settings({"ask": {"off": ["deepseek"]}})
     said = world.setup(answers="y\n")
     assert said.code == 0, said
-    program = world.home / folder / "bin/ww"
+    program = world.home / folder / "bin/ww-codex"
     before, question = said.out.split("Let Codex sessions ask other models without a question?")
     for words in (str(world.rule), *expected(program).splitlines(), *(str(world.bin / tool) for tool in ("claude", "codex", "opencode"))):
         assert words in before
@@ -260,7 +270,7 @@ def test_when_no_rule_is_needed(world, change, why):
 
 
 @pytest.mark.parametrize("plan, why", [
-    ({"refuses_rules": True}, "failed to parse policy"), ({"allows": " purge"}, "purge"), ({"allows": "bin/ww ask opus"}, "ask opus"),
+    ({"refuses_rules": True}, "failed to parse policy"), ({"allows": " purge"}, "purge"), ({"allows": "bin/ww-codex ask opus"}, "ask opus"),
     ({"allows": "ww ask --from-codex"}, "ww ask --from-codex")])
 def test_a_codex_that_reads_the_rule_otherwise(world, plan, why):
     world.for_a_rule()

@@ -1,6 +1,6 @@
 """The rule that lets every session of Codex run one form of `ww ask` outside its sandbox (walter-worker-swarm PRD-BC, DSGN-AB).
 
-Codex can only fix how a command begins: `<our folder>/bin/ww ask --from-codex`. What may stand after it is decided here,
+Codex can only fix how a command begins: `<our folder>/bin/ww-codex ask --from-codex`, a launcher that the installer writes. What may stand after it is decided here,
 and here is also what must be true of this machine, when the user is asked and again at every call.
 """
 from __future__ import annotations
@@ -18,7 +18,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import ask_places, asks, config, places, seats, settings
+from . import ask_places, asks, config, installer, places, seats, settings
 from .analytics import codex
 from .settings import Refused
 from .tmux_block import write_atomic
@@ -28,6 +28,7 @@ OPTIONS = {"file": True, "minutes": True, "check": True, "as_json": True, "role"
 MOST_SEATS = 5
 MOST_BYTES = 500_000
 NAME = "walter-worker.rules"
+LAUNCHER = installer.LAUNCHER
 RECORD = ask_places.RECORD
 NO_CODEX = "Codex is not on this machine"
 PLUGIN = "walter-worker@walter-worker"
@@ -40,8 +41,8 @@ COMMENT = '''# Written by "ww setup" of walter-worker. "ww setup --remove" takes
 
 
 def program() -> Path:
-    """`ww` in our folder: a link that stays when walter-worker is updated."""
-    return places.folder() / "bin/ww"
+    """The launcher in our folder, which the installer writes anew for each build: its path stays when walter-worker is updated."""
+    return places.folder() / "bin" / LAUNCHER
 
 
 def text() -> str:
@@ -76,6 +77,11 @@ def places_now() -> Places:
                   str(codex.folder().absolute()))
 
 
+#: The start files that zsh and bash read by themselves. A tool that starts the user's shell outside the sandbox runs them.
+SHELL_FILES = {"zsh": (".zshenv", ".zprofile", ".zshrc", ".zlogin", ".zlogout"),
+               "bash": (".bashrc", ".bash_profile", ".bash_login", ".profile", ".bash_logout")}
+
+
 def _steering(at: Places) -> list[Path]:
     """What steers the tools beside our own files: a session that changed it could lead a text, a login or a program elsewhere."""
     env, home = os.environ.get, Path.home()
@@ -85,14 +91,10 @@ def _steering(at: Places) -> list[Path]:
             Path(at.codex_home, "auth.json"), Path(at.codex_home, ".env"), *named]
 
 
-def _is_isolated(program: Path) -> bool:
-    """Whether Python runs the program with -I, in one of the two forms that the installer writes."""
-    try:
-        with open(program, "rb") as file:
-            first, second = file.readline(4096), file.readline(4096)
-    except OSError:
-        return False
-    return first.startswith(b"#!/") and (first.endswith(b" -I\n") or first == b"#!/bin/sh\n" and b' -I "$0" ' in second)
+def _start_files() -> list[tuple[Path, str]]:
+    zsh = os.environ.get("ZDOTDIR")
+    return [*((Path(zsh or Path.home(), name), f"a start file of zsh{' in ZDOTDIR' if zsh else ''}") for name in SHELL_FILES["zsh"]),
+            *((Path.home() / name, "a start file of bash") for name in SHELL_FILES["bash"])]
 
 
 def not_met(at: Places) -> str:
@@ -113,16 +115,17 @@ def not_met(at: Places) -> str:
     projects = ask_places.projects()
     if top := ask_places.lies_in(tmp / "file", projects):
         return f"{WHAT['tmp']}, {tmp}, lies in a project of the catalog ({top})"
-    ww = Path(at.folder, "bin/ww")
+    ww, launcher = Path(at.folder, "bin/ww"), Path(at.folder, "bin", LAUNCHER)
     for path, what in ((Path(at.settings), WHAT["settings"]), (Path(at.folder, RECORD), WHAT["folder"]), (ww, WHAT["folder"]),
+                       (launcher, WHAT["folder"]),
                        (ww.resolve().with_name("python"), "the Python of walter-worker"), (asks.folder() / "x", "the folder for the records of the calls"),
                        (places.model_calls() / "x", "the folder that Claude Code runs in"),
                        (config.PROJECT_CATALOG_PATH, "the catalog of your projects"), (at.rule, WHAT["codex_home"]),
-                       *((path, "what steers a tool") for path in _steering(at))):
+                       *((path, "what steers a tool") for path in _steering(at)), *_start_files()):
         if top := ask_places.lies_in(path, [*projects, tmp, ask_places.SYSTEM_TMP.resolve()]):
             return f"{what} is reached by {path}, and that leads into {top}, where a session could change it"
-    if not _is_isolated(ww):
-        return f"{ww} is of an older build, which follows the variables of Python: it does not begin with -I. A new session of Claude Code repairs that"
+    if launcher.is_symlink() or shown(launcher) != installer.launcher_text(Path(os.path.realpath(ww))):
+        return f"{launcher} is not the launcher that the installer writes for {os.path.realpath(ww)}. A new session of Claude Code writes it"
     return ""
 
 
@@ -251,6 +254,8 @@ def text_of_input(name: str, tops: list[Path]) -> bytes:
         file = os.open(name, os.O_RDONLY | os.O_NONBLOCK | os.O_NOCTTY | os.O_CLOEXEC)
         try:
             before = os.fstat(file)
+            if not any(ask_places.below(place := _place_of(file), top) for top in tops):  # before it says what the file is
+                raise Refused(f"{name} is {place}, which is not in {' or '.join(map(str, tops))}")
             if not stat.S_ISREG(before.st_mode):
                 raise Refused(f"{name} is not an ordinary file")
             with os.fdopen(os.dup(file), "rb") as opened:

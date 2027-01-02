@@ -135,7 +135,8 @@ def register_ask(main_group: click.Group) -> None:
                     *(part for name, value in (("--role", role), ("--team", team), ("--about", about)) if value for part in (name, value)),
                     *(["--check"] if check else []), *(["--json"] if as_json else [])]
             _say_aside(ask.outside_the_sandbox(shlex.join(
-                [_own_program(), "ask", *(["--from-codex"] if from_codex else []), *again, *(["--out", out] if out else []), *more])))
+                [*([str(codex_rule.program()), "ask", "--from-codex"] if from_codex else [_own_program(), "ask"]), *again,
+                 *(["--out", out] if out else []), *more])))
             if not from_codex and file != "-" and all(seat.name in call.names for seat in call.seats) and codex_rule.in_force():
                 _say_aside("Your rule for Codex allows this form without a question; its answers go to a new folder that it prints:\n  "
                            + shlex.join([str(codex_rule.program()), "ask", "--from-codex", *again, *more]))

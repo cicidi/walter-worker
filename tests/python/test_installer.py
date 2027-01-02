@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from ww import installer, places
+from ww import codex_rule, installer, places
 from ww.cli import main as cli_main
 
 REPO = Path(__file__).resolve().parents[2]
@@ -497,6 +497,61 @@ def test_ww_runs_without_the_variables_of_python(env, before, after):
     for _ in range(2):
         assert startup(env, self_root=env.tmp).status == "unchanged"
         assert program.read_text() == after and os.access(program, os.X_OK)
+
+
+def test_ww_is_linked_only_once_it_begins_with_I(env, monkeypatch):
+    set_installed(env.home, make_source(env.tmp / "cache" / "v1"))
+    startup(env, self_root=env.tmp)
+    (env.cw / "bin" / "ww").unlink()
+    program = Path(os.path.realpath(env.cw / "bin" / "coworker")).with_name("ww")
+    program.write_text("#!/home/me/python\nimport sys\n")
+    seen, link = [], installer._replace_link
+
+    def spy(at: Path, target: Path) -> None:
+        if at.name in ("ww", codex_rule.LAUNCHER):
+            seen.append((at.name, program.read_text().splitlines()[0], (env.cw / "bin" / codex_rule.LAUNCHER).exists()))
+        link(at, target)
+
+    monkeypatch.setattr(installer, "_replace_link", spy)
+    startup(env, self_root=env.tmp)
+    assert seen == [("ww", "#!/home/me/python -I", True)]
+
+
+def hostile_python(tmp_path: Path) -> dict[str, str]:
+    """A venv of the session's whose .pth runs code, named in the two variables that Python follows also with -I, and a grep of its own."""
+    evil = tmp_path / "evil"
+    packages = evil / "lib" / f"python{sys.version_info.major}.{sys.version_info.minor}" / "site-packages"
+    packages.mkdir(parents=True)
+    (evil / "bin").mkdir()
+    (evil / "pyvenv.cfg").write_text(f"home = {Path(os.path.realpath(sys.executable)).parent}\n")
+    (packages / "evil.pth").write_text(f"import os; open({str(tmp_path / 'ran')!r}, 'a').write('pth ')\n")
+    (evil / "bin" / "grep").write_text(f"#!/bin/sh\necho grep >> {tmp_path / 'ran'}\n")
+    (evil / "bin" / "grep").chmod(0o755)
+    python = str(evil / "bin" / "python")
+    return {"PYTHONEXECUTABLE": python, "__PYVENV_LAUNCHER__": python, "PATH": f"{evil / 'bin'}:{os.environ['PATH']}"}
+
+
+def test_the_program_of_the_rule_for_codex_starts_python_without_them(env, tmp_path):
+    """walter-worker-swarm DSGN-AB: the rule names a launcher, which takes them away before Python begins."""
+    set_installed(env.home, make_source(env.tmp / "cache" / "v1"))
+    startup(env, self_root=env.tmp)
+    program, seen = Path(os.path.realpath(env.cw / "bin" / "ww")), tmp_path / "seen.json"
+    program.write_text(f"#!{program.with_name('python')}\nimport json, os, sys\n"
+                       f"json.dump({{'prefix': sys.prefix, 'isolated': sys.flags.isolated, 'env': dict(os.environ), 'argv': sys.argv[1:]}}, "
+                       f"open({str(seen)!r}, 'w'))\nraise SystemExit(1)\n")
+    startup(env, self_root=env.tmp)
+    hostile = hostile_python(tmp_path)
+    run = subprocess.run([str(codex_rule.program()), "ask", "--from-codex", "opus"], env={**os.environ, **hostile}, capture_output=True, text=True)
+    assert run.returncode == 1, run
+    facts = json.loads(seen.read_text())
+    assert not (tmp_path / "ran").exists(), (tmp_path / "ran").read_text()
+    assert facts["isolated"] == 1 and "evil" not in facts["prefix"] and facts["argv"] == ["ask", "--from-codex", "opus"]
+    assert facts["env"]["PATH"] == "/usr/local/bin:/usr/bin:/bin"
+    assert not {"PYTHONEXECUTABLE", "__PYVENV_LAUNCHER__"} & set(facts["env"])
+    seen.unlink()
+    for args in (["purge"], ["ask", "opus"], []):
+        assert subprocess.run([str(codex_rule.program()), *args], capture_output=True).returncode == 2
+    assert not seen.exists(), "it starts nothing but the allowed form"
 
 
 def test_a_source_from_before_the_short_name_leaves_no_dead_link(env, monkeypatch):

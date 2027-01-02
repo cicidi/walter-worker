@@ -177,6 +177,15 @@ def test_a_file_outside_the_allowed_places(ruled, secret, make):
     refused(ruled, "opus", "--input", str(make(ruled, secret)), input=MARKER)
 
 
+@pytest.mark.parametrize("make", [lambda at: at.write_bytes(b"x" * (codex_rule.MOST_BYTES + 1)), os.mkfifo, os.mkdir],
+                         ids=["long", "pipe", "folder"])
+def test_a_place_outside_is_refused_for_its_place_before_anything_else(ruled, make):
+    """What the file is, or how long, is not told of a file that may not be sent."""
+    make(ruled.home / "outside")
+    said = refused(ruled, "opus", "--input", str(ruled.home / "outside"))
+    assert "which is not in" in said and "longer" not in said and "ordinary" not in said, said
+
+
 def test_a_linked_folder_in_the_project(ruled, secret):
     (ruled.project / "docs").symlink_to(ruled.home)
     refused(ruled, "opus", "--input", "docs/secret.txt")
@@ -205,11 +214,14 @@ def test_a_file_that_is_swapped_while_the_call_runs(ruled, secret):
     seen = set()
     ruled.patch.setattr(codex_rule, "PAUSE", 0.012)
     try:
-        for _ in range(200):
+        # A file of the wrong place is refused at once, so the tries are many while the name is a link: they count until both were seen.
+        for tries in range(5000):
             try:
                 seen.add(codex_rule.text_of_input(str(name), [ruled.project]))
             except codex_rule.Refused:
                 seen.add(None)
+            if tries >= 200 and len(seen) == 2:
+                break
         for _ in range(5):
             ruled.from_codex("opus", "--input", "swap.md")
     finally:
@@ -429,7 +441,7 @@ def test_the_allowed_form_takes_the_labels(ruled):
 
 def test_the_rule_names_no_command_of_the_record(ruled):
     rule = ruled.rule.read_text()
-    assert rule.count("prefix_rule(") == 1 and f'["{ruled.home}/.ww/bin/ww", "ask", "--from-codex"]' in rule
+    assert rule.count("prefix_rule(") == 1 and f'["{ruled.home}/.ww/bin/ww-codex", "ask", "--from-codex"]' in rule
     assert "asked" not in rule and "session\"" not in rule
 
 
@@ -449,12 +461,12 @@ def test_the_message_in_the_sandbox_names_the_allowed_form(ruled):
 
     ruled.patch.setenv("CODEX_SANDBOX_NETWORK_DISABLED", "1")
     ruled.patch.setattr(ask_check, "way_outside", lambda: False)
-    program = ruled.home / ".ww/bin/ww"
+    program, launcher = ruled.home / ".ww/bin/ww", ruled.home / ".ww/bin/ww-codex"
     said = ruled.from_codex("opus", "--input", "q.md", "--minutes", "5")
-    assert said.code == 2 and f"{program} ask --from-codex opus --input q.md --minutes 5" in said.err
+    assert said.code == 2 and f"{launcher} ask --from-codex opus --input q.md --minutes 5" in said.err
     said = ruled.ask("opus", cwd=ruled.project)
     assert f"{program} ask opus --input q.md --out out" in said.err
-    assert f"{program} ask --from-codex opus --input q.md\n" in said.err
+    assert f"{launcher} ask --from-codex opus --input q.md\n" in said.err
     assert "--from-codex" not in ruled.ask("gpt-6.3-astra", cwd=ruled.project).err, "it takes seats only"
     ruled.rule.unlink()
     assert "--from-codex" not in ruled.ask("opus", cwd=ruled.project).err

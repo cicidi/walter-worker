@@ -21,7 +21,7 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from ww import ask_places, cli_setup, model_list, seats, setup_steps
+from ww import ask_places, cli_setup, installer, model_list, places, seats, setup_steps
 from ww.models import ProjectCatalog, ProjectEntry
 
 STAND_IN = Path(__file__).parent / "fixtures" / "ask_tool.py"
@@ -227,10 +227,15 @@ class World:
         for folder in (".ww/bin", ".ww/tools/build/lib/ww", ".codex/rules"):
             (self.home / folder).mkdir(parents=True, exist_ok=True)
         (self.home / ".ww/bin/ww").write_text(f"#!{sys.executable} -I\n")
+        self.launcher()
         self.patch.setattr(ask_places, "CODE", str(self.home / ".ww/tools/build/lib/ww/ask_places.py"))
         self.patch.setattr(setup_steps, "setup_steps", lambda home: [setup_steps.codex_rule_step(home)])
         self.rule = self.home / ".codex/rules/walter-worker.rules"
         self.plan("codex", plugin=True)
+
+    def launcher(self):
+        """The program that the rule names, as the installer writes it for the `ww` in our folder."""
+        installer.write_launcher(Path(os.path.realpath(places.folder() / "bin/ww")))
 
     def setup(self, *args: str, answers: str | None = None, **more) -> Said:
         """`ww setup` with the step of the rule only. Answers are typed at a terminal; None is no terminal."""
