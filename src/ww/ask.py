@@ -73,11 +73,14 @@ def _make(file: Path, data: bytes) -> None:
     """Make a file that is not there yet. Sessions can write in the folder too: a link of this name is not followed."""
     fd = os.open(file, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC, 0o666)
     identity = None
+    pin = None
     closing = False
     try:
         identity = os.fstat(fd)
         with open(fd, "wb", closefd=False) as held:
             held.write(data)
+        # A close that reports an error may already have released its descriptor.
+        pin = os.dup(fd)
         closing = True
         os.close(fd)
     except BaseException:
@@ -89,6 +92,10 @@ def _make(file: Path, data: bytes) -> None:
             with suppress(OSError):
                 os.close(fd)
         raise
+    finally:
+        if pin is not None:
+            with suppress(OSError):
+                os.close(pin)
 
 
 def _draft(folder: Path, name: str) -> Path:

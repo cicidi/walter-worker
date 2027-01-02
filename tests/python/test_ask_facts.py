@@ -90,14 +90,16 @@ def test_answer_creation_keeps_existing_drafts_and_answers(tmp_path, monkeypatch
     assert not draft.exists()
 
 
-@pytest.mark.parametrize("fail_write", [False, True])
-def test_descriptor_close_error_cleans_up_and_preserves_the_first_error(tmp_path, monkeypatch, fail_write):
+@pytest.mark.parametrize("case", ["close", "write and close", "replacement at close"])
+def test_descriptor_close_error_cleans_up_and_preserves_the_first_error(tmp_path, monkeypatch, case):
     folder = tmp_path / "answers"
     folder.mkdir()
     write_error = OSError(errno.ENOSPC, "write failed")
     close_error = OSError(errno.EIO, "close failed")
     real_close = os.close
-    descriptor = None
+    real_dup = os.dup
+    descriptor = pin = None
+    draft = folder / ".astra.md.fixed"
 
     class File:
         def __init__(self, fd, mode, **kwargs):
@@ -110,24 +112,40 @@ def test_descriptor_close_error_cleans_up_and_preserves_the_first_error(tmp_path
 
         def write(self, data):
             self.held.write(data[:1])
-            if fail_write:
+            if case == "write and close":
                 raise write_error
 
         def __exit__(self, *_):
             self.held.close()
 
+    def pin_file(fd):
+        nonlocal pin
+        pin = real_dup(fd)
+        return pin
+
     def fail_close(fd):
         real_close(fd)
         if fd == descriptor:
+            if case == "replacement at close":
+                original = draft.stat()
+                draft.unlink()
+                draft.write_bytes(b"another writer")
+                assert os.path.samestat(original, os.fstat(pin))
             raise close_error
 
     with monkeypatch.context() as patch:
         patch.setattr(ask, "open", File, raising=False)
         patch.setattr(ask.os, "close", fail_close)
+        patch.setattr(ask.os, "dup", pin_file)
+        patch.setattr(ask, "_draft", lambda *_: draft)
         with pytest.raises(OSError) as caught:
             ask.save_answer(folder, "astra.md", "some text")
-    assert caught.value is (write_error if fail_write else close_error)
-    assert list(folder.iterdir()) == []
+    assert caught.value is (write_error if case == "write and close" else close_error)
+    if case == "replacement at close":
+        assert list(folder.iterdir()) == [draft]
+        assert draft.read_bytes() == b"another writer"
+    else:
+        assert list(folder.iterdir()) == []
 
 
 @pytest.mark.parametrize("fallback", [False, True])
