@@ -862,6 +862,44 @@ def test_import_opencode_skips_unchanged_and_reimports_updated(monkeypatch, tmp_
     assert conn.execute("SELECT COUNT(*) FROM tool_calls").fetchone()[0] == 2  # no duplicates
 
 
+
+def test_reimporting_an_opencode_call_updates_its_arguments(monkeypatch, tmp_path):
+    from ww.analytics import auto_import as ai_mod
+
+    def part(inp, out, start, end, status="completed", error=None):
+        state = {"status": status, "input": inp, "time": {"start": start, "end": end}}
+        if error is None:
+            state["output"] = out
+        else:
+            state["error"] = error
+        return json.dumps({"type": "tool", "callID": "c1", "tool": "read", "state": state})
+
+    db = _oc_db(
+        tmp_path / "opencode.db",
+        [("ses_root", None, "/w/repo", None, 0, 0, 0, 0, 0, 0, 1700000000000, 1700000010000, "t")],
+        [("msg_a", "ses_root", 1700000000002, json.dumps({"role": "assistant"}))],
+        [("p1", "msg_a", "ses_root", 1700000000003, part({}, "first", 1, 6))],
+    )
+    monkeypatch.setattr(ai_mod, "OPCODE_DB", db)
+    conn = _fresh_conn()
+    assert ai_mod.import_opencode(conn) == 1
+
+    oc = sqlite3.connect(db)
+    oc.execute("UPDATE part SET data = ? WHERE id = 'p1'",
+               (part({"filePath": "/x/b.py"}, None, 2, 12, status="error", error="boom"),))
+    oc.execute("UPDATE session SET time_updated = 1700000020000 WHERE id = 'ses_root'")
+    oc.commit()
+    oc.close()
+    assert ai_mod.import_opencode(conn) == 1
+
+    rows = conn.execute("SELECT args, result, duration_ms, is_error FROM tool_calls").fetchall()
+    assert len(rows) == 1
+    assert json.loads(rows[0]["args"]) == {"filePath": "/x/b.py"}
+    assert (rows[0]["result"], rows[0]["duration_ms"], rows[0]["is_error"]) == ("boom", 10, 1)
+    assert ai_mod.import_opencode(conn) == 0
+    assert conn.execute("SELECT COUNT(*) FROM tool_calls").fetchone()[0] == 1
+    assert json.loads(conn.execute("SELECT args FROM tool_calls").fetchone()[0]) == {"filePath": "/x/b.py"}
+
 def _oc_three(tmp_path, monkeypatch, *second):
     """Three OpenCode sessions a, b and c with a prompt and an answer; b's answer holds `second` too."""
     from ww.analytics import auto_import as ai_mod

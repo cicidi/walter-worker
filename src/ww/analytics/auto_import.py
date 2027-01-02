@@ -588,8 +588,9 @@ def _import_opencode_session(oc, conn, root, members, last_update: str) -> None:
                (session_id, call_id, tool, tool_type, server_name, parent_call_id, args, result,
                 duration_ms, seq_before, seq_after, ts, is_error)
                VALUES (?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?)
-               ON CONFLICT(session_id, call_id) DO UPDATE SET result=excluded.result,
-                   duration_ms=excluded.duration_ms, is_error=excluded.is_error, parent_call_id=excluded.parent_call_id""",
+               ON CONFLICT(session_id, call_id) DO UPDATE SET args=excluded.args,
+                   result=excluded.result, duration_ms=excluded.duration_ms,
+                   is_error=excluded.is_error, parent_call_id=excluded.parent_call_id""",
             # OpenCode does not name the call that started a sub-agent here; its session stands for it.
             (root_id, call_id, tool, "builtin", None if p["session_id"] == root_id else p["session_id"], json.dumps(args),
              (str(out) if out is not None else "")[:2000], dur, seq, seq, ts,
