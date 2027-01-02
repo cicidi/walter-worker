@@ -359,6 +359,60 @@ def _event(event: str, home: Path, sid: str = "s1", tmux: str = "") -> dict:
     return _live(home, sid)
 
 
+def test_codex_live_write_survives_lock_near_deadline(tmp_path, monkeypatch):
+    monkeypatch.setenv("AGENT", "codex")
+    _event("prompt", tmp_path)
+    # Simulate a lock released near the cutoff, then deliver any alarm left armed
+    # as the lock helper shuts down. No wall-clock race is needed.
+    (tmp_path / "sitecustomize.py").write_text("""
+import atexit
+import fcntl
+import signal
+import time
+
+flock = fcntl.flock
+elapsed = 0.0
+
+def take_lock(fd, flags):
+    if flags & fcntl.LOCK_NB and elapsed == 0.0:
+        raise BlockingIOError
+    flock(fd, flags)
+    atexit.register(deliver_pending_alarm)
+
+def deliver_pending_alarm():
+    if signal.alarm(0):
+        signal.raise_signal(signal.SIGALRM)
+
+def end_contention(delay):
+    global elapsed
+    elapsed = 1.99
+
+fcntl.flock = take_lock
+time.monotonic = lambda: elapsed
+time.sleep = end_contention
+""")
+    monkeypatch.setenv("PYTHONPATH", str(tmp_path))
+
+    assert _event("tool-start", tmp_path)["tools"] == "1"
+
+
+def test_codex_live_lock_times_out_quietly(tmp_path, monkeypatch):
+    import fcntl
+
+    monkeypatch.setenv("AGENT", "codex")
+    _event("prompt", tmp_path)
+    with (tmp_path / ".ww" / "locks" / "live" / "s1").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        proc = subprocess.run(
+            ["bash", "-c", 'source "$0/common.sh"; record_state tool-start', str(HOOKS)],
+            env={**_home_env(tmp_path), "SESSION_ID": "s1"},
+            cwd=tmp_path, capture_output=True, timeout=5,
+        )
+
+    assert (proc.returncode, proc.stdout, proc.stderr) == (0, b"", b"")
+    assert _live(tmp_path)["tools"] == "0"
+
+
 def test_the_live_state_follows_the_events(tmp_path):
     """The dashboard shows working, waiting or idle from this record (DSGN-J)."""
     assert _event("start", tmp_path)["state"] == "idle"

@@ -153,8 +153,20 @@ record_state() {
 }
 
 _update_live() {
-  # macOS has fcntl.flock but no flock command.
-  "$PY" -c 'import fcntl, signal; signal.alarm(2); fcntl.flock(9, fcntl.LOCK_EX)' || return 0
+  # macOS has fcntl.flock but no flock command. Bound only the lock wait.
+  "$PY" -c '
+import fcntl, time
+
+deadline = time.monotonic() + 2
+while time.monotonic() < deadline:
+    try:
+        fcntl.flock(9, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        break
+    except BlockingIOError:
+        time.sleep(max(0, min(0.01, deadline - time.monotonic())))
+else:
+    raise SystemExit(1)
+' || return 0
   local event="$1" dir="$BASE/live" now key value
   local state="" old="" since="" turn="" prompts=0 tools=0 tmux_name="" found="" tool="" detail="" question="" said="" reply="" ready="" spec="" agent=""
   local file="$dir/$SESSION_ID"
