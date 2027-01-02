@@ -95,7 +95,8 @@ it allows; when it ends, start it again. In a tracker of several projects, add
    tracker. One issue has one working session, and this names the last one. It runs now: send it
    a message. It has ended: open it with `ww lead reopen <session> --run`, as in Who fixes, 3.
    Only when `ww task worker` says that a new session takes the issue does one, in the same checkout
-   when that still exists. When either command says that it cannot be told, give the owner the
+   when that still exists. A subagent of your own session: you know whether it runs. Wait for it, or
+   go on with it by a message, and only when that fails give the issue to a new one. When either command says that it cannot be told, give the owner the
    reason and start no second one: both would change the same files.
 5. A session of Codex or OpenCode is opened the same way. No message reaches it, so give it the
    text as it opens, with `--say "<text>"`, and see in its window what it does. A question there is the

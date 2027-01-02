@@ -496,7 +496,18 @@ def test_a_session_that_was_just_opened_is_not_opened_again(three, ide, monkeypa
     assert run(IDS[ide], "--run")[1], "the hook wrote, and that process has gone: it ended again"
     monkeypatch.setattr(lead, "OPENED_S", 0)
     file.unlink() if ide == "claude-code" else os.utime(file, (1, 1))
-    assert run(IDS[ide], "--run")[1], "the note counts for a short time only"
+    assert bool(run(IDS[ide], "--run")[1]) is (ide == "claude-code"), "Claude Code has a list; the others have only the hook, which can come late"
+
+
+def test_of_two_commands_at_once_only_one_opens_the_session(started, monkeypatch):
+    """Both asked before either opened it: the note is made under a lock."""
+    from ww import lead
+
+    run, calls, _ = started
+    monkeypatch.setattr(lead, "still_runs", lambda session, live: False)
+    assert run(SID, "--run").exit_code == 0
+    out = run(SID, "--run")
+    assert out.exit_code != 0 and "another command opened it" in out.output and len(calls) == 2
 
 
 def test_a_window_of_codex_shows_that_the_session_runs(three):
@@ -510,6 +521,12 @@ def test_a_window_of_codex_shows_that_the_session_runs(three):
         time.sleep(0.02)
     out, opened = run(IDS["codex"], "--run")
     assert out.exit_code != 0 and "runs now" in out.output and not opened
+    subprocess.run(["tmux", "new-window", "-d", f"printf '\\033]2;{IDS['codex']}\\007'; sleep 60"], check=True)
+    while subprocess.run(["tmux", "list-panes", "-a", "-F", "#{pane_title}"], capture_output=True, text=True).stdout.count(IDS["codex"]) < 2:
+        assert time.monotonic() < until
+        time.sleep(0.02)
+    out, opened = run(IDS["codex"], "--run")
+    assert "cannot be told" in out.output and shlex.join(OPENED["codex"]) in out.output and not opened, "any program can set a title"
 
 
 def test_a_text_is_given_only_to_a_session_that_is_started(three):

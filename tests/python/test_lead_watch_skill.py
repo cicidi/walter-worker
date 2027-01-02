@@ -105,6 +105,7 @@ RULES = {
                                               "Only when `ww task worker` says that a new session takes the issue does one", "same checkout"],
     "no new teammate beside one that may run": ["has ended and cannot be resumed", '"runs now" or "cannot be told" is no such case: then no new teammate'],
     "codex and opencode": ["Codex", "OpenCode", "No message reaches", '`--say "<text>"`', "owner's to answer", "still runs, tell the owner", "start no second one"],
+    "its own subagent": ["subagent of your own session: you know whether it runs", "only when that fails give the issue to a new one"],
     "nobody can tell": ["says that it cannot be told, give the owner the reason and start no second one"],
 }
 

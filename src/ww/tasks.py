@@ -152,16 +152,19 @@ def go_back(issue: dict, checkout: Path, live: list[dict]) -> str:
         return f"It cannot be told who works on it: {why}. Tell the owner, and start no second session until that is clear."
 
     new, said = "A new session takes the issue, in the same checkout when that still exists.", workers(issue)
+    own = asks.marks()[1]
     for claim in claims(issue):
-        if (claim["account"] or claim["checkout"] != checkout.name) and (not said or claim["at"] > said[-1][0]):
-            return unclear(f"{holder(claim)} claims it, and no worker was named after that. When the claim is yours, ask again with "
-                           "--checkout and its folder")
+        if (claim["account"] or claim["checkout"] != checkout.name) and not (own and not claim["account"] and claim["session"] == me()[1]):
+            return unclear(f"{holder(claim)} claims it. When the claim is yours, ask again with --checkout and its folder")
     if not said:
         return f"It names no worker, and no other claim holds. {new}"
     who = said[-1][1]
     if not (sid := who.session):
         before = last_worker(issue).session
         return unclear("the session of its last worker is unknown" + (f", and {before} was there before it" if before else ""))
+    if who.helper and sid == own:
+        return ("It is a subagent of your own session, and you know whether it runs. It runs: wait for it, or write to it. It has "
+                "ended: go on with it by a message. When that fails, give the issue to a new one, in the same checkout.")
     with closing(get_db()) as conn:
         known = next((s for s in lead.find_session(conn, sid) if s["id"] == sid), None)
     shown = next((s for s in live if s["id"] == sid), {})
@@ -173,14 +176,16 @@ def go_back(issue: dict, checkout: Path, live: list[dict]) -> str:
         return unclear(f"it may still run {where}. `ww lead reopen {sid}` prints the command that opens it, for the owner")
     if who.helper:
         if runs:
-            return unclear(f"it is a subagent of {sid}, which runs now {where}. When that is you, look whether your subagent has ended")
+            return unclear(f"it is a subagent of {sid}, which runs now {where}")
         return f"It was a subagent of a session that has ended, and cannot be opened again. {new}"
+    cwd = (known or shown).get("cwd") or ""
     if runs:
+        if os.path.isdir(cwd) and not _same_project(cwd, checkout):
+            return unclear(f"{sid} runs now {where}, but in {cwd}, which is of another project. Send it no message")
         name = next((n for s in (known or {}, shown) for n in (s.get("agent_name"), s.get("name")) if n), sid)
         return f"It runs now {where}. " + (
             f"Send it a message by its name, {name!r}." if ide == "claude-code" else
             "No message reaches a session of Codex or OpenCode: tell the owner, and start no second session.")
-    cwd = known["cwd"] or ""
     folder, why = resume.opens_in(ide, sid, cwd) if ide in resume.OPENS else (None, f"No command opens a session of {ide}.")
     if folder is None:
         again = "" if os.path.isdir(cwd) else f"When {cwd or 'its folder'} can be made again, do that and ask once more. Otherwise: "
@@ -194,6 +199,12 @@ def go_back(issue: dict, checkout: Path, live: list[dict]) -> str:
 def _repository(folder: str | Path) -> str:
     """The git folder that all checkouts of a repository share, "" outside any."""
     return _git(folder, "rev-parse", "--path-format=absolute", "--git-common-dir").strip()
+
+
+def _same_project(one: str | Path, other: str | Path) -> bool:
+    """Whether two folders are of one repository or of clones of it: clones have the first commit in common."""
+    first = [_git(folder, "rev-list", "--max-parents=0", "HEAD").split() for folder in (one, other)]
+    return _repository(one) == (_repository(other) or None) or bool(set(first[0]) & set(first[1]))
 
 
 def blockers(issue: dict) -> list[int]:

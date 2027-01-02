@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from ww import tasks, watch
+from ww import places, tasks, watch
 from ww.cli import main
 
 CODEX = {"CODEX_THREAD_ID": "01a2bbd5-d328-74e1-a660-a02422cd7e58"}
@@ -382,7 +382,7 @@ def known(hub, shop, tmp_path, monkeypatch):
     monkeypatch.setattr(cli_lead, "_live", lambda: told["live"])
     monkeypatch.setattr("ww.dashboard.live.running", lambda now: (told["claude"], False))
     monkeypatch.setattr("ww.dashboard.live.process_runs", lambda folder: told["process"].get(folder.name))
-    monkeypatch.setattr("ww.dashboard.live._codex_panes", lambda sids: {s: {} for s in sids if s in told["panes"]})
+    monkeypatch.setattr("ww.dashboard.live._codex_panes", lambda sids: {s: told["panes"][s] for s in sids if s in told["panes"]})
     monkeypatch.setattr("ww.dashboard.resume.opens_in", lambda ide, sid, cwd: (
         (None, "Its transcript is gone.") if sid == "s-lost" else (cwd, "") if cwd and Path(cwd).is_dir() else (None, "Its folder is gone.")))
 
@@ -396,7 +396,7 @@ def known(hub, shop, tmp_path, monkeypatch):
 def _named(hub, who, **more):
     hub.issues.clear()
     hub.add(1, labels=("claimed",))
-    hub.comment(1, f"claimed-by: a @ b {_stamp(30)}\nIssue lead · claude · session the-lead · model m", hours_ago=23)
+    hub.comment(1, f"claimed-by: a @ shop {_stamp(30)}\nIssue lead · claude · session the-lead · model m", hours_ago=23)
     if who:
         hub.comment(1, f"Issue worker · {who} · model m", hours_ago=22, **more)
 
@@ -404,20 +404,30 @@ def _named(hub, who, **more):
 CLAUDE, CODEX_1 = "claude · session s-1", "codex · session s-1"
 ROWS = {  # DSGN-Q, "The decision": who is named, what this machine noted of s-1 (None: nothing), what the sources say, the answer
     "nobody, no claim": (None, None, {}, "new"),
-    "nobody, another claim": ("claim", None, {}, "owner"),
-    "a claim after the worker": (CLAUDE, {}, {"claim": 1}, "owner"),
+    "nobody, a claim of this checkout": ("claim", None, {}, "new"),
+    "nobody, another claim": ("claim", None, {"claim": 1}, "owner"),
+    "another claim after the worker": (CLAUDE, {}, {"claim": 1}, "owner"),
+    "another claim before the worker": (CLAUDE, {}, {"claim": 22.5}, "owner"),
+    "another claim, and the worker runs": (CLAUDE, {}, {"claim": 1, "claude": {"s-1": {}}}, "owner"),
     "unknown session": ("claude · session unknown", {}, {}, "owner"),
     "unknown after a known one": ("opencode · session unknown", {}, {"before": CLAUDE}, "owner"),
     "claude runs": (CLAUDE, {}, {"claude": {"s-1": {}}}, "message"),
     "claude runs, in its first turn": (CLAUDE, None, {"claude": {"s-1": {}}}, "message"),
     "claude runs, its folder is gone": (CLAUDE, {"cwd": "gone"}, {"claude": {"s-1": {}}}, "message"),
-    "claude runs in another clone": (CLAUDE, {"cwd": "other"}, {"claude": {"s-1": {}}}, "message"),
+    "claude runs in another clone": (CLAUDE, {"cwd": "clone"}, {"claude": {"s-1": {}}}, "message"),
+    "claude runs in another project": (CLAUDE, {"cwd": "other"}, {"claude": {"s-1": {}}}, "owner"),
+    "claude runs outside any repository": (CLAUDE, {"cwd": "."}, {"claude": {"s-1": {}}}, "owner"),
+    "codex in a window, in another project": (CODEX_1, {"ide": "codex", "cwd": "other"}, {"panes": {"s-1": {}}}, "owner"),
+    "claude of another configuration folder": (CLAUDE, {}, {"process": {"s-1": True}}, "owner"),
+    "the same, and the page calls it ended": (CLAUDE, {}, {"process": {"s-1": True}, "state": "ended"}, "owner"),
+    "claude, its process noted in another time zone": (CLAUDE, {}, {"process": {"s-1": None}}, "owner"),
     "claude has just started": (CLAUDE, None, {"state": "working"}, "message"),
     "claude cannot be asked": (CLAUDE, {}, {"claude": None}, "owner"),
     "claude cannot be asked, an idle record": (CLAUDE, {}, {"claude": None, "state": "idle"}, "owner"),
     "claude is not sure": (CLAUDE, {}, {"claude": {"s-1": {"unsure": True}}, "state": "idle"}, "owner"),
     "a silent record": (CLAUDE, {}, {"state": "unknown"}, "owner"),
-    "codex in a window": (CODEX_1, {"ide": "codex"}, {"panes": {"s-1"}, "process": {"s-1": True}}, "window"),
+    "codex in a window": (CODEX_1, {"ide": "codex"}, {"panes": {"s-1": {}}, "process": {"s-1": True}}, "window"),
+    "codex, two windows with its id": (CODEX_1, {"ide": "codex"}, {"panes": {"s-1": {"twice": True}}, "process": {"s-1": False}}, "owner"),
     "codex, its window closed": (CODEX_1, {"ide": "codex"}, {"process": {"s-1": True}, "state": "idle"}, "owner"),
     "codex without a process": (CODEX_1, {"ide": "codex"}, {}, "owner"),
     "opencode, its process lives": ("opencode · session s-1", {"ide": "opencode"}, {"process": {"s-1": True}, "state": "working"}, "owner"),
@@ -427,7 +437,9 @@ ROWS = {  # DSGN-Q, "The decision": who is named, what this machine noted of s-1
     "subagent of one that may run": ("claude · subagent of s-1", {}, {"claude": None}, "owner"),
     "subagent of one not known here": ("claude · subagent of s-1", None, {}, "owner"),
     "subagent of one that ended": ("claude · subagent of s-1", {}, {}, "new"),
-    "ended": (CLAUDE, {}, {}, "open"),
+    "subagent of the caller": ("claude · subagent of s-1", {}, {"caller": "s-1", "claude": {"s-1": {}}}, "yours"),
+    "subagent of the caller, whose first turn it is": ("claude · subagent of s-1", None, {"caller": "s-1", "claude": None}, "yours"),
+    "ended": (CLAUDE, {}, {"process": {"s-1": False}}, "open"),
     "ended, the page still shows it": (CLAUDE, {}, {"claude": None, "state": "ended"}, "open"),
     "ended, in a checkout beside": (CLAUDE, {"cwd": "beside"}, {}, "open"),
     "codex ended": (CODEX_1, {"ide": "codex"}, {"process": {"s-1": False}}, "open"),
@@ -438,7 +450,7 @@ ROWS = {  # DSGN-Q, "The decision": who is named, what this machine noted of s-1
     "ended, of a tool that opens none": ("cursor · session s-1", {"ide": "cursor"}, {"state": "ended"}, "new"),
 }
 ANSWERS = {"new": "A new session takes the issue", "owner": "It cannot be told who works on it", "message": "Send it a message by its name",
-           "window": "No message reaches a session", "open": "Open it again: ww lead reopen s-1 --run"}
+           "window": "No message reaches a session", "yours": "It is a subagent of your own session", "open": "Open it again: ww lead reopen s-1 --run"}
 
 
 @pytest.mark.parametrize("row", ROWS)
@@ -448,6 +460,11 @@ def test_the_decision_on_the_last_worker(hub, shop, known, monkeypatch, row):
     monkeypatch.chdir(shop)
     subprocess.run(["git", "init", "-q", str(shop.parent / "other")], check=True)
     subprocess.run(["git", "-C", str(shop), "worktree", "add", "-q", str(shop.parent / "beside")], check=True)
+    subprocess.run(["git", "clone", "-q", str(shop), str(shop.parent / "clone")], check=True)
+    subprocess.run(["git", "-C", str(shop.parent / "other"), "-c", "user.name=b", "-c", "user.email=b@b.c", "commit", "-qm", "other", "--allow-empty"], check=True)
+    for sid in told.get("process", ()):
+        places.mkdir(folder := places.folder() / "analytics/sessions" / sid)
+        (folder / "process").write_text("1 x")
     if noted is not None:
         known(**{"sid": "s-1", **noted, **({"cwd": shop.parent / noted["cwd"]} if noted.get("cwd") else {})})
     known.told.update({source: what for source, what in told.items() if source in known.told})
@@ -459,8 +476,9 @@ def test_the_decision_on_the_last_worker(hub, shop, known, monkeypatch, row):
     if "before" in told:
         hub.comment(1, f"Issue worker · {who} · model unknown\nreplaces: s-1, no answer", hours_ago=21)
     if "claim" in told:
-        hub.comment(1, f"claimed-by: a @ elsewhere {_stamp(1)} (codex 1)", hours_ago=1)
-    code, out = _ww(shop, "worker", "1")
+        hub.comment(1, f"claimed-by: a @ elsewhere {_stamp(1)} (codex 1)", hours_ago=told["claim"])
+        hub.issues[1]["comments"]["nodes"].sort(key=lambda c: c["createdAt"])
+    code, out = _ww(shop, "worker", "1", env={"CLAUDE_CODE_SESSION_ID": told.get("caller", "3ebbef04-f3c8")})
     assert code == 0 and [name for name, words in ANSWERS.items() if words in out] == [answer], out
     assert ("no second session" in out) is (answer in ("owner", "window")) and ("lead reopen s-1 --run" in out) is (answer == "open")
 
@@ -485,11 +503,16 @@ def test_what_the_answers_say(hub, shop, known):
     _named(hub, "codex · session s-4")
     assert 'ww lead reopen s-4 --run --say "<what to do>"' in _ww(shop, "worker", "1")[1]
     _named(hub, None)
-    assert "a session, a @ b since" in (out := _ww(shop, "worker", "1")[1]) and "--checkout" in out
     subprocess.run(["git", "-C", str(shop), "worktree", "add", "-q", str(shop.parent / "b")], check=True)
-    assert ANSWERS["new"] in _ww(shop.parent / "b", "worker", "1")[1], "the claim is of this checkout"
-    hub.comment(1, "claimed-by: a @ b x (codex 1)", login="bob", role="COLLABORATOR")
-    assert ANSWERS["owner"] in (out := _ww(shop.parent / "b", "worker", "1")[1]) and "of bob" in out, "a colleague's folder can have the same name"
+    assert "a session, a @ shop since" in (out := _ww(shop.parent / "b", "worker", "1")[1]) and "--checkout" in out
+    hub.comment(1, "claimed-by: a @ b x (claude 3ebbef04)")
+    hub.issues[1]["comments"]["nodes"].pop(0)
+    assert ANSWERS["new"] in _ww(shop, "worker", "1", env={"CLAUDE_CODE_SESSION_ID": "3ebbef04-f3c8"})[1], "its own claim, made in the issue's checkout"
+    assert ANSWERS["owner"] in _ww(shop, "worker", "1", env={"CLAUDE_CODE_SESSION_ID": "another-one"})[1]
+    hub.comment(1, "claimed-by: a @ shop x (claude 3ebbef04)", login="bob", role="COLLABORATOR")
+    hub.issues[1]["comments"]["nodes"].pop(0)
+    out = _ww(shop, "worker", "1", env={"CLAUDE_CODE_SESSION_ID": "3ebbef04-f3c8"})[1]
+    assert ANSWERS["owner"] in out and "of bob" in out, "a colleague can write the same folder and session"
 
 
 @pytest.mark.parametrize("other", ["s-12", "S-1"])
@@ -501,17 +524,17 @@ def test_only_the_very_id_is_the_worker(hub, shop, known, other):
 
 
 def test_outside_any_repository_no_session_is_offered(hub, tmp_path, known):
-    for name in ("one", "two"):
-        (tmp_path / name).mkdir()
-    known("s-1", cwd=tmp_path / "one")
+    for name in ("one", "shop"):
+        (tmp_path / "no" / name).mkdir(parents=True)
+    known("s-1", cwd=tmp_path / "no/one")
     _named(hub, CLAUDE)
-    assert ANSWERS["owner"] in (out := _ww(tmp_path / "two", "worker", "1")[1]) and "no checkout of this repository" in out
+    assert ANSWERS["owner"] in (out := _ww(tmp_path / "no/shop", "worker", "1")[1]) and "no checkout of this repository" in out
 
 
 def test_a_stranger_names_no_worker_and_nothing_is_written(hub, shop, known):
     known("s-1")
     _named(hub, CLAUDE, login="ann")
-    assert "no worker was named" in (out := _ww(shop, "worker", "1")[1]) and "s-1" not in out
+    assert "names no worker" in (out := _ww(shop, "worker", "1")[1]) and "s-1" not in out
     assert _ww(shop, "worker", "1", env=CODEX)[0] == 0 and len(hub.said(1)) == 2
 
 

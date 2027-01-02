@@ -7,6 +7,7 @@ types one line into a running session's pane (DSGN-K).
 """
 from __future__ import annotations
 
+import fcntl
 import json
 import os
 import re
@@ -25,7 +26,7 @@ from .cli_tmux import literal, session_name
 DAYS = 10  # the window of the brief (ARD-J)
 TODO_LINES = 3  # unticked lines of a checkout's todo shown in the brief
 TABLE_ROWS = 40  # sessions listed in the Markdown brief; --json has them all
-OPENED_S = 300  # so long a session that was opened counts as one that may run, when its start hook has written nothing
+OPENED_S = 300  # so long a session of Claude Code that was opened counts as one that may run, when its start hook has written nothing
 CONTAINER = "-worktrees"  # <repo>-worktrees holds the checkouts of <repo>
 FEATURE_MARK = re.compile(r"<!--\s*FEATURE:(\S+)\s+START\s*-->")
 OWN_MARK = re.compile(r"<!--\s*WW-FEATURE:(\S+)\s+START\s*-->")  # not written any more; counts first
@@ -282,6 +283,7 @@ def still_runs(session: dict, live: list[dict]) -> bool | None:
     from .dashboard import live as page
 
     sid, state = session["id"], next((s.get("state") for s in live if s["id"] == session["id"]), None)
+    folder = _opened(sid).parent
     if session["ide"] == "claude-code":
         alive = page.running(time.time())[0]
         entry = (alive or {}).get(sid)
@@ -290,11 +292,14 @@ def still_runs(session: dict, live: list[dict]) -> bool | None:
         if alive is not None and state not in (None, "ended", "unknown"):
             return True  # so new that the list may not hold it
         ended = state == "ended" or alive is not None and state is None
+        # The list holds the sessions of one CLAUDE_CONFIG_DIR only, and the Live page calls the others ended.
+        if (folder / "process").exists() and page.process_runs(folder) is not False:
+            return None
     else:
-        if session["ide"] == "codex" and page._codex_panes([sid]):
-            return True
-        ended = state == "ended" or page.process_runs(_opened(sid).parent) is False
-    return False if ended and not _just_opened(sid) else None
+        if session["ide"] == "codex" and (window := page._codex_panes([sid]).get(sid)) is not None:
+            return None if window.get("twice") else True
+        ended = state == "ended" or page.process_runs(folder) is False
+    return False if ended and not _just_opened(sid, session["ide"]) else None
 
 
 def where(sid: str, live: list[dict]) -> str:
@@ -308,13 +313,15 @@ def _opened(sid: str) -> Path:
     return places.folder() / "analytics" / "sessions" / sid / "opened"
 
 
-def _just_opened(sid: str) -> bool:
+def _just_opened(sid: str, ide: str) -> bool:
+    """Whether `reopen_in` opened it and its start hook has not written since. Codex seems to run that hook at the first
+    prompt only, so its note and that of OpenCode have no end; Claude Code lists a session soon after its start."""
     try:
         at = _opened(sid).stat().st_mtime
     except OSError:
         return False
     process = _opened(sid).with_name("process")
-    return time.time() - at < OPENED_S and not (process.exists() and process.stat().st_mtime > at)
+    return (ide != "claude-code" or time.time() - at < OPENED_S) and not (process.exists() and process.stat().st_mtime > at)
 
 
 def reopen_command(session: dict, live: list[dict]) -> str:
@@ -351,7 +358,14 @@ def reopen_in(session: dict, team: str, say: str = "") -> str:
 
     note = _opened(session["id"])
     places.mkdir(note.parent)
-    note.touch()
+    lock = os.open(note.parent, os.O_RDONLY)
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if _just_opened(session["id"], session["ide"]):
+            return "another command opened it a moment ago"
+        note.touch()
+    finally:
+        os.close(lock)
     # Each word is an argument of its own, which tmux hands to the program without a shell. It ends a command at a ";".
     program = [f"{word[:-1]}\\;" if word.endswith(";") else word for word in argv(session["ide"], session["id"], say)]
     then = ["-c", literal(session["cwd"]), *program]
