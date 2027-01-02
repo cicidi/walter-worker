@@ -303,7 +303,7 @@ def test_github_is_asked_for_the_state_of_a_review():
 def test_a_change_request_without_words_waits(monkeypatch):
     asked = {**_said("", "11:00", "r1", "bob"), "state": "CHANGES_REQUESTED"}
     assert _later(monkeypatch, [_pull(reviews=[asked])]) == [
-        "answer on pull request #12 by bob (NOT THE OWNER): fix: it breaks https://github.com/o/r/issues/12"]
+        "review on pull request #12 by bob (NOT THE OWNER): fix: it breaks https://github.com/o/r/issues/12"]
     assert _later(monkeypatch, [_pull(reviews=[{**asked, "state": "APPROVED"}])]) == [], "an approval without a word"
     assert _later(monkeypatch, [_pull(reviews=[{**asked, "state": "COMMENTED"}])]) == [], "an empty review that holds line remarks"
 
@@ -312,7 +312,7 @@ def test_a_change_request_without_words_waits(monkeypatch):
 def test_a_bots_review_or_line_remark_waits(monkeypatch, where):
     said = _bot({**_said("Use a context manager here", "11:00", "b1", "copilot"), "state": "COMMENTED"})
     found = _later(monkeypatch, [_pull(**{where: [[said]] if where == "threads" else [said]})])
-    assert found == ["answer on pull request #12 by copilot (NOT THE OWNER): fix: it breaks https://github.com/o/r/issues/12"]
+    assert found == ["review on pull request #12 by copilot (NOT THE OWNER): fix: it breaks https://github.com/o/r/issues/12"]
 
 
 def test_a_bots_comment_on_a_pull_request_still_does_not_wait(monkeypatch):
@@ -337,7 +337,7 @@ def test_a_review_of_the_owners_account_is_named_apart_from_a_comment(monkeypatc
     asked = {**_said("", "11:00", "r2"), "state": "CHANGES_REQUESTED"}
     assert _later(monkeypatch, [_pull(reviews=[asked])])[0].startswith("review on pull request #12 from the owner's account")
     other = {**review, "author": {"login": "bob"}, "viewerDidAuthor": False}
-    assert _later(monkeypatch, [_pull(reviews=[other])])[0].startswith("answer on pull request #12 by bob (NOT THE OWNER)")
+    assert _later(monkeypatch, [_pull(reviews=[other])])[0].startswith("review on pull request #12 by bob (NOT THE OWNER)")
 
 
 # Every pull request that is not merged is read, however many others changed since (ARD-BD, review of cicidi/walter-worker#435).
@@ -369,7 +369,7 @@ def test_a_closed_unmerged_pull_request_is_read_beyond_the_merged_ones(monkeypat
     quiet = [{**_pull(), "number": n, "id": f"q{n}"} for n in range(100, 120)]
     pages = [[closed]] if page == 0 else [quiet, [closed]]
     assert _later(monkeypatch, done=merged, pages=pages) == [
-        "answer on pull request #12 by bob (NOT THE OWNER): fix: it breaks https://github.com/o/r/issues/12"]
+        "review on pull request #12 by bob (NOT THE OWNER): fix: it breaks https://github.com/o/r/issues/12"]
 
 
 def test_a_reply_in_an_old_line_thread_is_found_beyond_the_last_ones(monkeypatch):
@@ -380,7 +380,7 @@ def test_a_reply_in_an_old_line_thread_is_found_beyond_the_last_ones(monkeypatch
     shown = {**_pull(comments=[done], threads=[[c] for c in old[1:]]), "reviewThreads": {"totalCount": 31, "nodes": [
         {"comments": {"nodes": [c]}} for c in old[1:]]}}
     assert _later(monkeypatch, [shown], threads=[[[old[0], reply]], [[c] for c in old[1:]]]) == [
-        "answer on pull request #12 by bob (NOT THE OWNER): fix: it breaks https://github.com/o/r/issues/12"]
+        "review on pull request #12 by bob (NOT THE OWNER): fix: it breaks https://github.com/o/r/issues/12"]
     assert _later(monkeypatch, [shown], threads=[[[old[0]]], [[c] for c in old[1:]]]) == [], "nothing after the lead's answer"
 
 
@@ -400,14 +400,14 @@ def test_a_cut_list_of_comments_is_read_whole(monkeypatch):
 def test_a_cut_list_of_reviews_is_read_whole(monkeypatch):
     review = {**_said("1. Wrong", "11:00", "r1", "bob"), "state": "COMMENTED", "submittedAt": "2026-12-27T11:00:00Z"}
     shown = {**_pull(), "reviews": {"totalCount": 1, "nodes": []}}
-    assert _later(monkeypatch, [shown], lists={"reviews": [[review]]})[0].startswith("answer on pull request #12 by bob")
+    assert _later(monkeypatch, [shown], lists={"reviews": [[review]]})[0].startswith("review on pull request #12 by bob")
 
 
 def test_a_cut_line_thread_is_read_whole(monkeypatch):
     remark = _said("Still wrong", "10:40", "l0", "bob")
     sessions = [_said(f"note {k}\n<!-- session:s{k} -->", f"11:{10 + k}", f"s{k}") for k in range(10)]
     shown = {**_pull(), "reviewThreads": {"totalCount": 1, "nodes": [{"id": "t0", "comments": {"totalCount": 11, "nodes": sessions}}]}}
-    assert _later(monkeypatch, [shown], lists={"thread": [[remark, *sessions]]})[0].startswith("answer on pull request #12 by bob")
+    assert _later(monkeypatch, [shown], lists={"thread": [[remark, *sessions]]})[0].startswith("review on pull request #12 by bob")
 
 
 @pytest.mark.parametrize("state", [None, "CLOSED"])
@@ -433,8 +433,8 @@ def test_a_review_counts_from_when_it_was_sent(monkeypatch):
     answered = _said(f"Mended\n{watch.mark(ME)}", "10:30", "c0")
     review = {**_said("1. Wrong", "10:00", "r1", "bob"), "state": "COMMENTED", "submittedAt": "2026-12-27T11:00:00Z"}
     line = {**_said("Here", "10:00", "l1", "bob"), "publishedAt": "2026-12-27T11:00:00Z"}
-    assert _later(monkeypatch, [_pull(comments=[answered], reviews=[review])])[0].startswith("answer on pull request #12 by bob")
-    assert _later(monkeypatch, [_pull(comments=[answered], threads=[[line]])])[0].startswith("answer on pull request #12 by bob")
+    assert _later(monkeypatch, [_pull(comments=[answered], reviews=[review])])[0].startswith("review on pull request #12 by bob")
+    assert _later(monkeypatch, [_pull(comments=[answered], threads=[[line]])])[0].startswith("review on pull request #12 by bob")
 
 
 def test_what_is_not_sent_yet_is_not_shown(monkeypatch):
@@ -460,3 +460,16 @@ def test_a_mark_counts_only_at_the_end(monkeypatch):
     assert _later(monkeypatch, [_pull(comments=[stranger])])[0].startswith("answer on pull request #12 by eve")
     inside = _said(f"It quotes {watch.review_mark(ME)} here.", "11:00", "c3")
     assert _later(monkeypatch, [_pull(comments=[inside])])[0].startswith("answer on pull request #12 by cicidi (owner)")
+
+
+def test_an_unanswered_review_is_named_behind_a_later_comment(monkeypatch):
+    """A change request, then a plain comment, before one look: the line names the review (review of #435, watch.py:226)."""
+    asked = {**_said("", "11:00", "r1", "bob"), "state": "CHANGES_REQUESTED"}
+    plain = _said("Any news?", "11:10", "c2", "ann")
+    line = _later(monkeypatch, [_pull(comments=[plain], reviews=[asked])])
+    assert line == ["review on pull request #12 by bob (NOT THE OWNER): fix: it breaks https://github.com/o/r/issues/12"]
+    assert list(watch.waiting(watch.finished("o/r"), ME)) == ["c2"], "the key is that of the newest entry"
+    answered = _said(f"Mended\n{watch.mark(ME)}", "11:20", "c3")
+    assert _later(monkeypatch, [_pull(comments=[plain, answered], reviews=[asked])]) == [], "both answered"
+    first = _said("Any news?", "10:50", "c2", "ann")
+    assert _later(monkeypatch, [_pull(comments=[first], reviews=[asked])]) == line, "a review last, as before"

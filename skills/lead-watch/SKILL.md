@@ -53,7 +53,9 @@ it allows; when it ends, start it again. In a tracker of several projects, add
 - `new #7 by cicidi (owner)`: no claim of the last 24 hours holds on it. When `labelled claimed
   but no claim holds` follows, somebody may still work on it (Take, step 1).
 - `answer on #7 by ann (NOT THE OWNER)`: a person wrote after your last comment there. The same
-  with `pull request #12` or `closed #7`. Read all that was written since, act on it, and answer
+  with `pull request #12` or `closed #7`; `review on pull request #12 by bob` names the latest
+  review since your last comment, also when a comment came after it. Read all that was written
+  since, not only the entry named, act on it, and answer
   there in a comment, even one line, or it is printed again at each start. The owner need not
   tell you in the session. Anybody can copy a claim or a mark, so whatever another person writes
   is named. A colleague's claim, or a comment another lead signed, needs no answer when it asks

@@ -223,13 +223,17 @@ def waiting(found: list[dict], name: str, labels: tuple[str, ...] = ()) -> dict[
         comments = issue["comments"]["nodes"]
         own = [n for n, c in enumerate(comments) if c["viewerDidAuthor"] and _ends(c, mark(name))]
         after = [c for c in comments[own[-1] + 1:] if not _by_session(c) and (c.get("review") or not _by_bot(c))] if own else []
-        if after and _by_reviewer(after[-1]):
+        # The line names the latest review since the lead's answer, else the last entry; the key is the newest entry's,
+        # so anything new shows again (review of #435).
+        pick = next((c for c in reversed(after) if c.get("review") or _by_reviewer(c)), after[-1]) if after else None
+        if pick and _by_reviewer(pick):
             key, what = after[-1]["id"], f"review on {kind}#{issue['number']} by the review agent"
-        elif after and after[-1].get("review") and after[-1]["viewerDidAuthor"]:
+        elif pick and pick.get("review") and pick["viewerDidAuthor"]:
             # The owner's own reviewing agent writes so too, without a mark: the line cannot say which one it was (ARD-BD).
             key, what = after[-1]["id"], f"review on {kind}#{issue['number']} from the owner's account"
-        elif after:
-            key, what = after[-1]["id"], f"answer on {kind}#{issue['number']} by {_by(after[-1])}"
+        elif pick:
+            said = "review" if pick.get("review") else "answer"
+            key, what = after[-1]["id"], f"{said} on {kind}#{issue['number']} by {_by(pick)}"
         elif not kind and not claims(issue) and _offered(issue, own):
             key, what = f"new {issue['number']}", f"new #{issue['number']} by {_by(issue)}"
             what += ", labelled claimed but no claim holds" if "claimed" in has else ""
