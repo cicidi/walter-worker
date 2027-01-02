@@ -311,6 +311,7 @@ def test_the_reviewers_cannot_write():
     assert "--sandbox read-only" in codex and "-a never" in codex
     assert '"disableAllHooks":true' in claude and "--disable hooks" in codex, "a hook may write into the checkout"
     assert all(o in codex for o in ("--ignore-user-config", "--disable apps", "--disable plugins")), "an MCP server may write to GitHub"
+    assert "--ignore-rules" in codex, "a rule may let a command out of the sandbox"
     for one in (claude, codex):
         assert "<model>" in one and "<level>" in one and "<dir>/brief.md" in one and "<dir>/review.md" in one
 
@@ -433,13 +434,30 @@ def test_a_head_from_another_machine_is_fetched(moved, shell, tmp_path):
         git(other, "commit", "-q", "--allow-empty", "-m", "more")
         git(other, "push", "-q", "origin", "HEAD:refs/pull/12/head")
     command = _commands("git -C <main> fetch")
-    for name, value in {"<main>": main_, "<new>": tmp_path / "pr-12", "<sha>": head, "<base>": "master", "<number>": 12}.items():
+    for name, value in {"<main>": main_, "<sha>": head, "<base>": "master", "<number>": 12}.items():
         command = command.replace(name, str(value))
-    ran = subprocess.run([shell, "-c", command], capture_output=True, text=True)
+    lead = tmp_path / "other" / "lead"  # the folder of the lead has another parent than the main checkout
+    lead.mkdir(parents=True)
+    ran = subprocess.run([shell, "-c", command], cwd=lead, capture_output=True, text=True)
     assert ("the head moved" in ran.stdout) is moved, ran.stderr
-    assert (tmp_path / "pr-12").exists() is not moved
+    assert (tmp_path / "main-pr-12").exists() is not moved
     if not moved:
-        assert git(tmp_path / "pr-12", "rev-parse", "HEAD") == head
+        assert git(tmp_path / "main-pr-12", "rev-parse", "HEAD") == head
+        # both reviewers start in it from the lead's folder: stand-ins say where they are
+        (tmp_path / "bin").mkdir()
+        (tmp_path / "bin/claude").write_text("#!/bin/sh\npwd -P\n")
+        (tmp_path / "bin/codex").write_text('#!/bin/sh\nwhile [ "$1" != -C ]; do shift; done; cd "$2" && pwd -P\n')
+        (tmp_path / "brief.md").touch()
+        for tool in (tmp_path / "bin").iterdir():
+            tool.chmod(0o755)
+        for line in _commands("cd <checkout>").splitlines():
+            for name, value in {"<checkout>": f"{main_}-pr-12", "<dir>": tmp_path, "<model>": "m", "<level>": "high"}.items():
+                line = line.replace(name, str(value))
+            (tmp_path / "review.md").unlink(missing_ok=True)
+            at = subprocess.run([shell, "-c", line], cwd=lead, check=True, capture_output=True, text=True,
+                                env={**os.environ, "PATH": f"{tmp_path / 'bin'}{os.pathsep}{os.environ['PATH']}"}).stdout
+            at = at or (tmp_path / "review.md").read_text()
+            assert Path(at.strip()) == (tmp_path / "main-pr-12").resolve()
 
 
 @pytest.mark.parametrize("shell", ["bash", "zsh"])

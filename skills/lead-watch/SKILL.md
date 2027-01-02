@@ -218,7 +218,7 @@ The owner alone switches the mode. When it becomes `auto`, go on with the pull r
 ### Clean up after the merge
 
 Delete the branch, here and on GitHub, and its checkout, only with this command. `<main>` is the
-repository's main checkout. It deletes nothing when the pull request is not merged, the checkout
+absolute path of the repository's main checkout. It deletes nothing when the pull request is not merged, the checkout
 holds a change or a commit that is not in it, or is in the middle of a rebase, the branch is in a fork, a program runs in the checkout or `lsof` fails,
 or another open pull request has the branch as its base. Files that git ignores would go with the
 checkout without a word, so all but caches are copied first to a new folder in `<kept>`, the
@@ -321,13 +321,14 @@ Your own comment or label prints a line too: look at the state then, as an answe
 Each review gets a new reviewer, also the next round of the same pull request.
 
 1. Fetch the head and the base, as the head may come from another machine, and make a detached
-   checkout `<new>`, `../<project>-pr-<number>`, which you remove after the review. When
+   checkout, `<main>-pr-<number>` with the absolute path of the main checkout, which you remove
+   after the review. When
    `git worktree list` has a checkout of the branch that stands on `<sha>`, leave out
    `worktree add` and use that one: change nothing there, another session may work in it.
 
 ```bash
 git -C <main> fetch -q origin <base> && git -C <main> fetch -q origin pull/<number>/head &&
-  [ "$(git -C <main> rev-parse FETCH_HEAD)" = <sha> ] && git -C <main> worktree add --detach <new> <sha> ||
+  [ "$(git -C <main> rev-parse FETCH_HEAD)" = <sha> ] && git -C <main> worktree add --detach <main>-pr-<number> <sha> ||
   echo "the head moved, or cannot be fetched"
 ```
 
@@ -355,7 +356,7 @@ server either, as one can write to GitHub:
 
 ```bash
 cd <checkout> && claude -p --model <model> --effort <level> --no-session-persistence --permission-mode dontAsk --strict-mcp-config --settings '{"disableAllHooks":true}' --tools "Read,Grep,Glob" --add-dir <dir> < <dir>/brief.md > <dir>/review.md
-codex -a never --disable hooks --disable apps --disable plugins exec --ignore-user-config --ephemeral -m <model> -c model_reasoning_effort=<level> --sandbox read-only -C <checkout> -o <dir>/review.md - < <dir>/brief.md
+codex -a never --disable hooks --disable apps --disable plugins exec --ignore-user-config --ignore-rules --ephemeral -m <model> -c model_reasoning_effort=<level> --sandbox read-only -C <checkout> -o <dir>/review.md - < <dir>/brief.md
 ```
 
 When one fails, try once more. When it fails again or its limit is used up, leave `ready to review`
