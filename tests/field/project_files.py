@@ -497,8 +497,9 @@ LINES = "Read AGENTS.md and AGENTS.local.md in this folder too, when they are th
 SENTENCE = "Read CLAUDE.md and AGENTS.local.md in this folder too, when they are there.\n"
 
 
-def _company(box, lines=True, agents=True):
-    """The team's CLAUDE.md, committed, and the user's own AGENTS.md, which git ignores, each with a word of its own."""
+def _company(box, lines=False, agents=True):
+    """The team's CLAUDE.md, committed, and the user's own AGENTS.md, which git ignores, each with a word of its own. ww
+    adds no lines to the team's file any more (ARD-AL); `lines` is the state that an older ww left."""
     (box.home / ".ww/project.yaml").write_text(f"projects:\n- name: demo\n  local_path: {box.repo}\n  kind: company\n")
     (box.repo / "CLAUDE.md").write_text("# Team\nCLAUDEWORD\n" + (LINES if lines else ""))
     box.git("add", "CLAUDE.md")
@@ -537,6 +538,28 @@ def company_old_private(box):
     first = box.claude("hi")[0]
     same(words(first, *THREE, "OLDWORD"), (1, 1, 1, 1), "with an old private file beside them")
     assert "did not load" not in first, "a notice about a hidden file was given"
+
+
+def _company_own(box):
+    """After ww upgrade (ARD-AL): the private text is in the user's own AGENTS.md, and there is no AGENTS.local.md."""
+    _company(box, agents=False)
+    box.own.unlink()
+    (box.repo / "AGENTS.md").write_text(f"AGENTSWORD\n{SENTENCE}OWNWORD\n{FEATURE}")
+
+
+def company_own(box):
+    _company_own(box)
+    for what, request in (("at the top", box.claude("hi")[0]), ("from a subfolder", box.claude("hi", cwd=box.repo / "sub")[0]),
+                          ("in a helper", _helper(box, "general-purpose")[0])):
+        same(words(request, *THREE), (1, 1, 1), what)
+
+
+def company_own_codex(box):
+    box.codex_hooks()
+    box.codex_config()
+    _company_own(box)
+    same(words(box.codex("hi", BYPASS)[0], *THREE), (1, 1, 1), "Codex at the top")
+    same(words(box.codex("hi", BYPASS, cwd=box.repo / "sub")[0], *THREE), (1, 1, 1), "Codex from a subfolder")
 
 
 TWO = ("CLAUDEWORD", "AGENTSWORD")
@@ -595,7 +618,8 @@ CASES = {f.__name__.replace("_", "-"): f for f in (
     start, compact, resume, clear, subfolder, worktree, subagent, explore, teammate_inside, long, failed_script, new_file, hidden,
     below, twice, emoji, not_loaded,
     make_claude_file, merged_claude_file, codex_start, codex_compact, codex_gate, codex_helper,
-    company, company_subagent, company_subfolder, company_old_private, both_claude, both_codex, both_opencode)}
+    company, company_subagent, company_subfolder, company_old_private, company_own, company_own_codex, both_claude, both_codex,
+    both_opencode)}
 
 
 def main(names):

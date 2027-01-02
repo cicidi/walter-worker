@@ -84,6 +84,9 @@ class Machine:
             write(folder / f"private-{mark}")
 
     def upgrade(self, *args, code=0, input=None):
+        # never the catalog, the backups or the git settings of who runs the tests, also after a monkeypatch.undo()
+        assert config.PROJECT_CATALOG_PATH.is_relative_to(self.home) and backup.BACKUP_ROOT.is_relative_to(self.home) \
+            and Path.home() == self.home and os.environ.get("GIT_CONFIG_GLOBAL") == os.devnull, "the upgrade would run on this machine"
         done = CliRunner().invoke(main, ["upgrade", *args], input=input)
         assert done.exit_code == code, (done.output, done.exception)
         return done.output

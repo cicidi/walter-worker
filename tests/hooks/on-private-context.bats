@@ -273,7 +273,8 @@ _lines() { printf 'Read AGENTS.md and AGENTS.local.md in this folder too, when t
   _company company
   _hand shared "$PROJ"
   text="$(_text)"
-  [[ "$(head -1 <<< "$text")" == "The shared rules of this project in $PROJ/AGENTS.md, which Claude Code does not load here by itself."* ]]
+  # the user's own AGENTS.md, which git does not track, holds their private text too (ARD-AL)
+  [[ "$(head -1 <<< "$text")" == "What the user wrote in $PROJ/AGENTS.md, their own file beside the project's CLAUDE.md, which Claude Code does not load here by itself."* ]]
   [ "$(grep -c AGENTSWORD <<< "$text")" = 1 ] && [[ "$text" != *CLAUDEWORD* && "$text" == *"[end of $PROJ/AGENTS.md]" ]]
   _lines
   _hand shared "$PROJ"

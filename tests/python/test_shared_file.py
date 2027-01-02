@@ -1,4 +1,7 @@
-"""`ww upgrade` and the shared file, by the kind of the project (walter-worker DSGN-U). TST-BZ to TST-CF."""
+"""`ww upgrade` and the shared file, by the kind of the project (walter-worker DSGN-U). TST-BZ to TST-CF, and TST-CR, TST-CS.
+
+Since ARD-AL a company's CLAUDE.md is not changed: only a tracked AGENTS.md gets a sentence, by the commit.
+"""
 import json
 import subprocess
 
@@ -12,7 +15,6 @@ from ww.cli import main
 
 REAL_OLD_CLAUDE = cli_check._old_claude  # before the fixture puts a stand-in in its place
 BRANCH = "chore/agents-md"
-SENTENCE, TAKE_IN = shared_file.CLAUDE_LINES
 RULES = "# Rules\nline one\nline two\n"
 
 
@@ -144,6 +146,16 @@ def test_each_row_of_a_personal_project(machine):
     assert "R100\tCLAUDE.md\tAGENTS.md" in git(rename, "diff", "--name-status", "-M", "main", BRANCH)
 
 
+def test_the_commit_names_agents_local_md_where_a_checkout_has_it(machine):
+    """TST-CR: the tracked AGENTS.md names the file the private text went to; without one, no line (ARD-AL)."""
+    app = machine.project("app", "personal", {CLAUDE: RULES})
+    write(app / OLD, "private\n")
+    plain = machine.project("plain", "personal", {CLAUDE: RULES})
+    machine.upgrade()
+    assert on_branch(app) == {SHARED: f"{RULES}{shared_file.PRIVATE_LINE}\n"} and (app / NEW).read_text() == "private\n"
+    assert on_branch(plain) == {SHARED: RULES}
+
+
 def test_the_commit_names_the_new_private_file(machine):
     text = f"# Rules\r\nThe user's own are in {OLD}.\r\nkeep {OLD[:-3]} and CLAUDE.md as they are\r\n"
     rename = machine.project("rename", "personal", {CLAUDE: text})
@@ -248,35 +260,37 @@ def test_the_report_says_what_others_notice(machine):
 # ── a company project (TST-CC) ──────────────────────────────────────────────
 
 
-@pytest.mark.parametrize("text, added", [
-    ("# Team\nrules", f"\n{SENTENCE}\n{TAKE_IN}\n"),
-    ("# Team\r\nrules\r\n", f"{SENTENCE}\r\n{TAKE_IN}\r\n"),
-    (f"# Team\n{TAKE_IN}\n", f"{SENTENCE}\n"),
-    (f"# Team\n  {SENTENCE}\n", f"{TAKE_IN}\n")])
-def test_a_company_file_only_gets_the_two_lines(machine, text, added):
+def untouched(repo, name=CLAUDE):
+    """No commit but the first one holds a change of the file."""
+    return git(repo, "log", "--all", "--format=%s", "--", name).split("\n")[:-1] == ["first"]
+
+
+@pytest.mark.parametrize("text", ["# Team\nrules", "# Team\r\nrules\r\n", "# Team\n@AGENTS.md\n"])
+def test_a_company_claude_file_is_not_changed(machine, text):
+    """TST-CS: no lines, no commit; the user's own AGENTS.md holds the private text and then the sentence (ARD-AL)."""
     app = machine.project(kind="company", files={CLAUDE: text, ".gitignore": "node_modules/\n"})
-    none = machine.project("none", "company", {SHARED: RULES})
+    write(app / OLD, "private\n")
+    said = machine.upgrade()
+    assert not has_branch(app) and (app / CLAUDE).read_bytes() == text.encode() and untouched(app)
+    assert (app / SHARED).read_text() == f"private\n{shared_file.AGENTS_LINE}\n" and not (app / OLD).exists()
+    assert status(app) == "" and (app / ".gitignore").read_text() == "node_modules/\n" and "lacks" not in said
+    before = {k: v for k, v in tree_of(app).items() if "/.git/" not in k}
     machine.upgrade()
-    assert on_branch(app) == {CLAUDE: text + added, ".gitignore": "node_modules/\n"}
-    assert (app / ".gitignore").read_text() == "node_modules/\n" and (app / CLAUDE).read_bytes() == text.encode()
-    assert not has_branch(none)
+    assert {k: v for k, v in tree_of(app).items() if "/.git/" not in k} == before and not has_branch(app), "a second run changes nothing"
 
 
-def test_a_second_run_adds_no_line(machine):
-    app = machine.project(kind="company", files={CLAUDE: RULES})
+def test_a_tracked_company_agents_file_names_both_by_the_commit(machine):
+    """TST-CS: the private text goes to AGENTS.local.md, and only the commit adds the sentence to the team's AGENTS.md."""
+    app = machine.project(kind="company", files={CLAUDE: RULES, SHARED: "# Shared\nRead CLAUDE.md too.\n"})
+    write(app / OLD, "private\n")
     machine.upgrade()
-    made = git(app, "rev-parse", BRANCH)
-    said = machine.upgrade()
-    assert git(app, "rev-parse", BRANCH) == made and f"the branch {BRANCH} in {app} is there already" in said
-    git(app, "merge", "-q", BRANCH)
-    git(app, "branch", "-qD", BRANCH)
-    said = machine.upgrade()
-    assert not has_branch(app) and BRANCH not in said
-    assert (app / CLAUDE).read_text() == f"{RULES}{SENTENCE}\n{TAKE_IN}\n"
+    assert (app / NEW).read_text() == "private\n" and (app / SHARED).read_text() == "# Shared\nRead CLAUDE.md too.\n"
+    assert on_branch(app) == {CLAUDE: RULES, SHARED: f"# Shared\nRead CLAUDE.md too.\n{shared_file.AGENTS_LINE}\n"}
+    assert git(app, "diff", "--name-only", "main", BRANCH).split() == [SHARED] and (app / CLAUDE).read_text() == RULES
 
 
 def test_a_company_project_has_no_obstacles(machine):
-    app = machine.project(kind="company", files={CLAUDE: RULES, f"docs/{CLAUDE}": "sub\n"})
+    app = machine.project(kind="company", files={CLAUDE: RULES, SHARED: "# Shared\n", f"docs/{CLAUDE}": "sub\n"})
     stays_old(app / "lib" / OLD)
     _the_setting("claude-md")(machine, app)
     said = machine.upgrade()
@@ -291,8 +305,8 @@ def test_only_a_tracked_agents_file_is_in_the_commit(machine):
     linked = linked_repo(machine, "linked", SHARED, CLAUDE, kind="company")
     machine.upgrade()
     assert on_branch(without)[SHARED] == f"# Shared\n{shared_file.AGENTS_LINE}\n"
-    assert on_branch(named)[SHARED] == "# Shared\nRead CLAUDE.md too.\n"
-    assert set(on_branch(untracked)) == {CLAUDE} and (untracked / SHARED).read_text() == f"# my own\n{shared_file.AGENTS_LINE}\n"
+    assert not has_branch(named)  # it names CLAUDE.md already, and the team's CLAUDE.md is not changed (ARD-AL)
+    assert not has_branch(untracked) and (untracked / SHARED).read_text() == f"# my own\n{shared_file.AGENTS_LINE}\n"
     assert not has_branch(linked)
 
 
@@ -322,7 +336,7 @@ def state(folder):
 
 @pytest.mark.parametrize("kind", ["personal", "company"])
 def test_the_users_checkout_is_untouched(machine, kind):
-    app, _, _ = cloned(machine, kind=kind)
+    app, _, _ = cloned(machine, kind=kind, files={CLAUDE: RULES, **({SHARED: "# Shared\n"} if kind == "company" else {})})
     busy_checkout(app)
     before = state(app)
     said = machine.upgrade()
@@ -438,7 +452,7 @@ def test_a_stopped_run_is_named_by_the_next(machine, monkeypatch):
 
 
 def test_a_dry_run_makes_no_branch(machine):
-    app = machine.project(kind="company", files={CLAUDE: RULES})
+    app = machine.project(kind="company", files={CLAUDE: RULES, SHARED: "# Shared\n"})
     said = machine.upgrade("--dry-run")
     assert not has_branch(app) and f"app: would make the branch {BRANCH} in {app}" in said
     assert not (places.folder() / "shared-file").exists() and status(app) == ""
@@ -475,12 +489,12 @@ def test_a_project_outside_git_is_copied_and_changed(machine):
     assert f"notes: {folder / CLAUDE} -> {folder / SHARED}, outside git; the old file is in {copy}" in said
 
 
-def test_a_company_project_outside_git_gets_the_lines(machine):
+def test_a_company_project_outside_git_keeps_its_claude_file(machine):
     folder = write(machine.home / "notes" / CLAUDE, RULES).parent
     write(folder / SHARED, "# mine\n")
     machine.listed("notes", folder, "company")
     machine.upgrade()
-    assert (folder / CLAUDE).read_text() == f"{RULES}{SENTENCE}\n{TAKE_IN}\n"
+    assert (folder / CLAUDE).read_text() == RULES, "ARD-AL"
     assert (folder / SHARED).read_text() == f"# mine\n{shared_file.AGENTS_LINE}\n", "outside git every AGENTS.md is the user's own"
 
 
@@ -514,7 +528,7 @@ def test_a_company_checkout_gets_the_users_own_agents_file(machine):
 def test_the_own_agents_file_is_in_no_commit(machine):
     app = machine.project(kind="company", files={CLAUDE: RULES})
     machine.upgrade()
-    git(app, "merge", "-q", BRANCH)
+    assert not has_branch(app)
     git(app, "add", ".")
     git(app, "commit", "-qam", "more", check=False)
     assert (app / SHARED).read_text() == OWN and in_no_commit(app)
@@ -537,7 +551,7 @@ def test_the_users_text_in_it_stays(machine, text):
         copy, = machine.backups()
         assert (copy / str(app / SHARED).lstrip("/")).read_bytes() == text.encode()
         assert f"app: {app / SHARED} gets at its end the sentence that leads to CLAUDE.md" in said and str(copy) in said
-    assert status(app) == "" and in_no_commit(app) and set(on_branch(app)) == {CLAUDE}
+    assert status(app) == "" and in_no_commit(app) and not has_branch(app)
 
 
 def _tracked(machine):

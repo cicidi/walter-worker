@@ -10,6 +10,9 @@ helper by that entry, and OpenCode's plugin asks here which file to add to its s
 
 A private file below that folder is handed over when a file beside it is touched (on-pre-tool.sh).
 
+The user's own AGENTS.md, which git does not track, is a private file too (ARD-AL). It is handed over only where the agent
+does not read it itself, and not beside the third text that brings it already.
+
 Each text that was handed over, also an empty one, leaves a mark in the session's folder. The edit gate and the status
 line look at the marks. What was told about a checkout is kept in our status folder, so nobody is told the same twice.
 
@@ -64,6 +67,19 @@ def files(part, folder):
     return [file for file, ours in _candidates(part, folder) if ours]
 
 
+def _within(file, top):
+    return str(file.parent) == top or str(file.parent).startswith(top.rstrip(os.sep) + os.sep)
+
+
+def given(part, folder, agent=""):
+    """The private files of one part that the agent does not read by itself. Codex and OpenCode read every AGENTS.md from
+    the top of the checkout down to the folder of the session."""
+    if not agent:
+        return new_files(part, folder)
+    top = top_of(folder)
+    return [file for file in files(part, folder) if file.name != project_files.SHARED or not _within(file, top)]
+
+
 def not_loaded(found, loaded):
     """Those that Claude Code did not load: neither the file, by whatever name, nor another one with the same text."""
     def text(file):
@@ -74,8 +90,11 @@ def not_loaded(found, loaded):
 
 
 def new_files(part, folder):
-    """Those that Claude Code does not read by itself: it reads the old name, and what a file takes in."""
-    found = [file for file in files(part, folder) if file.name == project_files.PRIVATE]
+    """Those that Claude Code does not read by itself: it reads the old name, an AGENTS.md that nothing hides, and what a
+    file takes in. The AGENTS.md that the third text brings is not among them."""
+    found = [file for file in files(part, folder) if file.name in (project_files.PRIVATE, project_files.SHARED)]
+    third = shared_file(folder) if any(file.name == project_files.SHARED for file in found) else None
+    found = [file for file in found if not (third and project_files.same_file(file, third))]
     return not_loaded(found, project_files.at_start(folder)[0]) if found else []
 
 
@@ -193,6 +212,9 @@ def shared_text(folder, agent="", limit=LIMIT):
     other = project_files.SHARED if file.name == project_files.OLD_SHARED else project_files.OLD_SHARED
     head = (f"The shared rules of this project in {file}, which {agent or 'Claude Code'} does not load here by itself. "
             f"They count as the rules in {other} do.")
+    if file.name == project_files.SHARED and project_files.is_ours(file):  # it holds the private text too (ARD-AL)
+        head = (f"What the user wrote in {file}, their own file beside the project's {other}, which Claude Code does not load here by "
+                f"itself. {_follow('your own private file')}")
     return _told(found, [head], limit, [file, file.with_name(other)])
 
 
@@ -200,7 +222,7 @@ def text_of(part, folder, agent="", limit=LIMIT):
     """What the agent is told of one part, or "" when there is nothing to tell. It is the same each time."""
     if part == "shared":
         return shared_text(folder, agent, limit)
-    found = _texts((files if agent else new_files)(part, folder))
+    found = _texts(given(part, folder, agent))
     if not found:
         return ""
     follow = _follow("AGENTS.md" if agent else "your own private file")
@@ -240,7 +262,7 @@ def with_private(said, folder, agent):
 
 def differ(folder):
     """One line when the folder has a private file under each name and they say different things, else ""."""
-    texts = project_files.private_texts(folder)
+    texts = [(file, text) for file, text in project_files.private_texts(folder) if file.name in project_files.PRIVATE_NAMES]
     if len(texts) < 2 or texts[0][1] == texts[1][1]:
         return ""
     last = max((file for file, _ in texts), key=lambda file: file.stat().st_mtime)
@@ -390,12 +412,18 @@ def below(payload):
         mark.seek(0)
         known += mark.read().splitlines()
         at = project_files.way_up(os.path.join(payload.get("cwd") or start, path))
-        fresh = [file for up in at if (file := up / project_files.PRIVATE).is_file() and str(file) not in known]
+        fresh = [file for up in at for name in (project_files.PRIVATE, project_files.SHARED)
+                 if (file := up / name).is_file() and str(file) not in known]
         mark.write("".join(f"{file}\n" for file in fresh))  # also one from elsewhere, so that no program is started for it again
-    found, unsure = [], []
+    found, unsure, hidden = [], [], None
     for file in fresh:
-        if str(file.parent).startswith(start.rstrip(os.sep) + os.sep) and (ours := project_files.is_ours(file)) is not False:
-            (found if ours else unsure).append(file)
+        if not str(file.parent).startswith(start.rstrip(os.sep) + os.sep) or (ours := project_files.is_ours(file)) is False:
+            continue
+        if file.name == project_files.SHARED:  # the user's own: Claude Code is taken to read it where nothing hides it (ARD-AL)
+            hidden = bool(project_files.at_start(start)[1]) if hidden is None else hidden
+            if not ours or not (hidden or any((file.parent / name).is_file() for name in project_files.HIDING)):
+                continue
+        (found if ours else unsure).append(file)
     beside = project_files.with_imports([file.parent / name for file in found for name in project_files.HIDING if (file.parent / name).is_file()], start)
     found = _texts(not_loaded(found, beside))
     heads = [f"What the user wrote in {file}. {_follow('your own private file') if i == 0 else ''} It counts for the files in and below "

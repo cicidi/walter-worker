@@ -203,7 +203,7 @@ def left_alone(target, root):
 
 
 def exempt(path):
-    if os.path.basename(path) in project_files.PRIVATE_NAMES:
+    if project_files.is_private(path):  # also the user's own AGENTS.md (ARD-AL)
         return True
     if any(inside(path, os.path.join(HOME, d)) for d in (".claude", *places.FOLDERS)):
         return True
@@ -258,7 +258,7 @@ def other_agent(payload):
 def patched(text, folder):
     """The files a patch of Codex changes; a private file needs no feature, also when it is a link."""
     return [os.path.realpath(os.path.join(folder, path)) for path in PATCHED.findall(text)
-            if os.path.basename(path) not in project_files.PRIVATE_NAMES]
+            if not project_files.is_private(os.path.join(folder, path))]
 
 
 def targets_of(payload):
@@ -268,7 +268,7 @@ def targets_of(payload):
     tool = payload.get("tool_name")
     if tool in EDITORS:
         path = args.get("file_path") or args.get("notebook_path") or ""
-        if not path or os.path.basename(path) in project_files.PRIVATE_NAMES:  # also when it is a link
+        if not path or project_files.is_private(os.path.join(cwd, os.path.expanduser(path))):  # also when it is a link
             return []
         return [os.path.realpath(os.path.join(cwd, os.path.expanduser(path)))]
     command = args.get("command") or ""

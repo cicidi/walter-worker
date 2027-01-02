@@ -94,11 +94,12 @@ export default {
       }
     }
 
-    // Changes when a private file, under its new or its old name, of the session's folder or of one above it does.
+    // Changes when a private file, under its new or its old name, of the session's folder or of one above it does. The
+    // user's own AGENTS.md can be one too (walter-worker ARD-AL); one that git tracks only makes the script run once more.
     function privateFiles(): string {
       const found = []
       for (let at = input.directory; ; at = dirname(at)) {
-        for (const name of ["AGENTS.local.md", "CLAUDE.local.md"]) {
+        for (const name of ["AGENTS.local.md", "AGENTS.md", "CLAUDE.local.md"]) {
           const file = statSync(join(at, name), { throwIfNoEntry: false })
           if (file) found.push(join(at, name), file.mtimeMs, file.size)
         }

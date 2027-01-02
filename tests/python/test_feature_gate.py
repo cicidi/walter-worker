@@ -415,6 +415,16 @@ def test_an_edit_of_either_private_file_needs_no_feature(box, name):
     assert denied(box.call("Write", file_path=box.repo / "a.py"))
 
 
+def test_an_edit_of_the_users_own_agents_file_needs_no_feature(box):
+    """ARD-AL: an AGENTS.md that git does not track is the user's private file; a tracked one is the project's (TST-CV)."""
+    (box.repo / "AGENTS.md").write_text("# Mine\n")
+    assert box.call("Edit", file_path=box.repo / "AGENTS.md") == {}
+    assert box.call("apply_patch", cwd=box.repo, turn_id="t1", command=PATCH.format("*** Update File: AGENTS.md\n+x")) == {}
+    subprocess.run(["git", "-C", str(box.repo), "add", "AGENTS.md"], check=True)
+    assert denied(box.call("Edit", file_path=box.repo / "AGENTS.md"))
+    assert denied(box.call("apply_patch", cwd=box.repo, turn_id="t2", command=PATCH.format("*** Update File: AGENTS.md\n+x")))
+
+
 @pytest.fixture
 def private(box):
     """A checkout with a feature in the private file under its new name, and the two marks of the hand-over."""

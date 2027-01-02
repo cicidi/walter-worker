@@ -23,7 +23,7 @@ from .dashboard import live
 from .features.worktree import _git, checkouts
 from .models import ProjectEntry
 
-PRIVATE, OLD_PRIVATE = project_files.PRIVATE, project_files.OLD_PRIVATE
+PRIVATE, OLD_PRIVATE, SHARED = project_files.PRIVATE, project_files.OLD_PRIVATE, project_files.SHARED
 
 
 @dataclass
@@ -166,16 +166,53 @@ def copy(files: list[Path], label: str) -> Path:
     return folder
 
 
-def move_private_files(folders: list[Path], report: Report, dry_run: bool) -> list[Path]:
-    """Move what is clearly a private file of the user. Returns the files that stay under the old name."""
-    stay, go = [], []
+def destination(old: Path, kinds: dict[Path, tuple[str, str]]) -> tuple[str, str]:
+    """(the name the text of an old private file goes to, "") or ("", why nobody can say it) (DSGN-T, ARD-AL).
+
+    AGENTS.local.md where git has an AGENTS.md for the folder, or the commit of a personal project will make one; else the
+    user's own AGENTS.md. `kinds`: {top of a checkout: (name of its project, its kind)}.
+    """
+    folder = old.parent
+    if os.path.lexists(folder / PRIVATE) or project_files.shared_in_git(folder):
+        return PRIVATE, ""
+    if not project_files.in_git(folder):
+        return SHARED, ""
+    said = _git(folder, "rev-parse", "--show-toplevel")
+    top = Path(os.path.realpath(said.stdout.strip())) if said.returncode == 0 else None
+    # Only at the top can the commit of a personal project make an AGENTS.md of its CLAUDE.md (DSGN-U).
+    if top != Path(os.path.realpath(folder)) or project_files.tracked(folder / project_files.OLD_SHARED) is False:
+        return (SHARED, "") if top else (PRIVATE, "")
+    name, kind = kinds.get(top, ("", ""))
+    if kind in shared_file.KINDS:
+        return (PRIVATE if kind == "personal" else SHARED), ""
+    how = f"ww project edit {name} --kind personal, or --kind company" if name else "it is in no catalog project, so move it by hand"
+    return "", f"where its text goes depends on the kind of {name or 'its repository'}, which is not known: {how}"
+
+
+def _append(old: Path, agents: Path) -> None:
+    """The bytes of the old file at the end of the user's own AGENTS.md, in one step, then the old file goes. Its text
+    stays in front byte for byte. A run stopped after the write finds the bytes there and appends nothing."""
+    text, there = old.read_bytes(), agents.read_bytes()
+    if text not in there:
+        end = b"\r\n" if b"\r\n" in there else b"\n"
+        config.write_whole(agents, (there + (end if there and not there.endswith(b"\n") else b"") + text).decode("utf-8"))
+    os.unlink(old)
+
+
+def move_private_files(folders: list[Path], report: Report, dry_run: bool,
+                       kinds: dict[Path, tuple[str, str]] | None = None) -> tuple[list[Path], set[Path]]:
+    """Move what is clearly a private file of the user. Returns the files that stay under the old name, and the folders
+    whose text goes to AGENTS.local.md."""
+    stay, go, local = [], [], set()
     for old in old_private(folders):
-        what, why = project_files.fate(old)
-        new = old.with_name(PRIVATE)
+        into, why = destination(old, kinds or {})
+        what, why = project_files.fate(old, into) if into else ("left", why)
+        new = old.with_name(into or PRIVATE)
         if what in ("left", "error"):
             (report.errors if what == "error" else report.left).append(f"{old}: {why}")
             stay.append(old)
             continue
+        local.update([old.parent] if into == PRIVATE else [])
         if not dry_run:
             try:
                 project_files.make_ignored(new)
@@ -183,31 +220,36 @@ def move_private_files(folders: list[Path], report: Report, dry_run: bool) -> li
                 report.left.append(f"{old}: {error}")
                 stay.append(old)
                 continue
-        go.append((old, new, f"{old} -> {new}" + (", which had the same text" if what == "same" else "")))
+        at_end = into == SHARED and new.is_file() and what == "move"
+        go.append((old, new, f"{old} -> {new}" + (", which had the same text" if what == "same" else ", at its end" if at_end else "")))
     if dry_run:
         report.moved += [line for *_, line in go]
-        return stay
+        return stay, local
     if go:
-        try:
-            copy([old for old, *_ in go], "project-files")
+        try:  # the user's own AGENTS.md too, before the text is appended to it
+            copy([file for old, new, _ in go for file in (old, *([new] if new.name == SHARED and new.is_file() else []))], "project-files")
         except OSError as error:
             report.errors.append(f"no private file was moved, because the copies could not be made: {error}")
-            return stay + [old for old, *_ in go]
+            return stay + [old for old, *_ in go], local
     if folders:  # before the first file: a run that is stopped goes on
         _switch()
     for old, new, line in go:
         try:
-            done = project_files.move_private(old)
-        except OSError as error:
-            done, why = False, error.strerror
+            if new.name == SHARED and new.is_file():
+                _append(old, new)
+                done = True
+            else:
+                done = project_files.move_private(old, new.name)
+        except (OSError, UnicodeDecodeError) as error:
+            done, why = False, getattr(error, "strerror", None) or str(error)
         else:
-            why = f"a {PRIVATE} with another text came in between"
+            why = f"a {new.name} with another text came in between"
         if done:
             report.moved.append(line)
         else:
             report.left.append(f"{old}: {why}")
             stay.append(old)
-    return stay
+    return stay, local
 
 
 # ── what to look at ─────────────────────────────────────────────────────────
@@ -225,7 +267,7 @@ def look_at(folders: list[Path], report: Report) -> None:
     home = Path(os.path.realpath(Path.home()))
     old, either = re.compile(re.escape(OLD_PRIVATE)), re.compile(rf"\b({re.escape(OLD_PRIVATE)}|{re.escape(project_files.OLD_SHARED)})")
     for line in report.moved:
-        paths = [Path(part) for part in line.partition(", which")[0].split(" -> ")]
+        paths = [Path(part) for part in line.partition(", which")[0].partition(", at its end")[0].split(" -> ")]
         file = next((path for path in reversed(paths) if path.is_file()), None)
         report.look += [f"{said} (the text of that file is not taken in any more)" for said in _lines(file, project_files._TAKES_IN)] if file else []
     for folder in folders:
@@ -271,11 +313,15 @@ def run(dry_run: bool, auto_confirm: bool = False) -> Report:
     every = list(dict.fromkeys(folder for found in folders.values() for folder in found))
     if every and not _may_move(home, report, dry_run) and not dry_run:
         return report
-    stay = move_private_files(every, report, dry_run)
+    # --yes is no answer about the kind of a project, and neither is a run without a terminal (DSGN-U). It is asked before
+    # the move, because where a private text goes can depend on it (ARD-AL).
+    found = shared_file.kinds(projects, folders, report, ask=not dry_run and not auto_confirm and _is_terminal())
+    kinds = {checkout: (p.name, found.get(p.name) or (p.kind if p.kind in shared_file.KINDS else "")) for p in projects
+             for checkout in folders[p.name]}
+    stay, local = move_private_files(every, report, dry_run, kinds)
     if every:
         look_at(every, report)
-    # --yes is no answer about the kind of a project, and neither is a run without a terminal (DSGN-U)
-    shared_file.run(projects, folders, stay, report, dry_run, ask=not dry_run and not auto_confirm and _is_terminal())
+    shared_file.run(projects, folders, stay, report, dry_run, found, local)
     if report.moved and codex_plugin(home):
         report.todo.append("In Codex, approve the new hooks once: start codex and enter /hooks")
     return report

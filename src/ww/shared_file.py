@@ -1,8 +1,9 @@
 """`ww upgrade` and the shared file, by the kind of the project (walter-worker DSGN-U).
 
-A personal project's CLAUDE.md becomes AGENTS.md. A company's stays and gets two lines that lead to AGENTS.md and
-AGENTS.local.md. Either change is one commit on a local branch, made in a temporary worktree outside the project: the
-user's checkout is not touched, and nothing is pushed. Without an answer about the kind nothing is done.
+A personal project's CLAUDE.md becomes AGENTS.md. A company's stays as it is (ARD-AL): the user's own AGENTS.md leads
+to it, and only an AGENTS.md that the team tracks gets a sentence. Either change is one commit on a local branch, made in
+a temporary worktree outside the project: the user's checkout is not touched, and nothing is pushed. Without an answer
+about the kind nothing is done.
 """
 from __future__ import annotations
 
@@ -22,11 +23,11 @@ from .models import ProjectEntry
 SHARED, OLD_SHARED = project_files.SHARED, project_files.OLD_SHARED
 PRIVATE, OLD_PRIVATE = project_files.PRIVATE, project_files.OLD_PRIVATE
 KINDS = ("personal", "company")
-BRANCH = "chore/agents-md"
-#: The two lines at the end of a company's CLAUDE.md. The private file has no `@` line: the hand-over brings it.
-CLAUDE_LINES = (f"Read {SHARED} and {PRIVATE} in this folder too, when they are there.", f"@{SHARED}")
-#: The sentence at the end of a company's AGENTS.md that git tracks.
+BRANCH = project_files.BRANCH
+#: The sentence at the end of a company's AGENTS.md, the team's or the user's own.
 AGENTS_LINE = f"Read {OLD_SHARED} and {PRIVATE} in this folder too, when they are there."
+#: The sentence at the end of a personal project's AGENTS.md when the private text went to AGENTS.local.md (ARD-AL).
+PRIVATE_LINE = f"Read {PRIVATE} in this folder too, when it is there."
 _NAMES_CLAUDE = re.compile(rb"(?<![\w.])" + re.escape(OLD_SHARED.encode()) + rb"\b")
 LINK = "120000"
 #: What other people of a personal project notice when CLAUDE.md is gone.
@@ -60,8 +61,9 @@ def needs_kind(folder) -> bool:
     claude = Path(folder, OLD_SHARED)
     if (claude.is_file() or claude.is_symlink()) and (not project_files.in_git(folder) or project_files.tracked(claude)):
         return True
-    try:
-        return OLD_PRIVATE in Path(folder, SHARED).read_text(encoding="utf-8", errors="replace")
+    agents = Path(folder, SHARED)
+    try:  # the user's own is a private file, whose text is no shared rule (ARD-AL)
+        return OLD_PRIVATE in agents.read_text(encoding="utf-8", errors="replace") and not project_files.is_private(agents)
     except OSError:
         return False
 
@@ -75,7 +77,8 @@ def unknown(project: ProjectEntry) -> str:
 def _ask(project: ProjectEntry, folder: Path) -> str:
     about = [f"team {project.team}"] * bool(project.team) + [f"owners {', '.join(project.owners)}"] * bool(project.owners)
     said = click.prompt(f"Is {project.name} ({', '.join([str(folder), *about])}) a project of your own or of your company? personal: "
-                        f"its {OLD_SHARED} becomes {SHARED}; company: it stays and leads to {SHARED}. [personal/company, Enter: not now]",
+                        f"its {OLD_SHARED} becomes {SHARED}; company: it stays as it is, and your own {SHARED} leads to it. "
+                        "[personal/company, Enter: not now]",
                         default="", show_default=False)
     return said.strip().lower() if said.strip().lower() in KINDS else ""
 
@@ -121,22 +124,18 @@ def _only_takes_in(text: bytes) -> bool:
     return text.decode("utf-8-sig", errors="replace").strip() == f"@{SHARED}"
 
 
-def plan(kind: str, found: dict[str, tuple[str, bytes]], agents_tracked: bool = True) -> Plan:
-    """What the commit does, from the two files as they are where it starts: {name: (mode, bytes)}."""
+def plan(kind: str, found: dict[str, tuple[str, bytes]], agents_tracked: bool = True, names_private: bool = False) -> Plan:
+    """What the commit does, from the two files as they are where it starts: {name: (mode, bytes)}. `names_private`: a
+    checkout has an AGENTS.local.md, which the AGENTS.md of the commit has to name (ARD-AL)."""
     links = [name for name, (mode, _) in found.items() if mode == LINK]
     if links:
         return Plan(why_not=f"{links[0]} is a link, so nothing is changed")
     claude, agents = (found[name][1] if name in found else None for name in (OLD_SHARED, SHARED))
     out = Plan()
-    if kind == "company":
+    if kind == "company":  # the team's CLAUDE.md is not changed (ARD-AL)
         if claude is None:  # Claude Code reads AGENTS.md by itself
             return out
-        there = {line.strip() for line in claude.decode("utf-8-sig", errors="replace").splitlines()}
-        if missing := [line for line in CLAUDE_LINES if line not in there]:
-            out.change[OLD_SHARED] = _appended(claude, missing)
-            out.did.append(f"adds the lines that lead to {SHARED} and {PRIVATE} at the end of {OLD_SHARED}")
-            out.by_hand.append(f"add at the end of {OLD_SHARED} the lines: {' | '.join(missing)}")
-        if agents_tracked and agents is not None and not names_claude(agents):
+        if agents_tracked and agents is not None and (not names_claude(agents) or names_private and PRIVATE.encode() not in agents):
             out.change[SHARED] = _appended(agents, [AGENTS_LINE])
             out.did.append(f"adds at the end of {SHARED} that {OLD_SHARED} is to be read too")
             out.by_hand.append(f"add at the end of {SHARED} the line: {AGENTS_LINE}")
@@ -155,9 +154,13 @@ def plan(kind: str, found: dict[str, tuple[str, bytes]], agents_tracked: bool = 
             out.did.append(f"renames {OLD_SHARED} to {SHARED}")
             out.by_hand.append(f"git mv {OLD_SHARED} {SHARED}")
     if agents is not None and OLD_PRIVATE.encode() in agents:
-        out.change[SHARED] = agents.replace(OLD_PRIVATE.encode(), PRIVATE.encode())
+        agents = out.change[SHARED] = agents.replace(OLD_PRIVATE.encode(), PRIVATE.encode())
         out.did.append(f"names {PRIVATE} in the lines of {SHARED} that named {OLD_PRIVATE}")
         out.by_hand.append(f"in {SHARED} write {PRIVATE} for {OLD_PRIVATE}")
+    if agents is not None and names_private and PRIVATE.encode() not in agents:
+        out.change[SHARED] = _appended(agents, [PRIVATE_LINE])
+        out.did.append(f"adds at the end of {SHARED} that {PRIVATE} is to be read too")
+        out.by_hand.append(f"add at the end of {SHARED} the line: {PRIVATE_LINE}")
     return out
 
 
@@ -342,7 +345,7 @@ def own_agents(name: str, folders: list[Path], at_start: dict[str, tuple[str, by
 # ── one project ─────────────────────────────────────────────────────────────
 
 
-def _in_git(name: str, kind: str, top: Path, folders: list[Path], stay: list[Path], report, dry_run: bool) -> None:
+def _in_git(name: str, kind: str, top: Path, folders: list[Path], stay: list[Path], report, dry_run: bool, local: bool = False) -> None:
     report.todo += [f"{name}: {left} is a temporary worktree that a stopped ww upgrade left: git -C {top} worktree remove --force {left}"
                     for left in leftovers(top)]
     start, where, why = start_of(top)
@@ -350,7 +353,7 @@ def _in_git(name: str, kind: str, top: Path, folders: list[Path], stay: list[Pat
         report.todo.append(f"{name}: no branch was made, because {why}")
         return
     found = files_at(top, start)
-    todo = plan(kind, found)
+    todo = plan(kind, found, names_private=local)
     untracked = [folder / OLD_SHARED for folder in folders if (folder / OLD_SHARED).is_file() and project_files.tracked(folder / OLD_SHARED) is False]
     if kind == "personal" and untracked and todo.change:
         todo = Plan(why_not=f"{untracked[0]} is not tracked by git: it is somebody's private file")
@@ -426,14 +429,17 @@ def _outside_git(name: str, kind: str, folder: Path, stay: list[Path], report, d
         report.todo.append(f"{name}: {OTHERS}")
 
 
-def run(projects: list[ProjectEntry], folders: dict[str, list[Path]], stay: list[Path], report, dry_run: bool, ask: bool) -> None:
-    """The shared file of each catalog project whose kind is known. `stay`: the private files that keep their old name."""
-    for name, kind in kinds(projects, folders, report, ask).items():
+def run(projects: list[ProjectEntry], folders: dict[str, list[Path]], stay: list[Path], report, dry_run: bool, found: dict[str, str],
+        local: set[Path] = frozenset()) -> None:
+    """The shared file of each catalog project whose kind is known (`found`, from kinds). `stay`: the private files that
+    keep their old name; `local`: the folders whose private text went to AGENTS.local.md in this run."""
+    for name, kind in found.items():
         folder = folders[name][0]
+        names_private = any(c in local or (c / PRIVATE).is_file() for c in folders[name])
         try:
             said = _run(folder, "rev-parse", "--show-toplevel")
             if said.returncode == 0:
-                _in_git(name, kind, Path(said.stdout.decode().strip()), folders[name], stay, report, dry_run)
+                _in_git(name, kind, Path(said.stdout.decode().strip()), folders[name], stay, report, dry_run, names_private)
             elif project_files.in_git(folder):
                 report.left.append(f"{name}: git does not answer in {folder}, so its shared file stays as it is: "
                                    f"{said.stderr.decode(errors='replace').strip()}")

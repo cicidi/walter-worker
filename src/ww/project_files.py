@@ -1,7 +1,8 @@
 """The names of a project's two files, and who may read, hide and write them (walter-worker DSGN-S).
 
-AGENTS.md holds the shared rules and AGENTS.local.md the user's private context. The names from before, CLAUDE.md and
-CLAUDE.local.md, are read after them. No other code names the old ones; tests/python/test_project_files.py looks for it.
+AGENTS.md holds the shared rules and AGENTS.local.md the user's private context. Where git has no AGENTS.md, the user's
+own AGENTS.md holds the private context (ARD-AL). The names from before, CLAUDE.md and CLAUDE.local.md, are read after
+them. No other code names the old ones; tests/python/test_project_files.py looks for it.
 
 Standard library only, and it runs on Python 3.9: the hooks load this file by its path, as they do places.py.
 """
@@ -28,8 +29,10 @@ SHARED = "AGENTS.md"
 OLD_SHARED = "CLAUDE.md"
 PRIVATE = "AGENTS.local.md"
 OLD_PRIVATE = "CLAUDE.local.md"
-#: In the order they count.
+#: The names that are always private, in the order they count. The user's own AGENTS.md counts between them (private_files).
 PRIVATE_NAMES = (PRIVATE, OLD_PRIVATE)
+#: The local branch that `ww upgrade` makes for a change of the shared file (DSGN-U).
+BRANCH = "chore/agents-md"
 #: A file of one of these names keeps Claude Code from reading AGENTS.md, in its folder and in every one above and below.
 HIDING = (OLD_SHARED, os.path.join(".claude", OLD_SHARED), OLD_PRIVATE)
 
@@ -61,14 +64,33 @@ def for_new() -> str:
     return PRIVATE if switched().is_file() else OLD_PRIVATE
 
 
+def new_name(folder) -> str:
+    """The name of a new private file in the folder: after the switch AGENTS.local.md where git has an AGENTS.md, else the
+    user's own AGENTS.md (ARD-AL)."""
+    if for_new() == OLD_PRIVATE:
+        return OLD_PRIVATE
+    return PRIVATE if shared_in_git(folder) else SHARED
+
+
 def switched() -> Path:
     """The file that says that this machine uses the new names."""
     return Path(places.folder(), "status", "new-names")
 
 
 def private_files(folder) -> list[Path]:
-    """The private files that are in the folder, the new name first."""
-    return [Path(folder, name) for name in PRIVATE_NAMES if Path(folder, name).is_file()]
+    """The private files that are in the folder, in the order they count: AGENTS.local.md, the user's own AGENTS.md,
+    CLAUDE.local.md. An AGENTS.md that git tracks, or about which it says nothing, is the project's (ARD-AL)."""
+    found = [Path(folder, name) for name in PRIVATE_NAMES if Path(folder, name).is_file()]
+    own = Path(folder, SHARED)
+    if own.is_file() and is_ours(own):
+        found.insert(int(bool(found) and found[0].name == PRIVATE), own)
+    return found
+
+
+def is_private(path) -> bool:
+    """Whether the file is one of the user's private files: by its name, or the user's own AGENTS.md."""
+    name = os.path.basename(path)
+    return name in PRIVATE_NAMES or name == SHARED and is_ours(path) is True
 
 
 def private_texts(folder) -> list[tuple[Path, str]]:
@@ -100,7 +122,7 @@ def feature_text(folder) -> str:
 
 def named(folder) -> str:
     """The path to name in a message: of the private file that is there, else of the one that would be made."""
-    return str(next(iter(private_files(folder)), Path(folder, for_new())))
+    return str(next(iter(private_files(folder)), None) or Path(folder, new_name(folder)))
 
 
 # ── what hides AGENTS.md from Claude Code ───────────────────────────────────
@@ -290,6 +312,21 @@ def tracked(path) -> bool | None:
     return False
 
 
+def shared_in_git(folder) -> bool:
+    """Whether git has an AGENTS.md for the folder (ARD-AL): it tracks one there, or one stands in HEAD, in the default
+    branch of a remote as git last fetched it, or on the branch that `ww upgrade` makes. When git says nothing, it has one:
+    the private text then goes to the name that git must never take."""
+    if not in_git(folder):
+        return False
+    if tracked(Path(folder, SHARED)) is not False:
+        return True
+    said = _git(folder, "for-each-ref", "--format=%(refname)", "refs/remotes", f"refs/heads/{BRANCH}")
+    if said is None or said.returncode:
+        return True
+    refs = ["HEAD", *(ref for ref in said.stdout.split() if ref.endswith("/HEAD") or ref == f"refs/heads/{BRANCH}")]
+    return any((got := _git(folder, "cat-file", "-e", f"{ref}:./{SHARED}")) is not None and got.returncode == 0 for ref in refs)
+
+
 def is_ours(path) -> bool | None:
     """Whether it is the user's own file: it belongs to them, and git does not track it. Another may be somebody else's text.
 
@@ -316,15 +353,20 @@ class NotWritten(OSError):
 
 def private_file_for_writing(folder) -> Path:
     """Where to write the user's private text: the file under the new name when it is there, else the one under the old name,
-    else a new one (for_new).
+    else a new one (new_name). After the switch, where git has no AGENTS.md, the user's own AGENTS.md comes before the
+    old name (ARD-AL).
 
     Nothing is moved, and no file is made here. Before a new one is made git is told to ignore it. NotWritten when git
     could take the text, or the file cannot be written.
     """
-    new, old = Path(folder, PRIVATE), Path(folder, OLD_PRIVATE)
+    new, old, own = Path(folder, PRIVATE), Path(folder, OLD_PRIVATE), Path(folder, SHARED)
     # A link counts as there, also one whose target is missing: the text goes to where it leads.
     there = next((path for path in (new, old) if path.is_file() or path.is_symlink()), None)
-    target = there or Path(folder, for_new())
+    if (there is None or there == old and own.is_file()) and new_name(folder) == SHARED:
+        may_be_written(own)
+        make_ignored(own)
+        return own
+    target = there or Path(folder, new_name(folder))
     may_be_written(target)
     known = tracked(target)
     if there == old and not old.is_symlink():  # it was written before without a look at git
@@ -369,11 +411,12 @@ def make_ignored(new: Path) -> None:
 
 
 def _ignore(path: Path, needed: bool = True) -> None:
-    """Make git ignore a private file, and the half of it that a stopped write leaves."""
+    """Make git ignore a private file, and the half of it that a stopped write leaves. The user's own AGENTS.md at its
+    place only, so that one the team puts elsewhere still shows (DSGN-U)."""
     if not needed or not in_git(path.parent):
         return
     try:
-        done = ignore(path.parent, path.name, f".{path.name}.*.tmp")
+        done = ignore(path.parent, path.name, f".{path.name}.*.tmp", anchored=path.name == SHARED)
     except OSError as error:
         raise NotWritten(f"{path} was not written, because git would not ignore it: {error.filename or error}: {error.strerror}") from None
     if not done:
@@ -426,27 +469,36 @@ def stays_visible(path: Path) -> str:
 # ── the move, which only `ww upgrade` makes (DSGN-T) ────────────────────────
 
 
-def fate(old) -> tuple[str, str]:
-    """What `ww upgrade` does with a private file under its old name, and why. Changes nothing.
+def fate(old, into: str = PRIVATE) -> tuple[str, str]:
+    """What `ww upgrade` does with a private file under its old name, and why. Changes nothing. `into`: AGENTS.local.md,
+    or AGENTS.md where git has none for the folder (ARD-AL); the text is then appended to the user's own AGENTS.md.
 
     "move", "same" (the text is under the new name too, so the old one goes), "left" or "error".
     """
     old = Path(old)
-    new = old.with_name(PRIVATE)
+    new = old.with_name(into)
     for path in (old, new):
         if path.is_symlink():
             return "left", f"{path.name} is a link to {os.path.realpath(path)}"
     if os.path.lexists(new) and not new.is_file():
         return "left", f"{new} is there and is no file"
     try:
-        if old.stat().st_uid != os.getuid():
-            return "left", "it belongs to another user"
+        if old.stat().st_uid != os.getuid() or new.is_file() and new.stat().st_uid != os.getuid():
+            return "left", "it belongs to another user" if old.stat().st_uid != os.getuid() else f"{new} belongs to another user"
         if tracked(old) is not False:
             return "left", "git tracks it, or cannot say: then it is not private"
         if tracked(new) is not False:
-            return "error", f"git tracks a file named {PRIVATE} there, or cannot say. Your private text would become part of the repository"
-        text = old.read_bytes()
-        if new.is_file() and new.read_bytes() != text:
+            return "error", f"git tracks a file named {into} there, or cannot say. Your private text would become part of the repository"
+        text, same = old.read_bytes(), False
+        if into == SHARED and new.is_file():
+            there = new.read_bytes()
+            same = text in there  # a run that stopped after the append
+            try:
+                text.decode("utf-8"), there.decode("utf-8")
+            except UnicodeDecodeError:
+                if not same:
+                    return "left", f"it or {new} is not text in UTF-8, so it is not appended there. Save both as UTF-8 and run ww upgrade again"
+        elif new.is_file() and new.read_bytes() != text:
             return "left", f"{PRIVATE} beside it has another text, and both are read: diff {shlex.quote(str(old))} {shlex.quote(str(new))}"
     except OSError as error:
         return "left", f"it cannot be read: {error.strerror}"
@@ -454,17 +506,18 @@ def fate(old) -> tuple[str, str]:
         return "left", "its folder cannot be written"
     if visible := stays_visible(new):
         return "left", visible
-    return ("same" if new.is_file() else "move"), ""
+    return ("same" if new.is_file() and (into == PRIVATE or same) else "move"), ""
 
 
-def move_private(old) -> bool:
+def move_private(old, into: str = PRIVATE) -> bool:
     """Give a private file its new name; False when another file has that name by now. The caller has made a copy.
+    An AGENTS.md that is there already is appended to by move_files.py, which can write a file in one step.
 
     The new name is a second name for the same file, so it never holds half a text and never takes the place of another
     file. The old name goes last: a run stopped before that leaves the same text twice, and the next one goes on.
     """
     old = Path(old)
-    new = old.with_name(PRIVATE)
+    new = old.with_name(into)
     try:
         os.link(old, new)
     except FileExistsError:

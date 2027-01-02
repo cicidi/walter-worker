@@ -183,15 +183,16 @@ def copy_notes(target: Path) -> None:
     main = main_checkout(target)
     if main is None or main == Path(target).resolve():
         return
-    # The user's own AGENTS.md of a company project, which git ignores and does not bring either (walter-worker DSGN-U).
+    # The user's own AGENTS.md, which git ignores and does not bring either (walter-worker DSGN-U). It is a private file
+    # too (ARD-AL), so its feature stays behind.
     own = main / project_files.SHARED
     if own.is_file() and not own.is_symlink() and not os.path.lexists(target / own.name) and project_files.is_ours(own) \
             and project_files.ignored(target, own.name):
         with suppress(FileExistsError, UnicodeDecodeError):  # another command was faster; a file that is no text stays where it is
-            write_whole(target / own.name, own.read_text(encoding="utf-8"), like=own)
-    if project_files.private_files(target):
+            write_whole(target / own.name, drop_feature_blocks(own.read_text(encoding="utf-8")), like=own)
+    if any(file.name in project_files.PRIVATE_NAMES for file in project_files.private_files(target)):
         return
-    for source in project_files.private_files(main):
+    for source in (file for file in project_files.private_files(main) if file.name in project_files.PRIVATE_NAMES):
         with suppress(FileExistsError):  # another command was faster
             write_whole(target / source.name, drop_feature_blocks(source.read_text(encoding="utf-8")), like=source)
 

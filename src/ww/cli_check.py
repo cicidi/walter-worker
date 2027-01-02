@@ -651,10 +651,12 @@ def _of_checkout(checkout: Path, home: Path, hiding: dict[str, set[str]]) -> lis
         if project_files.tracked(file):
             said.append(f"{_shown(file, home)} is tracked by git, so it is not handed to a session: git rm --cached {file.name}")
         elif git and subprocess.run(["git", *project_files.SAFE, "-C", str(checkout), "check-ignore", "-q", file.name], timeout=30).returncode == 1:
-            said.append(f"git does not ignore {_shown(file, home)}: add {file.name} to the file .git/info/exclude of the repository")
-    if len(private) == 2 and private[0].read_bytes() != private[1].read_bytes():
-        said.append(f"{_shown(private[0], home)} and {private[1].name} beside it have different texts, and both count: "
-                    f"diff {' '.join(map(shlex.quote, map(str, private)))}")
+            said.append(f"git does not ignore {_shown(file, home)}: add {'/' * (file.name == project_files.SHARED)}{file.name} to the file "
+                        ".git/info/exclude of the repository")
+    named = [file for file in private if file.name in project_files.PRIVATE_NAMES]  # the user's own AGENTS.md has text of its own
+    if len(named) == 2 and named[0].read_bytes() != named[1].read_bytes():
+        said.append(f"{_shown(named[0], home)} and {named[1].name} beside it have different texts, and both count: "
+                    f"diff {' '.join(map(shlex.quote, map(str, named)))}")
     shared = checkout / project_files.SHARED
     if private and private[0].name == project_files.PRIVATE and shared.is_file() \
             and project_files.PRIVATE not in shared.read_text(encoding="utf-8", errors="replace"):
@@ -663,7 +665,8 @@ def _of_checkout(checkout: Path, home: Path, hiding: dict[str, set[str]]) -> lis
 
 
 def _of_kind(project, home: Path) -> list[str]:
-    """What the kind of a project asks for (DSGN-U): an answer, and in a company project the lines that lead to the other files."""
+    """What the kind of a project asks for (DSGN-U): an answer, and in a company project an AGENTS.md that leads to CLAUDE.md.
+    The company's CLAUDE.md itself gets no lines any more (ARD-AL)."""
     from . import shared_file
     from .features.worktree import checkouts
     folder = Path(project.local_path).expanduser()
@@ -676,10 +679,6 @@ def _of_kind(project, home: Path) -> list[str]:
         claude, agents = checkout / project_files.OLD_SHARED, checkout / project_files.SHARED
         if claude.is_symlink() or agents.is_symlink() or not claude.is_file() or not project_files.tracked(claude):
             continue
-        lines = {line.strip() for line in claude.read_text(encoding="utf-8-sig", errors="replace").splitlines()}
-        if not set(shared_file.CLAUDE_LINES) <= lines:
-            said.append(f"{_shown(claude, home)} lacks the lines that lead to {project_files.SHARED} and {project_files.PRIVATE}: "
-                        "ww upgrade makes a branch with them")
         if agents.is_file() and not shared_file.names_claude(agents.read_bytes()):
             how = ("makes a branch with the sentence" if project_files.tracked(agents) is not False else
                    "adds the sentence at its end, after a copy")

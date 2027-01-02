@@ -71,8 +71,8 @@ def _seen_by_others(repo):
     for n in range(facts.FEW + 1):
         if not (repo.parent / f"tree{n}").exists():
             subprocess.run(["git", "-C", str(repo), "worktree", "add", "-q", str(repo.parent / f"tree{n}")], check=True)
-    for name in (NEW, OLD):
-        if (repo / name).exists():
+    for name in (NEW, OLD, "AGENTS.md"):  # the user's own AGENTS.md too; one that git tracks is the project's (ARD-AL)
+        if (repo / name).exists() and (name != "AGENTS.md" or project_files.is_ours(repo / name)):
             (repo.parent / "tree1" / name).write_text((repo / name).read_text())
     return "pay" if [f.split()[0] for f in facts.other_checkouts("pay", str(repo))] == [str(repo.parent / "tree1")] else ""
 
@@ -402,9 +402,10 @@ def test_a_folder_outside_git_is_written(home):
     assert "FEATURE:pay" in (home / "project" / OLD).read_text()
 
 
-@pytest.mark.parametrize("switched, name, other", [(False, OLD, NEW), (True, NEW, OLD)])
+@pytest.mark.parametrize("switched, name, other", [(False, OLD, "AGENTS.md"), (True, "AGENTS.md", OLD)])
 def test_a_new_private_file_has_the_old_name_until_the_switch(repo, switched, name, other):
-    """The edit gate of a session that was opened before the update knows no other, and would refuse every edit."""
+    """The edit gate of a session that was opened before the update knows no other, and would refuse every edit. After
+    the switch a repository without an AGENTS.md in git gets the user's own (ARD-AL)."""
     if switched:
         places.make_folder()
         project_files.switched().parent.mkdir()
@@ -513,3 +514,107 @@ def test_a_full_disk_loses_nothing(repo, monkeypatch, writer):
         raise AssertionError("nothing was written, so nothing is proved")
     assert (repo / NEW).read_text() == before
     assert sorted(p.name for p in repo.iterdir() if p.name.startswith(".AGENTS")) == []
+
+
+# ── the user's own AGENTS.md is a private file (ARD-AL: TST-CU, TST-CV, TST-CW) ──
+
+
+SHARED, CLAUDE = "AGENTS.md", "CLAUDE.md"
+
+
+def git_in(folder, *args):
+    return subprocess.run(["git", "-C", str(folder), "-c", "user.name=t", "-c", "user.email=t@t", *args], check=True,
+                          capture_output=True, text=True).stdout
+
+
+def committed(folder, name, text):
+    (folder / name).parent.mkdir(parents=True, exist_ok=True)
+    (folder / name).write_text(text)
+    git_in(folder, "add", name)
+    git_in(folder, "commit", "-qm", name)
+
+
+def switch():
+    places.make_folder()
+    project_files.switched().parent.mkdir(exist_ok=True)
+    project_files.switched().touch()
+
+
+@pytest.mark.parametrize("tracked", [False, True], ids=["the user's own", "tracked"])
+@pytest.mark.parametrize("reader", READERS)
+def test_the_users_own_agents_file_is_a_private_file(repo, monkeypatch, reader, tracked):
+    monkeypatch.chdir(repo)
+    (repo / SHARED).write_text("# Mine\n" + block("pay"))
+    if tracked:
+        git_in(repo, "add", SHARED)
+    assert (READERS[reader](repo) == "pay") is not tracked, "a tracked AGENTS.md is the project's, never a private file"
+
+
+def test_the_users_own_agents_file_counts_between_the_two_names(repo):
+    (repo / SHARED).write_text(block("pay"))
+    (repo / OLD).write_text(block("search"))
+    assert feature_gate.feature_of(str(repo)) == "pay"
+    assert project_files.private_files(repo) == [repo / SHARED, repo / OLD]
+    (repo / NEW).write_text(block("docs"))
+    assert feature_gate.feature_of(str(repo)) == "docs"
+    assert project_files.private_files(repo) == [repo / NEW, repo / SHARED, repo / OLD]
+
+
+def test_after_the_switch_a_writer_picks_the_file_by_git(home, repo):
+    tracked = repository(home / "project" / "tracked")
+    committed(tracked, SHARED, "# Rules\n")
+    own = repository(home / "project" / "own")
+    (own / SHARED).write_text("# Mine\n")
+    clone = home / "project" / "clone"
+    git_in(home, "clone", "-q", str(tracked), str(clone))
+    git_in(clone, "rm", "-q", SHARED)
+    git_in(clone, "commit", "-qm", "not here")  # it is still on the remote's default branch
+    outside = home / "notes"
+    outside.mkdir()
+    folders = {tracked: NEW, repo: SHARED, own: SHARED, clone: NEW, outside: SHARED}
+    for folder in folders:
+        assert project_files.private_file_for_writing(folder).name == OLD, "before the switch the old name (ARD-AK)"
+    switch()
+    for folder, name in folders.items():
+        assert project_files.named(folder) == str(folder / name), folder
+        activate(folder)
+        assert "FEATURE:pay" in (folder / name).read_text(), folder
+        assert not (folder / OLD).exists() and not (folder / (NEW if name == SHARED else SHARED)).exists() or folder in (tracked, own)
+        if folder != outside:
+            assert status(folder) == "", folder
+    assert (own / SHARED).read_text().startswith("# Mine\n") and (tracked / SHARED).read_text() == "# Rules\n"
+    assert "/AGENTS.md\n" in exclude(repo) and "/AGENTS.md\n" in exclude(own)
+
+
+def catalog(home, **kinds):
+    places.make_folder()
+    (places.folder() / "project.yaml").write_text("projects:\n" + "".join(
+        f"- name: {path.name}\n  local_path: {path}\n" + (f"  kind: {kind}\n" if kind else "") for path, kind in kinds.values()))
+
+
+def test_the_users_own_agents_file_is_handed_over_once(home, repo):
+    from ww.analytics.hooks import private_context as context
+    company = repository(home / "project" / "shop")
+    committed(company, CLAUDE, "# Team\n")
+    (company / SHARED).write_text("# Mine\nword-of-the-shop\n")
+    (company / "sub").mkdir()
+    (repo / SHARED).write_text("# Mine\nword-of-the-app\n")
+    catalog(home, shop=(company, "company"), app=(repo, ""))
+
+    def count(word, folder, agent=""):
+        return {part: context.text_of(part, folder, agent).count(word) for part in context.PARTS}
+
+    # Claude Code, where the company's CLAUDE.md hides it: by the third text alone, at the top and from a subfolder.
+    assert count("word-of-the-shop", company) == {"own": 0, "above": 0, "shared": 1}
+    assert count("word-of-the-shop", company / "sub") == {"own": 0, "above": 0, "shared": 1}
+    # Claude Code reads it by itself where nothing hides it; a CLAUDE.local.md above hides it, and then the first text brings it.
+    assert count("word-of-the-app", repo) == {"own": 0, "above": 0, "shared": 0}
+    (repo.parent / OLD).write_text("above\n")
+    assert count("word-of-the-app", repo) == {"own": 1, "above": 0, "shared": 0}
+    # Codex and OpenCode read it at the top; one above the checkout they get in the second text.
+    (repo.parent / SHARED).write_text("word-from-above\n")
+    for agent in ("Codex", "OpenCode"):
+        assert count("word-of-the-app", repo, agent) == {"own": 0, "above": 0, "shared": 0}, agent
+        assert count("word-from-above", repo, agent)["above"] == 1, agent
+        assert context.with_private("", company, agent).count("word-of-the-shop") == 0, agent
+    assert context.with_private("", company, "Codex").count("# Team") == 1, "Codex gets CLAUDE.md"

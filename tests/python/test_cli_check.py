@@ -939,6 +939,8 @@ def shop(tmp_path):
     subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "x"], check=True)
     _write(repo / ".git/info/exclude", "AGENTS.local.md\nCLAUDE.local.md\n")
     _write(repo / "AGENTS.md", "# Rules\nThe user's own are in AGENTS.local.md.\n")
+    subprocess.run([*git, "add", "AGENTS.md"], check=True)  # an AGENTS.md that git does not track is the user's own (ARD-AL)
+    subprocess.run([*git, "commit", "-qm", "rules"], check=True)
     _write(tmp_path / ".ww/.walter-worker", "")
     _write(tmp_path / ".ww/project.yaml", f"projects:\n- name: shop\n  local_path: {repo}\n")
     plugin = tmp_path / "plugin"
@@ -1075,24 +1077,21 @@ def test_project_files_names_a_project_whose_kind_is_not_answered(tmp_path, shop
     assert "kind is not known" not in looked(tmp_path)[1]
 
 
-def test_project_files_names_a_company_file_without_its_lines(tmp_path, shop):
+def test_project_files_names_a_users_agents_file_that_does_not_name_claude(tmp_path, shop):
+    """A company's CLAUDE.md without lines is no finding any more (ARD-AL); an AGENTS.md that does not lead to it is."""
     from ww import shared_file
     kind(tmp_path, shop, "company")
+    subprocess.run(["git", "-C", str(shop), "rm", "-q", "--cached", "AGENTS.md"], check=True)
     committed(shop, "CLAUDE.md", "# Team\n")
     said = looked(tmp_path)[1]
-    assert "~/project/shop/CLAUDE.md lacks the lines that lead to AGENTS.md and AGENTS.local.md: ww upgrade makes a branch with them" in said
+    assert "lacks the lines" not in said and "CLAUDE.md lacks" not in said
     assert "~/project/shop/AGENTS.md does not name CLAUDE.md" in said
     assert "ww upgrade adds the sentence at its end, after a copy" in said, "it is the user's own: git does not track it"
     committed(shop, "AGENTS.md", "# Rules\n")
     assert "AGENTS.md does not name CLAUDE.md: an agent that reads AGENTS.md alone misses the company's rules. ww upgrade makes a branch " \
            "with the sentence" in looked(tmp_path)[1]
-    _write(shop / "CLAUDE.md", "# Team\n" + "".join(f"{line}\n" for line in shared_file.CLAUDE_LINES))
     _write(shop / "AGENTS.md", f"# Rules\nThe user's own are in AGENTS.local.md.\n{shared_file.AGENTS_LINE}\n")
-    said = looked(tmp_path)[1]
-    assert "lacks the lines" not in said and "does not name CLAUDE.md" not in said
-    kind(tmp_path, shop, "personal")
-    _write(shop / "CLAUDE.md", "# Team\n")
-    assert "lacks the lines" not in looked(tmp_path)[1], "only a company project"
+    assert "does not name CLAUDE.md" not in looked(tmp_path)[1]
 
 
 def test_project_files_changes_nothing(tmp_path, shop):

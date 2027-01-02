@@ -1,4 +1,7 @@
-"""`ww upgrade` moves the private files (walter-worker DSGN-T, DSGN-V). TST-BN to TST-BU and TST-BW."""
+"""`ww upgrade` moves the private files (walter-worker DSGN-T, DSGN-V). TST-BN to TST-BU, TST-BW, and for ARD-AL TST-CO to TST-CT, TST-CX.
+
+Where git has an AGENTS.md for the folder the text goes to AGENTS.local.md, otherwise into the user's own AGENTS.md.
+"""
 import json
 import os
 import shutil
@@ -8,7 +11,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from moving_machine import NEW, OLD, ROOT, git, status, tree_of, write
+from moving_machine import CLAUDE, NEW, OLD, ROOT, SHARED, git, status, tree_of, write
 
 from ww import backup, config, places, project_files, purge
 from ww.analytics.hooks import private_context
@@ -17,8 +20,11 @@ from ww.dashboard import live
 
 @pytest.fixture
 def busy(machine):
-    """TST-BN: one project with two worktrees, and an old private file in every place where one can be."""
-    app = machine.project()
+    """TST-BN: one project with two worktrees, and an old private file in every place where one can be.
+
+    The project tracks an AGENTS.md, so its checkouts get AGENTS.local.md; the subfolder and the folders above get AGENTS.md.
+    """
+    app = machine.project(files={SHARED: RULES})
     trees = [machine.worktree(app, name) for name in ("one", "two")]
     texts = {app / OLD: "# app\r\nnotes\n", trees[0] / OLD: "", trees[1] / OLD: "# two", trees[0].parent / OLD: "above the trees\n",
              app / "docs" / OLD: "sub\n", machine.home / OLD: "home \xe4\n", machine.home / "project" / OLD: "above\n"}
@@ -28,11 +34,24 @@ def busy(machine):
         os.chmod(path, 0o600)
     machine.texts = {path: text.encode() for path, text in texts.items()}
     machine.app, machine.trees = app, trees
+    TOPS.update({app, *trees})
     return machine
 
 
+RULES = "# Rules\n"
+TOPS = set()
+
+
 def moved(path):
-    return path.with_name(NEW)
+    """Where the text of an old private file goes: AGENTS.local.md where git has an AGENTS.md, else AGENTS.md (ARD-AL)."""
+    return path.with_name(NEW if path.parent in TOPS else SHARED)
+
+
+@pytest.fixture(autouse=True)
+def _tops(request):
+    TOPS.clear()
+    yield
+    TOPS.clear()
 
 
 def test_every_private_file_gets_its_new_name(busy):
@@ -97,7 +116,7 @@ ROWS = {
 @pytest.mark.parametrize("row", ROWS)
 @pytest.mark.parametrize("args", [(), ("--dry-run",)])
 def test_each_row_of_the_table(machine, row, args):
-    app = machine.project()
+    app = machine.project(files={SHARED: RULES})
     make, what, says = ROWS[row]
     make(app)
     before = tree_of(app)
@@ -125,7 +144,7 @@ def test_a_file_of_another_user_is_left(machine, monkeypatch):
 
 
 def test_the_new_name_is_ignored_in_every_worktree(machine):
-    app = machine.project(files={".gitignore": f"{OLD}\n"})
+    app = machine.project(files={".gitignore": f"{OLD}\n", SHARED: RULES})
     tree = machine.worktree(app, "one")
     write(app / OLD, "a"), write(tree / OLD, "b")
     machine.upgrade()
@@ -147,7 +166,8 @@ def test_a_file_above_is_ignored_by_the_repository_around_it(machine):
     write(around / ".git/info/exclude", f"{OLD}\ndeep/app/\n")
     write(around / "deep" / OLD, "above")
     machine.upgrade()
-    assert (around / "deep" / NEW).read_text() == "above" and status(around) == "" == status(app)
+    assert (around / "deep" / SHARED).read_text() == "above" and status(around) == "" == status(app)
+    assert "/deep/AGENTS.md" in (around / ".git/info/exclude").read_text(), "at its place only"
 
 
 def test_a_submodule_has_its_own_list(machine):
@@ -158,8 +178,8 @@ def test_a_submodule_has_its_own_list(machine):
     machine.listed("lib", app / "lib")
     write(app / "lib" / OLD, "notes")
     machine.upgrade()
-    assert (app / "lib" / NEW).read_text() == "notes" and status(app / "lib") == "" == status(app)
-    assert NEW in (app / ".git/modules/lib/info/exclude").read_text()
+    assert (app / "lib" / SHARED).read_text() == "notes" and status(app / "lib") == "" == status(app)
+    assert "/AGENTS.md" in (app / ".git/modules/lib/info/exclude").read_text()
 
 
 def test_a_folder_outside_git_is_moved(machine):
@@ -167,7 +187,7 @@ def test_a_folder_outside_git_is_moved(machine):
     write(folder / "sub" / OLD, "a")
     machine.listed("notes", folder)
     machine.upgrade()
-    assert (folder / "sub" / NEW).read_text() == "a"
+    assert (folder / "sub" / SHARED).read_text() == "a" and not (folder / "sub" / OLD).exists()
 
 
 def test_another_repository_inside_a_project_is_not_touched(machine):
@@ -241,7 +261,7 @@ def test_without_hard_links_no_half_file(busy, monkeypatch):
 
 
 def test_a_file_that_comes_in_between_is_not_overwritten(machine, monkeypatch):
-    app = machine.project()
+    app = machine.project(files={SHARED: RULES})
     write(app / OLD, "mine")
     real = backup.snapshot
 
@@ -291,7 +311,7 @@ def test_at_a_terminal_the_user_may_move_with_older_sessions(machine, monkeypatc
     """Each is named before the question, wherever it runs, and the name for new files is switched with the move."""
     machine.session("old-1")
     machine.session("cx-1", "other", agent="codex")
-    app = machine.project()
+    app = machine.project(files={SHARED: RULES})
     write(app / OLD, "mine")
     said = ask(machine, monkeypatch, answer)
     before, _, after = said.partition("Move the files now?")
@@ -329,7 +349,7 @@ def test_codex_without_hooks_and_opencode_stop_nothing(machine):
     machine.session("cx-1", agent="codex")
     machine.session("oc-1", "other", agent="opencode")
     machine.session("cc-1", "own")
-    app = machine.project()
+    app = machine.project(files={SHARED: RULES})
     write(app / OLD, "mine")
     machine.upgrade()
     assert (app / NEW).read_text() == "mine"
@@ -381,7 +401,7 @@ def test_a_hand_over_that_is_off_stops_the_whole_run(machine, settings, says):
 
 def test_dry_run_says_both_who_is_old_and_what_would_move(machine):
     machine.session("old-1")
-    app = machine.project()
+    app = machine.project(files={SHARED: RULES})
     write(app / OLD, "mine")
     said = machine.upgrade("--dry-run")
     assert "old-1" in said and f"{app / OLD} -> {app / NEW}" in said
@@ -408,7 +428,7 @@ def test_an_older_gate_still_lets_an_edit_through_while_the_machine_waits(machin
 
 
 def test_the_report_names_what_to_look_at(machine):
-    app = machine.project(files={"CLAUDE.md": f"# app\nread {OLD}\n", "AGENTS.md": "@CLAUDE.md\n"})
+    app = machine.project(files={"CLAUDE.md": f"# app\nread {OLD}\n", "AGENTS.md": "@CLAUDE.md\n"})  # git has an AGENTS.md
     write(app / "rules.md", "x")
     write(app / OLD, "one\n@rules.md\n")
     broken = machine.project("broken")
@@ -450,7 +470,7 @@ def test_purge_says_where_the_private_files_stay(busy):
 
 
 def test_what_an_older_program_writes_is_read_too(machine):
-    app = machine.project()
+    app = machine.project(files={SHARED: RULES})
     write(app / OLD, "mine\n")
     machine.upgrade()
     write(app / OLD, "written by an older ww\n")
@@ -466,3 +486,128 @@ def test_the_start_of_a_session_counts_what_an_upgrade_would_move(busy):
     busy.upgrade()
     assert private_context.waiting() == []
     assert places.folder().is_dir()
+
+
+# ── into the user's own AGENTS.md (ARD-AL) ──────────────────────────────────
+
+
+def in_no_commit(repo, name=SHARED):
+    return name not in git(repo, "log", "--all", "--format=", "--name-only").split()
+
+
+def test_without_an_agents_file_in_git_the_text_goes_into_agents_md(machine):
+    """TST-CO: no shared file at all, a subfolder, the folder above, and a folder outside git."""
+    app = machine.project()
+    outside = machine.home / "notes"
+    machine.listed("notes", outside)
+    texts = {app / OLD: "# mine\nmy rule\n", app / "docs" / OLD: "", machine.home / "project" / OLD: "above\n", outside / OLD: "notes\n"}
+    for path, text in texts.items():
+        write(path, text).chmod(0o600)
+    said = machine.upgrade()
+    for path, text in texts.items():
+        agents = path.with_name(SHARED)
+        assert not os.path.lexists(path) and agents.read_bytes() == text.encode(), path
+        assert stat.S_IMODE(agents.stat().st_mode) == 0o600 and f"{path} -> {agents}" in said
+        assert not path.with_name(NEW).exists()
+    exclude = (app / ".git/info/exclude").read_text()
+    assert "/AGENTS.md\n" in exclude and "/docs/AGENTS.md\n" in exclude
+    assert status(app) == "" and in_no_commit(app)
+    assert git(app, "check-ignore", "docs/sub/AGENTS.md", check=False) == "", "an AGENTS.md elsewhere still shows"
+    assert "->" not in machine.upgrade(), "a second run changes nothing"
+
+
+@pytest.mark.parametrize("mine", ["# mine\nmy rule\n", "# mine\r\nmy rule", "# mine\nmy rule"])
+def test_the_users_text_in_agents_md_stays_in_front(machine, mine):
+    """TST-CP."""
+    app = machine.project()
+    (app / SHARED).write_bytes(mine.encode())
+    write(app / OLD, "private\n")
+    said = machine.upgrade()
+    end = "\r\n" if "\r\n" in mine else "\n"
+    after = (app / SHARED).read_bytes()
+    assert after == (mine + ("" if mine.endswith("\n") else end) + "private\n").encode() and not (app / OLD).exists()
+    copy, = machine.backups()
+    assert (copy / str(app / SHARED).lstrip("/")).read_bytes() == mine.encode()
+    assert (copy / str(app / OLD).lstrip("/")).read_bytes() == b"private\n"
+    assert f"{app / OLD} -> {app / SHARED}, at its end" in said and status(app) == ""
+
+
+def test_a_run_stopped_after_the_append_does_not_append_twice(machine, monkeypatch):
+    """TST-CQ: the bytes are in AGENTS.md, the old file is still there."""
+    app = machine.project()
+    write(app / SHARED, "# mine\n")
+    write(app / OLD, "private\n")
+    real = os.unlink
+
+    def stopped(path, *args, **kwargs):
+        if str(path).endswith(OLD):
+            raise KeyboardInterrupt
+        return real(path, *args, **kwargs)
+    monkeypatch.setattr(os, "unlink", stopped)
+    machine.upgrade(code=1)
+    monkeypatch.setattr(os, "unlink", real)  # not undo(): that would take away the machine's own home too
+    assert (app / SHARED).read_text() == "# mine\nprivate\n" and (app / OLD).is_file()
+    said = machine.upgrade()
+    assert (app / SHARED).read_text() == "# mine\nprivate\n" and not (app / OLD).exists() and "had the same text" in said
+    before = tree_of(app)
+    assert "->" not in machine.upgrade() and tree_of(app) == before
+
+
+def test_where_git_has_agents_md_the_text_goes_to_agents_local_md(machine):
+    """TST-CR: tracked in the checkout, only on the remote's default branch, or made by the commit of a personal project."""
+    tracked = machine.project("tracked", files={SHARED: RULES})
+    seed = machine.project("seed", files={SHARED: RULES}, catalog=False)
+    remote = machine.home / "project" / "remote"
+    git(machine.home, "clone", "-q", str(seed), str(remote))
+    git(remote, "rm", "-q", SHARED)
+    git(remote, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "gone here")
+    machine.listed("remote", remote)
+    personal = machine.project("personal", "personal", {CLAUDE: RULES})
+    for folder in (tracked, remote, personal):
+        write(folder / OLD, f"private of {folder.name}\n")
+    machine.upgrade()
+    for folder in (tracked, remote, personal):
+        assert (folder / NEW).read_text() == f"private of {folder.name}\n" and not (folder / OLD).exists(), folder
+        assert status(folder) == "" and (folder / SHARED).is_file() is (folder == tracked)
+    assert (tracked / SHARED).read_text() == RULES
+
+
+def test_where_the_kind_decides_and_is_not_known_the_file_stays(machine):
+    """TST-CT: at the top of a repository whose CLAUDE.md git tracks; in a subfolder the kind changes nothing."""
+    app = machine.project(files={CLAUDE: RULES})
+    write(app / OLD, "top\n")
+    write(app / "docs" / OLD, "sub\n")
+    said = machine.upgrade()
+    assert (app / OLD).read_text() == "top\n" and not (app / SHARED).exists() and not (app / NEW).exists()
+    assert f"{app / OLD}: where its text goes depends on the kind of app" in said and "ww project edit app --kind personal" in said
+    assert (app / "docs" / SHARED).read_text() == "sub\n" and not (app / "docs" / OLD).exists()
+
+
+def _a_link(app):
+    (app / SHARED).symlink_to(write(app.parent / "elsewhere.md", "x\n"))
+    return "is a link"
+
+
+def _latin(app):
+    write(app / SHARED, "# mine\n")
+    (app / OLD).write_bytes("Größe\n".encode("latin-1"))
+    return "not text in UTF-8"
+
+
+def _taken_out(app):
+    write(app / ".gitignore", "!AGENTS.md\n")
+    git(app, "add", ".gitignore")
+    git(app, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "out")
+    return "check-ignore -v"
+
+
+@pytest.mark.parametrize("case", [_a_link, _latin, _taken_out])
+def test_what_cannot_be_appended_is_left(machine, case):
+    """TST-CX."""
+    app = machine.project()
+    write(app / OLD, "private\n")
+    says = case(app)
+    before = tree_of(app)
+    said = machine.upgrade()
+    assert {k: v for k, v in tree_of(app).items() if "/.git/" not in k} == {k: v for k, v in before.items() if "/.git/" not in k}
+    assert says in said and str(app / OLD) in said and not machine.backups()

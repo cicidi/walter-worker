@@ -60,6 +60,9 @@ if [[ -z "$said" && "$AGENT" == claude-code && "$call" =~ \"(file_path|notebook_
     if [[ -f "$at/AGENTS.local.md" ]]; then
       new+="$at/AGENTS.local.md"$'\n'
     fi
+    if [[ -f "$at/AGENTS.md" ]]; then  # the user's own is a private file too (ARD-AL); the script asks git whose it is
+      new+="$at/AGENTS.md"$'\n'
+    fi
     at=${at%/*}
   done
   if [[ -n "$new" ]]; then
