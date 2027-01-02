@@ -139,6 +139,15 @@ one_line() {
 record_state() {
   [[ "$SESSION_ID" == "_unattributed" ]] && return 0
   make_ours
+  # The state file is replaced, so lock a stable inode outside the Live
+  # reader's directory. The shell holds fd 9 until the update returns.
+  mkdir -p "$BASE/live-locks" 2>/dev/null || return 0
+  _update_live "$@" 2>/dev/null 9>>"$BASE/live-locks/$SESSION_ID" || return 0
+}
+
+_update_live() {
+  # macOS has fcntl.flock but no flock command.
+  "$PY" -c 'import fcntl, signal; signal.alarm(2); fcntl.flock(9, fcntl.LOCK_EX)' || return 0
   local event="$1" dir="$BASE/live" now key value
   local state="" old="" since="" turn="" prompts=0 tools=0 tmux_name="" found="" tool="" detail="" question="" said="" reply="" ready="" spec="" agent=""
   local file="$dir/$SESSION_ID"
