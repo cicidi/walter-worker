@@ -366,9 +366,10 @@ A lead watches only while its session is open. Two leads that watch one reposito
 - **Codex.** A helper of a session has a thread id of its own. The model is that of the last turn in the session's file.
 - **OpenCode.** The id comes from `WW_OPENCODE_SESSION`, which its plugin has to set (cicidi/walter-worker#277). On 2027-01-02 the plugin on master did not, so the session of OpenCode is `unknown` there. The model and the running call are read from OpenCode's database.
 
-**Known limits of the line.** One case is read wrongly: a subagent whose command in the background waits more than 5 seconds before it calls `ww task`, while the lead runs a `ww task` of its own, signs as the lead. Three cases give `unknown` although a session wrote:
+**Known limits of the line.** One case is read wrongly: a subagent whose command in the background waits more than 5 seconds before it calls `ww task`, while the lead runs a `ww task` of its own, signs as the lead. Four cases give `unknown` although a session wrote:
 
 - a script of a lead that calls `ww task`, once any subagent of the session has left something in the background;
+- a session with subagents, when Claude Code writes the call down over 1.5 seconds after `ww` started, or `ww` starts over 5 seconds after a call in the background (not measured on a busy machine);
 - a model whose name has two slashes, because only plain names are published;
 - a session of Cursor, until cicidi/walter-worker#341.
 
