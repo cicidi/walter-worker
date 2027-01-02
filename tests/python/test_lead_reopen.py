@@ -511,6 +511,34 @@ def test_a_folder_that_cannot_be_written_is_said_in_one_line(started, tmp_path, 
     out = started[0](SID, "--run")
     assert out.exit_code == 1 and isinstance(out.exception, SystemExit) and started[1] == []
     assert f"{folder} cannot be written" in out.output and len(out.output.splitlines()) == 1
+    assert "was not started" in out.output, "the words after which a new session may take the work"
+
+
+def test_a_folder_that_cannot_be_entered_is_said_and_nothing_starts(started, tmp_path, monkeypatch):
+    from ww import lead, places
+
+    monkeypatch.setenv("HOME", str(tmp_path))
+    places.mkdir(folder := lead._opened(SID).parent)
+    folder.chmod(0)
+    try:
+        for args in ((SID,), (SID, "--run")):
+            out = started[0](*args)
+            assert f"{folder} cannot be read (Permission denied)" in out.output and "cannot be told" in out.output and started[1] == []
+            assert out.exit_code == (1 if "--run" in args else 0) and not isinstance(out.exception, OSError)
+    finally:
+        folder.chmod(0o700)
+
+
+@pytest.mark.parametrize("silent, opened", [("has-session", False), ("new-session", True)])
+def test_a_tmux_that_gives_no_answer(started, monkeypatch, silent, opened):
+    """Only what surely opened nothing says "was not started": a new session may take the work after that."""
+    from ww import lead
+
+    real = lead._tmux
+    monkeypatch.setattr(lead, "_tmux", lambda *args: None if args[0] == silent else real(*args))
+    out = started[0](SID, "--run")
+    assert out.exit_code == 1 and ("cannot be told" in out.output, "was not started" in out.output) == (opened, not opened)
+    assert lead._opened(SID).exists() is opened
 
 
 def test_of_two_commands_at_once_only_one_opens_the_session(started, monkeypatch):
@@ -522,6 +550,7 @@ def test_of_two_commands_at_once_only_one_opens_the_session(started, monkeypatch
     assert run(SID, "--run").exit_code == 0
     out = run(SID, "--run")
     assert out.exit_code != 0 and "another command opened it" in out.output and len(calls) == 2
+    assert "cannot be told" in out.output and "was not started" not in out.output
 
 
 def test_a_window_of_codex_shows_that_the_session_runs(three):

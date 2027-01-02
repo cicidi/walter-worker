@@ -293,13 +293,13 @@ def still_runs(session: dict, live: list[dict]) -> bool | None:
             return True  # so new that the list may not hold it
         ended = state == "ended" or alive is not None and state is None
         # The list holds the sessions of one CLAUDE_CONFIG_DIR only, and the Live page calls the others ended.
-        if (folder / "process").exists() and page.process_runs(folder) is not False:
+        if os.path.exists(folder / "process") and page.process_runs(folder) is not False:
             return None
     else:
         if session["ide"] == "codex" and (window := page._codex_panes([sid]).get(sid)) is not None:
             return None if window.get("twice") else True
         ended = state == "ended" or page.process_runs(folder) is False
-    return False if ended and not _just_opened(sid, session["ide"]) else None
+    return False if ended and not _unreadable(sid) and not _just_opened(sid, session["ide"]) else None
 
 
 def where(sid: str, live: list[dict]) -> str:
@@ -324,8 +324,28 @@ def _just_opened(sid: str, ide: str) -> bool:
     return (ide != "claude-code" or time.time() - at < OPENED_S) and not (process.exists() and process.stat().st_mtime > at)
 
 
-def opened_by_run(sid: str, ide: str) -> str:
-    """The sentence that says so for a session that cannot be told because of the note of `reopen_in`, else ""."""
+def _unreadable(sid: str) -> str:
+    """Why the notes of a session cannot be read, "" when they can or there are none."""
+    try:
+        (_opened(sid).with_name("process")).stat()
+    except (FileNotFoundError, NotADirectoryError):
+        pass
+    except OSError as why:
+        return f"{_opened(sid).parent} cannot be read ({why.strerror}). "
+    return ""
+
+
+def cannot_note(sid: str) -> str:
+    """Why `reopen_in` could not make its note, as far as that shows without trying, or ""."""
+    folder = _opened(sid).parent
+    there = next(f for f in (folder, *folder.parents) if os.path.lexists(f))
+    return "" if there.is_dir() and os.access(there, os.W_OK | os.X_OK) else f"{there} cannot be written."
+
+
+def doubt(sid: str, ide: str) -> str:
+    """Why it cannot be told whether a session runs, when its folder or the note of `reopen_in` is the reason, else ""."""
+    if why := _unreadable(sid):
+        return why
     if not _just_opened(sid, ide):
         return ""
     at = datetime.fromtimestamp(_opened(sid).stat().st_mtime).astimezone().strftime("%Y-%m-%d %H:%M %Z")
@@ -356,6 +376,10 @@ def _tmux(*args: str, data: bytes | None = None) -> subprocess.CompletedProcess 
     return answers._tmux(*args, data=data)
 
 
+#: What `reopen_in` returns when a window may be there all the same. After any other answer of it nothing was opened.
+MAYBE_OPEN = ("another command opened it a moment ago", "tmux gave no answer in time, and may have opened its window")
+
+
 def reopen_in(session: dict, team: str, say: str = "") -> str:
     """Resume an ended session in a new window of the tmux session `team`, made when there is none (ARD-BD).
 
@@ -372,7 +396,7 @@ def reopen_in(session: dict, team: str, say: str = "") -> str:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX)
             if _just_opened(session["id"], session["ide"]):
-                return "another command opened it a moment ago"
+                return MAYBE_OPEN[0]
             note.touch()
         finally:
             os.close(lock)
@@ -382,13 +406,17 @@ def reopen_in(session: dict, team: str, say: str = "") -> str:
     program = [f"{word[:-1]}\\;" if word.endswith(";") else word for word in argv(session["ide"], session["id"], say)]
     then = ["-c", literal(session["cwd"]), *program]
     there = _tmux("has-session", "-t", f"={team}")
-    done = (_tmux("new-window", "-d", "-t", f"={team}:", *then) if there and there.returncode == 0
-            else _tmux("new-session", "-d", "-s", literal(team), *then))
-    if done is None or done.returncode:
+    if there is None:
         note.unlink(missing_ok=True)
-    if done is None:
         return "tmux could not be started"
-    return "" if done.returncode == 0 else (done.stderr or b"").decode(errors="replace").strip() or f"tmux ended with {done.returncode}"
+    done = (_tmux("new-window", "-d", "-t", f"={team}:", *then) if there.returncode == 0
+            else _tmux("new-session", "-d", "-s", literal(team), *then))
+    if done is None:
+        return MAYBE_OPEN[1]
+    if done.returncode == 0:
+        return ""
+    note.unlink(missing_ok=True)
+    return (done.stderr or b"").decode(errors="replace").strip() or f"tmux ended with {done.returncode}"
 
 
 def _named(s: dict) -> str:

@@ -124,6 +124,8 @@ The text is one argument of the program. It passes no shell, and a dash at its s
 | OpenCode | Never shown | As for Codex | Its process lives: it can serve other sessions |
 
 - After `--run` opened a session it cannot be told either, until its start hook has noted the new process. For Claude Code, which has a list, this ends after five minutes. The answer names the time it was opened.
+- When the folder of the session's notes cannot be read, it cannot be told. When it cannot be written, `--run` opens nothing and says so.
+- `--run` says "was not started" only when it surely opened nothing. When tmux gave no answer in time, it cannot be told.
 - Of two `--run` at once only one opens the session.
 - A process is known by its number and its start. A start that differs by a time zone cannot be told.
 - When it cannot be told, `--run` refuses and prints the command for the owner. Without `--run` the command is printed with a warning.
@@ -358,7 +360,7 @@ flowchart TD
   F --> R
 ```
 
-**Who fixes (ARD-BD).** A change asked for on a pull request that is not merged, a failed check and a merge conflict go to the issue's teammate again. The lead looks at the checkout first. When it is gone, the lead makes it again from the branch on origin, with `git worktree add`, at the usual path, activates the feature there, and tells whoever gets the work that the checkout was made anew; a teammate's session resumes anyway, because it was started in the lead's folder, so the checkout has to be checked before. Then: when the teammate still runs, the lead sends it a message. When it has ended, the lead resumes that very session with `ww lead reopen <id> --run` (DSGN-F), by its whole id from its handoff or `ww lead brief --json`. Either message names the absolute path of the checkout. When the session cannot be resumed, a new teammate, `issue-170-2`, works in the same checkout, briefed with the issue, the pull request, every review point, the old session's id, its handoff and the feature's spec documents. So does it when a resumed session gives no answer: tmux only says that a window was made, so the lead looks whether the session is in the list of sessions and what its window shows, names the window to the owner, and makes sure first that the old session does not work on, as two sessions would change the same files.
+**Who fixes (ARD-BD).** A change asked for on a pull request that is not merged, a failed check and a merge conflict go to the issue's teammate again. The lead looks at the checkout first. When it is gone, the lead makes it again from the branch on origin, with `git worktree add`, at the usual path, activates the feature there, and tells whoever gets the work that the checkout was made anew; a teammate's session resumes anyway, because it was started in the lead's folder, so the checkout has to be checked before. Then: when the teammate still runs, the lead sends it a message. When it has ended, the lead resumes that very session with `ww lead reopen <id> --run` (DSGN-F), by its whole id from its handoff or `ww lead brief --json`. Either message names the absolute path of the checkout. When the session cannot be resumed (`ww task worker` says so, or `--run` says "was not started"), a new teammate, `issue-170-2`, works in the same checkout, briefed with the issue, the pull request, every review point, the old session's id, its handoff and the feature's spec documents. A resumed session that gives no answer has not ended: tmux only says that a window was made, so the lead looks whether the session is in the list of sessions and what its window shows, and names the window to the owner, who decides. It starts no new teammate, as two sessions would change the same files.
 
 **The merge.** The skill holds one command for it, and TST-AV runs that command. It asks GitHub for the head commit of the pull request and goes on only when the checkout stands on that commit and has no other change. It then reads the pull request's comments and goes on only when the last verdict is `review: approve` and the head commit (TST-FC). A verdict is a comment of the owner's account whose first line is one and whose last line is the whole mark `<!-- ww-review:<reviewer> -->`, `<reviewer>` being the checkout of whoever reviews, by default the lead's own; one that quotes the mark, or of another reviewer, is none. It also stops when a reviewer's last opinion on GitHub asks for changes: for each person the last review, by the time it was sent, that approves, asks for changes or was dismissed. A plain comment does not lift a change request, and a deleted account's review counts on its own. It does not use GitHub's `reviewDecision`, which is empty without branch protection, nor `latestReviews`, which was empty on every pull request of cicidi/walter-worker and cicidi/the-super-lab on 2027-01-02. Both are read in one call, and again after the checks, right before the merge, because a change request can come while they run. The lead merges only pull requests whose reviewer it started itself, so the gate holds for whatever it merges. Then it runs the project's checks into a log file, asks for the checks on GitHub, and merges with `--match-head-commit`, so a commit pushed meanwhile is not merged. Whatever fails, it says `not merged` and ends with an error. The end of the log is read separately, because a pipe into `tail` hides a failed check. A project without checks on GitHub leaves `gh pr checks` out.
 
@@ -372,11 +374,13 @@ A lead watches only while its session is open. Two leads that watch one reposito
 
 **Who speaks (PRD-BX, ARD-BJ).** Every comment and the text of a pull request carry the identity line of DSGN-Q, which `ww task whoami` prints: `Issue lead` for the lead, `PR reviewer` for the review agent. It is the first line, or the second in a claim, a give-back and a verdict, so `ww lead watch` and the merge command read them as before. A remark on a line of code has the short form `PR reviewer · codex 22cd7e58`. Who wrote the code never signs as its reviewer. All of it is in English; a quote keeps its language.
 
-The command cannot speak for the reviewer that a review lead sends: Claude Code has no shell there, and Codex keeps no file of its session. So the review lead writes that line below the verdict, with the reviewer's session and model and not its own.
+The command cannot speak for a reviewer started with a command of the skill: Claude Code has no shell there, and Codex keeps no file of its session. So whoever started it, a review lead or the lead of the issue, posts the review and writes that line below the verdict, with the reviewer's session and model and not its own.
 
-It gives Claude Code the session's id (`--session-id`); Codex prints its own at the start. Such an id says who judged and opens nothing. The line `reviewed by: <model>, <level>` stays at the end. What the review lead writes itself has its own line, as `PR reviewer`.
+Claude Code is given the session's id (`--session-id`); Codex prints its own at the start. Such an id says who judged and opens nothing. The line `reviewed by: <model>, <level>` stays at the end.
 
-**The last worker first (PRD-BY, ARD-BJ).** Before the lead gives out an issue, also one whose claim ran out or was given back, it runs `ww task worker <number>` (DSGN-Q) and does what that says: a message to a session that runs, `ww lead reopen --run` for one that has ended, and a new teammate only when the command says that a new session takes the issue. As soon as a worker runs it prints its own identity line and reports it to the lead, because a teammate writes nothing on GitHub. The lead puts that line into a comment of its own. When the worker changes, the comment has a second line, `replaces: <old id>, <why>`. The teammate of "Who fixes" is this last worker, also when a review lead found the point.
+What the review lead writes itself has its own line, as `PR reviewer`. A verdict that takes an approval back ends with the mark `ww-review` too, or the merge command would not see it.
+
+**The last worker first (PRD-BY, ARD-BJ).** Before the lead gives out an issue, also one whose claim ran out or was given back, it runs `ww task worker <number>` (DSGN-Q) and does what that says: a message to a session that runs, `ww lead reopen --run` for one that has ended, and a new teammate only when the command says that a new session takes the issue, or `--run` says "was not started". When the last worker is the lead itself, its own teammate gets the issue. As soon as a worker runs it prints its own identity line and reports it to the lead, because a teammate writes nothing on GitHub. The lead puts that line into a comment of its own. When the worker changes, the comment has a second line, `replaces: <old id>, <why>`. The teammate of "Who fixes" is this last worker, also when a review lead found the point.
 
 ### DSGN-Q — Tasks for more than one kind of agent
 
@@ -416,7 +420,8 @@ It gives Claude Code the session's id (`--session-id`); Codex prints its own at 
 | A claim of another checkout holds, and the caller's session did not make it | **owner**: it cannot be told who works on it |
 | No worker is named | **new** session |
 | The session of the last worker is `unknown`, also when an earlier one is known | **owner** |
-| The worker is the caller's own session | **you**: go on |
+| The caller is a subagent of the session that is, or whose subagent is, the worker | **parent**: that session has the issue, and the caller reports to it |
+| The worker is the caller's own session | **you**: go on; a lead gives it to its own teammate |
 | The worker is a subagent of the caller's own session | **yours**: the caller knows whether it runs, and waits for it, goes on with it by a message, or gives the issue to a new one when that fails |
 | This machine does not know the session, and it does not run here. It can be one of another machine | **owner** |
 | It cannot be told whether the session runs | **owner** |
@@ -427,7 +432,8 @@ It gives Claude Code the session's id (`--session-id`); Codex prints its own at 
 | The session runs, and is one of Codex | **window**: no message reaches it, so the lead tells the owner |
 | It has ended, and its folder or its transcript is gone | **new** session, after a try to make the folder again |
 | It has ended, and ran in no checkout of this repository | **owner** |
-| It has ended | **open** it again with the printed command |
+| It has ended, and the folder of its notes cannot be written, so `--run` would open nothing | **new** session |
+| It has ended | **open** it again with the printed command. When that says "was not started", a new session takes the issue |
 
 For **owner** the command gives the reason, and the lead passes it on and starts no second session.
 

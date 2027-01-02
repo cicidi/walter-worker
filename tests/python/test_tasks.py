@@ -438,6 +438,14 @@ ROWS = {  # DSGN-Q, "The decision": who is named, what this machine noted of s-1
     "subagent of one not known here": ("claude · subagent of s-1", None, {}, "owner"),
     "subagent of one that ended": ("claude · subagent of s-1", {}, {}, "new"),
     "the caller itself": (CLAUDE, {}, {"caller": "s-1", "claude": {"s-1": {}}}, "you"),
+    "the caller is a subagent of it": (CLAUDE, {}, {"caller": "s-1", "claude": {"s-1": {}}, "helper": "ww task worker 1"}, "parent"),
+    "the caller and the worker are subagents of one": (
+        "claude · subagent of s-1", {}, {"caller": "s-1", "claude": {"s-1": {}}, "helper": "ww task worker 1"}, "parent"),
+    "the caller has a subagent that does something else": (CLAUDE, {}, {"caller": "s-1", "claude": {"s-1": {}}, "helper": "make"}, "you"),
+    "ended, its notes cannot be written": (CLAUDE, {}, {"process": {"s-1": False}, "mode": 0o500}, "new"),
+    "ended, no folder of notes can be made": (CLAUDE, {}, {"mode": 0o500, "parent": True}, "new"),
+    "its notes cannot be read": (CLAUDE, {}, {"process": {"s-1": False}, "mode": 0}, "owner"),
+    "codex, its notes cannot be read": (CODEX_1, {"ide": "codex"}, {"process": {"s-1": False}, "mode": 0, "state": "ended"}, "owner"),
     "subagent of the caller": ("claude · subagent of s-1", {}, {"caller": "s-1", "claude": {"s-1": {}}}, "yours"),
     "subagent of the caller, whose first turn it is": ("claude · subagent of s-1", None, {"caller": "s-1", "claude": None}, "yours"),
     "ended": (CLAUDE, {}, {"process": {"s-1": False}}, "open"),
@@ -451,7 +459,7 @@ ROWS = {  # DSGN-Q, "The decision": who is named, what this machine noted of s-1
     "ended, of a tool that opens none": ("cursor · session s-1", {"ide": "cursor"}, {"state": "ended"}, "new"),
 }
 ANSWERS = {"new": "A new session takes the issue", "owner": "It cannot be told who works on it", "message": "Send it a message by its name",
-           "window": "No message reaches a session", "yours": "It is a subagent of your own session", "you": "That is you", "open": "Open it again: ww lead reopen s-1 --run"}
+           "window": "No message reaches a session", "yours": "It is a subagent of your own session", "you": "That is you", "parent": "The session that started you has the issue", "open": "Open it again: ww lead reopen s-1 --run"}
 
 
 @pytest.mark.parametrize("row", ROWS)
@@ -479,7 +487,26 @@ def test_the_decision_on_the_last_worker(hub, shop, known, monkeypatch, row):
     if "claim" in told:
         hub.comment(1, f"claimed-by: a @ elsewhere {_stamp(1)} (codex 1)", hours_ago=told["claim"])
         hub.issues[1]["comments"]["nodes"].sort(key=lambda c: c["createdAt"])
-    code, out = _ww(shop, "worker", "1", env={"CLAUDE_CODE_SESSION_ID": told.get("caller", "3ebbef04-f3c8")})
+    if "helper" in told:
+        call = {"type": "assistant", "message": {"id": "m1", "model": "m", "content": [
+            {"type": "tool_use", "id": "t", "name": "Bash", "input": {"command": told["helper"]}}]}}
+        lead = {"type": "assistant", "message": {"id": "m1", "model": "m", "content": [
+            {"type": "tool_use", "id": "t", "name": "Bash", "input": {"command": "sleep 9" if "ww" in told["helper"] else "ww task worker 1"}}]}}
+        own = Path(os.environ["CLAUDE_CONFIG_DIR"]) / "projects/-shop/s-1.jsonl"
+        (own.with_suffix("") / "subagents").mkdir(parents=True)
+        own.write_text(json.dumps(lead) + "\n")
+        (own.with_suffix("") / "subagents/agent-a1.jsonl").write_text(json.dumps(call) + "\n")
+    notes = places.folder() / "analytics/sessions" / ("" if "parent" in told else "s-1")
+    if "mode" in told:
+        places.mkdir(notes)
+        notes.chmod(told["mode"])
+    try:
+        code, out = _ww(shop, "worker", "1", env={"CLAUDE_CODE_SESSION_ID": told.get("caller", "3ebbef04-f3c8")})
+    finally:
+        if "mode" in told:
+            notes.chmod(0o700)
+    if "mode" in told:
+        assert f"{notes} cannot be {'written' if told['mode'] else 'read (Permission denied)'}" in out
     assert code == 0 and [name for name, words in ANSWERS.items() if words in out] == [answer], out
     assert ("no second session" in out) is (answer in ("owner", "window")) and ("lead reopen s-1 --run" in out) is (answer == "open")
 
@@ -494,7 +521,8 @@ def test_what_the_answers_say(hub, shop, known):
     known("s-1"), known("s-4", ide="codex")
     _named(hub, CLAUDE)
     out = _ww(shop, "worker", "1")[1]
-    assert out.startswith("Issue worker · claude · session s-1 · model m\n") and "--say" not in out and "Start no new session" in out
+    assert out.startswith("Issue worker · claude · session s-1 · model m\n") and "--say" not in out
+    assert '"was not started", nothing was opened: a new session takes the issue' in out and "does not answer has not ended: tell the owner" in out
     hub.comment(1, "Issue worker · opencode · session unknown · model unknown", hours_ago=21)
     assert (out := _ww(shop, "worker", "1")[1]).startswith("Issue worker · opencode · session unknown") and "s-1 was there before" in out
     known.told["claude"] = {"s-1": {}}

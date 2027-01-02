@@ -118,7 +118,7 @@ def register_lead(main_group: click.Group) -> None:
         folder, why = resume.opens_in(found[0]["ide"], found[0]["id"], found[0]["cwd"] or "")
         if runs is None:
             said = (f"It cannot be told whether {found[0]['id']} still runs {lead.where(found[0]['id'], live)}, and two would change "
-                    "the same files. " + lead.opened_by_run(found[0]["id"], found[0]["ide"]))
+                    "the same files. " + lead.doubt(found[0]["id"], found[0]["ide"]))
             if folder is None:
                 raise click.ClickException(f"{said}Nor can it be opened: {why}")
             if run_it:
@@ -141,7 +141,9 @@ def register_lead(main_group: click.Group) -> None:
             return
         root = lead._checkout(folder)
         team = lead.team_session(root, lead.project_at(root, _catalog()))
-        if why := lead.reopen_in({**found[0], "cwd": folder}, team, say):
+        if (why := lead.reopen_in({**found[0], "cwd": folder}, team, say)) in lead.MAYBE_OPEN:
+            raise click.ClickException(f"It cannot be told whether {found[0]['id']} runs: {why}. Start no second one.")
+        if why:  # nothing was opened: with these words a new session may take its work (skill lead-watch)
             raise click.ClickException(f"{found[0]['id']} was not started: {why}")
         # Claude Code lists a teammate under its name in the team, not under its title (tried 2027-01-02).
         name = found[0]["agent_name"] or found[0]["name"] or found[0]["id"]

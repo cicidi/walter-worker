@@ -101,7 +101,8 @@ The details:
 10. A handoff keeps its own form. Its first line names the branch and the checkout, its last one the session, and its language is the owner's.
 11. A new session starts only when nobody works on the issue, or when the last worker is shown to have ended and cannot be opened.
 12. Everything else goes to the owner: two sessions would change the same files. **Rejected:** a new session when the old one is not found, because one in its first turn is not found yet.
-13. The reviewer that a review lead sends (ARD-BI) cannot find out its line, so the review lead writes it. **Rejected:** the line of the review lead, which did not judge; `reviewed by:` alone, which names no session.
+13. The reviewer that a review lead sends (ARD-BI) cannot find out its line, so whoever started it writes it. **Rejected:** the line of the review lead, which did not judge; `reviewed by:` alone, which names no session.
+14. A session that was opened again and gives no answer has not ended, so the owner decides. A new one starts only when nothing was opened. This changes point 5 of [ARD-BD](#ard-bd).
 
 <a id="ard-bi"></a>
 
@@ -151,7 +152,7 @@ The details:
 
 **Rejected:** a merge after the lead's own look at the diff (the owner, rule 1); a new teammate for every fix after the first one ended, as ARD-AW had it (the owner, rule 3).
 
-**Later changed.** Since 2027-01-02 a review lead is the usual reviewer, three rounds count instead of two, and labels carry the state ([ARD-BI](#ard-bi)).
+**Later changed.** Since 2027-01-02 a review lead is the usual reviewer, three rounds count instead of two, and labels carry the state ([ARD-BI](#ard-bi)). A resumed session that gives no answer goes to the owner, not to a new teammate ([ARD-BJ](#ard-bj), 14).
 
 <a id="ard-bc"></a>
 

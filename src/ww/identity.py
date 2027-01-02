@@ -24,7 +24,7 @@ START = time.time()  # of this command, nearly
 SETTLE_S, WAIT_S = 0.5, 1.5  # after START: how long an agent may take to write down the call that runs this command
 NEAR_S = 5  # a call in the background began this close to START, or it is another one
 RUNS_S = 11 * 60  # a helper whose file is older waits for no command: Claude Code stops one after 10 minutes
-_OURS = re.compile(r"\b(?:ww|coworker)(?:\.cli)?\s+task\s+(?:claim|done|release|run|whoami)\b")
+_OURS = re.compile(r"\b(?:ww|coworker)(?:\.cli)?\s+task\s+(?:claim|done|release|run|whoami|worker)\b")
 # A plain name only, because the line is public: a model can also be called by a path or by an address with an account in it.
 _NAME = r"[A-Za-z0-9][A-Za-z0-9._-]{0,59}(?::[A-Za-z0-9._-]{1,20})?(?:@\d{8})?(?:\[1m\])?"
 _MODEL = re.compile(_NAME)
@@ -60,7 +60,7 @@ def line(role: str = "", who: Who | None = None) -> str:
 
 def leads(who: Who) -> bool:
     """Whether the session started a lead's skill; on-pre-tool.sh and on-user-prompt.sh note that."""
-    return bool(who.session) and not who.helper and (places.folder() / "analytics" / "sessions" / who.session / "lead").exists()
+    return bool(who.session) and not who.helper and os.path.exists(places.folder() / "analytics" / "sessions" / who.session / "lead")
 
 
 def current() -> Who:

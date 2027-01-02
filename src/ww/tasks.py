@@ -162,11 +162,16 @@ def go_back(issue: dict, checkout: Path, live: list[dict]) -> str:
     if not (sid := who.session):
         before = last_worker(issue).session
         return unclear("the session of its last worker is unknown" + (f", and {before} was there before it" if before else ""))
+    helper = identity.current().helper if sid == own else False  # a subagent sees the id of the session that started it
+    if helper:
+        return ("The session that started you has the issue, itself or by a subagent. Do what it gave you, report to it, and take "
+                "the issue no second time.")
     if who.helper and sid == own:
         return ("It is a subagent of your own session, and you know whether it runs. It runs: wait for it, or write to it. It has "
                 "ended: go on with it by a message. When that fails, give the issue to a new one, in the same checkout.")
     if sid == own:
-        return "That is you, your own session: go on with the issue."
+        return ("That is you, your own session: go on with the issue. A lead gives it to its own teammate."
+                + (" When you are a subagent of that session, report to it instead." if helper is None else ""))
     with closing(get_db()) as conn:
         known = next((s for s in lead.find_session(conn, sid) if s["id"] == sid), None)
     shown = next((s for s in live if s["id"] == sid), {})
@@ -175,7 +180,7 @@ def go_back(issue: dict, checkout: Path, live: list[dict]) -> str:
     if not known and not runs:  # it gets its row with its first reply, and the list of another machine is not asked
         return unclear(f"this machine knows no session {sid}. It can be one of another machine, or have ended before its first reply")
     if runs is None:
-        return unclear(f"it may still run {where}. {lead.opened_by_run(sid, ide)}`ww lead reopen {sid}` prints the command that opens it, for the owner")
+        return unclear(f"it may still run {where}. {lead.doubt(sid, ide)}`ww lead reopen {sid}` prints the command that opens it, for the owner")
     if who.helper:
         if runs:
             return unclear(f"it is a subagent of {sid}, which runs now {where}")
@@ -191,11 +196,14 @@ def go_back(issue: dict, checkout: Path, live: list[dict]) -> str:
     folder, why = resume.opens_in(ide, sid, cwd) if ide in resume.OPENS else (None, f"No command opens a session of {ide}.")
     if folder is None:
         again = "" if os.path.isdir(cwd) else f"When {cwd or 'its folder'} can be made again, do that and ask once more. Otherwise: "
-        return f"It has ended and cannot be opened. {why} {again}{new}"
+        return f"It has ended and cannot be opened. {why} {again}{new} Its brief names the old one, {sid}."
     if _repository(folder) != (_repository(checkout) or None):
         return unclear(f"{sid} has ended, but it ran in {folder}, which is no checkout of this repository")
+    if why := lead.cannot_note(sid):
+        return f"It has ended and cannot be opened. {why} {new} Its brief names the old one, {sid}."
     return (f"It has ended. Open it again: ww lead reopen {sid} --run{'' if ide == 'claude-code' else ' --say ' + chr(34) + '<what to do>' + chr(34)}\n"
-            "When that fails, ask here once more. Start no new session by yourself.")
+            f"When that says \"was not started\", nothing was opened: a new session takes the issue, in the same checkout, and its brief names the old one, {sid}. "
+            "One that was opened and does not answer has not ended: tell the owner, and start none beside it.")
 
 
 def _repository(folder: str | Path) -> str:
