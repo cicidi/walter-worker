@@ -3,11 +3,16 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import click
 
 from . import settings
+
+
+def _at_a_terminal() -> bool:
+    return sys.stdin.isatty()
 
 
 def register_config(main_group: click.Group) -> None:
@@ -46,7 +51,8 @@ def register_config(main_group: click.Group) -> None:
     @config.command("set")
     @click.argument("key")
     @click.argument("value")
-    def set_(key: str, value: str):
+    @click.option("--yes", is_flag=True, help="Do not ask before a change that opens or sends something.")
+    def set_(key: str, value: str, yes: bool):
         """Write one setting into ~/.ww/walter-worker.json. VALUE is JSON, or plain text.
 
         \b
@@ -63,7 +69,13 @@ def register_config(main_group: click.Group) -> None:
         if isinstance(settings.BY_NAME[key].default, str) and isinstance(given, (bool, int, float)):
             given = value  # a name such as 123 or true is text here
         try:
-            kept = settings.set_user(key, given)
+            try:
+                kept = settings.set_user(key, given, confirmed=yes)
+            except settings.Unconfirmed as asked:
+                if not _at_a_terminal():
+                    raise click.ClickException(f"{asked} Nothing was changed. To change it all the same: ww config set --yes {key} ...") from None
+                click.confirm(f"{asked} {asked.yes}?", abort=True)
+                kept = settings.set_user(key, given, confirmed=True)
         except settings.Refused as exc:
             raise click.ClickException(f"{key}: {exc}") from exc
         click.echo(f"{key} = {json.dumps(kept)} in {settings.user_file()}")

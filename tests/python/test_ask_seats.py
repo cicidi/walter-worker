@@ -151,7 +151,7 @@ def test_a_projects_file_sets_neither_seats_nor_switches(world):  # TST-BI
 
 
 def test_the_settings_are_written_only_in_a_form_that_can_be_used(world):
-    assert world.ww("config", "set", "ask.seats", '{"mine": "claude:claude-fable-5-2"}').code == 0
+    assert world.ww("config", "set", "--yes", "ask.seats", '{"mine": "claude:claude-fable-5-2"}').code == 0
     assert "mine" in world.ww("config", "get", "ask.seats").out and "opus" in world.ww("config", "get", "ask.seats").out
     before = world.settings_file.read_text()
     for key, value in (("ask.seats", '{"mine": "gemini:x"}'), ("ask.teams", '{"mine": {"main": []}}'), ("ask.seats", "opus"), ("ask.off", "5")):

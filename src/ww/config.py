@@ -11,7 +11,7 @@ import uuid
 from contextlib import contextmanager, suppress
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Any, TextIO
 import click
 import yaml
 from pydantic import ValidationError
@@ -332,34 +332,54 @@ def load_project_catalog() -> ProjectCatalog:
     return catalog
 
 
-#: How long a command waits for another one that holds the catalog, in seconds.
+#: How long a command waits for another one that holds the catalog or the settings, in seconds.
 LOCK_PATIENCE = 30
+
+
+class NotTaken(Exception):
+    """A lock that could not be had; the message says why, and that nothing was changed. `busy`: another program holds it."""
+
+    def __init__(self, text: str, busy: bool = False):
+        super().__init__(text)
+        self.busy = busy
+
+
+def take_lock(path: Path, patience: float, tell: bool = True) -> TextIO:
+    """The lock file, held until it is closed. `tell`: say so once when another program has it."""
+    try:
+        places.mkdir(path.parent)
+        lock = open(path, "a")  # not "w": that would empty a file it is a link to
+    except OSError as error:
+        raise NotTaken(f"{path} cannot be opened: {error.strerror}. Nothing was changed.") from None
+    try:
+        _wait_for(lock, path, patience, tell)
+    except BaseException:
+        lock.close()
+        raise
+    return lock
 
 
 @contextmanager
 def catalog_alone():
     """Hold it from reading the catalog to writing it: otherwise the slower of two commands drops what the other wrote."""
-    path = GLOBAL_DIR / ".project.yaml.lock"
     try:
-        places.mkdir(GLOBAL_DIR)
-        lock = open(path, "a")  # not "w": that would empty a file it is a link to
-    except OSError as error:
-        raise CatalogError(f"{path} cannot be opened: {error.strerror}. Nothing was changed.") from None
+        lock = take_lock(GLOBAL_DIR / ".project.yaml.lock", LOCK_PATIENCE)
+    except NotTaken as error:
+        raise CatalogError(str(error)) from None
     with lock:
-        _wait_for(lock, path)
         yield
 
 
-def _wait_for(lock, path: Path) -> None:
-    end, told = time.monotonic() + LOCK_PATIENCE, False
+def _wait_for(lock: TextIO, path: Path, patience: float, tell: bool) -> None:
+    end, told = time.monotonic() + patience, not tell
     while True:
         try:
             return fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             if time.monotonic() > end:
-                raise CatalogError(f"Another ww still holds {path}. Nothing was changed. Try again later.") from None
+                raise NotTaken(f"Another ww still holds {path}. Nothing was changed. Try again later.", busy=True) from None
         except OSError as error:
-            raise CatalogError(f"{path} cannot be locked: {error.strerror}. Nothing was changed.") from None
+            raise NotTaken(f"{path} cannot be locked: {error.strerror}. Nothing was changed.") from None
         if not told:
             print(f"Waiting for another ww that holds {path} ...", file=sys.stderr)
             told = True

@@ -60,6 +60,8 @@ TST-W to TST-AA are in the part [the settings file](core-cli-test-plan-settings.
 
 TST-AB to TST-AM are in the part [the shipped skills](core-cli-test-plan-skills.md).
 
+TST-BC to TST-CC are in the part [the settings page](core-cli-test-plan-settings-page.md).
+
 Not covered today: `init --global` (TST-A), an invalid configuration (QUES-C), and `status` with an active feature beyond a smoke test. Also untested: keys outside `extra` in the per-tool sections and the unused `claude` section (QUES-P), and, of `skill pending --approve-all`, the printed count with a failing item and the `--type` filter (QUES-R). The open questions are in the [design](../design/core-cli-design.md#open-questions).
 
 ## Test Execution Order
@@ -132,3 +134,4 @@ Every case with a test must pass; the threshold is 100%. TST-A and TST-G have no
 | 0.24.0 | 2026-12-27 | `~/.ww`, `WW_*` and `src/ww` are the names (walter-worker DSGN-L) |
 | 0.25.0 | 2026-12-27 | TST-N has tests now (QUES-H, QUES-L) |
 | 0.26.0 | 2026-12-28 | TST-BB added: files written whole |
+| 0.27.0 | 2026-12-28 | Part on the settings page added: TST-BC to TST-CC (cicidi/walter-worker#302) |
