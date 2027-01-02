@@ -35,7 +35,7 @@ NEW_PROMPT_S = 1.5  # how long a permission prompt that follows another question
 LINGER_S = 600  # a closed session stays in its group this long
 LABEL = {"working": "● working", "waiting": "▲ waiting for you", "idle": "○ idle", "ready": "✔ ready", "unknown": "? unknown", "ended": "closed"}
 READY_FOR = {"merge": " to merge", "pr": " for a PR", "commit": " to commit", "review": " for review"}
-AGENTS = {"codex": "Codex", "opencode": "OpenCode"}  # the mark on a card; Claude Code has none
+AGENTS = {"claude-code": "Claude Code", "codex": "Codex", "opencode": "OpenCode"}
 COLUMNS = ["idle", "working", "waiting", "ready"]
 EFFORT = {"low": "low", "medium": "mid", "high": "full", "max": "max"}  # the level of an effort; another is high
 SPEC_KINDS = ["prd", "design", "impl-plan", "test-plan", "decision-history"]
@@ -270,18 +270,17 @@ class Face(b.Drawn):
                 else:
                     out.append(Text.assemble(("▌", bar), row, style=f"on {ground}"))
 
-        marks = [Text(called(s), style=f"bold {b.INK}")]
+        agent = s.get("agent") or "claude-code"
+        marks = [Text(called(s), style=f"bold {b.INK}"), b.chip(AGENTS.get(agent, agent), pages.AGENT.get(agent, "muted"))]
         if s["lead"]:
             mates = sum(1 for m in self.sessions if m["lead_session"] == s["id"] and m["state"] != "ended")
             marks.append(b.chip(f"lead · {fmt.many(mates, 'teammate')}", "lilac"))
         elif s["team"]:
             lead = next((m for m in self.sessions if m["id"] == s["lead_session"]), None)
             marks.append(b.chip(f"teammate {s['agent_name'] or '?'} of {called(lead) if lead else s['team']}", "lilac"))
-        elif s.get("agent") in AGENTS:
-            marks.append(b.chip(AGENTS[s["agent"]], pages.AGENT[s["agent"]]))
         out += b.flowed(marks, width)
         you = (("you", "you", s["prompt"], 6 if self.open else 2),) if s["prompt"] else ()
-        claude = (("claude", AGENTS.get(s.get("agent"), "Claude").lower(), plain(s["reply"]), 30 if self.open or s["question"] else 3),) if s["reply"] else ()
+        claude = (("claude", "claude" if agent == "claude-code" else agent, plain(s["reply"]), 30 if self.open or s["question"] else 3),) if s["reply"] else ()
         for n, side in enumerate((*claude, *you) if s["state"] == "working" else (*you, *claude)):  # who spoke last stands last
             if n:
                 out.append(Text("─" * width, style=b.LINE))

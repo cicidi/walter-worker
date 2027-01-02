@@ -245,3 +245,14 @@ def test_a_click_beside_the_cards_does_not_take_the_arrows_away(board, monkeypat
         await pilot.pause(0.05)
         assert chosen(app) == "card 0"
     drive(monkeypatch, project("alpha", 0, 1), steps)
+
+
+@pytest.mark.parametrize("agent,label", [("claude-code", "Claude Code"), ("codex", "Codex"), ("opencode", "OpenCode"), ("other", "other")])
+@pytest.mark.parametrize("role", ["lead", "teammate", "solo"])
+def test_agent_beside_team(agent, label, role):
+    s = {**sample.SESSIONS[0], "agent": agent, "lead": role == "lead", "team": None if role == "solo" else "test"}
+    for expanded in (False, True):
+        text = "\n".join(line.plain for line in boards.Face(s, [s], expanded).lines(70))
+        assert f" {label} " in text
+        if role != "solo":
+            assert role in text

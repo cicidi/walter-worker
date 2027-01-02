@@ -194,7 +194,7 @@ def test_the_tones_of_the_charts():
 
 SHOWS = {  # what the web page puts in a card (`liveItem`, `STATUS_LINES`) → the words the terminal's card has for it, and the session that has it
     "tab": ("desk", "which colors"), "place": ("shop-checkout", "which colors"), "state": ("● working", "invoices lead"), "name": ("invoices lead", "invoices lead"), "tmux": ("shop · screen 1", "invoices lead"), "project": ("shop", "invoices lead"),
-    "team": ("lead · 2 teammates", "invoices lead"), "task": ("task: Write an invoice as a PDF", "export"), "prompt": ("you: Build the invoices.", "invoices lead"),
+    "agent": ("Codex", "export"), "team": ("lead · 2 teammates", "invoices lead"), "task": ("task: Write an invoice as a PDF", "export"), "prompt": ("you: Build the invoices.", "invoices lead"),
     "reply": ("claude: The export is with export.", "invoices lead"), "doing": ("Bash pytest tests/invoices", "invoices lead"), "ask": ("pip install a-pdf-library", "export"),
     "spec": ("building", "invoices lead"), "model": ("model Opus 5", "invoices lead"), "effort": ("effort high", "invoices lead"), "context": ("30%", "invoices lead"),
     "cost": ("cost $0.84", "invoices lead"), "prompts": ("turns 12", "invoices lead"), "tool_count": ("tool calls 240", "invoices lead"), "feature": ("feature invoices", "invoices lead"),

@@ -55,3 +55,39 @@ def test_the_samples_with_asked_models(page, board):
     expect(lines).to_have_count(2)  # no other sample asked a model
     expect(page.locator(".live-item", has_text="invoices lead").locator(".live-asks > div").first).to_have_text(re.compile(r"^codex gpt-6\.3-astra · critic · \d+m \d\ds$"))
     expect(page.locator(".live-item", has_text="which colors").locator(".live-asks > div")).to_have_text(["asked models: 2 running, 1 failed, 1 done"])
+
+
+def test_agent_logos_on_team_and_solo_cards(page, board):
+    requests = []
+    page.on("request", lambda r: requests.append(r.url))
+    page.goto(f"{board.url}/dashboard/look")
+    for view in ("By project", "By state"):
+        page.get_by_role("button", name=view).click()
+        cards = page.locator(".live-item")
+        expect(cards).to_have_count(9 if view == "By project" else 8)
+        for card in cards.all():
+            logo = card.get_by_role("img")
+            expect(logo).to_be_visible()
+            name = logo.get_attribute("aria-label")
+            file = {"Claude Code": "claude", "Codex": "openai", "OpenCode": "opencode"}[name]
+            expect(logo).to_have_attribute("title", name)
+            assert f"/agents/{file}.svg" in logo.evaluate("(el) => getComputedStyle(el).maskImage")
+            toggle = card.locator(".live-toggle")
+            toggle.press("Enter")
+            expect(toggle).to_have_attribute("aria-expanded", "true")
+            expect(logo).to_be_visible()
+            toggle.press("Enter")
+        for team in (True, False):
+            selector = '[data-live=team]' + (":not(:empty)" if team else ":empty")
+            names = cards.filter(has=page.locator(selector)).get_by_role("img").evaluate_all("els => els.map(el => el.title)")
+            assert set(names) == {"Claude Code", "Codex", "OpenCode"}
+    assert all(url.startswith(board.url) for url in requests if ".svg" in url)
+
+
+def test_unknown_agent_and_missing_logo_show_text(page, board, monkeypatch):
+    from ww.dashboard import look_sample
+    monkeypatch.setitem(look_sample.SESSIONS[0], "agent", "custom")
+    page.route("**/agents/openai.svg", lambda r: r.fulfill(content_type="image/svg+xml", body="invalid"))
+    page.goto(f"{board.url}/dashboard/look")
+    expect(page.locator('[data-live=agent]', has_text="custom").first).to_be_visible()
+    expect(page.locator('[data-live=agent]', has_text="Codex").first).to_be_visible()

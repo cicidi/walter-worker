@@ -319,7 +319,7 @@ function age(seconds) {
   return Math.floor(s / 3600) + "h " + String(Math.floor((s % 3600) / 60)).padStart(2, "0") + "m";
 }
 
-// A place the watcher fills: `field` is state, name, project, team, task, tmux, prompt, reply, doing, spec, context, prompts, tool_count or active_min.
+// A place the watcher fills: `field` is state, name, project, agent, team, task, tmux, prompt, reply, doing, spec, context, prompts, tool_count or active_min.
 export const liveSlot = (field, id, text) => h("span", { "data-live": field, "data-sid": id }, text);
 
 // Plays a short movement of app.css again, even while its last run is still going.
@@ -518,7 +518,7 @@ const liveItem = (id) => h("li", { class: "live-item", "data-sid": id },
   h("div", { class: "live-head" }, liveSlot("place", id), " ", liveSlot("tmux", id)),
   h("div", { class: "live-head" },
     h("button", { type: "button", class: "live-toggle", "aria-expanded": "false", "aria-controls": `live-more-${id}-1 live-more-${id}-2` },
-      h("strong", null, liveSlot("name", id))), " ", liveSlot("team", id)),
+      h("strong", null, liveSlot("name", id))), " ", liveSlot("agent", id), " ", liveSlot("team", id)),
   h("div", { class: "live-talk" },
     h("div", { class: "live-you" }, liveSlot("prompt", id)),
     h("hr"),
@@ -597,7 +597,28 @@ function suggest(button, text) {
 
 // What a waiting session asks, with its answers: buttons on this machine, text elsewhere (DSGN-DG).
 const ASK_KIND = { choice: "choice", permission: "permission", text: "question" };
-const AGENT_CHIP = { codex: "Codex", opencode: "OpenCode" }; // the mark on a card; Claude Code has none
+const AGENT_CHIP = { codex: "Codex", opencode: "OpenCode" };
+const LOGOS = new Map([
+  ["claude-code", ["Claude Code", "claude"]],
+  ["codex", ["Codex", "openai"]],
+  ["opencode", ["OpenCode", "opencode"]],
+]);
+
+function showAgent(el, agent) {
+  if (el.dataset.agent === agent) return;
+  el.dataset.agent = agent;
+  const [name, file] = LOGOS.get(agent) || [agent];
+  el.textContent = name;
+  if (!file || !CSS.supports("mask-image", "url(x)")) return;
+  // Keep the text until the browser has decoded the local file.
+  const image = new Image();
+  image.onload = () => {
+    if (el.dataset.agent !== agent) return;
+    el.replaceChildren(h("span", { class: "agent-logo", role: "img", title: name, "aria-label": name,
+      style: { maskImage: `url(/agents/${file}.svg)` } }));
+  };
+  image.src = `/agents/${file}.svg`;
+}
 const NEW_PROMPT_MS = 1500; // how long a permission prompt that follows another question takes no click
 function askParts(s, canSend, follows) {
   const { ask } = s;
@@ -853,12 +874,14 @@ export function watchLive(root, ask = () => api("v2/sessions/live")) {
       el.textContent = s.place || "no project";
     } else if (field === "project") {
       el.textContent = s.project || "no project";
+    } else if (field === "agent") {
+      showAgent(el, s.agent || "claude-code");
     } else if (field === "team") {
       // A lead says how many of its teammates run; a teammate, its name in the team and whose team it is.
       const mates = s.lead ? data.sessions.filter((m) => m.lead_session === s.id && m.state !== "ended").length : 0;
       const lead = data.sessions.find((m) => m.id === s.lead_session);
       el.textContent = (s.lead ? `lead · ${mates} teammate${mates === 1 ? "" : "s"}`
-        : s.team ? `teammate ${s.agent_name || "?"} of ${lead ? called(lead) : s.lead_session ? "session " + s.lead_session.slice(0, 8) : s.team}` : AGENT_CHIP[s.agent] || "");
+        : s.team ? `teammate ${s.agent_name || "?"} of ${lead ? called(lead) : s.lead_session ? "session " + s.lead_session.slice(0, 8) : s.team}` : "");
       el.title = s.lead ? "It leads a team; the count is of the teammates that run now" : s.team ? "The team " + s.team : "";
       el.closest(".live-item")?.classList.toggle("is-teammate", !!s.team && !s.lead);
     } else if (field === "task") {
