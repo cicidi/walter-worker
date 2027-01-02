@@ -304,6 +304,11 @@ exit $code
             try:
                 browser = thread.submit(play.chromium.launch, env=self.env).result()
                 page = thread.submit(browser.new_page).result()
+                # Sessions under /tmp, as in CI, stand on the board only after this button (ww.analytics.scripted).
+                thread.submit(page.add_init_script, """setInterval(() => {
+                    const show = document.querySelector('.live-scripts:not([hidden]) button');
+                    if (show?.textContent === 'Show') show.click();
+                }, 200)""").result()
                 thread.submit(page.goto, f"http://127.0.0.1:{self.port}/dashboard/#/live").result()
                 thread.submit(page.wait_for_selector, ".live-board", state="attached").result()
                 yield lambda method, *about: thread.submit(getattr(page, method), *about).result()
