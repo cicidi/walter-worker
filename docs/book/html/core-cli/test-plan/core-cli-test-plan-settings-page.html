@@ -33,7 +33,7 @@
       <div class="doc-body">
         <h2 id="core-cli--test-plan-the-settings-page">Core CLI — Test Plan: the settings page</h2>
 <p>This is a part of the <a href="core-cli-test-plan.html">test plan</a>. It tests three tasks of the <a href="../impl-plan/core-cli-impl-plan-04-settings-page.html">plan for the settings page</a> (cicidi/walter-worker#302): core-cli <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-V">IMPL-V</a>, the page that shows every setting; <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-W">IMPL-W</a>, changes that do not get lost; and <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-X">IMPL-X</a>, the page that changes settings on the machine itself. The requirements are in the <a href="../prd/core-cli-prd-settings-page.html">PRD part</a>, the behavior in the <a href="../design/core-cli-design-settings-page.html">design part</a>. <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-V">IMPL-V</a> and <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-W">IMPL-W</a> are built and their cases have run; <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-X">IMPL-X</a> is not built. Two test files of one name cannot be run together, so those of the browser and the terminal are called <code>test_settings_in_browser.py</code> and <code>test_settings_in_terminal.py</code>.</p>
-<p><a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-AH">IMPL-AH</a> has <a class="id-ref" href="#TST-CD">TST-CD</a> to <a class="id-ref" href="#TST-CH">TST-CH</a>. The other later tasks have no cases here. What they owe stands in the <a href="#traceability">traceability table</a>. Theirs are written when cicidi/walter-worker#286 is merged and the owner has answered <a class="id-ref" href="../design/core-cli-design.html#QUES-AK">QUES-AK</a> and <a class="id-ref" href="../design/core-cli-design.html#QUES-AL">QUES-AL</a> in the <a href="../design/core-cli-design.html#open-questions">table of open questions</a>.</p>
+<p><a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-AH">IMPL-AH</a> has <a class="id-ref" href="#TST-CD">TST-CD</a> to <a class="id-ref" href="#TST-CL">TST-CL</a>. The other later tasks have no cases here. What they owe stands in the <a href="#traceability">traceability table</a>. Theirs are written when cicidi/walter-worker#286 is merged and the owner has answered <a class="id-ref" href="../design/core-cli-design.html#QUES-AK">QUES-AK</a> and <a class="id-ref" href="../design/core-cli-design.html#QUES-AL">QUES-AL</a> in the <a href="../design/core-cli-design.html#open-questions">table of open questions</a>.</p>
 <p>These words come back in the cases:</p>
 <ul>
 <li>The *file* is the user&#x27;s settings file. Until <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-Y">IMPL-Y</a> it is still called <code>walter-worker.json</code>.</li>
@@ -339,6 +339,38 @@
 <td><a href="../../../../../tests/python/test_secret_text.py"><code>tests/python/test_secret_text.py</code></a></td>
 <td>pass 2027-01-01</td>
 </tr>
+<tr>
+<td id="TST-CI"><a id="tst-ci"></a><a class="id-ref" href="#TST-CI">TST-CI</a></td>
+<td><a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AU">PRD-AU</a></td>
+<td>the word as text or in a file; a tool call and its result hold it</td>
+<td><code>tools.jsonl</code> holds <code>[secret removed]</code>, mode 600</td>
+<td><a href="../../../../../tests/python/test_secret_text.py"><code>tests/python/test_secret_text.py</code></a></td>
+<td>pass 2027-01-01</td>
+</tr>
+<tr>
+<td id="TST-CJ"><a id="tst-cj"></a><a class="id-ref" href="#TST-CJ">TST-CJ</a></td>
+<td><a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AU">PRD-AU</a></td>
+<td>refused forms; the word as the path; <code>[secret removed]</code> as the key</td>
+<td>no variable instead; nowhere shown; not used</td>
+<td><a href="../../../../../tests/python/test_secret_text.py"><code>tests/python/test_secret_text.py</code></a></td>
+<td>pass 2027-01-01</td>
+</tr>
+<tr>
+<td id="TST-CK"><a id="tst-ck"></a><a class="id-ref" href="#TST-CK">TST-CK</a></td>
+<td><a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AU">PRD-AU</a></td>
+<td>a folder, a pipe, a big file, a short key, spaces around</td>
+<td>refused without hanging or chmod advice; spaces left out</td>
+<td><a href="../../../../../tests/python/test_secret_text.py"><code>tests/python/test_secret_text.py</code></a></td>
+<td>pass 2027-01-01</td>
+</tr>
+<tr>
+<td id="TST-CL"><a id="tst-cl"></a><a class="id-ref" href="#TST-CL">TST-CL</a></td>
+<td><a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AU">PRD-AU</a></td>
+<td>the word in six shapes; a restore with a key that no copy has</td>
+<td>no copy holds it, mode 600 from the start; kept and said</td>
+<td><a href="../../../../../tests/python/test_secret_text.py"><code>tests/python/test_secret_text.py</code></a></td>
+<td>pass 2027-01-01</td>
+</tr>
 </tbody></table></div>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p>The order of the tasks. <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-V">IMPL-V</a> and <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-W">IMPL-W</a> do not need each other, so <a class="id-ref" href="#TST-BC">TST-BC</a> to <a class="id-ref" href="#TST-BI">TST-BI</a> and <a class="id-ref" href="#TST-BK">TST-BK</a> to <a class="id-ref" href="#TST-BR">TST-BR</a> can run in either order. <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-X">IMPL-X</a> comes after both: first <a class="id-ref" href="#TST-BV">TST-BV</a>, <a class="id-ref" href="#TST-BW">TST-BW</a> and <a class="id-ref" href="#TST-CC">TST-CC</a>, because a mistake there opens something, then the others. The cases by hand come last: <a class="id-ref" href="#TST-BJ">TST-BJ</a> after <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-V">IMPL-V</a>, <a class="id-ref" href="#TST-CB">TST-CB</a> after <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-X">IMPL-X</a>. Every pull request runs the whole suite as well, because the page takes over switches that other tests use.</p>
@@ -399,7 +431,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AU">PRD-AU</a></td>
-<td><a class="id-ref" href="#TST-BG">TST-BG</a>, <a class="id-ref" href="#TST-CC">TST-CC</a>, <a class="id-ref" href="#TST-CD">TST-CD</a> to <a class="id-ref" href="#TST-CH">TST-CH</a></td>
+<td><a class="id-ref" href="#TST-BG">TST-BG</a>, <a class="id-ref" href="#TST-CC">TST-CC</a>, <a class="id-ref" href="#TST-CD">TST-CD</a> to <a class="id-ref" href="#TST-CL">TST-CL</a></td>
 <td><a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-AF">IMPL-AF</a>: the new forms and <code>ww config secret</code>. <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-AB">IMPL-AB</a>: records, import, database, the variables of agents. <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-AC">IMPL-AC</a>: a file that a text names as <code>@path</code></td>
 </tr>
 <tr>
@@ -438,6 +470,11 @@
 <td>0.4.0</td>
 <td>2027-01-01</td>
 <td><a class="id-ref" href="#TST-CD">TST-CD</a> to <a class="id-ref" href="#TST-CH">TST-CH</a> for <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-AH">IMPL-AH</a></td>
+</tr>
+<tr>
+<td>0.5.0</td>
+<td>2027-01-01</td>
+<td><a class="id-ref" href="#TST-CI">TST-CI</a> to <a class="id-ref" href="#TST-CL">TST-CL</a> after a review of <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-AH">IMPL-AH</a></td>
 </tr>
 </tbody></table></div>
       </div>
