@@ -136,7 +136,7 @@ def _scan_project(cwd: str | Path | None = None) -> dict:
     }
     import subprocess
     try:
-        r = subprocess.run(["git", "remote", "get-url", "origin"],
+        r = subprocess.run(["git", "-c", "safe.bareRepository=explicit", "remote", "get-url", "origin"],
                           capture_output=True, text=True, cwd=str(cwd))
         if r.returncode == 0:
             info["repo_url"] = r.stdout.strip()
@@ -484,7 +484,7 @@ def _scan_feature_progress(feature_name: str, project_dir: Path, config) -> dict
     try:
         since_date = config.created or "2025-01-01"
         r = subprocess.run(
-            ["git", "log", "--oneline", "--grep", feature_name,
+            ["git", "-c", "safe.bareRepository=explicit", "log", "--oneline", "--grep", feature_name,
              f"--since={since_date}"],
             capture_output=True, text=True, cwd=str(project_dir), timeout=5,
         )

@@ -75,7 +75,7 @@ The owner uses walter-worker on several machines: Linux and macOS, a work comput
 
 ## Resources Needed
 
-- **Limits:** One-command install with a dependency needs Claude Code 2.1.319 or later ([Claude Code plugin docs](https://code.claude.com/docs/en/plugins/dependencies)). Every machine needs tmux 3.2 or later (PRD-AN) and `uv`, which also supplies Python 3.11 or later; macOS ships 3.9 ([macOS research](../raw/research/macos-gaps.md)). Intel Macs need macOS 13 or later for the memory dependencies.
+- **Limits:** One-command install with a dependency needs Claude Code 2.1.319 or later ([Claude Code plugin docs](https://code.claude.com/docs/en/plugins/dependencies)). Every machine needs tmux 3.2 or later (PRD-AN), git 2.38 or later, which knows `safe.bareRepository` ([Git 2.38.0 release notes](https://github.com/git/git/blob/master/Documentation/RelNotes/2.38.0.adoc)) and which `ww check` checks, and `uv`, which also supplies Python 3.11 or later; macOS ships 3.9 ([macOS research](../raw/research/macos-gaps.md)). Intel Macs need macOS 13 or later for the memory dependencies.
 - **Preferences:** Claude Code plugins over scripts; simple maintenance; privacy first. The owner decides data questions and leaves install mechanics to the agent (decision history introduction).
 - **Time:** No deadline was set by the owner (2026-12-15).
 - **Resources:** A Mac, to test PRD-A on macOS when somebody works on one.
@@ -102,3 +102,4 @@ The owner uses walter-worker on several machines: Linux and macOS, a work comput
 | 0.12.0 | 2026-12-28 | Part on the data of an older install added: PRD-BE to PRD-BH (cicidi/walter-worker#300) |
 | 0.13.0 | 2026-12-28 | PRD-F: a clone with the user's own work stays |
 | 0.13.1 | 2026-12-28 | PRD-L: the private file gets a new name (cicidi/walter-worker#286) |
+| 0.14.0 | 2027-01-01 | Limits: git 2.38 or later |
