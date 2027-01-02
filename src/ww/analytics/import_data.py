@@ -58,7 +58,7 @@ def import_session(session_dir: Path, conn_or_path=None):
             import re
             from ww import project_files
             for _, content in project_files.private_texts(cwd):
-                m = re.search(r'## Active Feature:\s*(\S+)', content)
+                m = re.search(r'## Active Feature:[ \t]*(\S+)', content)
                 if m:
                     feature = m.group(1)
                     info["feature"] = feature

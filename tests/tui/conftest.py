@@ -13,6 +13,7 @@ _spec = importlib.util.spec_from_file_location("browser_board", Path(__file__).p
 _browser = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_browser)
 board = _browser.board
+client_parity = _browser.client_parity
 
 
 @pytest.fixture(autouse=True)

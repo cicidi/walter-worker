@@ -81,16 +81,32 @@ Two options, set with `/plugin configure walter-worker@walter-worker` in a sessi
 |---|---|
 | 1. Install | `codex plugin marketplace add cicidi/walter-worker` then `codex plugin add walter-worker@walter-worker` |
 | 2. Trust its hooks | Start `codex`, type `/hooks` and allow those of walter-worker. Until then none of them runs |
-| 3. Options | Codex has no plugin options. For a tracker on GitHub: `ww config set tracker.type github` and `ww config set tracker.project owner/repo`. For a cloud model: `ww config set llm.fallback deepseek` or `gemini` |
+| 3. Companion skills | After hook approval, a fresh session installs missing companion plugins from Walter Worker’s Codex marketplace in the background. To retry explicitly, run `ww sync --tool codex --install-dependencies` |
+| 4. Options | Codex has no plugin options. For a tracker on GitHub: `ww config set tracker.type github` and `ww config set tracker.project owner/repo`. For a cloud model: `ww config set llm.fallback deepseek` or `gemini` |
 | Update | `codex plugin marketplace upgrade walter-worker`, then a new session |
 | Uninstall | `codex plugin remove walter-worker@walter-worker` |
+
+Run `ww check` to see Codex hook health separately from Claude Code. Revisit `/hooks` after
+an update if Codex reports new or modified hooks. After approving, start a fresh Codex session,
+submit a short test prompt and have Codex run a read-only command such as `pwd`. Look for the
+session in Live while it is open and for the prompt and tool call in History after import.
+
+Use `ww sync --tool codex` or `ww sync --tool all` to sync Walter Worker MCP servers.
+`ww sync --tool codex --from claude` previews additions, updates and removals by name before
+importing local stdio and HTTP servers. It preserves manually managed Codex entries. Account-bound
+connectors and legacy SSE transports stay in Claude Code. The user-level sync and `ww skill import`
+also mirror local Claude skills and commands into `~/.agents/skills` for new Codex sessions.
+Run `ww check` to find local MCP, skill and plugin gaps.
 
 A session of Codex gets your `AGENTS.md`, your private `CLAUDE.local.md`, the feature with its last handoff,
 the edit gate and the PR mode. It shows on the Live page and is recorded, summarized and searched like one
 of Claude Code. The tasks of the tracker can go to either agent: `ww task list`.
 
-What is not the same in Codex: only Claude Code leads a team; no cost is recorded, because Codex tells none; and its
-status bar has only the items Codex brings, which you choose with `/statusline`.
+Use Codex’s built-in `/statusline` for native fields such as model, context and branch. For
+Walter Worker’s feature, PR mode, commit, worktree, upstream and GitHub check status, run
+`ww statusline codex` in the checkout or `ww statusline codex <session-id>` from a nearby terminal.
+The command leaves both clients’ status configuration intact. It reports unavailable session metrics
+as unknown, including cost, and labels the Claude-only agent lead capability.
 
 To answer a session of Codex in tmux from the Live page or `ww dashboard`, its window must show its id as the title.
 `ww setup` offers to add the line for that. By hand, put it under `[tui]` in `~/.codex/config.toml` and open Codex again:
@@ -145,7 +161,9 @@ A skill name you already have is skipped, never replaced.
 
 A session of OpenCode gets your private `CLAUDE.local.md`, the feature with its last handoff, the edit gate and
 the PR mode, as one of Codex does. To switch the mode, type the command `/pr-mode`; `pr-mode` as a message does
-nothing there. The Live page does not show OpenCode yet.
+nothing there. The Live page and `ww dashboard` show its sessions too. When OpenCode runs in a tmux window, a
+permission it asks for is allowed or rejected from the card; this was tried with OpenCode 1.19.5, and with any other
+version the card says to answer in the terminal. A window that was open before an update has to be started again.
 
 ### What it leaves alone
 

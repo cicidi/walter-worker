@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import multiprocessing
 import os
 from pathlib import Path
 
@@ -1357,6 +1358,38 @@ def test_sync_installs_a_skill_the_repo_does_not_ship_as_it_is(tmp_path, monkeyp
 # ── the record of what we wrote ───────────────────────────────────────────────
 
 
+def _save_targets(record, targets, barrier):
+    claude._managed_mcp_path = lambda: record
+    for target in targets:
+        barrier.wait(timeout=10)
+        claude._save_managed_mcp(target, {"docs": {"command": target.name}})
+
+
+def test_concurrent_syncs_keep_both_managed_records(tmp_path):
+    ctx = multiprocessing.get_context("spawn")
+    barrier = ctx.Barrier(2)
+    targets = [tmp_path / str(i) for i in range(12)]
+    for target in targets:
+        target.touch()
+    workers = [
+        ctx.Process(target=_save_targets, args=(claude._managed_mcp_path(), targets[i::2], barrier))
+        for i in range(2)
+    ]
+    for worker in workers:
+        worker.start()
+    try:
+        for worker in workers:
+            worker.join(timeout=20)
+            assert worker.exitcode == 0
+    finally:
+        for worker in workers:
+            if worker.is_alive():
+                worker.kill()
+                worker.join()
+    for target in targets:
+        assert claude._load_managed_mcp(target) == {"docs": {"command": target.name}}
+
+
 def test_managed_record_survives_a_failed_write(tmp_path, monkeypatch):
     """A write that fails half way leaves the old record, and no temp file."""
     record = claude._managed_mcp_path()  # conftest points it into tmp_path
@@ -1367,12 +1400,15 @@ def test_managed_record_survives_a_failed_write(tmp_path, monkeypatch):
     def failing_replace(src, dst):
         raise RuntimeError("simulated failure")
 
-    monkeypatch.setattr(os, "replace", failing_replace)
-    with pytest.raises(RuntimeError):
-        claude._save_managed_mcp(target, {"b": {"command": "y", "args": []}})
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "replace", failing_replace)
+        with pytest.raises(RuntimeError):
+            claude._save_managed_mcp(target, {"b": {"command": "y", "args": []}})
 
     assert list(claude._load_managed_mcp(target)) == ["a"]
     assert list(record.parent.glob(record.name + ".*")) == []
+    claude._save_managed_mcp(target, {"b": {"command": "y", "args": []}})
+    assert list(claude._load_managed_mcp(target)) == ["b"]
 
 
 def test_managed_record_is_private(tmp_path, monkeypatch):

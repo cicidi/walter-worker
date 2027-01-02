@@ -28,6 +28,9 @@ def _write(path, text):
 def _home(tmp_path, monkeypatch):
     """No test reads the machine's crontab; places.py finds the folder by HOME."""
     monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.delenv("CODEX_HOME", raising=False)
+    which = cc.shutil.which
+    monkeypatch.setattr(cc.shutil, "which", lambda name, **how: None if name == "codex" else which(name, **how))
     monkeypatch.setattr(service, "crontab", lambda: [])
     for name in places.old_variables():
         monkeypatch.delenv(name)
@@ -157,6 +160,73 @@ def test_hooks_that_claude_code_does_not_run_are_no_pass(tmp_path, settings, sai
     _write(tmp_path / ".claude" / "settings.json", json.dumps(settings))
     ok, detail = cc.check_hooks(tmp_path)
     assert ok is (said is None) and (said or "") in detail
+
+
+@pytest.fixture
+def codex_home(tmp_path, monkeypatch):
+    profile = tmp_path / "codex-profile"
+    monkeypatch.setenv("CODEX_HOME", str(profile))
+    which = cc.shutil.which
+    monkeypatch.setattr(cc.shutil, "which", lambda name, **how: "/bin/codex" if name == "codex" else which(name, **how))
+    _write(profile / "config.toml", '[plugins."walter-worker@walter-worker"]\nenabled = true\n')
+    return profile
+
+
+@pytest.mark.parametrize("state, enabled, ok, detail", [
+    ("trusted", True, True, "enabled and trusted"),
+    ("untrusted", True, False, "untrusted"),
+    ("modified", True, False, "modified"),
+    ("trusted", False, False, "disabled"),
+    ("future", True, False, "unknown trust status"),
+])
+def test_codex_hook_status_uses_its_own_metadata(
+    tmp_path, monkeypatch, codex_home, state, enabled, ok, detail,
+):
+    def metadata(executable, profile, home):
+        assert (executable, profile, home) == ("/bin/codex", codex_home, tmp_path)
+        return [{"trustStatus": state, "enabled": enabled}]
+
+    monkeypatch.setattr(cc, "_codex_hook_metadata", metadata)
+    verdict, message = cc.check_codex_hooks(tmp_path)
+    assert verdict is ok and detail in message
+    if not ok:
+        assert "/hooks" in message
+
+
+def test_check_reports_codex_even_with_healthy_claude(tmp_path, monkeypatch, codex_home):
+    script = _write(tmp_path / ".coworker" / "analytics" / "hooks" / "on-stop.sh", "#!/bin/sh\n")
+    _settings(tmp_path, [str(script)])
+    monkeypatch.setattr(cc, "_codex_hook_metadata", lambda *_: [{"enabled": True, "trustStatus": "modified"}])
+    results = {check["name"]: check for check in cc.run_quick(tmp_path)["checks"]}
+    assert results["hooks"]["ok"] and not results["codex hooks"]["ok"]
+    assert "/hooks" in results["codex hooks"]["detail"]
+
+
+@pytest.mark.parametrize("config, detail", [
+    ("", "plugin is missing"),
+    ('[plugins."walter-worker@walter-worker"]\nenabled = false', "plugin is disabled"),
+    ('[plugins."walter-worker@walter-worker"]\nenabled = true\n[features]\nhooks = false', "hooks are disabled"),
+])
+def test_codex_config_failures_are_reported_without_starting_the_client(
+    tmp_path, monkeypatch, codex_home, config, detail,
+):
+    _write(codex_home / "config.toml", config)
+
+    def unexpected(*_):
+        pytest.fail("Codex should not be started for a known configuration failure")
+
+    monkeypatch.setattr(cc, "_codex_hook_metadata", unexpected)
+    ok, message = cc.check_codex_hooks(tmp_path)
+    assert not ok and detail in message
+
+
+def test_old_codex_reports_that_trust_could_not_be_verified(tmp_path, monkeypatch, codex_home):
+    def old_client(*_):
+        raise KeyError("result")
+
+    monkeypatch.setattr(cc, "_codex_hook_metadata", old_client)
+    ok, message = cc.check_codex_hooks(tmp_path)
+    assert not ok and "could not verify trust" in message and "/hooks" in message
 
 
 # ── session data ─────────────────────────────────────────────────────────────
@@ -596,7 +666,7 @@ def test_a_skipped_check_is_named_and_nothing_checked_is_no_pass(tmp_path, monke
     saved = json.loads((places.folder() / "status" / "harness-check.json").read_text())
     assert (result.exit_code, saved["ok"], saved["checks"]) == (0, None, [])
     assert saved["skipped"] == list(cc.QUICK)
-    assert "skipped: dashboard, hooks, session data, claude state, tmux, opencode plugin, old names" in result.output
+    assert "skipped: " + ", ".join(cc.QUICK) in result.output
 
     _write(tmp_path / ".claude.json", json.dumps({"projects": {}}))
     CliRunner().invoke(main, ["check"])

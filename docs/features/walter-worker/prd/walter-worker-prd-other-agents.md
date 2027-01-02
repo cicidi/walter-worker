@@ -44,13 +44,13 @@ The two checks before a change, for a feature and for the pull request mode, hol
 ## Out of Scope
 
 - A lead that runs in Codex or OpenCode: only Claude Code leads a team for now. The owner decided it in cicidi/walter-worker#251 and cicidi/walter-worker#273.
-- OpenCode on the Live page: a later step of cicidi/walter-worker#273.
+- OpenCode on the Live page: specified and built in the [web dashboard](../../ui/features/web-dashboard/prd/web-dashboard-prd-live-opencode.md) (cicidi/walter-worker#273).
 - OpenCode in the rule of PRD-AD: what it supports is said in each area.
 - Rules for all projects of a user, which Codex reads from the user's own `~/.codex/AGENTS.md`.
 
 ## Resources Needed
 
-- **Limits:** Codex draws only its own items in its status bar, and it cannot be a member of a Claude Code agent team; both were seen in Codex 0.154.0.
+- **Limits:** Codex 0.154.0 showed only its own status items and could not join a Claude Code agent team. Recheck the target version against [PRD-Q](../../ui/features/claude-status-bar/prd/claude-status-bar-prd.md#codex-status-bar-parity-prd-q) before claiming a footer limitation.
 - **Preferences:** the rules stand under the file name that most agents read.
 - **Time:** not apply; the owner set no date.
 - **Resources:** not apply.
@@ -64,4 +64,6 @@ The two checks before a change, for a feature and for the pull request mode, hol
 | 0.1.1 | 2026-12-28 | Where the records and the tasks of Codex are specified |
 | 0.2.0 | 2026-12-28 | PRD-AB, PRD-AC: OpenCode (cicidi/walter-worker#273) |
 | 0.3.0 | 2026-12-28 | PRD-AD: a feature is finished when it works in both agents, the owner's rule, with its decision and its clause (cicidi/walter-worker#275) |
-| 0.3.1 | 2026-12-28 | PRD-AA: PRD-AE will replace the two Claude files (cicidi/walter-worker#286) |
+| 0.3.1 | 2026-12-28 | Where OpenCode on the Live page is specified |
+| 0.3.2 | 2026-12-28 | It is built |
+| 0.3.3 | 2026-12-28 | PRD-AA: PRD-AE will replace the two Claude files (cicidi/walter-worker#286) |

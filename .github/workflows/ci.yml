@@ -6,6 +6,17 @@ on:
   pull_request:
 
 jobs:
+  compatibility:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -e ".[test]"
+      - run: python -m pytest tests/compatibility tests/python/test_installer.py -q
+      - run: python tests/compatibility/test_plan.py footer
+
   # Linux. Tests run on the system the work is done on: a change made on a Mac
   # is tested on that Mac before the pull request (PRD-J, ARD-N). The job
   # `macos` runs a few files on a Mac after a push to master.

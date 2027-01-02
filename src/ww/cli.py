@@ -379,11 +379,17 @@ def state_update(task, summary):
 
 
 @main.command()
-@click.option("--tool", type=click.Choice(["claude", "gemini", "opencode", "all"]), default="all")
+@click.option("--tool", type=click.Choice([*ADAPTERS, "all"]), default="all")
 @click.option("--project", "is_project", is_flag=True, default=False, help="Sync project-level config only")
 @click.option("--global", "is_global", is_flag=True, default=False, help="Sync global config only")
-def sync(tool, is_project, is_global):
-    """Sync config to Claude Code, Gemini, and/or OpenCode."""
+@click.option("--from", "source", type=click.Choice(["claude"]), help="Preview and import local Claude Code MCP servers into Codex.")
+@click.option("--install-dependencies", is_flag=True, help="Install Walter Worker companion plugins from its Codex marketplace.")
+def sync(tool, is_project, is_global, source, install_dependencies):
+    """Sync config to Claude Code, Codex, Gemini, and/or OpenCode."""
+    if source and (tool != "codex" or is_project):
+        raise click.UsageError("--from claude requires --tool codex and a user-level sync")
+    if install_dependencies and (tool != "codex" or is_project or source):
+        raise click.UsageError("--install-dependencies requires a user-level --tool codex sync")
     config = merged_config()
     tools = list(ADAPTERS.keys()) if tool == "all" else [tool]
     if "opencode" in tools and not config.opencode.enabled:
@@ -392,12 +398,23 @@ def sync(tool, is_project, is_global):
 
     project_dir = Path.cwd() if is_project else None
 
+    def confirm_import(actions: list[str]) -> bool:
+        for action in actions:
+            click.echo(action)
+        if any(action.startswith(("MCP add:", "MCP update:", "MCP remove:")) for action in actions):
+            return click.confirm("Apply these changes to the Codex MCP configuration?")
+        click.echo("No Codex MCP configuration changes to apply.")
+        return False
+
     failed: list[str] = []
     for t in tools:
         adapter = ADAPTERS[t]
         console.print(f"\n[bold cyan]{t}[/bold cyan]")
         try:
-            actions = adapter.sync(config, project_dir=project_dir)
+            options = {"import_claude": True, "confirm": confirm_import} if t == "codex" and source else {}
+            if t == "codex" and install_dependencies:
+                options["install_dependencies"] = True
+            actions = adapter.sync(config, project_dir=project_dir, **options)
             for action in actions:
                 console.print(f"  [green]✓[/green] {action}")
         except Exception as e:
@@ -885,8 +902,18 @@ def skill_import(folder, only, dry_run, force):
             "provided": "left out: an installed plugin has a skill of this name (--only imports it anyway)"}
     for name, state in done:
         click.echo(f"  {name}: {said[state]}")
-    if not dry_run and any(state in ("new", "updated") for _, state in done):
-        click.echo(f"Written to {importer.destination(home)}. A session started from now on has them as /coworker:<skill>.")
+    if not dry_run and any(state in ("new", "updated", "unchanged") for _, state in done):
+        if any(state in ("new", "updated") for _, state in done):
+            click.echo(f"Written to {importer.destination(home)}. A session started from now on has them as /coworker:<skill>.")
+        from .adapters.codex import available
+        from .codex_skills import sync_skills
+
+        if available(home):
+            try:
+                for action in sync_skills(home):
+                    click.echo(action)
+            except (OSError, ValueError) as error:
+                raise click.ClickException(f"Claude import completed, but syncing Codex skills failed: {error}") from None
 
 
 @skill.command("pending")

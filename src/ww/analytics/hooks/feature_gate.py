@@ -212,6 +212,23 @@ def feature_of(root):
     return names[0] if len(names) == 1 else ""
 
 
+def capture_session_feature(directory, project):
+    """Keep the feature (or its absence) at the first known start of this session."""
+    recorded = os.path.join(directory, "feature-at-start")
+    if os.path.exists(recorded):
+        return
+    fd, temporary = tempfile.mkstemp(dir=directory, prefix=".feature-")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as file:
+            file.write(feature_of(project) if project else "")
+        try:
+            os.link(temporary, recorded)
+        except FileExistsError:
+            pass  # Another start for the same session won.
+    finally:
+        os.unlink(temporary)
+
+
 def commit_folder(words, folder):
     """The folder in which `git <words>` commits, or "" when it does something else."""
     i = 0

@@ -1,7 +1,7 @@
 ---
 name: walter-worker-fix
 compatibility: claude-code,opencode
-version: 0.2.4
+version: 0.2.5
 description: Fix the walter-worker project itself, then distribute via upgrade. Use when user asks to fix an issue and it's
   in walter-worker source code (not just usage/config).
 triggers:
@@ -34,6 +34,30 @@ If the issue is NOT in walter-worker code, report it as a separate issue and sto
 
 ### 2. Fix
 
+Include the issue number in `{short-desc}`, for example `360-worktree`.
+Other sessions share the main checkout, so work in a worktree of your own and
+stage files by path. The default branch is `master`; nothing is pushed to it
+directly (CLAUDE.md, Mandatory Guardrails).
+
+```bash
+# The main checkout: the folder the package is installed from. It can be
+# ~/project/walter-worker or ~/project/walter-worker-worktrees/walter-worker.
+# A checkout not pulled since the rename has the package under its older name, coworker.
+WW=$(python3 -c 'from importlib.util import find_spec as f; from pathlib import Path; print(Path((f("ww") or f("coworker")).origin).resolve().parents[2])') || exit 1
+cd "$WW" || exit 1
+git fetch origin || exit 1
+repair="${WW%-worktrees/*}-worktrees/{short-desc}"
+git worktree add -b fix/{short-desc} "$repair" origin/master || exit 1
+cd "$repair" || exit 1
+# A checkout with no feature refuses edits. `ww feature list` shows the names.
+ww feature activate {feature} -p "$PWD" || exit 1
+pwd
+```
+
+Use the repair directory for all edits, tests and Git commands below. If the
+shell starts afresh, set its working directory to the printed path from
+`pwd` in the repair shell before continuing.
+
 Edit the walter-worker source files. Follow project conventions:
 - Match existing code style
 - Update design docs and blueprint alongside code changes
@@ -53,20 +77,9 @@ bats tests/setup/ tests/hooks/
 
 ### 4. Commit and open a pull request
 
-Other sessions share the main checkout, so work in a worktree of your own and
-stage files by path. The default branch is `master`; nothing is pushed to it
-directly (CLAUDE.md, Mandatory Guardrails).
+From the repair directory, stage each changed path explicitly.
 
 ```bash
-# The main checkout: the folder the package is installed from. It can be
-# ~/project/walter-worker or ~/project/walter-worker-worktrees/walter-worker.
-# A checkout not pulled since the rename has the package under its older name, coworker.
-WW=$(python3 -c 'from importlib.util import find_spec as f; from pathlib import Path; print(Path((f("ww") or f("coworker")).origin).resolve().parents[2])')
-cd "$WW" && git fetch origin
-git worktree add -b fix/{short-desc} "${WW%-worktrees/*}-worktrees/{short-desc}" origin/master
-# A checkout with no feature refuses edits. `ww feature list` shows the names.
-ww feature activate {feature} -p "${WW%-worktrees/*}-worktrees/{short-desc}"
-# ... edit, test ...
 git add {each changed path}
 git diff --cached --stat
 git commit -m "fix: {desc}"
