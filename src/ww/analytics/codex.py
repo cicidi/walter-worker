@@ -225,6 +225,14 @@ _POLL_ARG = re.compile(r"""\s*(["']?)(session_id|chars|yield_time_ms|max_output_
 _POLL_HEADER = re.compile(r"Script completed\nWall time:? [0-9.]+ seconds\nOutput:")
 
 
+def _script_failed(parts) -> bool:
+    if not isinstance(parts, list) or not parts:
+        return False
+    header = parts[0]
+    return (isinstance(header, dict) and header.get("type") == "input_text"
+            and isinstance(text := header.get("text"), str) and text.partition("\n")[0] == "Script failed")
+
+
 def _poll_output(parts):
     if not isinstance(parts, list) or len(parts) != 2 or not all(
         isinstance(part, dict) and part.get("type") == "input_text" and isinstance(part.get("text"), str) for part in parts
@@ -408,6 +416,12 @@ def _command_results(calls, outputs, completed, results, wrapper_outputs):
                 continue
         results.setdefault(call, {}).update(error=int(bool(child.get("exit_code"))), ms=duration)
 
+    # Only an attributed shell completion supplies duration. The wrapper's
+    # own failure still counts when the shell succeeded or never ran.
+    for call, parts in wrapper_outputs.items():
+        if _script_failed(parts):
+            results[call]["error"] = 1
+
 
 def import_session(sid: str, found: list[Path], conn) -> bool:
     """Store one session with its sub-agents. A second import adds what was written since. False when nothing was said in it."""
@@ -476,7 +490,7 @@ def import_session(sid: str, found: list[Path], conn) -> bool:
                 if key in outputs:
                     wrapper_outputs.pop(key, None)
                 elif (sort == "custom_tool_call_output" and key in native_calls and native_calls[key][1] == turn
-                      and native_calls[key][0].get("name") == "exec"):
+                      and native_calls[key][0].get("type") == "custom_tool_call" and native_calls[key][0].get("name") == "exec"):
                     wrapper_outputs[key] = payload.get("output")
                 outputs[key] = line_no
                 known = results.setdefault(key, {})
