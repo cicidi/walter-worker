@@ -141,8 +141,8 @@ record_state() {
   make_ours
   # The state file is replaced, so lock a stable inode outside the Live
   # reader's directory. The shell holds fd 9 until the update returns.
-  mkdir -p "$BASE/live-locks" 2>/dev/null || return 0
-  _update_live "$@" 2>/dev/null 9>>"$BASE/live-locks/$SESSION_ID" || return 0
+  mkdir -p "$OURS/locks/live" 2>/dev/null || return 0
+  _update_live "$@" 2>/dev/null 9>>"$OURS/locks/live/$SESSION_ID" || return 0
 }
 
 _update_live() {
