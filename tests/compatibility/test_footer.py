@@ -176,6 +176,19 @@ def test_branch_that_fits_alone_leaves_room_for_pr_and_local_changes(workspace, 
     assert re.search(r"branch: topic-a+….*github: no PR.*local_change: clean", line)
 
 
+def test_branch_keeps_its_width_when_local_changes_cannot_fit(workspace, monkeypatch):
+    branch = "fix/450-codex-fixed-line"
+    subprocess.run(["git", "init", "-q", "-b", branch, str(workspace)], check=True)
+    monkeypatch.setattr(footer, "available_width", lambda: 74)
+    monkeypatch.setattr(draw, "github", lambda *_: draw.item("🐙 github", "#452 open, checks passed"))
+    rows = resource({"thread": {"id": "branch-width", "workspace": {"cwd": str(workspace)}}})["children"]
+    line = text(rows[2])
+    assert draw.seen(line) <= 74
+    assert f"branch: {branch}" in line
+    assert "github: #452 open, checks passed" in line
+    assert "local_change:" not in line
+
+
 @pytest.mark.parametrize("failure", ["missing", "dubious ownership"])
 def test_git_failure_does_not_report_no_repository(workspace, monkeypatch, failure):
     subprocess.run(["git", "init", "-q", str(workspace)], check=True)
