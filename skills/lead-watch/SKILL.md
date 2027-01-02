@@ -1,6 +1,6 @@
 ---
 name: lead-watch
-version: 0.7.0
+version: 0.8.0
 description: Use when a lead is told to watch a place where work arrives and handle it - the bug issues of a GitHub repository, its pull requests that need a review, or the questions in a Slack channel or another source with a connected MCP server.
 triggers:
   - watch the issues
