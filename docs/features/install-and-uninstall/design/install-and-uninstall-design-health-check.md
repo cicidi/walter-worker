@@ -48,6 +48,7 @@ This implements PRD-AC, PRD-AD, PRD-AE, PRD-AF, PRD-BC and PRD-BD. Each check is
 | `hooks` | at least one walter-worker hook is listed and every listed file exists | the plugin is not installed, there is no manifest of the old install, and no hook is listed |
 | `codex hooks` | Codex reports enabled and trusted Walter Worker hooks | no Codex executable or profile config is found |
 | `session data` | no finished reply is missing from the database | Claude Code has no transcripts (its record files of sessions) |
+| `opencode data` | no session of OpenCode that stopped changing two hours ago is missing from the database | the support for OpenCode is off, or there is no `opencode.db` |
 | `claude state` | `.claude.json` holds a key besides `mcpServers` | the file does not exist |
 | `tmux` | the version, the plugins and the block are in place, and the sessions are saved ([DSGN-U](install-and-uninstall-design-setup.md#dsgn-u)) | `ww setup` never ran |
 | `git` | `git --version` is 2.38 or later, which knows `safe.bareRepository`: walter-worker's git calls in the user's folders pass `-c safe.bareRepository=explicit`, so a bare repository found inside a cloned folder, and the programs its config names, are not used | no `git` is on the search path |
@@ -67,6 +68,8 @@ verified. The app-server request lists hooks without starting a session or appro
 The shared and Codex-specific hook manifests give each handler a distinct review title (#334).
 
 **Session data.** The check looks for finished replies that are newer than the newest reply of Claude Code in the analytics database, and fails when the oldest of them ended more than two hours ago (ARD-AG). Prompts, and messages of OpenCode in the same database, do not count (ARD-AL). A reply is finished when the transcript has Claude Code's `turn_duration` entry after the reply's last text. Sessions that a script started are left out, because they can have their hooks off. The database is the one the setting `session.storage.path` names, or `~/.ww/analytics/analytics.db`, and it is opened read-only. A missing database, or one without a readable time, is a failure. How messages get there is in the [analytics-listener design](../../analytics-listener/design/analytics-listener-design.md).
+
+**OpenCode data.** The check for the sessions of OpenCode, which have no transcript: it compares the time each session of the user's in `opencode.db` was last changed with the time stored for that same session in the analytics database (`closed_at`, which the importer sets to that time), and fails when a session is not stored or changed after what is stored, and has not changed for two hours since, for then no import is coming: the plugin imports when a turn ends ([analytics-listener](../../analytics-listener/design/analytics-listener-design.md) DSGN-C). A session that changed within the two hours may be in a turn, and is not judged. Sub-agents count in the session that started them and are not asked. Each session is compared on its own: a later session that was imported does not cover an earlier one that was left out (review of cicidi/walter-worker#336). Never having imported a session of OpenCode is not a failure by itself: only a session that is missing is. The line names `ww analytics once`, which imports at once, and the update of the plugin, for a plugin of another version imports nothing. A damaged `coworker.yaml` skips the check, as it does not say whether the support is on. Found on 2027-01-01 on a machine where nine sessions of two weeks were missing and no other check said so.
 
 **Claude state.** `~/.claude.json` is where Claude Code keeps its own state. When `CLAUDE_CONFIG_DIR` is set, the file is inside that folder. An earlier `ww sync` left only `mcpServers` in it. A file that does not parse is read again after half a second, because Claude Code rewrites it about once a minute.
 
@@ -160,3 +163,4 @@ The feature has one table of open questions, in the [entry file](install-and-uni
 | 0.9.1 | 2026-12-28 | Dashboard: a closed one fails, with its reason (from IMPL-U of cicidi/walter-worker#302) |
 | 0.10.0 | 2027-01-01 | DSGN-O: the quick check `codex rule` (cicidi/walter-worker#272) |
 | 0.11.0 | 2027-01-02 | DSGN-O: the quick check `git`, 2.38 or later (after walter-worker PR #413) |
+| 0.12.0 | 2027-01-01 | DSGN-O: the quick check `opencode data` |

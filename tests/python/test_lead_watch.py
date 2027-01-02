@@ -337,6 +337,10 @@ def test_the_visible_line_of_an_agent_changes_nothing(monkeypatch):
     verdict = _said(f"review: changes {'a' * 40}\n{who('PR reviewer')}\n\n1. X\n\n{watch.review_mark(ME)}", "11:00", "v1")
     pull = {"body": f"{who('Issue lead')}\n\nThe fix\n\n{watch.mark(ME)}"}
     assert _later(monkeypatch, [_pull(**pull, comments=[verdict])])[0].startswith("review on pull request #12 by the review agent")
+    for line in ("", f"{who('PR reviewer')}\n"):  # as a review lead posts it (ARD-BI), before and with the line
+        posted = _said(f"review: changes {'a' * 40}\n{line}1. [blocking] a.py:3 - X\n\nreviewed by: gpt-6.3-astra, high\n"
+                       "<!-- ww-review:walter-worker-github-pr-review -->", "11:00", "v2")
+        assert _later(monkeypatch, [_pull(**pull, comments=[posted])])[0].startswith("review on pull request #12 by the review agent")
     answer = _said(f"{who('Issue lead')}\n\n1. fixed in {'b' * 7}\n\n{watch.mark(ME)}", "11:30", "c2")
     assert _later(monkeypatch, [_pull(**pull, comments=[verdict, answer])]) == []
     claim = _comment(f"claimed-by: fix/7 @ app 2027-01-02T10:00Z\n{who('Issue lead')}\n\n{watch.mark(ME)}")

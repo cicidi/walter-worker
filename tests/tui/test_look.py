@@ -193,7 +193,8 @@ def test_the_tones_of_the_charts():
 # ── The terminal leaves nothing out ──────────────────────────────────────────
 
 SHOWS = {  # what the web page puts in a card (`liveItem`, `STATUS_LINES`) → the words the terminal's card has for it, and the session that has it
-    "tab": ("desk", "which colors"), "place": ("shop-checkout", "which colors"), "state": ("● working", "invoices lead"), "name": ("invoices lead", "invoices lead"), "tmux": ("shop · screen 1", "invoices lead"), "project": ("shop", "invoices lead"),
+    "tab": ("desk", "which colors"), "place": ("shop-checkout", "which colors"), "state": ("● working", "invoices lead"), "name": ("invoices lead", "invoices lead"), "project": ("shop", "invoices lead"),
+    "tmux-name": ("shop ·", "invoices lead"), "tmux-position": ("· screen 1", "invoices lead"),
     "agent": ("Codex", "export"), "team": ("lead · 2 teammates", "invoices lead"), "task": ("task: Write an invoice as a PDF", "export"), "prompt": ("you: Build the invoices.", "invoices lead"),
     "reply": ("claude: The export is with export.", "invoices lead"), "doing": ("Bash pytest tests/invoices", "invoices lead"), "ask": ("pip install a-pdf-library", "export"),
     "spec": ("building", "invoices lead"), "model": ("model Opus 5", "invoices lead"), "effort": ("effort high", "invoices lead"), "context": ("30%", "invoices lead"),
@@ -207,7 +208,11 @@ SHOWS = {  # what the web page puts in a card (`liveItem`, `STATUS_LINES`) → t
 def test_every_item_of_a_web_card_is_on_the_card_of_the_terminal(board):
     script = (STATIC / "app" / "pages-core.js").read_text(encoding="utf-8")
     card = script[script.index("const STATUS_LINES"):script.index("// What a waiting session asks")]
-    theirs = set(re.findall(r'liveSlot\("(\w+)"', card)) | set(re.findall(r'\["[^"]+", "[^"]*", "(\w+)"\]', card)) | set(re.findall(r'"data-live": "(\w+)"', card))
+    theirs = (
+        set(re.findall(r'liveSlot\("([\w-]+)"', card))
+        | set(re.findall(r'\["[^"]+", "[^"]*", "([\w-]+)"\]', card))
+        | set(re.findall(r'"data-live": "([\w-]+)"', card))
+    )
     assert theirs == set(SHOWS)
 
     async def steps(app, pilot):

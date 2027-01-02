@@ -301,6 +301,88 @@ def test_session_data_fails_without_a_database(tmp_path, monkeypatch):
     assert cc.check_session_data(tmp_path)[0] is False
 
 
+# ── opencode data ───────────────────────────────────────────────────────────
+
+
+def _opencode_machine(tmp_path, monkeypatch, *updated, stored=None, support="opencode:\n  enabled: true\n"):
+    """OpenCode's database holds one session of the user's, `ses_<i>`, per epoch in `updated` (seconds), and
+    analytics.db holds the sessions of `stored` ({id: last change imported, in seconds}; None: none were ever
+    imported), each as the importer writes it: closed_at is the session's time_updated. `support` is what
+    coworker.yaml says."""
+    from ww.analytics import auto_import
+    from ww.analytics.normalize import utc_iso
+
+    monkeypatch.delenv("WW_ANALYTICS_DB", raising=False)
+    _write(config.GLOBAL_CONFIG, support)
+    oc = tmp_path / "opencode.db"
+    monkeypatch.setattr(auto_import, "OPCODE_DB", oc)
+    oc.unlink(missing_ok=True)
+    con = sqlite3.connect(oc)
+    con.execute("create table session (id text, parent_id text, time_updated int)")
+    con.executemany("insert into session values (?, null, ?)", ((f"ses_{i}", int(at * 1000)) for i, at in enumerate(updated)))
+    con.commit()
+    con.close()
+    db = tmp_path / ".coworker" / "analytics" / "analytics.db"
+    db.parent.mkdir(parents=True, exist_ok=True)
+    db.unlink(missing_ok=True)
+    con = sqlite3.connect(db)
+    con.execute("create table sessions (id text, ide text, closed_at text)")
+    con.executemany("insert into sessions values (?, 'opencode', ?)",
+                    ((sid, utc_iso(int(at * 1000))) for sid, at in (stored or {}).items()))
+    con.commit()
+    con.close()
+    return cc.check_opencode_data(tmp_path)
+
+
+def test_opencode_data_is_skipped_without_opencode_its_database_or_its_support(tmp_path, monkeypatch):
+    now = time.time()
+    old = (now - 5 * 3600,), dict(stored={"ses_0": now - 9 * 3600})
+    assert _opencode_machine(tmp_path, monkeypatch, *old[0], **old[1], support="opencode:\n  enabled: false\n") is None
+    assert _opencode_machine(tmp_path, monkeypatch, *old[0], **old[1], support="not: [yaml\n") is None
+    from ww.analytics import auto_import
+
+    monkeypatch.setattr(auto_import, "OPCODE_DB", tmp_path / "never" / "opencode.db")
+    assert cc.check_opencode_data(tmp_path) is None
+
+
+def test_opencode_data_fails_when_a_turn_ended_and_nothing_imported_it(tmp_path, monkeypatch):
+    now = time.time()
+    ok, detail = _opencode_machine(tmp_path, monkeypatch, now - 5 * 3600, now - 30 * 60, stored={"ses_0": now - 9 * 3600})
+    assert not ok
+    for said in ("1 session of OpenCode", "not in analytics.db", "ww analytics once"):
+        assert said in detail
+    ok, detail = _opencode_machine(tmp_path, monkeypatch, now - 5 * 3600, now - 3 * 3600,
+                                     stored={"ses_0": now - 9 * 3600, "ses_1": now - 9 * 3600})
+    assert not ok and "2 sessions of OpenCode" in detail
+    ok, detail = _opencode_machine(tmp_path, monkeypatch, now - 5 * 3600)  # never imported, and used for days
+    assert not ok and "1 session of OpenCode" in detail
+
+
+def test_opencode_data_fails_for_a_session_left_out_when_a_later_one_was_imported(tmp_path, monkeypatch):
+    """Review of #336: A stopped changing and was never imported; B, later, was. Each session is compared on its own."""
+    now = time.time()
+    ok, detail = _opencode_machine(tmp_path, monkeypatch, now - 5 * 3600, now - 3 * 3600, stored={"ses_1": now - 3 * 3600})
+    assert not ok and "1 session of OpenCode" in detail
+    # A was imported, then changed again, and stopped: that change is missing too.
+    ok, detail = _opencode_machine(tmp_path, monkeypatch, now - 5 * 3600, now - 3 * 3600,
+                                   stored={"ses_0": now - 6 * 3600, "ses_1": now - 3 * 3600})
+    assert not ok and "1 session of OpenCode" in detail
+    ok, detail = _opencode_machine(tmp_path, monkeypatch, now - 5 * 3600, now - 3 * 3600,
+                                   stored={"ses_0": now - 5 * 3600, "ses_1": now - 3 * 3600})
+    assert ok, detail
+
+
+def test_opencode_data_passes_while_a_turn_runs_after_a_break_and_when_all_is_stored(tmp_path, monkeypatch):
+    now = time.time()
+    for updated, stored in (((now - 30 * 60,), {"ses_0": now - 9 * 3600}),  # a turn that goes on
+                            ((now - 5 * 3600,), {"ses_0": now - 5 * 3600}),  # imported since, as it was last
+                            ((now - 7 * 86400,), {"ses_0": now - 7 * 86400}),  # days without OpenCode
+                            ((now - 30 * 60,), None),                  # the first session, still in its first turn
+                            ((), None)):                                 # never used
+        ok, detail = _opencode_machine(tmp_path, monkeypatch, *updated, stored=stored)
+        assert ok, (updated, stored, detail)
+
+
 # ── ~/.claude.json ───────────────────────────────────────────────────────────
 
 

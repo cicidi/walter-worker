@@ -20,7 +20,7 @@ setup() {
   [ -L "$LINK" ]
   mkdir -p "$LINK/bin" "$TMPDIR" "$TEST_TMP/bin"
   # opencode export prints the session; coworker records each call, and for
-  # capture also what the transcript named in its payload held. The coworker is
+  # capture and for import-session also what its payload said. The coworker is
   # the built one in ~/.ww/bin, the only one the plugin calls.
   CW="$LINK/bin/coworker"
   cat > "$TEST_TMP/bin/opencode" <<MOCK
@@ -31,14 +31,16 @@ MOCK
   cat > "$CW" <<MOCK
 #!/usr/bin/env bash
 sleep \${MOCK_SLEEP:-0}
-if [ "\$2" = capture ]; then
-  p=\$(cat)
-  echo "memory capture \$p" >> "$TEST_TMP/calls"
-  tp=\$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["transcript_path"])' "\$p")
-  echo "transcript \$(cat "\$tp")" >> "$TEST_TMP/calls"
-else
-  echo "\$*" >> "$TEST_TMP/calls"
-fi
+case "\$2" in
+  capture)
+    p=\$(cat)
+    echo "memory capture \$p" >> "$TEST_TMP/calls"
+    tp=\$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["transcript_path"])' "\$p")
+    echo "transcript \$(cat "\$tp")" >> "$TEST_TMP/calls"
+    ;;
+  import-session) echo "\$1 \$2 \$(cat)" >> "$TEST_TMP/calls" ;;
+  *) echo "\$*" >> "$TEST_TMP/calls" ;;
+esac
 MOCK
   chmod +x "$TEST_TMP/bin/opencode" "$CW"
   export PATH="$TEST_TMP/bin:$PATH"
@@ -72,13 +74,16 @@ _wait_calls() {
   return 1
 }
 
+# What the summary ran, without the import that a turn starts: that one comes first and in a process of its own.
+_summary() { grep -v '^analytics import-session' "$TEST_TMP/calls"; }
+
 IDLE='{"type":"session.idle","properties":{"sessionID":"ses_1"}}'
 
 @test "on quit, exports the session, runs capture on it, then close" {
   run _drive "[$IDLE]"
   [ "$status" -eq 0 ]
-  _wait_calls 4
-  run cat "$TEST_TMP/calls"
+  _wait_calls 5
+  run _summary
   [ "${lines[0]}" = "opencode export ses_1" ]
   [[ "${lines[1]}" == "memory capture "* ]]
   [ "${lines[2]}" = 'transcript {"exported":"ses_1"}' ]
@@ -86,6 +91,17 @@ IDLE='{"type":"session.idle","properties":{"sessionID":"ses_1"}}'
   payload="${lines[1]#memory capture }"
   run python3 -c 'import json,sys; p=json.loads(sys.argv[1]); print(p["session_id"], p["cwd"])' "$payload"
   [ "$output" = "ses_1 /p/my-app" ]
+}
+
+@test "a turn that ended is imported into analytics.db at once, as the Stop hook does for Claude Code" {
+  run _drive "[$IDLE]"
+  [ "$status" -eq 0 ]
+  _wait_calls 1
+  run grep '^analytics import-session' "$TEST_TMP/calls"
+  [ "$status" -eq 0 ]
+  [ "${#lines[@]}" -eq 1 ]
+  run python3 -c 'import json,sys; p=json.loads(sys.argv[1]); print(p["agent"], p["session_id"])' "${lines[0]#analytics import-session }"
+  [ "$output" = "opencode ses_1" ]
 }
 
 # OpenCode ends the process moments after dispose and the summary takes 15-20 s,
@@ -104,7 +120,7 @@ IDLE='{"type":"session.idle","properties":{"sessionID":"ses_1"}}'
 @test "summarises each session once" {
   run _drive "[$IDLE,$IDLE,{\"type\":\"session.idle\",\"properties\":{\"sessionID\":\"ses_2\"}}]" 2
   [ "$status" -eq 0 ]
-  _wait_calls 8
+  _wait_calls 9
   sleep 0.5
   [ "$(grep -c '^opencode export' "$TEST_TMP/calls")" = 2 ]
   grep -q '^opencode export ses_1$' "$TEST_TMP/calls"
@@ -122,7 +138,30 @@ IDLE='{"type":"session.idle","properties":{"sessionID":"ses_1"}}'
   run _drive "$events"
   [ "$status" -eq 0 ]
   sleep 1
-  [ ! -f "$TEST_TMP/calls" ]
+  [ -z "$(_summary)" ]
+}
+
+@test "a subagent that finished a turn imports nothing, and turns that end together share one import" {
+  # Three sessions end a turn at once: one import starts, and quit starts one more for the two that waited
+  # (after-turn.ts), so each is imported and none twice.
+  events='[
+    {"type":"session.created","properties":{"info":{"id":"ses_sub","parentID":"ses_1"}}},
+    {"type":"session.idle","properties":{"sessionID":"ses_sub"}},
+    {"type":"session.idle","properties":{"sessionID":"ses_1"}},
+    {"type":"session.idle","properties":{"sessionID":"ses_2"}},
+    {"type":"session.idle","properties":{"sessionID":"ses_3"}}
+  ]'
+  run _drive "$events"
+  [ "$status" -eq 0 ]
+  _wait_calls 1
+  sleep 1
+  run grep -c '^analytics import-session' "$TEST_TMP/calls"
+  [ "$output" -eq 2 ]
+  # Two detached processes write these lines, so their order is not known: compare them sorted.
+  mapfile -t ids < <(grep -o '^analytics import-session .*"session_id":"ses_[0-9]*"' "$TEST_TMP/calls" | sort)
+  [ "${#ids[@]}" -eq 2 ]
+  [ "${ids[0]}" = 'analytics import-session {"agent":"opencode","session_id":"ses_1"' ]
+  [ "${ids[1]}" = 'analytics import-session {"agent":"opencode","session_id":"ses_3"' ]
 }
 
 @test "leaves no temporary files behind" {

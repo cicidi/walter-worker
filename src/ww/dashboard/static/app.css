@@ -261,9 +261,9 @@ tr.is-working > td { background: color-mix(in srgb, var(--sky) 8%, transparent);
 .live-item [data-live="team"]:empty, .live-task:has(> :empty) { display: none; }
 .live-item.is-teammate { margin-left: 1.1rem; border-left: 3px solid var(--line-strong); }
 .live-task { margin-top: 0.3rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.9rem; color: var(--ink-2); }
-.live-item [data-live="tmux"], .live-item [data-live="model"], .live-sub, .live-talk, .live-where { font-size: 0.9rem; color: var(--ink-3); }
+.live-item [data-live="tmux-name"], .live-item [data-live="tmux-position"], .live-item [data-live="model"], .live-sub, .live-talk, .live-where { font-size: 0.9rem; color: var(--ink-3); }
 /* The tmux place is read as one word: it wraps whole, never in the middle. */
-.live-where, .live-item [data-live="tmux"] { white-space: nowrap; color: var(--bark); }
+.live-where, .live-item [data-live="tmux-position"] { white-space: nowrap; color: var(--bark); }
 /* One color per tmux session (tmuxTag); dark enough under light text for the contrast of DSGN-CN. */
 .tmux-tag { display: inline-block; padding: 0 0.45rem; border-radius: 6px; font-weight: 600; color: var(--tag-ink);
   background: hsl(var(--tag-hue) 55% 30%); box-shadow: inset 0 0 0 1px hsl(var(--tag-hue) 55% 45% / 0.6); }
@@ -309,6 +309,8 @@ button.live-suggestion:hover, button.live-suggestion:focus-visible { border-colo
 /* The name opens and folds the card; it looks like the name it was. */
 .live-toggle { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
 .live-head + .live-head { margin-top: 0.25rem; }
+.live-field-label { color: inherit; font-size: 0.7em; font-weight: 400; }
+.live-field:has(> :last-child:empty) { display: none; }
 .live-head [data-live="tab"] { color: var(--ink); font-weight: 700; overflow-wrap: anywhere; }
 /* What a folded card hides grows to its height and fades in when the card opens (DSGN-DD). */
 .live-more { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.45s ease, opacity 0.35s ease; }

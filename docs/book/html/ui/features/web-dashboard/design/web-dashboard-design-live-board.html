@@ -223,7 +223,7 @@
 </tr>
 <tr>
 <td>tmux place</td>
-<td>brown; tmux writes the target as <code>name:window.pane</code>. Each index is shown as tmux reports it when its configured base is nonzero. The default zero-based index is displayed from 1, so <code>lab:0.1</code> still says &quot;lab · screen 2&quot;. The row omits the window number for the first window. The exact target shows on hover</td>
+<td>brown; tmux writes the target as <code>name:window.pane</code>. Each index is shown as tmux reports it when its configured base is nonzero. The default zero-based index is displayed from 1, so <code>lab:0.1</code> shows &quot;lab&quot; in the tmux row and &quot;screen 2&quot; in the tmux position row. The position omits the window number for the first window. The exact target shows on hover</td>
 </tr>
 <tr>
 <td>Feature, files, and progress</td>
@@ -823,6 +823,11 @@
 <td>0.48.1</td>
 <td>2027-01-02</td>
 <td><a class="id-ref" href="#DSGN-CE">DSGN-CE</a> and <a class="id-ref" href="#DSGN-CM">DSGN-CM</a>: tmux location respects configured indices (cicidi/walter-worker#332)</td>
+</tr>
+<tr>
+<td>0.48.2</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#DSGN-CE">DSGN-CE</a>: separate rows for the tmux session and position (cicidi/walter-worker#332)</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -211,6 +211,16 @@ _EXEC_CALL = re.compile(r"\s*text\(\s*await\s+tools\.exec_command\(\{.+\}\)\s*\)
 _STDIN_POLL = re.compile(
     r"""\s*text\(\s*await\s+tools\.write_stdin\(\{([^{}]*)\}\)\s*\)\s*;?\s*""", re.S,
 )
+# Match a single tool call with literal arguments and the same binding at print time.
+_JS_IDENTIFIER = r"[A-Za-z_$][A-Za-z0-9_$]*"
+_BOUND_ARG = rf"""(?:{_JS_IDENTIFIER}|"{_JS_IDENTIFIER}"|'{_JS_IDENTIFIER}')\s*:\s*
+    (?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:(?!\$\{{)[^`\\]|\\.)*`|[0-9]+|true|false|null)"""
+_BOUND_POLL_CALL = re.compile(
+    rf"""\s*const\s+(?P<binding>{_JS_IDENTIFIER})\s*=\s*await\s+tools\.(?P<tool>exec_command|write_stdin)
+        \(\s*\{{\s*(?P<args>(?:{_BOUND_ARG}\s*,\s*)*{_BOUND_ARG}\s*,?\s*)\}}\s*\)
+        (?:\s*;|[ \t]*[\r\n])\s*text\(\s*(?P=binding)\s*\)\s*;?\s*""",
+    re.S | re.X,
+)
 _POLL_ARG = re.compile(r"""\s*(["']?)(session_id|chars|yield_time_ms|max_output_tokens)\1\s*:\s*([0-9]{1,10}|""|'')\s*""")
 _POLL_HEADER = re.compile(r"Script completed\nWall time:? [0-9.]+ seconds\nOutput:")
 
@@ -258,13 +268,18 @@ def _polled_commands(calls, outputs, unmatched, results, wrapper_outputs) -> set
         if not isinstance(script, str):
             continue
         response = _poll_output(wrapper_outputs.get(call))
-        if match := _STDIN_POLL.fullmatch(script):
-            if handle := _poll_handle(match[1]):
+        bound = _BOUND_POLL_CALL.fullmatch(script)
+        poll = _STDIN_POLL.fullmatch(script)
+        if poll or (bound and bound["tool"] == "write_stdin"):
+            if handle := _poll_handle(poll[1] if poll else bound["args"]):
                 polls[turn, handle].append((start, outputs.get(call), response))
-        elif _EXEC_CALL.fullmatch(script) and script.count("tools.") == 1 and response and "exit_code" not in response:
+        elif response and "exit_code" not in response and (
+            bound or (_EXEC_CALL.fullmatch(script) and script.count("tools.") == 1)
+        ):
             handle = response.get("session_id")
             if type(handle) is int and 0 < handle <= 2_147_483_647:
-                launches[turn, str(handle)].append((call, start, outputs[call], _literal_command(script), response["output"]))
+                command = _literal_command(script)
+                launches[turn, str(handle)].append((call, start, outputs[call], command, response["output"]))
 
     for turn, completions in unmatched.items():
         for line, item in completions:

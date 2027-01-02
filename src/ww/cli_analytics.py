@@ -71,6 +71,10 @@ def register_analytics(main_group: click.Group) -> None:
         other sessions left behind. A
         re-import adds only new lines. Quiet and exit 0 on a payload without a
         transcript, so a hook never nags.
+
+        The plugin of OpenCode runs it when a turn ended, with `agent` set to
+        opencode and no transcript, for OpenCode keeps none: then the sessions
+        of opencode.db that changed since the last import are read (DSGN-N).
         """
         import json
         import sys
@@ -82,6 +86,21 @@ def register_analytics(main_group: click.Group) -> None:
             payload = json.loads(sys.stdin.read() or "{}")
             transcript = payload.get("transcript_path")
         except (ValueError, AttributeError):
+            return
+        if payload.get("agent") == "opencode":
+            from .config import opencode_enabled
+            try:
+                on = opencode_enabled()
+            except Exception:  # noqa: BLE001 - a damaged coworker.yaml does not say whether the support is on
+                return
+            if not on:
+                return
+            conn = auto_import.get_db()
+            try:
+                auto_import.import_opencode(conn)
+                asks.take_in(conn)
+            finally:
+                conn.close()
             return
         if not isinstance(transcript, str) or not transcript:
             return
