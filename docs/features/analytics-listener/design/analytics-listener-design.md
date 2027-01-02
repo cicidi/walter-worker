@@ -181,6 +181,19 @@ failure and native duration. The poll's timing measures the poll itself and
 does not supply the shell duration. Ambiguous or reused handles remain
 unattributed (#464).
 
+An exec launch or poll can yield a cell before returning its shell result.
+A sequence of `functions.wait` calls in the same turn follows that cell
+until one returns the structured shell result. Each wait starts after the
+preceding reply. Cell IDs can contain a colon, and a wait can omit its namespace. A cell that is reused or has conflicting wait records
+provides no shell result. The original launch still owns the confirmed
+failure and duration (#527).
+
+The literal command first tries to match a unique completion before the first
+yield. A wait that returns the final shell result directly can then match a
+later completion by literal command, status, exit code and output. An exec
+that runs a different literal command can still match its own completion.
+Overlapping calls that could own the same completion leave it unattributed.
+
 The first line of an exec wrapper's native output header can report
 `Script failed` even when no shell command completed. This marks the wrapper
 call as failed. Shell duration comes only from an attributed shell completion
@@ -191,6 +204,16 @@ terminal evidence is pending. An overlapping wrapper running the same
 command cannot take that completion on the strength of timing alone.
 The overlapping wrapper can still match its own single unreserved completion
 using the literal command or the corroborated helper result above.
+
+A terminal `write_stdin` poll can share a `Promise.allSettled` group with one
+`exec_command`. The importer reads the two settled results from separate
+output blocks in array order. It recognizes two indexed `text` calls or one
+`for…of` loop that prints each entry. The poll must still corroborate the
+native completion for its handle. The neighboring command can match a single
+unreserved native completion by literal command even when the group output is
+unusable. When several unreserved completions are present, the neighbor's
+structured result must identify one of them before the literal command is
+checked (#546).
 
 A sub-agent has a file of its own, whose first line names the session it works for. Its calls and tokens count there, as PRD-O asks. A file of a review or another task that Codex starts for itself names no session and is left out.
 
@@ -351,3 +374,4 @@ Removing the hook entries from `~/.claude/settings.json`, or running the uninsta
 | 0.29.1 | 2027-01-02 | DSGN-G: count explicit exec wrapper failures (#509) |
 | 0.29.2 | 2027-01-02 | DSGN-C: each import replaces its gap timer; a late timer does nothing (cicidi/walter-worker#520) |
 | 0.30.0 | 2027-01-02 | DSGN-C: the import after a turn states PRD-V, a failure to start it never leaves the plugin and the next turn tries again at once (cicidi/walter-worker#518) |
+| 0.30.1 | 2027-01-02 | DSGN-G: follow yielded exec cells through wait to preserve shell results (#527). |

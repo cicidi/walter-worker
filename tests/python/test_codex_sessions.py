@@ -230,6 +230,191 @@ def test_exec_script_failure_is_counted_without_a_shell_completion(home, conn, t
 
 
 @pytest.mark.parametrize("case,code", [
+    ("early", 1), ("late", 0), ("late", 1), ("wrong-output", 1),
+    ("wrong-code", 1), ("overlap", 1), ("duplicate-native", 1),
+])
+def test_a_yielded_launch_can_return_a_finished_shell_without_a_handle(home, conn, case, code):
+    trace = Rollout(home)
+    trace.said("Run the fixture")
+    shell = f"printf sample; exit {code}"
+    script = (
+        '// @exec: {"yield_time_ms": 10}\n'
+        f'const r = await tools.exec_command({{cmd: "{shell}"}}); '
+        + ('store("r", r); ' if case == "early" else "") + "text(r);"
+    )
+    trace.line("response_item", {"type": "custom_tool_call", "name": "exec", "call_id": "launch", "input": script})
+    yielded = "Script running with cell ID g2:91\nWall time 0.01 seconds\nOutput:\n"
+    if case != "early":
+        trace.line("response_item", {"type": "custom_tool_call_output", "call_id": "launch", "output": yielded})
+    if case == "overlap":
+        _wrapper(trace, "other", command=shell)
+    for _ in range(2 if case == "duplicate-native" else 1):
+        trace.item("CommandExecution", id="native", source="unified_exec_startup",
+                   command=["/bin/sh", "-lc", shell], status="failed" if code else "completed",
+                   exit_code=code, duration={"nanos": 625_000_000}, aggregated_output="sample")
+    if case == "early":
+        trace.line("response_item", {"type": "custom_tool_call_output", "call_id": "launch", "output": yielded})
+    if case in {"early", "late"}:
+        assert codex.import_file(trace.path, conn)
+        before_wait = (code, 625) if case == "early" else (0, None)
+        assert rows(conn, "SELECT is_error, duration_ms FROM tool_calls WHERE call_id = 'launch'") == [before_wait]
+    trace.line("response_item", {"type": "function_call", "name": "wait", "call_id": "wait",
+                                 "arguments": '{"cell_id":"g2:91"}'})
+    result = {"wall_time_seconds": 0.625, "exit_code": 0 if case == "wrong-code" else code,
+              "output": "other" if case == "wrong-output" else "sample"}
+    trace.line("response_item", {"type": "function_call_output", "call_id": "wait", "output": [
+        {"type": "input_text", "text": "Script completed\nWall time 0.45 seconds\nOutput:\n"},
+        {"type": "input_text", "text": json.dumps(result)},
+    ]})
+    if case == "overlap":
+        _wrapper_output(trace, "other")
+    expected = (code, 625) if case in {"early", "late"} else (0, None)
+    for _ in range(2):
+        assert codex.import_file(trace.path, conn)
+        assert rows(conn, "SELECT is_error, duration_ms FROM tool_calls WHERE call_id = 'launch'") == [expected]
+        if case == "overlap":
+            assert rows(conn, "SELECT is_error, duration_ms FROM tool_calls WHERE call_id = 'other'") == [(0, None)]
+    if case == "late":
+        trace.line("response_item", {"type": "function_call_output", "call_id": "wait", "output": yielded})
+        assert codex.import_file(trace.path, conn)
+        assert rows(conn, "SELECT is_error, duration_ms FROM tool_calls WHERE call_id = 'launch'") == [(0, None)]
+
+
+@pytest.mark.parametrize("finishes_before_yield", [True, False])
+def test_a_terminal_wait_preserves_an_interleaved_exec_result(home, conn, finishes_before_yield):
+    trace = Rollout(home)
+    trace.said("Run two commands")
+    command = "printf sample; exit 4"
+
+    def finish_launch():
+        trace.item("CommandExecution", id="launch-native", source="unified_exec_startup",
+                   command=["/bin/sh", "-lc", command], status="failed", exit_code=4,
+                   duration={"nanos": 625_000_000}, aggregated_output="sample")
+
+    _wrapper(trace, "launch", command=command)
+    if finishes_before_yield:
+        finish_launch()
+    trace.line("response_item", {"type": "custom_tool_call_output", "call_id": "launch",
+                                 "output": "Script running with cell ID 5\nWall time 0.01 seconds\nOutput:\n"})
+    _wrapper(trace, "other", command="false")
+    _child(trace, command="false", status="failed", exit_code=1, name="other-native")
+    _wrapper_output(trace, "other")
+    query = "SELECT call_id, is_error, duration_ms FROM tool_calls WHERE call_id IN ('launch', 'other') ORDER BY call_id"
+    assert codex.import_file(trace.path, conn)
+    initial = (1, 625) if finishes_before_yield else (0, None)
+    assert rows(conn, query) == [("launch", *initial), ("other", 1, 512)]
+
+    trace.line("response_item", {"type": "function_call", "name": "wait", "call_id": "wait",
+                                 "arguments": '{"cell_id":"5"}'})
+    if not finishes_before_yield:
+        finish_launch()
+    trace.line("response_item", {"type": "function_call_output", "call_id": "wait", "output": [
+        {"type": "input_text", "text": "Script completed\nWall time 0.45 seconds\nOutput:\n"},
+        {"type": "input_text", "text": json.dumps({"wall_time_seconds": 0.625, "exit_code": 4, "output": "sample"})},
+    ]})
+    for _ in range(2):
+        assert codex.import_file(trace.path, conn)
+        assert rows(conn, query) == [("launch", 1, 625), ("other", 1, 512)]
+    conn.execute("DELETE FROM tool_calls")
+    assert codex.import_file(trace.path, conn)
+    assert rows(conn, query) == [("launch", 1, 625), ("other", 1, 512)]
+
+
+@pytest.mark.parametrize("case,code", [
+    ("launch", 1), ("launch", 0), ("intermediate", 1), ("terminal", 1), ("all", 1),
+    ("explicit-namespace", 1), ("colon-cell", 1),
+    ("wrong-cell", 1), ("reused-cell", 1), ("reused-handle", 1), ("duplicate-native-id", 1),
+    ("duplicate-wait-output", 1), ("wrong-wait-namespace", 1), ("wrong-turn", 1),
+    ("wrong-output", 1), ("overlapping-waits", 1), ("late-reuse", 1), ("late-duplicate-output", 1),
+])
+def test_yielded_exec_polling_uses_the_matching_wait(home, conn, case, code):
+    trace = Rollout(home)
+    trace.said("Run the fixture")
+    handle = 73125
+    command = f"sleep 3; exit {code}"
+    header = "Script completed\nWall time 0.1 seconds\nOutput:\n"
+
+    def running(cell):
+        return f"Script running with cell ID {cell}\nWall time 0.0 seconds\nOutput:\n"
+
+    def reply(key, output, kind="custom_tool_call_output"):
+        trace.line("response_item", {"type": kind, "call_id": key, "output": output})
+
+    def wait(key, cell):
+        payload = {"type": "function_call", "name": "wait", "call_id": key, "status": "completed",
+                   "arguments": json.dumps({"cell_id": cell, "yield_time_ms": 20})}
+        if case in {"explicit-namespace", "wrong-wait-namespace"}:
+            payload["namespace"] = "functions" if case == "explicit-namespace" else "other"
+        trace.line("response_item", payload)
+
+    def exec_call(key, script, cell, result):
+        yielded = case in {key, "all", "colon-cell", "explicit-namespace"} or key == "launch" and case in {
+            "wrong-cell", "reused-cell", "reused-handle", "duplicate-native-id",
+            "duplicate-wait-output", "wrong-wait-namespace", "wrong-turn", "wrong-output",
+            "overlapping-waits", "late-reuse", "late-duplicate-output",
+        }
+        if yielded:
+            script = '// @exec: {"yield_time_ms": 20}\n' + script
+        trace.line("response_item", {"type": "custom_tool_call", "name": "exec", "call_id": key, "input": script})
+        if key == "terminal":
+            for child_handle in (handle, handle + 1) if case == "duplicate-native-id" else (handle,):
+                trace.item("CommandExecution", id="native", source="unified_exec_startup", process_id=str(child_handle),
+                            command=["/bin/sh", "-lc", command], status="failed" if code else "completed",
+                            exit_code=code, duration={"secs": 3}, aggregated_output="first middle last\n")
+        response = [
+            {"type": "input_text", "text": header},
+            {"type": "input_text", "text": json.dumps({"chunk_id": "fixture", "wall_time_seconds": 0.4, **result})},
+        ]
+        if not yielded:
+            reply(key, response)
+            return
+        reply(key, running(cell))
+        if case == "wrong-turn":
+            trace.line("turn_context", {"turn_id": "t2"})
+        if case == "reused-cell":
+            trace.line("response_item", {"type": "custom_tool_call", "name": "exec", "call_id": "other", "input": script})
+            reply("other", running(cell))
+        wait(key + "-first", cell)
+        if case == "overlapping-waits":
+            wait("overlap", cell)
+        reply(key + "-first", running(cell), "function_call_output")
+        if case == "overlapping-waits":
+            reply("overlap", running(cell), "function_call_output")
+        wait(key + "-wait", "99" if case == "wrong-cell" else cell)
+        reply(key + "-wait", response, "function_call_output")
+        if case == "duplicate-wait-output":
+            reply(key + "-wait", response, "function_call_output")
+
+    launch = f"const result = await tools.exec_command({{cmd: {json.dumps(command)}}}); text(result);"
+    poll = f'text(await tools.write_stdin({{session_id: {handle}, chars: ""}}));'
+    cells = ("g2:91", "g2:98", "g4:33") if case == "colon-cell" else ("1", "2", "3")
+    exec_call("launch", launch, cells[0], {"session_id": handle, "output": "first "})
+    if case == "reused-handle":
+        exec_call("second", launch, "9", {"session_id": handle, "output": ""})
+    exec_call("intermediate", poll, cells[1], {"session_id": handle, "output": "middle "})
+    exec_call("terminal", poll, cells[2], {"exit_code": code, "output": "bad" if case == "wrong-output" else "last\n"})
+
+    sql = "SELECT call_id, is_error, duration_ms FROM tool_calls ORDER BY seq_before"
+    matches = case in {"launch", "intermediate", "terminal", "all", "late-reuse", "late-duplicate-output",
+                       "explicit-namespace", "colon-cell"}
+    assert codex.import_file(trace.path, conn)
+    first = rows(conn, sql)
+    assert first[0] == ("launch", code if matches else 0, 3000 if matches else None)
+    assert all((error, ms) == (0, None) for _, error, ms in first[1:])
+    assert codex.import_file(trace.path, conn)
+    assert rows(conn, sql) == first
+    if case == "late-reuse":
+        trace.line("response_item", {"type": "custom_tool_call", "name": "exec", "call_id": "other", "input": launch})
+        reply("other", running("1"))
+        assert codex.import_file(trace.path, conn)
+        assert rows(conn, sql) == [(call, 0, None) for call, _, _ in first] + [("other", 0, None)]
+    if case == "late-duplicate-output":
+        reply("launch", running("1"))
+        assert codex.import_file(trace.path, conn)
+        assert rows(conn, sql) == [(call, 0, None) for call, _, _ in first]
+
+
+@pytest.mark.parametrize("case,code", [
     ("match", 0), ("match", 1), ("colon-header", 1), ("between-polls", 1), ("single-poll", 1), ("chunked", 1),
     ("bound-launch", 1), ("bound-polls", 1), ("bound-both", 1), ("wrong-launch-binding", 1),
     ("wrong-poll-binding", 1), ("multiple-bound-launch", 1), ("dynamic-bound-command", 1),
@@ -337,6 +522,7 @@ def test_exec_polling_attributes_the_native_completion_once(home, conn, case, co
     "failure", "success", "poll-last", "for-of", "wrong-handle", "missing-handle", "wrong-output",
     "wrong-exit", "missing-native", "duplicate-native", "missing-result", "swapped-results", "wrong-print-order",
     "no-neighbor-native", "same-command", "neighbor-failure", "mismatched-neighbor",
+    "yielded-launch", "duplicate-group-output", "braced-for-of", "json-stringify",
 ])
 def test_exec_grouped_poll_keeps_shell_results_with_their_own_calls(home, conn, case):
     trace = Rollout(home, cli_version="0.180.0")
@@ -346,14 +532,14 @@ def test_exec_grouped_poll_keeps_shell_results_with_their_own_calls(home, conn, 
     command, neighbor = f"sleep 2; exit {code}", "printf neighbor"
     if case == "same-command":
         neighbor = command
-    neighbor_code = 2 if case == "neighbor-failure" else 0
+    neighbor_code = 2 if case in {"neighbor-failure", "json-stringify", "mismatched-neighbor"} else 0
 
     def call(key, script):
         trace.line("response_item", {"type": "custom_tool_call", "name": "exec", "call_id": key, "input": script})
 
-    def output(key, *values):
+    def output(key, *values, kind="custom_tool_call_output"):
         blocks = ["Script completed\nWall time: 0.5 seconds\nOutput:\n", *map(json.dumps, values)]
-        trace.line("response_item", {"type": "custom_tool_call_output", "call_id": key,
+        trace.line("response_item", {"type": kind, "call_id": key,
                                     "output": [{"type": "input_text", "text": block} for block in blocks]})
 
     def complete(key, cmd, code, nanos, text, **fields):
@@ -364,7 +550,15 @@ def test_exec_grouped_poll_keeps_shell_results_with_their_own_calls(home, conn, 
                    aggregated_output=text, **fields)
 
     call("launch", f'text(await tools.exec_command({{cmd: "{command}", yield_time_ms: 250}}))')
-    output("launch", {"wall_time_seconds": 0.25, "session_id": handle, "output": "start\n"})
+    launch_result = {"wall_time_seconds": 0.25, "session_id": handle, "output": "start\n"}
+    if case == "yielded-launch":
+        trace.line("response_item", {"type": "custom_tool_call_output", "call_id": "launch",
+                                    "output": "Script running with cell ID g2:91\nWall time 0.0 seconds\nOutput:\n"})
+        trace.line("response_item", {"type": "function_call", "name": "wait", "call_id": "wait",
+                                    "arguments": '{"cell_id":"g2:91"}'})
+        output("wait", launch_result, kind="function_call_output")
+    else:
+        output("launch", launch_result)
     poll = f'tools.write_stdin({{session_id: {handle}, chars: "", yield_time_ms: 1000}})'
     helper = f'tools.exec_command({{cmd: "{neighbor}"}})'
     if case == "poll-last":
@@ -372,6 +566,8 @@ def test_exec_grouped_poll_keeps_shell_results_with_their_own_calls(home, conn, 
     prints = {
         "wrong-print-order": "text(results[1]); text(results[0]);",
         "for-of": "for (const entry of results) text(entry);",
+        "braced-for-of": "for (const entry of results) { text(entry); }",
+        "json-stringify": "text(JSON.stringify(results));",
     }.get(case, "text(results[0]); text(results[1]);")
     call("grouped", f"const results = await Promise.allSettled([\n  {poll},\n  {helper},\n]);\n{prints}")
     if case not in {"no-neighbor-native", "same-command"}:
@@ -391,18 +587,25 @@ def test_exec_grouped_poll_keeps_shell_results_with_their_own_calls(home, conn, 
         settled.reverse()
     if case == "missing-result":
         settled.pop()
-    output("grouped", *settled)
+    if case == "json-stringify":
+        output("grouped", settled)
+    else:
+        output("grouped", *settled)
+    if case == "duplicate-group-output":
+        output("grouped", *settled)
 
     matched = {"failure", "success", "poll-last", "for-of", "no-neighbor-native", "same-command",
-               "neighbor-failure", "mismatched-neighbor"}
+               "neighbor-failure", "mismatched-neighbor", "yielded-launch", "braced-for-of"}
     expected_launch = (code, 1879) if case in matched else (0, None)
-    expected_neighbor = ((0, None) if case in {"swapped-results", "missing-result", "wrong-print-order",
-                                            "no-neighbor-native", "same-command", "mismatched-neighbor"} else (int(bool(neighbor_code)), 12))
+    expected_neighbor = ((0, None) if case in {"no-neighbor-native", "same-command", "duplicate-group-output"}
+                         else (int(bool(neighbor_code)), 12))
+    expected = [("launch", *expected_launch)]
+    if case == "yielded-launch":
+        expected.append(("wait", 0, None))
+    expected.append(("grouped", *expected_neighbor))
     for _ in range(2):
         assert codex.import_file(trace.path, conn)
-        assert rows(conn, "SELECT call_id, is_error, duration_ms FROM tool_calls ORDER BY seq_before") == [
-            ("launch", *expected_launch), ("grouped", *expected_neighbor),
-        ]
+        assert rows(conn, "SELECT call_id, is_error, duration_ms FROM tool_calls ORDER BY seq_before") == expected
 
 
 def test_failed_template_command_keeps_its_result_after_reimport(home, conn):
