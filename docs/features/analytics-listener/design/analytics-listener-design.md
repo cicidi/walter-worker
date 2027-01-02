@@ -155,6 +155,15 @@ single native completion. Concurrent, interrupted and multi-command results
 without a proven match leave duration unknown. Replaying a rollout fills
 confirmed durations on existing rows (#339).
 
+A Codex 0.180 exec script can return a running shell's `session_id` and later
+poll it with `write_stdin`. The launch and the polls must identify one handle
+in the same turn and rollout. The launch must name the literal command, and
+the terminal poll's structured output must agree with the unique native
+completion's status, exit code and output. Only the launch receives the shell
+failure and native duration. The poll's timing measures the poll itself and
+does not supply the shell duration. Ambiguous or reused handles remain
+unattributed (#464).
+
 A sub-agent has a file of its own, whose first line names the session it works for. Its calls and tokens count there, as PRD-O asks. A file of a review or another task that Codex starts for itself names no session and is left out.
 
 The Stop hook and `once` import a Codex session as they do a transcript: again when a file changed, and only new lines are added. A session has no price, because Codex writes none. The files are read without a switch, as those of Claude Code are.

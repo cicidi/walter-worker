@@ -7,6 +7,7 @@ session it works for. As with the other agents, it is no session here: its calls
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 from bisect import bisect_right
@@ -205,6 +206,103 @@ def _duration(item: dict) -> int | None:
     return None
 
 
+_EXEC_CALL = re.compile(r"\s*text\(\s*await\s+tools\.exec_command\(\{.+\}\)\s*\)\s*;?\s*", re.S)
+_STDIN_POLL = re.compile(
+    r"""\s*text\(\s*await\s+tools\.write_stdin\(\{([^{}]*)\}\)\s*\)\s*;?\s*""", re.S,
+)
+_POLL_ARG = re.compile(r"""\s*(["']?)(session_id|chars|yield_time_ms|max_output_tokens)\1\s*:\s*([0-9]{1,10}|""|'')\s*""")
+_POLL_HEADER = re.compile(r"Script completed\nWall time [0-9.]+ seconds\nOutput:")
+
+
+def _poll_output(parts):
+    if not isinstance(parts, list) or len(parts) != 2 or not all(
+        isinstance(part, dict) and part.get("type") == "input_text" and isinstance(part.get("text"), str) for part in parts
+    ):
+        return None
+    if not _POLL_HEADER.fullmatch(parts[0]["text"].strip()):
+        return None
+
+    def fields(pairs):
+        result = dict(pairs)
+        if len(result) != len(pairs):
+            raise ValueError("duplicate result field")
+        return result
+
+    try:
+        result = json.loads(parts[1]["text"], object_pairs_hook=fields)
+    except (ValueError, RecursionError):
+        return None
+    if not isinstance(result, dict) or result.keys() - {"chunk_id", "wall_time_seconds", "exit_code", "session_id", "original_token_count", "output"}:
+        return None
+    wall = result.get("wall_time_seconds")
+    if type(wall) not in (int, float) or not 0 <= wall < math.inf or not isinstance(result.get("output"), str):
+        return None
+    return result
+
+
+def _poll_handle(arguments):
+    fields = {}
+    for arg in arguments.rstrip().removesuffix(",").split(","):
+        match = _POLL_ARG.fullmatch(arg)
+        if not match or match[2] in fields:
+            return None
+        fields[match[2]] = match[3]
+    handle = fields.get("session_id", "")
+    if fields.get("chars", '""') in ('""', "''") and re.fullmatch(r"[1-9][0-9]{0,9}", handle):
+        return handle
+    return None
+
+
+def _polled_commands(calls, outputs, unmatched, results, wrapper_outputs):
+    launches, polls, children = defaultdict(list), defaultdict(list), defaultdict(list)
+    for call, (payload, turn, start) in calls.items():
+        if not turn or payload.get("type") != "custom_tool_call" or payload.get("name") != "exec":
+            continue
+        script = payload.get("input")
+        if not isinstance(script, str):
+            continue
+        response = wrapper_outputs.get(call)
+        if match := _STDIN_POLL.fullmatch(script):
+            if handle := _poll_handle(match[1]):
+                polls[turn, handle].append((start, outputs.get(call), response))
+        elif _EXEC_CALL.fullmatch(script) and script.count("tools.") == 1 and response and "exit_code" not in response:
+            handle = response.get("session_id")
+            if type(handle) is int and 0 < handle <= 2_147_483_647:
+                launches[turn, str(handle)].append((call, outputs[call], _literal_command(script)))
+
+    for turn, completions in unmatched.items():
+        for line, item in completions:
+            handle = item.get("process_id")
+            if isinstance(handle, str):
+                children[turn, handle].append((line, item))
+
+    for key, driving_calls in launches.items():
+        continuations, completed_here = polls.get(key), children.get(key, ())
+        if len(driving_calls) != 1 or not continuations or len(completed_here) != 1:
+            continue
+        (launch, previous, command), = driving_calls
+        (when, child), = completed_here
+        if command is None or "ms" in results[launch]:
+            continue
+        for start, end, response in continuations[:-1]:
+            if (end is None or not previous < start < end or not response or "exit_code" in response
+                    or type(response.get("session_id")) is not int or str(response["session_id"]) != key[1]):
+                break
+            previous = end
+        else:
+            start, end, response = continuations[-1]
+            if end is None or not previous < start < when < end or not response or "session_id" in response:
+                continue
+            exit_code = response.get("exit_code")
+            argv = child.get("command")
+            if (type(exit_code) is int and type(child.get("exit_code")) is int and exit_code == child["exit_code"]
+                    and child.get("status") == ("failed" if exit_code else "completed")
+                    and response["output"] == child.get("aggregated_output")
+                    and isinstance(argv, list) and len(argv) == 3 and argv[1] in ("-c", "-lc") and argv[2] == command
+                    and (duration := _duration(child)) is not None):
+                results[launch].update(error=int(bool(exit_code)), ms=duration)
+
+
 def _command_results(calls, outputs, completed, results):
     """Resolve native completion IDs within one rollout; skip ambiguous child executions."""
     aliases: dict[str, set[str]] = defaultdict(set)
@@ -243,6 +341,7 @@ def _command_results(calls, outputs, completed, results):
             continue
         if (duration := _duration(child)) is not None:
             results.setdefault(call, {}).update(error=int(bool(child.get("exit_code"))), ms=duration)
+    return inferred
 
 
 def import_session(sid: str, found: list[Path], conn) -> bool:
@@ -261,6 +360,7 @@ def import_session(sid: str, found: list[Path], conn) -> bool:
         agent = None if file == own else metas[file]["id"]
         models: dict[str, str] = {}  # of each turn
         native_calls, outputs, completed, results = {}, {}, [], {}
+        wrapper_outputs = {}
         turn = None
         for line_no, line in enumerate(file.read_text(encoding="utf-8", errors="replace").splitlines()):
             entry = _entry(line)
@@ -308,11 +408,14 @@ def import_session(sid: str, found: list[Path], conn) -> bool:
             elif kind == "response_item" and sort.endswith("_call_output"):
                 text = _output(payload.get("output"))
                 key = payload.get("call_id")
+                if sort == "custom_tool_call_output":
+                    wrapper_outputs[key] = None if key in outputs else _poll_output(payload.get("output"))
                 outputs[key] = line_no
                 known = results.setdefault(key, {})
                 known.setdefault("error", int(bool(_FAILED.search(text))))
                 known["text"] = text[:RESULT_LIMIT]
-        _command_results(native_calls, outputs, completed, results)
+        unmatched = _command_results(native_calls, outputs, completed, results)
+        _polled_commands(native_calls, outputs, unmatched, results, wrapper_outputs)
         result_groups.append(results)
     counts = Counter(call[1] for call in calls)
     results = {key: value for group in result_groups for key, value in group.items() if counts[key] == 1}

@@ -45,6 +45,12 @@ A result of pass 2026-12-25 means that every test the row names passed on that d
 | **TST-Z** | PRD-T | Everything PRD-T names is stored once, also after a second import; a sub-agent counts in its session; what Codex does for itself, a broken file and an empty session are left out; the hook, `once` and the end of a session know Codex | `test_codex_sessions.py`; by hand, the two real sessions on the owner's machine | pass 2026-12-28 |
 | **TST-AA** | PRD-U | The records name the agent; a permission makes the session wait and an interrupt makes it idle; it is open while its process runs; its context, handoff, lessons and summary come from its file | `test_hooks.py`, `test_notification_hook.py`, `test_live_teams.py`, `test_codex_sessions.py`, `test_plugin_packaging.py`; BYHAND | pass 2026-12-28 |
 
+TST-Z also checks Codex 0.180 exec polling. A unique terminal poll assigns one
+native duration and result to the launch across two imports, and ambiguous,
+conflicting or out-of-scope evidence leaves the rows unchanged. The case is
+`test_exec_polling_attributes_the_native_completion_once` in
+`tests/python/test_codex_sessions.py`.
+
 The following behavior is not covered by any test today:
 
 - The redaction that PRD-G asks for (QUES-A).
