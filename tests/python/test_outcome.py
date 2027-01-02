@@ -260,6 +260,46 @@ def test_summary_retry_stays_queued_when_codex_messages_arrive_during_generation
     assert not job.exists()
 
 
+def test_summary_retry_keeps_a_new_request_after_the_final_due_check(db, tmp_path, monkeypatch):
+    from ww.memory import llm
+
+    transcript = tmp_path / "rollout.jsonl"
+    transcript.touch()
+    conn = get_db()
+    conn.execute("UPDATE sessions SET ide = 'codex' WHERE id = 's1'")
+    conn.commit()
+    conn.close()
+    monkeypatch.setattr(llm_queue, "queue_dir", lambda: tmp_path / "queue")
+    monkeypatch.setattr(llm, "model_available", lambda: True)
+    current = Model({"outcome": "Checked refunds."})
+    models = iter([Model(GOOD), current])
+    monkeypatch.setattr(llm, "LLMClient", lambda **_: next(models))
+    job = llm_queue.put("summary", "s1", {"session_id": "s1", "transcript": str(transcript)})
+    original = llm_queue.HANDLERS["summary"]
+
+    def produce_after_check(payload):
+        assert original(payload) is True
+        conn = get_db()
+        conn.execute("INSERT INTO messages (session_id, seq, type, content, ts) "
+                     "VALUES ('s1', 8, 'user', 'Check refunds', '2026-12-01')")
+        conn.commit()
+        conn.close()
+        unavailable = Model(llm.ModelUnavailable("fixture outage", retry_later=True))
+        assert outcome._one("s1", transcript, unavailable).endswith("queued")
+        return True
+
+    monkeypatch.setitem(llm_queue.HANDLERS, "summary", produce_after_check)
+    assert llm_queue.retry() == []
+    assert outcome.due("s1", transcript)
+    assert json.loads(job.read_text())["attempts"] == 0
+
+    monkeypatch.setitem(llm_queue.HANDLERS, "summary", original)
+    assert [line.split()[2:] for line in llm_queue.retry()] == [["done", "summary-s1"]]
+    assert "Check refunds" in current.asked[-1]["content"]
+    assert not outcome.due("s1", transcript)
+    assert not job.exists()
+
+
 def test_a_late_summary_cannot_overwrite_a_newer_snapshot_saved_by_another_process(db, tmp_path, monkeypatch):
     transcript = tmp_path / "rollout.jsonl"
     transcript.touch()
