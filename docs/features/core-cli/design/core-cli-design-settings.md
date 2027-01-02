@@ -62,7 +62,7 @@ The sections, with the settings a project's file may also set in bold:
 
 **On and off.** An on/off setting accepts true, on, yes, 1, false, off, no and 0; any other word is refused, except in an environment variable, where it means on. A number outside the range of its setting is refused too.
 
-**The language of generated text.** `src/ww/language.py` turns `output.language` into the words a prompt uses, and every prompt whose answer the user reads takes them from there: the outcome summary, the session notes, the handoff, the skill drafts and the description of a picture. No prompt names a language itself; `tests/python/test_language.py` fails when one does. The headings of a handoff, which no model writes, are in Chinese or in English, whichever fits the setting or, without one, the text of the handoff. A skill's name stays English, because it is typed as a command. Only the user's own file sets the language, because the value goes into prompts.
+**The language of generated text.** `src/ww/language.py` turns `output.language` into the words a prompt uses, and every prompt whose answer the user reads takes them from there: the outcome summary, the session notes, the handoff, the skill drafts and the description of a picture. No prompt names a language itself; `tests/python/test_language.py` fails when one does. The headings of a handoff, which no model writes, are in Chinese or in English, whichever fits the setting or, without one, the text of the handoff. A skill's name stays English, because it is typed as a command. So does the report of `ww task run`, which goes into an issue (walter-worker-swarm ARD-BJ). Only the user's own file sets the language, because the value goes into prompts.
 
 **Hooks** do not import the package. The edit gate, the skill gate, the session-start hook and the notification hook read the JSON file with Python's standard library, and any error lets the call through. They accept every form the package accepts (`src/ww/analytics/hooks/feature_gate.py`, `skill_gate.py`, `on-session-start.sh`, `on-notification.sh`).
 
@@ -103,3 +103,4 @@ The feature has one table of open questions, in the [entry file](core-cli-design
 | 0.11.0 | 2026-12-28 | DSGN-K: the lock, the copy before a change, the value that was seen, and back to the default; `memory.skill_threshold` has limits (core-cli IMPL-W, cicidi/walter-worker#302) |
 | 0.12.0 | 2026-12-28 | DSGN-K: `ww config set` asks before some changes, `--yes`; a remark does not repeat the value; the command of a secret gets no input (core-cli IMPL-X) |
 | 0.13.0 | 2027-01-01 | DSGN-K: llm.auth takes text and path (IMPL-AH) |
+| 0.13.1 | 2027-01-02 | DSGN-K: the report of `ww task run` is in English (cicidi/walter-worker#443) |
