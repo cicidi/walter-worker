@@ -840,3 +840,24 @@ _without_tmux() {  # a PATH of links to every program but tmux
   [ "$status" -eq 0 ]
   [[ "$(_context)" == *"Session sess1"* ]]
 }
+
+@test "Codex startup skips a missing map and keeps the newest three, tickets and todos" {
+  git -C "$PROJ" init -q
+  printf '<!-- FEATURE:demo START -->\n' > "$PROJ/CLAUDE.local.md"
+  state="$PROJ/docs/state"
+  mkdir -p "$state/wayfinder-gone" "$WW/tracker/demo/issues"
+  # glob still returns this path, but stat sees the same error as a concurrent deletion.
+  ln -s missing "$state/wayfinder-gone/map.md"
+  for i in 1 2 3 4; do
+    mkdir -p "$state/wayfinder-$i"
+    printf 'phase: step%s\n' "$i" > "$state/wayfinder-$i/map.md"
+    touch -t "20260101000$i" "$state/wayfinder-$i/map.md"
+  done
+  echo '# pending ticket' > "$WW/tracker/demo/issues/TICKET-01.md"
+  echo '- [ ] pending todo' > "$state/todo.md"
+
+  run bash "$HOOK" <<< "{\"session_id\":\"sess1\",\"cwd\":\"$PROJ\",\"source\":\"startup\",\"transcript_path\":\"rollout-demo.jsonl\"}"
+  ctx="$(_context)"
+  [[ "$ctx" == *step4*step3*step2*"pending ticket"*"pending todo"* ]]
+  [[ "$ctx" != *step1* && "$ctx" != *wayfinder-gone* ]]
+}
