@@ -25,7 +25,9 @@ def parse_session_yaml(session_dir: Path) -> dict:
 def import_session(session_dir: Path, conn_or_path=None):
     conn = conn_or_path if hasattr(conn_or_path, 'execute') else get_db(conn_or_path)
     info = parse_session_yaml(session_dir)
-    session_id = info.get("session_id", session_dir.name)
+    session_id = info.get("session_id", "")
+    if not session_id.strip():
+        session_id = session_dir.name
 
     # A recorded project name is kept. A missing one, or a transcript-folder
     # slug ("-home-u-project-repo"), is replaced by the name the cwd gives;
