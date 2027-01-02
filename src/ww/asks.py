@@ -14,7 +14,7 @@ import secrets
 import sqlite3
 import threading
 from collections import Counter
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Mapping
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -77,16 +77,27 @@ def _is_gone(pid: str | None) -> bool:
     return False
 
 
-def caller() -> tuple[str | None, str | None]:
-    """The tool and the session that this command runs in. The first tool that left a mark is the caller's."""
-    env = os.environ.get
+#: The form of a session's id.
+SESSION = re.compile(r"[A-Za-z0-9_-]{1,80}")
+
+
+def marks(env: Mapping[str, str] | None = None) -> tuple[str | None, str | None]:
+    """The tool that runs this command, also when its session is not known. The first tool that left a mark is the caller's."""
+    env = (os.environ if env is None else env).get
+    agent = session = None
     if env("CODEX_SESSION_ID") or env("CODEX_THREAD_ID") or env("CODEX_TOOL_CALL_ID"):
         agent, session = "codex", env("CODEX_SESSION_ID") or env("CODEX_THREAD_ID")
     elif (env("WW_OPENCODE_SESSION") or env("OPENCODE_PID") or env("OPENCODE") == "1") and not _is_gone(env("OPENCODE_PID")):
         agent, session = "opencode", env("WW_OPENCODE_SESSION")
-    else:
+    elif env("CLAUDECODE") or env("CLAUDE_CODE_SESSION_ID"):
         agent, session = "claude-code", None if _is_gone(env("CLAUDE_PID")) else env("CLAUDE_CODE_SESSION_ID")
-    return (agent, session) if re.fullmatch(r"[A-Za-z0-9_-]{1,80}", session or "") else (None, None)
+    return agent, session if SESSION.fullmatch(session or "") else None
+
+
+def caller() -> tuple[str | None, str | None]:
+    """The tool and the session that this command runs in, or neither."""
+    agent, session = marks()
+    return (agent, session) if session else (None, None)
 
 
 # ── the file of a call ──────────────────────────────────────────────────────
