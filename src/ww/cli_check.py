@@ -634,7 +634,7 @@ def _of_checkout(checkout: Path, home: Path, hiding: dict[str, set[str]]) -> lis
     # The ignored ones too: a private file is one. What lies in an ignored folder, such as node_modules, is nobody's work.
     for which in (["--cached", "--others", "--exclude-standard"], ["--others", "--ignored", "--exclude-standard", "--directory"]):
         listed += subprocess.run(["git", *project_files.SAFE, "-C", str(checkout), "ls-files", "-z", *which], capture_output=True, text=True,
-                                 errors="surrogateescape", timeout=30).stdout.split("\0") if git else []
+                                 errors="surrogateescape", timeout=30, env=project_files.safe_env()).stdout.split("\0") if git else []
     listed += [f"{name}{project_files.OLD_SHARED}" for name in listed if name.endswith(".claude/")]
     # A file in a subfolder hides it too, in a session that starts there.
     folders = {checkout, *(at for name in listed if (at := project_files.claude_folder(checkout / name)) and (checkout / name).is_file())}
@@ -646,7 +646,8 @@ def _of_checkout(checkout: Path, home: Path, hiding: dict[str, set[str]]) -> lis
     for file in private:
         if project_files.tracked(file):
             said.append(f"{_shown(file, home)} is tracked by git, so it is not handed to a session: git rm --cached {file.name}")
-        elif git and subprocess.run(["git", *project_files.SAFE, "-C", str(checkout), "check-ignore", "-q", file.name], timeout=30).returncode == 1:
+        elif git and subprocess.run(["git", *project_files.SAFE, "-C", str(checkout), "check-ignore", "-q", file.name], timeout=30,
+                                          env=project_files.safe_env()).returncode == 1:
             said.append(f"git does not ignore {_shown(file, home)}: add {file.name} to the file .git/info/exclude of the repository")
     if len(private) == 2 and private[0].read_bytes() != private[1].read_bytes():
         said.append(f"{_shown(private[0], home)} and {private[1].name} beside it have different texts, and both count: "
