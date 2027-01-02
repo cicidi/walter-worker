@@ -777,3 +777,75 @@ def test_a_bare_main_repository_gives_no_agents_file(machine):
     write(tree / SHARED, RULES)
     git(tree, "add", SHARED)
     assert project_files.shared_in_git(tree)
+
+
+# ── after the re-review of ce77b600 ─────────────────────────────────────────
+
+
+def test_an_own_agents_file_where_the_branch_makes_one_goes_to_agents_local_md(machine):
+    """TST-DX (N2, probe s62 B): the first run put the private text into the user's own AGENTS.md; later CLAUDE.md is
+    committed in a personal project. The branch makes an AGENTS.md there, which a merge would put over the user's text
+    without a word (git ignores it): so the text goes to AGENTS.local.md first (ARD-AL, ARD-AM)."""
+    app = machine.project("app", "personal", {"README.md": "x\n"})
+    write(app / OLD, "PRIVATE secret\n")
+    machine.upgrade()
+    assert (app / SHARED).read_text() == "PRIVATE secret\n"
+    write(app / CLAUDE, RULES)
+    commit(app, CLAUDE)
+    said = machine.upgrade()
+    assert not (app / SHARED).exists() and (app / NEW).read_text() == "PRIVATE secret\n"
+    assert f"{app / SHARED} -> {app / NEW}" in said
+    made = git(app, "show", f"{project_files.BRANCH}:{SHARED}")
+    assert made.startswith(RULES) and NEW in made and "secret" not in git(app, "log", "--all", "-p")
+    git(app, "-c", "user.name=t", "-c", "user.email=t@t", "merge", "-q", project_files.BRANCH)
+    assert (app / NEW).read_text() == "PRIVATE secret\n"
+
+
+def test_an_own_agents_file_in_a_subfolder_is_kept_too(machine):
+    """TST-DY (N3, probe s4b): the copy at the start of a session, and the line when git tracks one, for every own
+    AGENTS.md of the checkout that git ignores at its place, not only the one at the top."""
+    app = machine.project(files={"README.md": "x\n", "sub/a.txt": "a\n"})
+    write(app / OLD, "PRIVATE top\n")
+    write(app / "sub" / OLD, "PRIVATE sub\n")
+    said = machine.upgrade()
+    assert (app / "sub" / SHARED).read_text() == "PRIVATE sub\n" and "a git pull that brings" in said
+    assert private_context.keep_own_agents(str(app)) == ""
+    assert private_context._copy_of(str(app / "sub")).read_text() == "PRIVATE sub\n"
+    assert any(str(app / "sub" / SHARED) in line for line in private_context.left_behind())
+    write(app / "sub" / SHARED, "# the team's\n")
+    commit(app, "sub/" + SHARED)
+    told = private_context.keep_own_agents(str(app))
+    assert f"git now tracks {app / 'sub' / SHARED}" in told and private_context.keep_own_agents(str(app)) == ""
+
+
+def test_one_run_is_one_folder_of_copies_however_long_it_takes(machine, monkeypatch):
+    """TST-DZ (N4, probe s41): copies more than backup.RUN_S apart, in one run, are in one folder; restore gets all."""
+    seed = machine.project("seed", files={CLAUDE: "# company rules\n"}, catalog=False)
+    corp = machine.home / "project" / "corp"
+    git(machine.home, "clone", "-q", str(seed), str(corp))
+    machine.listed("corp", corp, "company")
+    write(corp / OLD, "PRIVATE corp\n")
+    import itertools
+    import time
+    from types import SimpleNamespace
+    clock = itertools.count(time.time(), 7)  # each copy 7 s after the one before
+    monkeypatch.setattr(backup, "time", SimpleNamespace(time=lambda: next(clock), strftime=time.strftime, localtime=time.localtime,
+                                                        sleep=time.sleep))
+    machine.upgrade()
+    assert len(machine.backups()) == 1
+    from click.testing import CliRunner
+    from ww.cli import main
+    done = CliRunner().invoke(main, ["restore", "project-files", "--yes"])
+    assert done.exit_code == 0, done.output
+    # the old file is back; AGENTS.md, which the run made, is as the run left it before the sentence, to delete by hand
+    assert (corp / OLD).read_text() == "PRIVATE corp\n" and (corp / SHARED).read_text() == "PRIVATE corp\n"
+
+
+def test_the_same_text_starts_at_a_line_start(machine):
+    """TST-EA (N5, probe s62 C): "never use tabs" ends with "use tabs", which is no sign of a stopped append."""
+    app = machine.project()
+    write(app / SHARED, "never use tabs\n")
+    write(app / OLD, "use tabs\n")
+    assert project_files.fate(app / OLD, SHARED)[0] == "move"
+    machine.upgrade()
+    assert (app / SHARED).read_text() == "never use tabs\nuse tabs\n"

@@ -57,14 +57,15 @@ def _runs(pid: str) -> bool:
     return True
 
 
-def snapshot(paths, label: str, *, trim: bool = True, quiet: bool = False) -> Path:
+def snapshot(paths, label: str, *, trim: bool = True, quiet: bool = False, same_run: bool = False) -> Path:
     """Copy each existing path into a fresh timestamped backup dir.
 
     Nonexistent paths are skipped silently (snapshot what IS there).
     Returns the backup directory; prints a restore hint. `trim=False` skips
     the pruning of older backups: restore() uses it so that the copy it takes
     first can never delete the backup it is about to read. `quiet` prints
-    nothing, for a caller whose output a program reads.
+    nothing, for a caller whose output a program reads. `same_run`: the caller knows that this copy belongs to the run
+    of its last one, however long ago that was: it goes to the same folder when that is still the label's newest.
     """
     label = _safe_label(label or "snapshot")
     found = [p for p in (Path(p).expanduser() for p in paths) if p.exists()]
@@ -75,7 +76,7 @@ def snapshot(paths, label: str, *, trim: bool = True, quiet: bool = False) -> Pa
     now = time.time()
     newest = max((_NAME.fullmatch(d.name)[1] for d in _labelled(label)), default="")
     last, at = _made.get(label, ("", 0.0))
-    stamp = newest if newest and newest == last and now - at < RUN_S else max(time.strftime(_STAMP, time.localtime(now)), newest)
+    stamp = newest if newest and newest == last and (same_run or now - at < RUN_S) else max(time.strftime(_STAMP, time.localtime(now)), newest)
     dest = BACKUP_ROOT / f"{stamp}-{label}"
     if any(os.path.lexists(dest / _mirror(p)) for p in found):
         second, _, number = stamp.partition(".")

@@ -370,6 +370,10 @@ def _in_git(name: str, kind: str, top: Path, folders: list[Path], stay: list[Pat
     if todo.takes_away and (stops := obstacles(folders, stay, top, start)):
         report.left += [f"{name}: {OLD_SHARED} stays, and no branch was made, because {stop}" for stop in stops]
         return
+    if kind == "personal" and todo.change.get(SHARED) is not None and (owns := _own_in_the_way(folders)):
+        if not _to_private(name, owns, report, dry_run):
+            return
+        todo = plan(kind, found, names_private=True)
     if _run(top, "show-ref", "--verify", "-q", f"refs/heads/{BRANCH}").returncode == 0:
         report.todo.append(f"{name}: the branch {BRANCH} in {top} is there already and was left as it is. To look at it: git -C {top} "
                            f"show {BRANCH}; when it is merged or not wanted: git -C {top} branch -D {BRANCH}, and ww upgrade again")
@@ -391,6 +395,40 @@ def _in_git(name: str, kind: str, top: Path, folders: list[Path], stay: list[Pat
                        "merge it the way of every change, by a pull request where the project has them")
     if todo.takes_away:
         report.todo.append(f"{name}: {OTHERS}")
+
+
+def _own_in_the_way(folders: list[Path]) -> list[Path]:
+    """The user's own AGENTS.md at the top of each checkout, where the branch makes one that git tracks: git ignores the
+    user's, so a merge puts the team's in its place without a word."""
+    from .analytics.hooks import private_context
+    return [own for folder in folders if (own := private_context.own_agents(str(folder))) is not None]
+
+
+def _to_private(name: str, owns: list[Path], report, dry_run: bool) -> bool:
+    """Move the text of each own AGENTS.md in the way to AGENTS.local.md, after a copy, as a private file is moved where
+    git has an AGENTS.md (ARD-AL, ARD-AM). False, and nothing more is done for the project, when one cannot be moved."""
+    from .move_files import _append, copy
+    lines = [f"{own} -> {own.with_name(PRIVATE)}, because the branch {BRANCH} makes an {SHARED} that git tracks there"
+             + (", at its end" if own.with_name(PRIVATE).is_file() else "") for own in owns]
+    if dry_run:
+        report.moved += lines
+        return True
+    try:
+        for own in owns:
+            project_files.make_ignored(own.with_name(PRIVATE))
+        copy([file for own in owns for file in (own, own.with_name(PRIVATE)) if file.is_file()], "project-files")
+        for own, line in zip(owns, lines):
+            local = own.with_name(PRIVATE)
+            if local.is_file() and not project_files.same_file(own, local):
+                _append(own, local)
+            elif not project_files.move_private(own, PRIVATE):
+                raise OSError(f"a {PRIVATE} with another text came in between in {own.parent}")
+            report.moved.append(line)
+    except (OSError, UnicodeDecodeError) as error:
+        report.left.append(f"{name}: no branch was made, because {own} could not be moved to {PRIVATE}: "
+                           f"{getattr(error, 'strerror', None) or error}")
+        return False
+    return True
 
 
 def _outside_git(name: str, kind: str, folder: Path, stay: list[Path], report, dry_run: bool) -> None:

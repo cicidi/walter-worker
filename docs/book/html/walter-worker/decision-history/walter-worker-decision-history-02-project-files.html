@@ -42,7 +42,7 @@
 <tr>
 <td><a class="id-ref" href="#ARD-AM">ARD-AM</a></td>
 <td>2027-01-02</td>
-<td>The user&#x27;s own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> is kept and named in every checkout in git, of any kind, not in company projects only. &quot;Git has an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>&quot; counts one on any branch, of this machine or of a remote, and one added in any checkout of the repository. The lead, under the owner&#x27;s rule to decide at 90% confidence; the owner has not confirmed it yet.</td>
+<td>The user&#x27;s own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> is kept and named in every checkout in git, of any kind and in any folder, not in company projects only; where the branch of <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-U">DSGN-U</a> makes an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, the user&#x27;s text there goes to <code>AGENTS.local.md</code> first. &quot;Git has an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>&quot; counts one on any branch, of this machine or of a remote, and one added in any checkout of the repository. The lead, under the owner&#x27;s rule to decide at 90% confidence; the owner has not confirmed it yet.</td>
 </tr>
 <tr>
 <td><a class="id-ref" href="#ARD-AL">ARD-AL</a></td>
@@ -134,6 +134,12 @@
 <ol>
 <li><strong>The copy, the notice and the line of the report are for every checkout in git.</strong> After the move, a project of no kind and a personal project without a shared file have their private text in the user&#x27;s own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> too. A <code>git pull</code> that brings the team&#x27;s <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> puts it in that file&#x27;s place without a word, as in a company project (probe S4: the text was lost, and nothing kept a copy). So the start of each session copies the user&#x27;s own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> of any checkout that lies in a git repository, tells once when git tracks one there, the report of <code>ww upgrade</code> names the danger for each project whose own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> it wrote, and <code>ww uninstall</code> names those files for every project.</li>
 <li><strong>&quot;Git has an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>&quot; counts every branch and every checkout.</strong> A worktree whose branch is older than the team&#x27;s <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> does not see it, but the next merge brings it (probe S5). Git has one for a folder when any checkout of the repository tracks one at that place, also one added and not committed, or when one stands there in <code>HEAD</code> or on any branch under <code>refs/heads</code> or <code>refs/remotes</code>. Then the private text goes to <code>AGENTS.local.md</code>.</li>
+</ol>
+<p>The re-review of <code>ce77b600</code> found three more ways to lose or mix the text, and the lead decided the first one the same day under the same rule:</p>
+<ol start="3">
+<li><strong>An own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> in the way of the branch.</strong> Where the commit of <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-U">DSGN-U</a> makes an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> that git tracks, and the user&#x27;s own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> lies in that place, as the move put the private text there before the project&#x27;s <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> was committed, its text goes to <code>AGENTS.local.md</code> first, after a copy, as a private file goes where git has an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> (<a class="id-ref" href="#ARD-AL">ARD-AL</a>). The report names each such file under &quot;Moved&quot;. Git ignores the user&#x27;s file, so without this a merge of the branch put the team&#x27;s file in its place without a word (probe s62 B).</li>
+<li><strong>Every own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> of a checkout is kept,</strong> the ones in subfolders too: the start of a session copies each that git ignores at its place by an entry of <code>info/exclude</code>, as walter-worker writes them, and names each that git tracks later (probe s4b). One that git does not ignore stays visible, and git refuses a pull that would take it.</li>
+<li><strong>One run of <code>ww upgrade</code> is one folder of copies,</strong> however long it takes (probe s41: a commit hook of 7 s made two folders), and a file is copied once in it. &quot;The same text&quot; that finishes a stopped append is the end of <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> from the start of a line (probe s62 C: &quot;never use tabs&quot; does not end with &quot;use tabs&quot;).</li>
 </ol>
 <p>*Left open.* A branch that a remote has and that was never fetched is not seen; nothing on this machine can see it. <code>ww upgrade</code> adds the new <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> to the commit of <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-U">DSGN-U</a> with <code>git add -f</code>, because the exclude of the repository, which all its worktrees share, can name <code>/AGENTS.md</code> for the user&#x27;s own file of another checkout. What is added is the text of the plan, never the user&#x27;s file; but in that one commit git&#x27;s list of ignored files does not guard the name.</p>
 <p>Rejected: keeping both company-only and writing it down as a known risk. The text lost is the user&#x27;s private text, and nothing would tell them. Rejected: asking the remote (<code>git ls-remote</code>) for its branches, because <code>ww upgrade</code> fetches nothing (<a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-S">DSGN-S</a>).</p>
@@ -302,6 +308,11 @@
 <td>0.7.0</td>
 <td>2027-01-02</td>
 <td><a class="id-ref" href="#ARD-AM">ARD-AM</a> of the lead, after the review of part 2</td>
+</tr>
+<tr>
+<td>0.7.1</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#ARD-AM">ARD-AM</a>: points 3 to 5, after the re-review of <code>ce77b600</code></td>
 </tr>
 </tbody></table></div>
       </div>

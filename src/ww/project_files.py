@@ -553,6 +553,12 @@ def stays_visible(path: Path) -> str:
 # ── the move, which only `ww upgrade` makes (DSGN-T) ────────────────────────
 
 
+def ends_with(there: bytes, text: bytes) -> bool:
+    """Whether `there` ends with `text` from the start of a line: the sign of an append that a stopped run made. "never use
+    tabs" does not end with "use tabs" in this sense."""
+    return there.endswith(text) and (len(there) == len(text) or there[-len(text) - 1:-len(text)] == b"\n")
+
+
 def fate(old, into: str = PRIVATE) -> tuple[str, str]:
     """What `ww upgrade` does with a private file under its old name, and why. Changes nothing. `into`: AGENTS.local.md,
     or AGENTS.md where git has none for the folder (ARD-AL); the text is then appended to the user's own AGENTS.md.
@@ -578,7 +584,7 @@ def fate(old, into: str = PRIVATE) -> tuple[str, str]:
         text, same = old.read_bytes(), False
         if into == SHARED and new.is_file():
             there = new.read_bytes()
-            same = there.endswith(text)  # a run that stopped after the append; a line somewhere inside is no sign of it
+            same = ends_with(there, text)  # a run that stopped after the append; a line somewhere inside is no sign of it
             try:
                 text.decode("utf-8"), there.decode("utf-8")
             except UnicodeDecodeError:

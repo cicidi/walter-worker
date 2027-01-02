@@ -310,7 +310,7 @@ def left_behind():
     """What to know when walter-worker is removed: nothing hands these files over any more. A line each, or []."""
     at = dict.fromkeys(up for top in known_tops() for up in project_files.way_up(top))
     files = [up / project_files.PRIVATE for up in at if (up / project_files.PRIVATE).is_file()]
-    own = [file for top in known_tops() if (file := own_agents(top))]
+    own = [file for top in known_tops() for file in own_agents_in(top)]
     out = []
     if files:
         out += ["Your private files stay where they are, and no agent reads them by itself:", *(f"  {file}" for file in files),
@@ -322,17 +322,33 @@ def left_behind():
     return out
 
 
-def _copy_of(top):
-    return Path(places.folder(), "backups", "own-agents-md", top.lstrip(os.sep), project_files.SHARED)
+def own_agents_in(top):
+    """Every own AGENTS.md of a checkout that git ignores at its place: the one at the top, and those that an entry of
+    the repository's `info/exclude` names in a subfolder, as walter-worker writes them (`/sub/AGENTS.md`). A `git pull`
+    puts a file of the team in the place of each without a word (ARD-AM). One that git does not ignore stays visible,
+    and git refuses a pull that would take it."""
+    places_of = [Path(top, project_files.SHARED)]
+    said = project_files._git(top, "rev-parse", "--git-path", "info/exclude")
+    try:
+        lines = Path(top, said.stdout.strip()).read_text(encoding="utf-8", errors="surrogateescape").splitlines() if said and not said.returncode else []
+    except OSError:
+        lines = []
+    tail = "/" + project_files.SHARED
+    places_of += [Path(top, line[1:]) for line in lines if line.startswith("/") and line.endswith(tail) and line != tail
+                  and not any(c in line for c in "*?[\\!")]
+    return [file for file in dict.fromkeys(places_of) if (own := own_agents(str(file.parent))) is not None and own == file]
+
+
+def _copy_of(folder):
+    return Path(places.folder(), "backups", "own-agents-md", str(folder).lstrip(os.sep), project_files.SHARED)
 
 
 def keep_own_agents(folder):
-    """Copy the user's own AGENTS.md of a checkout in git when it changed (DSGN-U, ARD-AM): a `git pull` that brings the team's
+    """Copy each own AGENTS.md of a checkout in git when it changed (DSGN-U, ARD-AM): a `git pull` that brings the team's
     puts that in its place without a word. When git tracks one where the user's own was, a line for the user, once; else ""."""
     top = top_of(folder)
-    file, copy = Path(top, project_files.SHARED), _copy_of(top)
-    if (own := own_agents(top)) is not None:
-        data = own.read_bytes()
+    for own in own_agents_in(top):
+        data, copy = own.read_bytes(), _copy_of(own.parent)
         if not copy.is_file() or copy.read_bytes() != data:
             before = os.umask(0o077)  # only the user can read the copies
             try:
@@ -342,13 +358,18 @@ def keep_own_agents(folder):
                 os.replace(fresh, copy)
             finally:
                 os.umask(before)
-        said_before(top, "own-agents-tracked", [])
+    # A copy whose file git tracks now: the team's came in its place. The copies of this checkout are in its folder.
+    kept = _copy_of(top).parent
+    taken = []
+    if kept.is_dir():
+        for copy in sorted(kept.rglob(project_files.SHARED)):
+            file = Path(os.sep, copy.relative_to(Path(places.folder(), "backups", "own-agents-md")))
+            if file.is_file() and not file.is_symlink() and project_files.tracked(file):
+                taken.append((file, copy))
+    if said_before(top, "own-agents-tracked", [str(file) for file, _ in taken]) or not taken:
         return ""
-    if copy.is_file() and file.is_file() and project_files.tracked(file) \
-            and not said_before(top, "own-agents-tracked", [str(file)]):
-        return (f"walter-worker: git now tracks {file}, in the place of your own {project_files.SHARED}. Your text of before is in "
-                f"{copy}. Rules that must not be lost are safer in {project_files.PRIVATE}.")
-    return ""
+    return " ".join(f"walter-worker: git now tracks {file}, in the place of your own {project_files.SHARED}. Your text of before is in "
+                    f"{copy}." for file, copy in taken) + f" Rules that must not be lost are safer in {project_files.PRIVATE}."
 
 
 # ── what was handed over ────────────────────────────────────────────────────

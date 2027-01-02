@@ -965,6 +965,42 @@
 <td>fails</td>
 <td>pass 2027-01-02</td>
 </tr>
+<tr>
+<td id="TST-DX"><a id="tst-dx"></a><a class="id-ref" href="#TST-DX">TST-DX</a></td>
+<td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AT">PRD-AT</a></td>
+<td>a personal project whose private text went into the user&#x27;s own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>; later <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> is committed</td>
+<td>the text goes to <code>AGENTS.local.md</code>, the report names it, the branch&#x27;s <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> names <code>AGENTS.local.md</code>, no commit holds the text, and after the merge <code>AGENTS.local.md</code> is there</td>
+<td>upgrade: <code>test_an_own_agents_file_where_the_branch_makes_one_goes_to_agents_local_md</code></td>
+<td>fails</td>
+<td>pass 2027-01-02</td>
+</tr>
+<tr>
+<td id="TST-DY"><a id="tst-dy"></a><a class="id-ref" href="#TST-DY">TST-DY</a></td>
+<td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AT">PRD-AT</a></td>
+<td>private files at the top and in a subfolder of a project of no kind; later the team commits <code>sub/AGENTS.md</code></td>
+<td>both own files are copied at the start of a session and listed by <code>ww uninstall</code>; the line names <code>sub/AGENTS.md</code>, once</td>
+<td>upgrade: <code>test_an_own_agents_file_in_a_subfolder_is_kept_too</code></td>
+<td>fails</td>
+<td>pass 2027-01-02</td>
+</tr>
+<tr>
+<td id="TST-DZ"><a id="tst-dz"></a><a class="id-ref" href="#TST-DZ">TST-DZ</a></td>
+<td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AO">PRD-AO</a></td>
+<td>copies of one run 7 s apart</td>
+<td>one folder of copies, and <code>ww restore project-files</code> puts the old file back</td>
+<td>upgrade: <code>test_one_run_is_one_folder_of_copies_however_long_it_takes</code></td>
+<td>fails</td>
+<td>pass 2027-01-02</td>
+</tr>
+<tr>
+<td id="TST-EA"><a id="tst-ea"></a><a class="id-ref" href="#TST-EA">TST-EA</a></td>
+<td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AT">PRD-AT</a></td>
+<td><a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> &quot;never use tabs&quot;, old file &quot;use tabs&quot;</td>
+<td>the text is appended</td>
+<td>upgrade: <code>test_the_same_text_starts_at_a_line_start</code></td>
+<td>fails</td>
+<td>pass 2027-01-02</td>
+</tr>
 </tbody></table></div>
 <a id="impl-ac-impl-ad-and-impl-ae--the-words-the-owners-machine-this-repository"></a><h4 id="IMPL-AC"><a id="impl-ac"></a><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a>, <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AD">IMPL-AD</a> and <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AE">IMPL-AE</a> — the words, the owner&#x27;s machine, this repository</h4>
 <div class="table-wrap"><table><thead><tr>
@@ -1105,7 +1141,7 @@
 <tr>
 <td>7a</td>
 <td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AH">IMPL-AH</a></td>
-<td><a class="id-ref" href="walter-worker-test-plan-dev-tooling.html#TST-CO">TST-CO</a> to <a class="id-ref" href="#TST-CZ">TST-CZ</a>, <a class="id-ref" href="#TST-DN">TST-DN</a> to <a class="id-ref" href="#TST-DW">TST-DW</a>, and the cases it changes</td>
+<td><a class="id-ref" href="walter-worker-test-plan-dev-tooling.html#TST-CO">TST-CO</a> to <a class="id-ref" href="#TST-CZ">TST-CZ</a>, <a class="id-ref" href="#TST-DN">TST-DN</a> to <a class="id-ref" href="#TST-EA">TST-EA</a>, and the cases it changes</td>
 <td>all pass</td>
 </tr>
 <tr>
@@ -1187,7 +1223,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AO">PRD-AO</a></td>
-<td><a class="id-ref" href="#TST-BN">TST-BN</a>, <a class="id-ref" href="#TST-BO">TST-BO</a>, <a class="id-ref" href="#TST-BQ">TST-BQ</a>, <a class="id-ref" href="#TST-BR">TST-BR</a>, <a class="id-ref" href="#TST-BW">TST-BW</a>, <a class="id-ref" href="#TST-CA">TST-CA</a>, <a class="id-ref" href="#TST-CD">TST-CD</a>, <a class="id-ref" href="#TST-CN">TST-CN</a></td>
+<td><a class="id-ref" href="#TST-BN">TST-BN</a>, <a class="id-ref" href="#TST-BO">TST-BO</a>, <a class="id-ref" href="#TST-BQ">TST-BQ</a>, <a class="id-ref" href="#TST-BR">TST-BR</a>, <a class="id-ref" href="#TST-BW">TST-BW</a>, <a class="id-ref" href="#TST-CA">TST-CA</a>, <a class="id-ref" href="#TST-CD">TST-CD</a>, <a class="id-ref" href="#TST-CN">TST-CN</a>, <a class="id-ref" href="#TST-DZ">TST-DZ</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AP">PRD-AP</a></td>
@@ -1207,7 +1243,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AT">PRD-AT</a></td>
-<td><a class="id-ref" href="walter-worker-test-plan-dev-tooling.html#TST-CO">TST-CO</a> to <a class="id-ref" href="#TST-CZ">TST-CZ</a>, <a class="id-ref" href="#TST-DN">TST-DN</a> to <a class="id-ref" href="#TST-DV">TST-DV</a></td>
+<td><a class="id-ref" href="walter-worker-test-plan-dev-tooling.html#TST-CO">TST-CO</a> to <a class="id-ref" href="#TST-CZ">TST-CZ</a>, <a class="id-ref" href="#TST-DN">TST-DN</a> to <a class="id-ref" href="#TST-DV">TST-DV</a>, <a class="id-ref" href="#TST-DX">TST-DX</a>, <a class="id-ref" href="#TST-DY">TST-DY</a>, <a class="id-ref" href="#TST-EA">TST-EA</a></td>
 </tr>
 </tbody></table></div>
 <p>The seven goals of the PRD part: one pair of files, <a class="id-ref" href="#TST-BC">TST-BC</a>; nothing a person wrote is lost, <a class="id-ref" href="#TST-BR">TST-BR</a> and <a class="id-ref" href="#TST-BO">TST-BO</a>; private text stays private, <a class="id-ref" href="#TST-BP">TST-BP</a> and <a class="id-ref" href="#TST-BG">TST-BG</a>; work goes on, <a class="id-ref" href="#TST-BT">TST-BT</a> and <a class="id-ref" href="#TST-BS">TST-BS</a>; nobody loses rules without being told, <a class="id-ref" href="#TST-BJ">TST-BJ</a>, <a class="id-ref" href="#TST-BK">TST-BK</a> and <a class="id-ref" href="#TST-BB">TST-BB</a>; a company&#x27;s file is never taken for the user&#x27;s own, <a class="id-ref" href="#TST-BZ">TST-BZ</a> and <a class="id-ref" href="#TST-CD">TST-CD</a>; both files count in a company project, <a class="id-ref" href="#TST-CK">TST-CK</a>.</p>
@@ -1291,6 +1327,11 @@
 <td>0.11.0</td>
 <td>2027-01-02</td>
 <td>After the review of part 2 (<code>ee467d53</code>), <a class="id-ref" href="../decision-history/walter-worker-decision-history-02-project-files.html#ARD-AM">ARD-AM</a>: <a class="id-ref" href="#TST-CZ">TST-CZ</a> and <a class="id-ref" href="#TST-DN">TST-DN</a> to <a class="id-ref" href="#TST-DV">TST-DV</a>, run; <a class="id-ref" href="#TST-DW">TST-DW</a> for note G of the review of <code>9095c5d8</code>, run; the case of <code>on-session-start.bats</code> for the copy of the user&#x27;s own <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> expects it in a personal project too; the tests of <code>ww upgrade</code> and of the markers get a home of their own, because <code>ww upgrade</code> now refuses one that changed after the start</td>
+</tr>
+<tr>
+<td>0.11.1</td>
+<td>2027-01-02</td>
+<td>After the re-review of <code>ce77b600</code>: <a class="id-ref" href="#TST-DX">TST-DX</a> to <a class="id-ref" href="#TST-EA">TST-EA</a>, run; <a class="id-ref" href="#TST-CL">TST-CL</a>&#x27;s case of <code>test_uninstall.bats</code> expects the sentence for every project in git</td>
 </tr>
 </tbody></table></div>
       </div>

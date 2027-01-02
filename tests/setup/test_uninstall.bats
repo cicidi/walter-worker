@@ -80,16 +80,20 @@ teardown() {
 
 # walter-worker TST-CL
 @test "the uninstaller names the user's own AGENTS.md" {
-  mkdir -p "$HOME/project/app" "$HOME/project/mine"
+  mkdir -p "$HOME/project/app" "$HOME/project/mine" "$HOME/project/plain"
   git -C "$HOME/project/app" init -q
-  printf 'projects:\n- name: app\n  local_path: %s\n  kind: company\n- name: mine\n  local_path: %s\n  kind: personal\n' \
-    "$HOME/project/app" "$HOME/project/mine" > "$HOME/.coworker/project.yaml"
+  git -C "$HOME/project/plain" init -q
+  printf 'projects:\n- name: app\n  local_path: %s\n  kind: company\n- name: mine\n  local_path: %s\n  kind: personal\n- name: plain\n  local_path: %s\n' \
+    "$HOME/project/app" "$HOME/project/mine" "$HOME/project/plain" > "$HOME/.coworker/project.yaml"
   echo team > "$HOME/project/app/CLAUDE.md"
   echo own > "$HOME/project/app/AGENTS.md"
   echo shared > "$HOME/project/mine/AGENTS.md"
+  echo own > "$HOME/project/plain/AGENTS.md"
   run bash -c "echo y | bash '$REPO_ROOT/setup/uninstall.sh'"
   [ "$status" -eq 0 ]
-  [[ "$output" == *"Your own AGENTS.md files in company projects stay too."*"Codex and OpenCode find only their sentence"*"$HOME/project/app/AGENTS.md"* ]]
+  # In every project in git, of any kind (ARD-AM); outside git an AGENTS.md is no file that a pull can take
+  [[ "$output" == *"Your own AGENTS.md files stay too, and git still ignores them."*"Codex and OpenCode find only the sentence"*"$HOME/project/app/AGENTS.md"* ]]
+  [[ "$output" == *"$HOME/project/plain/AGENTS.md"* ]]
   [[ "$output" != *"$HOME/project/mine/AGENTS.md"* ]]
   [ "$(cat "$HOME/project/app/AGENTS.md")" = own ]
 }

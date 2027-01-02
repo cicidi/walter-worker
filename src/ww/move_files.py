@@ -166,7 +166,7 @@ def copy(files: list[Path], label: str) -> Path:
         return _kept[files[0]]
     before = os.umask(0o077)
     try:
-        folder = backup.snapshot(new, label)
+        folder = backup.snapshot(new, label, same_run=bool(_kept))  # one folder for the run, however long it takes
     finally:
         os.umask(before)
     for file in new:
@@ -224,7 +224,7 @@ def _append(old: Path, agents: Path) -> None:
     narrower = mode & stat.S_IMODE(os.stat(old).st_mode) | stat.S_IRUSR | stat.S_IWUSR
     if narrower != mode:
         os.chmod(agents, narrower)
-    if not there.endswith(text):  # a run stopped after the write left the text at the end
+    if not project_files.ends_with(there, text):  # a run stopped after the write left the text at the end
         end = b"\r\n" if b"\r\n" in there else b"\n"
         config.write_whole(agents, (there + (end if there and not there.endswith(b"\n") else b"") + text).decode("utf-8"))
     os.unlink(old)
@@ -316,7 +316,7 @@ def own_in_git(projects, folders: dict[str, list[Path]], report: Report) -> None
     """One line for each project whose own AGENTS.md in git this run wrote: a pull can put the team's in its place (ARD-AM)."""
     said = "\n".join(report.moved + report.changed)
     for project in projects:
-        if any((own := private_context.own_agents(str(checkout))) and str(own) in said for checkout in folders[project.name]):
+        if any(str(own) in said for checkout in folders[project.name] for own in private_context.own_agents_in(str(checkout))):
             report.todo.append(f"{project.name}: a git pull that brings an {SHARED} of the team puts it in the place of yours without a "
                                f"word. The start of each session keeps a copy of yours in {places.folder() / 'backups' / 'own-agents-md'}, "
                                f"but rules that must not be lost are safer in {PRIVATE}")

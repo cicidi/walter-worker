@@ -164,6 +164,10 @@ These cases follow version 0.10.0 of the design part. Cases of the tasks before 
 | TST-DU | PRD-AT | only an old file that git tracks | it stays, and the name for new files is not switched | upgrade: `test_no_switch_when_every_file_was_left` | fails | pass 2027-01-02 |
 | TST-DV | PRD-AT | config's folder of walter-worker is not the one of the current home | nothing is moved, and the run says why | upgrade: `test_a_home_that_changed_after_the_import_moves_nothing` | fails | pass 2027-01-02 |
 | TST-DW | PRD-AJ | a private file in `node_modules/x/` below a folder named `café`, `文档`, `a"b` or with a tab | it is in a folder that git ignores, and not the user's: git is asked with names between NUL and without quoting | `test_a_package_folder_below_a_name_that_is_not_ascii_is_a_packages` (5 cases) | fails | pass 2027-01-02 |
+| TST-DX | PRD-AT | a personal project whose private text went into the user's own `AGENTS.md`; later `CLAUDE.md` is committed | the text goes to `AGENTS.local.md`, the report names it, the branch's `AGENTS.md` names `AGENTS.local.md`, no commit holds the text, and after the merge `AGENTS.local.md` is there | upgrade: `test_an_own_agents_file_where_the_branch_makes_one_goes_to_agents_local_md` | fails | pass 2027-01-02 |
+| TST-DY | PRD-AT | private files at the top and in a subfolder of a project of no kind; later the team commits `sub/AGENTS.md` | both own files are copied at the start of a session and listed by `ww uninstall`; the line names `sub/AGENTS.md`, once | upgrade: `test_an_own_agents_file_in_a_subfolder_is_kept_too` | fails | pass 2027-01-02 |
+| TST-DZ | PRD-AO | copies of one run 7 s apart | one folder of copies, and `ww restore project-files` puts the old file back | upgrade: `test_one_run_is_one_folder_of_copies_however_long_it_takes` | fails | pass 2027-01-02 |
+| TST-EA | PRD-AT | `AGENTS.md` "never use tabs", old file "use tabs" | the text is appended | upgrade: `test_the_same_text_starts_at_a_line_start` | fails | pass 2027-01-02 |
 
 ### IMPL-AC, IMPL-AD and IMPL-AE — the words, the owner's machine, this repository
 
@@ -201,7 +205,7 @@ The tests of a task are written before its code, and those marked `fails` have t
 | 5 | IMPL-Z | TST-BN to TST-BY | all pass; TST-BR before any other case of the step is trusted |
 | 6 | IMPL-AB | TST-BZ to TST-CF | all pass |
 | 7 | IMPL-AG | TST-CG, TST-CK to TST-CN | all pass |
-| 7a | IMPL-AH | TST-CO to TST-CZ, TST-DN to TST-DW, and the cases it changes | all pass |
+| 7a | IMPL-AH | TST-CO to TST-CZ, TST-DN to TST-EA, and the cases it changes | all pass |
 | 8 | IMPL-AC | TST-CH, and every case above once more | all pass |
 | 9 | IMPL-AD | TST-BC and TST-BD once more, then TST-CI | the owner said yes to the list of `--dry-run` |
 | 10 | IMPL-AE | TST-CJ | passes |
@@ -236,12 +240,12 @@ Every automated case passes on the system the work is done on, Linux or macOS (w
 | PRD-AL | TST-BZ, TST-CA, TST-CB, TST-CC, TST-CE, TST-CF, TST-CG, TST-CI, TST-CJ |
 | PRD-AM | TST-BE, TST-BG, TST-BP, TST-CI |
 | PRD-AN | TST-BS, TST-BT, TST-CI |
-| PRD-AO | TST-BN, TST-BO, TST-BQ, TST-BR, TST-BW, TST-CA, TST-CD, TST-CN |
+| PRD-AO | TST-BN, TST-BO, TST-BQ, TST-BR, TST-BW, TST-CA, TST-CD, TST-CN, TST-DZ |
 | PRD-AP | TST-BU, TST-CB, TST-CF |
 | PRD-AQ | TST-AN, TST-CH |
 | PRD-AR | TST-BX |
 | PRD-AS | TST-CG, TST-CK, TST-CL, TST-CM, TST-CN, TST-CS |
-| PRD-AT | TST-CO to TST-CZ, TST-DN to TST-DV |
+| PRD-AT | TST-CO to TST-CZ, TST-DN to TST-DV, TST-DX, TST-DY, TST-EA |
 
 The seven goals of the PRD part: one pair of files, TST-BC; nothing a person wrote is lost, TST-BR and TST-BO; private text stays private, TST-BP and TST-BG; work goes on, TST-BT and TST-BS; nobody loses rules without being told, TST-BJ, TST-BK and TST-BB; a company's file is never taken for the user's own, TST-BZ and TST-CD; both files count in a company project, TST-CK.
 
@@ -264,3 +268,4 @@ The seven goals of the PRD part: one pair of files, TST-BC; nothing a person wro
 | 0.10.1 | 2027-01-01 | After the review of `c9656583`: TST-DH to TST-DJ, run; TST-BF: with both names the old one is written (part 1, merged) |
 | 0.10.2 | 2027-01-02 | After the review of `3a513dc8`: TST-DK to TST-DM, run (part 1, merged) |
 | 0.11.0 | 2027-01-02 | After the review of part 2 (`ee467d53`), ARD-AM: TST-CZ and TST-DN to TST-DV, run; TST-DW for note G of the review of `9095c5d8`, run; the case of `on-session-start.bats` for the copy of the user's own `AGENTS.md` expects it in a personal project too; the tests of `ww upgrade` and of the markers get a home of their own, because `ww upgrade` now refuses one that changed after the start |
+| 0.11.1 | 2027-01-02 | After the re-review of `ce77b600`: TST-DX to TST-EA, run; TST-CL's case of `test_uninstall.bats` expects the sentence for every project in git |
