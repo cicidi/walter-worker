@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -1311,6 +1312,33 @@ def test_hook_reimport_preserves_an_unknown_feature(tmp_path, import_db, stored)
     import_session(tmp_path, import_db)
 
     assert import_db.execute("SELECT feature FROM sessions WHERE id = 'first'").fetchone()[0] == stored
+
+
+def test_full_hook_import_preserves_feature_committed_during_inference(tmp_path, monkeypatch):
+    from ww.analytics.db import get_db
+    from ww.analytics.import_data import import_session
+
+    hooks = tmp_path / "hooks"
+    hooks.mkdir()
+    (hooks / "session.yaml").write_text(f"session_id: race\nide: codex\ncwd: {tmp_path}\nbranch: main\n")
+    local = tmp_path / "CLAUDE.local.md"
+    local.write_text("## Active Feature: alpha\n")
+    db = tmp_path / "analytics.db"
+    read_text = Path.read_text
+
+    def switch_after_other_import(path, *args, **kwargs):
+        if path == local:
+            monkeypatch.setattr(Path, "read_text", read_text)
+            with closing(get_db(db)) as writer:
+                import_session(hooks, writer)
+                assert writer.execute("SELECT feature FROM sessions WHERE id = 'race'").fetchone()[0] == "alpha"
+            local.write_text("## Active Feature: beta\n")
+        return read_text(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", switch_after_other_import)
+    with closing(get_db(db)) as competing:
+        import_session(hooks, competing)
+        assert competing.execute("SELECT feature FROM sessions WHERE id = 'race'").fetchone()[0] == "alpha"
 
 
 @pytest.mark.parametrize("captured", ["alpha", ""])

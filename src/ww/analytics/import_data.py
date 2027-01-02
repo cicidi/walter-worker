@@ -48,31 +48,31 @@ def import_session(session_dir: Path, conn_or_path=None):
 
     ide = info.get("ide", "")
     feature = info.get("feature") or (captured_feature(session_id) if ide == "codex" else None)
-    if feature is None:
-        stored = conn.execute("SELECT feature FROM sessions WHERE id = ?", (session_id,)).fetchone()
-        if stored is not None:
-            # An existing empty value also describes the historical session.
-            feature = stored[0]
-        else:
-            feature = ""
-            if cwd:
-                try:
-                    import re
-                    content = (Path(cwd) / "CLAUDE.local.md").read_text()
-                    match = re.search(r'## Active Feature:[ \t]*(\S+)', content)
-                    if match:
-                        feature = match.group(1)
-                except (OSError, UnicodeError):
-                    pass
-            if not feature and branch.startswith(("feat/", "fix/", "feature/")):
-                feature = branch.split("/", 1)[1]
+    recorded_feature = feature is not None
+    if not recorded_feature:
+        feature = ""
+        if cwd:
+            try:
+                import re
+                content = (Path(cwd) / "CLAUDE.local.md").read_text()
+                match = re.search(r'## Active Feature:[ \t]*(\S+)', content)
+                if match:
+                    feature = match.group(1)
+            except (OSError, UnicodeError):
+                pass
+        if not feature and branch.startswith(("feat/", "fix/", "feature/")):
+            feature = branch.split("/", 1)[1]
 
+    # Resolve historical attribution at write time, including stored NULLs.
     conn.execute(
         """INSERT OR REPLACE INTO sessions (id, ide, project, cwd, model, feature, branch, created_at, closed_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+           VALUES (?, ?, ?, ?, ?,
+                   CASE WHEN NOT ? AND EXISTS (SELECT 1 FROM sessions WHERE id = ?)
+                        THEN (SELECT feature FROM sessions WHERE id = ?) ELSE ? END,
+                   ?, ?, ?)""",
         (session_id, "claude-code" if ide == "claude" else ide,
          info.get("project", ""), info.get("cwd", ""),
-         info.get("model", ""), feature, info.get("branch", ""),
+         info.get("model", ""), recorded_feature, session_id, session_id, feature, info.get("branch", ""),
          utc_iso(info.get("created", "")), utc_iso(info.get("closed", ""))),
     )
 
