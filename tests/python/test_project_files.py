@@ -588,6 +588,18 @@ def test_duplicate_rules_can_quote_a_start_marker(repo, quoted):
     assert claude.take_out_of_others(target) == []
 
 
+@pytest.mark.parametrize("target_bom, other_bom", [("\ufeff", ""), ("", "\ufeff")])
+def test_duplicate_rules_preserve_a_utf8_bom(repo, target_bom, other_bom):
+    target, other = repo / OLD, repo / NEW
+    start, end = "<!-- COWORKER:RULES START -->", "<!-- COWORKER:RULES END -->"
+    target.write_text(f"{target_bom}{start}\ncurrent rules\n{end}\n", encoding="utf-8")
+    other.write_bytes(f"{other_bom}{start}\r\nold rules\r\n{end}\r\nmy notes\r\n".encode())
+
+    assert claude.take_out_of_others(target) == [other]
+    assert other.read_bytes() == f"{other_bom}my notes\r\n".encode()
+    assert claude.take_out_of_others(target) == []
+
+
 def test_quoted_rules_markers_in_the_target_do_not_remove_rules(repo):
     target, other = repo / OLD, repo / NEW
     start, end = "<!-- COWORKER:RULES START -->", "<!-- COWORKER:RULES END -->"

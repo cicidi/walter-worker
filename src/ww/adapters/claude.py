@@ -54,7 +54,8 @@ def private_texts_to_change(folder: Path) -> dict[Path, str]:
 
 #: The blocks that walter-worker writes into a private file. The feature blocks are of one kind: one feature is active.
 _BLOCK_NAME = r"(?:WW-FEATURE|FEATURE|INITIATIVE):\S+|MEMORY:[^\r\n]+?|COWORKER:STATIC|COWORKER:RULES|WRONG-HISTORY"
-_MARKER_OPEN = r"^[ \t]*<!--[ \t]*"
+# A UTF-8 BOM belongs to the file, so leave it outside the removable block.
+_MARKER_OPEN = r"(?:^|(?<=\A\ufeff))[ \t]*<!--[ \t]*"
 _START_CLOSE = r"[ \t]+START[ \t]*-->[ \t]*\r?$"
 _MANAGED_START = rf"{_MARKER_OPEN}(?:{_BLOCK_NAME}){_START_CLOSE}"
 _COMPLETE_BLOCK = re.compile(
