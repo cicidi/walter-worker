@@ -204,7 +204,7 @@ Verify: the test that compares the list of features with the README and the pict
 
 ## IMPL-AN — The rule for Codex
 
-Status: todo
+Status: in progress: built in `a78dbca3`, repaired in `2f64e365` after the safety review. Its third part, the real session of TST-DD, needs the owner, who first says yes in `ww setup`
 
 The allowed form also takes `--role`, `--team` and `--about` when IMPL-AP is built before this task (PRD-BD). Otherwise IMPL-AP adds them to it.
 
@@ -216,7 +216,7 @@ Depends on: IMPL-AL
 
 Blocks: none
 
-Files: `src/ww/ask.py`, `src/ww/cli_ask.py`, a new `src/ww/codex_rule.py`, `src/ww/setup_steps.py`, `src/ww/purge.py`, `src/ww/installer.py`, `src/ww/cli_self_install.py`, `src/ww/cli_check.py`, `README.md`, tests, and the [install-and-uninstall documents](../../install-and-uninstall/design/install-and-uninstall-design-setup.md) that list the steps of setup.
+Files: `src/ww/ask.py`, `src/ww/cli_ask.py`, a new `src/ww/codex_rule.py`, `src/ww/setup_steps.py`, `src/ww/purge.py`, `src/ww/ask_check.py`, `src/ww/ask_places.py`, `src/ww/ask_tool.py`, `src/ww/cli_self_install.py`, `src/ww/cli_check.py`, `README.md`, tests, and the [install-and-uninstall documents](../../install-and-uninstall/design/install-and-uninstall-design-setup.md) that list the steps of setup.
 
 Verify: PRD-BC is met in its three parts. The second part repeats all rows of the table in DSGN-AB with the final rule, and tries what stands there as not tried, as far as that is possible without a person. The third part is one short order to a session of Codex and one text to a seat, both paid, and comes on top of the eight calls of IMPL-AK. The owner puts the rule in place with `ww setup` before it. The tests of `ww setup`, `ww purge` and `ww check` pass unchanged.
 
@@ -233,3 +233,5 @@ Verify: PRD-BC is met in its three parts. The second part repeats all rows of th
 | 0.6.0 | 2026-12-28 | IMPL-AB to IMPL-AJ and IMPL-AL are done, IMPL-AK lacks the session of Codex; the files as they came to be |
 | 0.7.0 | 2026-12-28 | After Fable's review of the code: IMPL-AB, IMPL-AC and IMPL-AE to IMPL-AI were repaired in `517df405`, `0de5802b` and `b980afc4`; their states stay |
 | 0.7.1 | 2026-12-28 | IMPL-AI blocks IMPL-AP, the first task of the record; IMPL-AN: the labels of the record in the allowed form |
+| 0.8.0 | 2026-12-28 | IMPL-AN is built, except the real session of its third part |
+| 0.9.0 | 2026-12-28 | IMPL-AN: the repairs after the safety review; it now also changes the installer and adds `src/ww/start.py` |
