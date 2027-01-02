@@ -369,7 +369,7 @@ def test_an_event_that_comes_twice_counts_once_on_the_live_page(here, chromium, 
 @pytest.mark.xfail(strict=True, raises=CountedTwice, reason="live.py adds what the database has of a turn to what the record has of it (found for #335)")
 @pytest.mark.parametrize("client", CLIENTS)
 def test_an_import_in_the_middle_of_a_turn_counts_nothing_twice(here, client):
-    """The daemon does it every half hour, and the end of any session does it for all the others of Claude Code and Codex."""
+    """The daemon does it every half hour, and the end of a session for the others of Claude Code and Codex that the database knows."""
     one = here.add(client, here.checkouts("same checkout", 1)[0])
     one.start()
     one.prompt(f"first of {one.name}")
