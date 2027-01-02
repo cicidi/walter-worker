@@ -23,9 +23,11 @@ This is a part of the [design](claude-status-bar-design.md). It says how row 3 o
 
 **📡 remote** compares the commit that is checked out with one branch on the remote (PRD-I). Which branch that is, is decided in this order ([ARD-F](../decision-history/claude-status-bar-decision-history.md#ard-f)):
 
-1. the branch it follows, when that has the same name;
+1. when it follows a branch of the same name, the known copy on the configured push remote comes first. If the push remote is the upstream remote, use its copy, including an upstream mapped to a different local tracking ref;
 2. a branch of the same name that git knows on a remote: the one the branch is pushed to, then `origin`, then any other. A branch pushed without `-u` follows nothing or still follows `origin/master`, and is on the remote all the same;
 3. the branch it follows under another name. That name then stands behind the value in brackets, because `↑2` against `origin/master` does not say that something was pushed.
+
+When the status call times out, a branch without a same-name upstream can still show counts against a known remote copy. Resolve the local branch by the captured name and compare the two commits within the remaining Git time.
 
 | Value | When | Color |
 |---|---|---|

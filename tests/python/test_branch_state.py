@@ -777,6 +777,31 @@ def test_a_repository_with_too_many_files_still_shows_the_branch(shop, tmp_path,
     assert "branch: cart " in said and "local_change: - " in said and "remote: - " in said and "last_commit: one " in said
 
 
+def test_a_pushed_branch_without_upstream_keeps_its_count_after_status_timeout(shop, monkeypatch):
+    git(shop, "branch", "--unset-upstream")
+    commit(shop, "two")
+    tip = git(shop, "rev-parse", "refs/remotes/origin/cart")
+    real_git = draw_status.git
+    selected = []
+
+    def timeout(folder, *args, **kwargs):
+        if args[0] == "status":
+            return None
+        return real_git(folder, *args, **kwargs)
+
+    def github(remote, folder, commit):
+        selected.append((remote, commit))
+        return ""
+
+    monkeypatch.setattr(draw_status, "git", timeout)
+    monkeypatch.setattr(branch_state, "question", lambda held, remote, branch: remote)
+    monkeypatch.setattr(draw_status, "github", github)
+    assert item(shop, "remote") == "↑1"
+    rows = draw_status.status_rows({"client": "codex", "cwd": str(shop)}, Path.home(), None, None)
+    assert "📡 remote: ↑1" in [bare(field) for field in rows[2]]
+    assert selected == [("origin", tip), ("origin", tip)]
+
+
 def test_a_commit_at_the_same_moment_does_not_fail(shop):
     (shop / "a").write_text("0")
     git(shop, "add", "a")

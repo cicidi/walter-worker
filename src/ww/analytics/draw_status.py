@@ -228,6 +228,9 @@ def on_remote(folder: str, branch: str, state: dict[str, str], held: dict[str, s
         commit = git(folder, "rev-parse", "--verify", "--end-of-options", f"{branch}@{{upstream}}") or ""
         if not commit:
             counts = "?"
+    if commit and not head and not own:
+        # A timed-out status leaves only the branch name. Resolve that branch, which can differ from HEAD now.
+        head = git(folder, "rev-parse", "--verify", "--end-of-options", f"refs/heads/{branch}") or ""
     if commit and head == commit:
         counts = "+0 -0"
     elif commit or (remote and (not own or remote != follows)):
