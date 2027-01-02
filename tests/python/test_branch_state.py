@@ -191,6 +191,10 @@ def test_same_name_upstream_and_push_remote_use_the_selected_copy(shop, tmp_path
     check("in sync", "origin", earlier)
 
     monkeypatch.setattr(draw_status, "git", real_git)
+    address = "https://example.invalid/other/cart.git"
+    git(shop, "config", "branch.cart.pushRemote", address)
+    check("-", address, "")
+    git(shop, "config", "branch.cart.pushRemote", "origin")
     git(shop, "config", "remote.origin.fetch", "+refs/heads/cart:refs/remotes/origin/mirror")
     git(shop, "reset", "-q", "--hard", latest)
     git(shop, "update-ref", "refs/remotes/origin/mirror", latest)
