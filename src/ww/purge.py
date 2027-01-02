@@ -4,7 +4,8 @@ Uninstalling removes only the software; purge is the second level and runs only
 when the user asks. It refuses while a walter-worker plugin or the opencode/cursor
 script is installed, because the next session start would rebuild what it deleted.
 It also refuses while walter-worker's block is in the user's tmux configuration: what
-`ww setup --remove` puts back is kept in our folder (DSGN-T).
+`ww setup --remove` puts back is kept in our folder (DSGN-T). The same holds while the rule for
+Codex is there, which allows a program in our folder (walter-worker-swarm DSGN-AB).
 
 What it deletes, in this order:
     the services (ww.service.remove)
@@ -30,7 +31,7 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import migrate, places, project_files, service, tmux_block
+from . import codex_rule, migrate, places, project_files, service, tmux_block
 from .config import read_project_catalog
 from .installer import NAMES, local_link
 from .features.worktree import _git, checkouts
@@ -98,7 +99,7 @@ def blockers(home: Path) -> list[str]:
     """The commands that take out what is still installed, in order; empty when purge may run."""
     names = {k: k.split("@")[0] for k in installed_plugins(home)}
     # First, because it also puts back the status line from before; after `statusline off` it does not.
-    cmds = ["ww setup --remove"] if tmux_block.block_there(home) else []
+    cmds = ["ww setup --remove"] if tmux_block.block_there(home) or codex_rule.standing() else []
     # Purge deletes the command that status line runs.
     path = migrate.settings_path(home)
     settings = _claude_json(path)

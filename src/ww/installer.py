@@ -324,8 +324,61 @@ def build(home: Path, uv: str, source: Path, key: str,
     return Result("built")
 
 
+#: How uv lets a program begin; the second form is for a path with a space and for a long one.
+_BEGINS = re.compile(rb"""\A(#![^\n]*/python[\d.]*|#!/bin/sh\n'''exec' [^\n]+?)(?=\n| "\$0" "\$@"\n)""")
+
+
+def _isolate(program: Path) -> None:
+    """Let Python start the program with -I: without PYTHONPATH and its like, and without the current folder.
+
+    The rule for Codex demands it (walter-worker-swarm DSGN-AB): whoever calls `ww` sets these variables.
+    """
+    before = program.read_bytes()
+    found = _BEGINS.match(before)
+    if found and not found[1].endswith(b" -I"):
+        tmp = program.with_name(f".{program.name}.{os.getpid()}.tmp")
+        tmp.write_bytes(found[1] + b" -I" + before[found.end():])
+        tmp.chmod(0o755)
+        os.replace(tmp, program)
+
+
+#: The program that the rule for Codex names (walter-worker-swarm DSGN-AB), beside bin/ww in our folder.
+LAUNCHER = "ww-codex"
+#: The folders of programs on every system, which the allowed form runs with.
+SYSTEM_PATH = "/usr/local/bin:/usr/bin:/bin"
+
+
+def launcher_text(program: Path) -> str:
+    """A launcher for the one form, for this built `ww`: what Python follows also with -I is gone before it begins.
+
+    PYTHONEXECUTABLE and __PYVENV_LAUNCHER__ make Python take another venv, whose .pth files run; a program that Python
+    or a hook of the system starts by name, such as apport's `grep`, is found on the PATH. The shell needs no PATH for this.
+    With -p, a /bin/sh that is bash reads neither SHELLOPTS, BASH_ENV nor exported functions, which would run code before Python.
+    """
+    python = program.with_name("python")
+    return ("#!/bin/sh -p\n# Written by walter-worker's installer for the rule for Codex. It runs nothing but `ask --from-codex`.\n"
+            '[ "$1" = ask ] && [ "$2" = --from-codex ] || { echo "ww-codex: only ask --from-codex" >&2; exit 2; }\n'
+            f"unset PYTHONEXECUTABLE __PYVENV_LAUNCHER__\nPATH={SYSTEM_PATH}\nexport PATH\n"
+            f'exec {shlex.quote(str(python))} -I {shlex.quote(str(program))} "$@"\n')
+
+
+def write_launcher(program: Path) -> None:
+    """Write the launcher for this built `ww` in one step, when it says something else."""
+    launcher = places.folder() / "bin" / LAUNCHER
+    text = os.fsencode(launcher_text(program))  # a path need not be UTF-8
+    try:
+        if launcher.read_bytes() == text and not launcher.is_symlink():
+            return
+    except OSError:
+        pass
+    tmp = launcher.with_name(f".{LAUNCHER}.{os.getpid()}.tmp")
+    tmp.write_bytes(text)
+    tmp.chmod(0o755)
+    os.replace(tmp, launcher)
+
+
 def ensure_short_name(home: Path) -> None:
-    """Point bin/ww in our folder at the `ww` of the build that bin/coworker points at.
+    """Point bin/ww in our folder at the `ww` of the build that bin/coworker points at, and write the launcher for the rule for Codex.
 
     It runs at every session start and not only after a build, so a build made
     by an installer from before the name gets its link too. A build without a
@@ -337,6 +390,9 @@ def ensure_short_name(home: Path) -> None:
         return
     built = Path(os.readlink(main)).with_name(SHORT_NAME)
     if built.exists():
+        # First -I and the launcher, then the link: no moment in which bin/ww leads to a program without them.
+        _isolate(Path(os.path.realpath(built)))
+        write_launcher(Path(os.path.realpath(built)))
         if not short.is_symlink() or os.readlink(short) != str(built):
             _replace_link(short, built)
     elif short.is_symlink():

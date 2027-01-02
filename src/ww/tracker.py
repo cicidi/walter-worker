@@ -68,6 +68,29 @@ def _line(checkout: str) -> tuple[str, str] | None:
     return next(((source, found[1]) for source, text in said if (found := LINE.search(NOT_MEANT.sub("", text)))), None)
 
 
+def line_in(path: Path) -> str:
+    """The value of the `tracker:` line in this file, or ""."""
+    try:
+        found = LINE.search(NOT_MEANT.sub("", path.read_text(encoding="utf-8-sig", errors="replace")))
+    except OSError:
+        return ""
+    return found[1] if found else ""
+
+
+def named_in(line: str) -> tuple[str, str]:
+    """The kind and the repository that a `tracker:` line names. A checkout of its own is not looked for."""
+    kind, _, repo = line.partition(":")
+    if line in ("github", "jira", "local") or kind == "github" and REPO.match(repo):
+        return kind, repo
+    return "local", ""
+
+
+def of_machine() -> tuple[str, str] | None:
+    """What the machine's own `tracker:` line names, or None. It counts after the user's settings file."""
+    line = line_in(Path.home() / ".claude" / "CLAUDE.md")
+    return named_in(line) if line else None
+
+
 def _own_repo(checkout: str) -> str:
     """owner/repo of the checkout on GitHub, or "" when it is not known."""
     try:
@@ -124,12 +147,11 @@ def visibility(repo: str, now: float | None = None) -> str:
 
 def _from_line(value: str, checkout: str) -> tuple[str, str, str]:
     """(kind, repo, message) for the value of a `tracker:` line."""
+    kind, repo = named_in(value)
     if value == "github":
-        return "github", _own_repo(checkout), ""
-    if value.startswith("github:") and REPO.match(value[len("github:"):]):
-        return "github", value[len("github:"):], ""
-    if value in ("jira", "local"):
-        return value, "", ""
+        return kind, _own_repo(checkout), ""
+    if repo or value == kind:
+        return kind, repo, ""
     return "local", "", (f"The line 'tracker: {value}' names no tracker walter-worker knows (github, "
                          f"github:<owner>/<repo>, jira, local); tracker items stay in {root()}.")
 

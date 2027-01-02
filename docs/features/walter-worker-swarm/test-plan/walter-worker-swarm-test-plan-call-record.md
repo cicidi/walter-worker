@@ -188,7 +188,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** The call is not refused because of the labels, and its record has them.
 - **Runs:** automated, `tests/python/test_ask_from_codex.py`: `test_the_allowed_form_takes_the_labels`. It runs with whichever of IMPL-AP and IMPL-AN is built later.
 - **Before the code:** fails: neither the form nor the options exist.
-- **Result:** not run
+- **Result:** pass 2026-12-28
 
 ### IMPL-AQ — The session of OpenCode
 
@@ -340,7 +340,7 @@ Unless a case says otherwise, an automated case starts like this. The test has a
 - **Check.** Both commands end with code 1 and say that they cannot write there. The file of rules names `ww ask` and no command of this part.
 - **Runs:** automated, `tests/python/test_session_asked.py`: `test_both_commands_need_to_write`; `tests/python/test_ask_from_codex.py`: `test_the_rule_names_no_command_of_the_record`
 - **Before the code:** fails: there are no commands. The second test waits for IMPL-AN.
-- **Result:** pass 2026-12-28 for the two commands; the rule for Codex waits for IMPL-AN
+- **Result:** pass 2026-12-28
 
 ### IMPL-AT — The lines on the web page
 
@@ -535,3 +535,4 @@ Not covered by a program, because no program can show it here:
 | 0.3.0 | 2026-12-28 | TST-DE to TST-EH without TST-DT and TST-DU: run and passed; the reference run is in the same home folder; TST-EG: the name of a test |
 | 0.4.0 | 2026-12-28 | TST-EI to TST-EP: run and passed; TST-EI has four more tests; the file of TST-EN and TST-EO has another name, because pytest takes no two test files of one name |
 | 0.5.0 | 2026-12-28 | After the review of the code: TST-EX is new; TST-EI: a card gets only what it shows; TST-EG: a number that is too large; the samples of TST-EM and TST-EP do not depend on how long the run takes |
+| 0.6.0 | 2026-12-28 | TST-DT and the second part of TST-EH: run and passed, because the rule for Codex is built |

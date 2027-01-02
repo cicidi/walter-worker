@@ -39,6 +39,16 @@ def home(tmp_path, monkeypatch):
     (folder / ".claude").mkdir(parents=True)
     monkeypatch.setenv("HOME", str(folder))
     monkeypatch.delenv("CLAUDE_CONFIG_DIR", raising=False)
+    # The paths that config works out at its import, from the real home: a feature made here went into ~/.ww/features.
+    from ww import cli, config
+    from ww.features import manager
+    ours = folder / ".ww"
+    (ours / "features").mkdir(parents=True, exist_ok=True)
+    for module in (config, cli, manager):
+        for name, value in {"GLOBAL_DIR": ours, "PROJECT_CATALOG_PATH": ours / "project.yaml", "FEATURES_DIR": ours / "features",
+                            "GLOBAL_CONFIG": ours / "coworker.yaml"}.items():
+            if hasattr(module, name):
+                monkeypatch.setattr(module, name, value)
     return folder
 
 

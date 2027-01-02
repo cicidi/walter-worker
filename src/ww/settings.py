@@ -23,11 +23,14 @@ quickly: python -m ww.settings <key>.
 
 from __future__ import annotations
 
+import errno
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
@@ -38,6 +41,8 @@ FILE_NAME = "walter-worker.json"
 #: Where the user's file is, when it is not in our folder.
 FILE_ENV = "WW_CONFIG"
 PLUGIN_OPTION = "coworker.yaml options.{} (plugin option)"
+#: Variables that this program gave itself from the settings, for a library. They decide nothing.
+SET_HERE: set[str] = set()
 FALSE_WORDS = ("0", "false", "off", "no")
 TRUE_WORDS = ("1", "true", "on", "yes")
 
@@ -95,6 +100,11 @@ def _marker(*parts: str) -> Callable[[], tuple[Any, str] | None]:
 
 # ── the settings ────────────────────────────────────────────────────────────
 
+#: Who may change a setting (core-cli DSGN-X): a browser on this machine or the terminal; only the terminal; nobody.
+MACHINE, TERMINAL, SHOWN = "machine", "terminal", "shown"
+#: The groups of the Settings page, in its order.
+GROUPS = ("Models", "Asking other models", "Sessions", "Memory", "Skills", "Tracker", "Dashboard", "General", "Files")
+
 
 @dataclass(frozen=True)
 class Key:
@@ -115,6 +125,20 @@ class Key:
     merged: bool = False
     #: Looks into a value that is about to be written; raises Refused.
     inside: Callable[[Any], None] | None = None
+    # What the Settings page says of it, beside `help`. Without the first three there is no setting.
+    title: str = ""
+    group: str = ""
+    who: str = ""
+    #: When a change takes effect; "" is at the next use.
+    counts_from: str = ""
+    #: What follows from a change that opens something or sends something.
+    asks: str = ""
+    #: What an empty value means.
+    empty: str = "none"
+
+    def __post_init__(self):
+        if not self.title or self.group not in GROUPS or self.who not in (MACHINE, TERMINAL, SHOWN):
+            raise ValueError(f"the setting {self.name} needs a title, a group of the Settings page and who may change it")
 
     def default_now(self) -> Any:
         """The default; a path in our folder names the folder in use."""
@@ -125,6 +149,12 @@ def _seats_inside(raw: dict) -> None:
     from . import seats
 
     seats.check_seats(raw)
+
+
+def _models_inside(raw: str) -> None:
+    """The models go to `claude --model`, where a name that begins with - would be an option, as for a seat."""
+    if any(part.strip().startswith("-") for part in raw.split(",")):
+        raise Refused("a model begins with -")
 
 
 def _teams_inside(raw: dict) -> None:
@@ -143,84 +173,131 @@ TEAMS = {"claude": {"main": "opus", "critic": "fable", "test-plan": "fable"},
 
 KEYS: tuple[Key, ...] = (
     Key("profile", "work", "work or personal. Personal skills are deployed only on a personal machine.",
-        choices=("work", "personal"), user_only=True),
+        choices=("work", "personal"), user_only=True,
+        title="Work or personal machine", group="General", who=MACHINE, counts_from="the next update of walter-worker"),
     Key("llm.provider", "claude", "claude: Haiku through the `claude` command, then llm.fallback if one is set. "
         "off: never a cloud model through an API, whatever llm.fallback says; Haiku is still asked. "
         "`ww ask` then starts neither Codex nor OpenCode; a seat of Claude Code is still asked.",
-        choices=("claude", "off"), user_only=True),
-    Key("llm.model", "", "The model asked instead of the default (haiku).", env="WW_LLM_MODELS", user_only=True),
+        choices=("claude", "off"), user_only=True,
+        title="Cloud models allowed", group="Models", who=MACHINE, asks="The stand-in in the cloud may be asked again, if one is set."),
+    Key("llm.model", "", "The model asked instead of the default (haiku).", env="WW_LLM_MODELS", user_only=True, inside=_models_inside,
+        title="Model for walter-worker's own work", group="Models", who=MACHINE, empty="haiku"),
     Key("llm.keep_claude_env", False, "Whether the `claude` that walter-worker starts gets ANTHROPIC_BASE_URL, ANTHROPIC_MODEL, "
         "ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN of the shell. On where Claude is reached only through a company gateway.",
-        user_only=True),
+        user_only=True,
+        title="Reach Claude the way the shell says", group="Models", who=TERMINAL,
+        asks="Claude is then reached the way your shell says, also through another company; or no longer through your company's own address."),
     Key("llm.timeout", 120, "Seconds a model may take for one answer, 1 to 3600. Raise it on a slow network or behind a proxy.",
-        between=(1, 3600), user_only=True),
+        between=(1, 3600), user_only=True,
+        title="How long a model may take, in seconds", group="Models", who=MACHINE,
+        asks="Below 30 seconds and with a stand-in set, Claude is given up early, and the text goes to the stand-in."),
     Key("llm.fallback", "off", "The one cloud model that may stand in when Haiku fails. Turning it on sends "
         "session content to that service.", choices=("off", "deepseek", "gemini"), user_only=True,
-        old=_old_cloud_llm),
-    Key("llm.base_url", "", "Another address for the fallback model, such as a company gateway.", user_only=True),
+        old=_old_cloud_llm,
+        title="Stand-in when Claude does not answer", group="Models", who=MACHINE,
+        asks="What your sessions say is sent to this company when Claude does not answer."),
+    Key("llm.base_url", "", "Another address for the fallback model, such as a company gateway.", user_only=True,
+        title="Address of the stand-in", group="Models", who=TERMINAL, empty="the service's own",
+        asks="Content is sent to this address, and the key too."),
     Key("llm.auth", None, "The fallback model's key. Default: DEEPSEEK_API_KEY or GEMINI_API_KEY.",
-        secret=True, user_only=True),
+        secret=True, user_only=True,
+        title="Key of the stand-in", group="Models", who=TERMINAL, empty="the service's own variable"),
     Key("ask.seats", SEATS, "The models `ww ask` can ask, by a short name: {\"astra\": \"codex:gpt-6.3-astra@high\"}. "
-        "Those that come with walter-worker stay beside yours.", user_only=True, merged=True, inside=_seats_inside),
+        "Those that come with walter-worker stay beside yours.", user_only=True, merged=True, inside=_seats_inside,
+        title="Models by a short name", group="Asking other models", who=MACHINE, asks="`ww ask` sends texts to the companies of these models."),
     Key("ask.teams", TEAMS, "Which seats have which role, by the team's name: {\"mine\": {\"main\": \"opus\"}}.",
-        merged=True, inside=_teams_inside),
-    Key("ask.team", "claude", "The team that `ww team show` prints when none is named."),
+        merged=True, inside=_teams_inside,
+        title="Teams", group="Asking other models", who=MACHINE, asks="`ww ask` sends texts to the companies of the models in a team."),
+    Key("ask.team", "claude", "The team that `ww team show` prints when none is named.",
+        title="The team that is used", group="Asking other models", who=MACHINE,
+        asks="`ww ask` sends texts to the companies of the models in this team."),
     Key("ask.off", [], "Models and providers that `ww ask` never sends a text to, such as deepseek or "
-        "openai/gpt-6.3-astra.", user_only=True),
+        "openai/gpt-6.3-astra.", user_only=True,
+        title="Never ask these", group="Asking other models", who=MACHINE, asks="A name that is taken out may be sent texts again."),
     Key("tracker.type", "local", "local (a folder on this machine), github or jira.",
-        choices=("local", "github", "jira"), old=_old_tracker_type),
-    Key("tracker.project", "", "owner/repo of a private GitHub repository.", old=_old_tracker_project),
+        choices=("local", "github", "jira"), old=_old_tracker_type,
+        title="Where tickets go", group="Tracker", who=MACHINE, asks="Handoffs and tickets go there."),
+    Key("tracker.project", "", "owner/repo of a private GitHub repository.", old=_old_tracker_project,
+        title="Repository of the tickets", group="Tracker", who=MACHINE,
+        asks="Handoffs and tickets go to this repository. walter-worker checks that it is private, not whose it is."),
     Key("session.storage.type", "sqlite", "Where sessions are kept. Only sqlite exists.", choices=("sqlite",),
-        user_only=True),
+        user_only=True,
+        title="Kind of storage", group="Files", who=SHOWN),
     Key("session.storage.path", "analytics/analytics.db", "The sqlite file.",
-        env="WW_ANALYTICS_DB", user_only=True, in_folder=True),
+        env="WW_ANALYTICS_DB", user_only=True, in_folder=True,
+        title="Database of the sessions", group="Files", who=TERMINAL),
     Key("memory.qdrant_url", "", "A Qdrant server. Empty: the store inside ~/.ww.",
-        env="WW_QDRANT_URL", user_only=True),
+        env="WW_QDRANT_URL", user_only=True,
+        title="Memory server", group="Memory", who=TERMINAL, empty="none, a folder on this machine", asks="Content is sent to this address."),
     Key("memory.telemetry", False, "Whether mem0 may send its usage figures to its maker.",
-        env="MEM0_TELEMETRY", user_only=True),
-    Key("memory.skill_threshold", 10, "Tool calls a task needs before it can become a skill candidate.",
-        env="WW_SKILL_THRESHOLD"),
+        env="MEM0_TELEMETRY", user_only=True,
+        title="Report use to mem0", group="Memory", who=MACHINE, counts_from="a restart of the dashboard",
+        asks="The memory library reports its use to its maker."),
+    Key("memory.skill_threshold", 10, "Tool calls a task needs before it can become a skill candidate, 1 to 1000.",
+        env="WW_SKILL_THRESHOLD", between=(1, 1000),
+        title="Steps before a task becomes a skill", group="Memory", who=MACHINE),
     Key("memory.feature_notes", True, "Whether earlier notes of a feature are looked up at session start.",
-        old=_marker("memory", "feature-notes", "off")),
+        old=_marker("memory", "feature-notes", "off"),
+        title="Show old notes of a feature", group="Memory", who=MACHINE, counts_from="a new session"),
     Key("memory.capture", True, "Whether notes are taken from a session when it ends. The text of the session goes to "
-        "the model for it, which costs tokens.", user_only=True),
+        "the model for it, which costs tokens.", user_only=True,
+        title="Take notes when a session ends", group="Memory", who=MACHINE, asks="What a session said is sent to the model when it ends."),
     Key("output.language", "", "The language of what the model writes for you: summaries, handoffs, notes and the "
         "descriptions of skill drafts, such as English or Simplified Chinese. Empty: that of your messages in the session.",
-        env="WW_OUTPUT_LANGUAGE", user_only=True),
-    Key("skills.auto_apply", [], "Skills whose text is put before the model at every session start."),
+        env="WW_OUTPUT_LANGUAGE", user_only=True,
+        title="Language of what a model writes", group="General", who=MACHINE, empty="that of your messages"),
+    Key("skills.auto_apply", [], "Skills whose text is put before the model at every session start.",
+        title="Skills put before the model each time", group="Skills", who=MACHINE, counts_from="a new session"),
     Key("skills.rules_file", "", "A file that says which skills must have run in a session before a skill may "
-        "(the skill gate refuses the call otherwise).", user_only=True),
+        "(the skill gate refuses the call otherwise).", user_only=True,
+        title="Which skill needs which", group="Skills", who=TERMINAL),
     Key("skills.dir", "~/.claude/skills", "Where installed skills are looked for.", env="WW_SKILLS_DIR",
-        user_only=True),
-    Key("skills.flags_file", "flags.json", "The switches of the Flags page.",
-        env="WW_FLAGS_FILE", user_only=True, in_folder=True),
+        user_only=True,
+        title="Folder of the skills", group="Skills", who=TERMINAL),
+    Key("skills.flags_file", "flags.json", "The file that says which behaviors and skills are on or off.",
+        env="WW_FLAGS_FILE", user_only=True, in_folder=True,
+        title="File of the behaviors and skills that are on or off", group="Files", who=TERMINAL),
     Key("hooks.sdd_scope", "catalog", "Where walter-worker steers the model: catalog (the projects of the "
-        "project catalog) or all (every git checkout).", choices=("catalog", "all"), user_only=True, old=_old_scope),
+        "project catalog) or all (every git checkout).", choices=("catalog", "all"), user_only=True, old=_old_scope,
+        title="Where walter-worker steers sessions", group="Sessions", who=MACHINE, counts_from="a new session; for the rule about edits, at once"),
     Key("hooks.feature_gate", True, "Whether an edit in a project of the catalog needs an active feature. "
-        "A project's own file can switch it off for that project.", env="WW_FEATURE_GATE"),
+        "A project's own file can switch it off for that project.", env="WW_FEATURE_GATE",
+        title="An edit needs an active feature", group="Sessions", who=MACHINE, asks="Sessions may then edit without an active feature."),
     Key("hooks.feature_gate_skip", [], "Folders in which an edit needs no feature, such as a notes folder.",
-        user_only=True),
+        user_only=True,
+        title="Folders without that rule", group="Sessions", who=MACHINE, asks="Sessions may then edit there without an active feature."),
     Key("hooks.notify", True, "Desktop notice when Claude Code waits for the user.", env="WW_NOTIFY",
-        user_only=True, old=_marker("notify-off")),
+        user_only=True, old=_marker("notify-off"),
+        title="Desktop notice when a session waits", group="Sessions", who=MACHINE),
     Key("hooks.auto_handoff", True, "Whether a session that changed files and left no handoff gets one written when it "
         "ends. The text of the session goes to the model for it, which costs tokens, and the handoff goes to the tracker.",
-        user_only=True),
+        user_only=True,
+        title="Write a handoff at the end", group="Sessions", who=MACHINE,
+        asks="What a session said is sent to the model when it ends, and a handoff goes to your tracker."),
     Key("hooks.peers", True, "Whether a session is told which other sessions run in its checkout: at its start, and "
-        "at a message when they changed.", user_only=True),
+        "at a message when they changed.", user_only=True,
+        title="Tell a session about the others in its folder", group="Sessions", who=MACHINE),
     Key("hooks.rules_file", "rules.yaml", "The standing rules written into CLAUDE.local.md.",
-        env="WW_RULES_FILE", user_only=True, in_folder=True),
+        env="WW_RULES_FILE", user_only=True, in_folder=True,
+        title="Standing rules", group="Files", who=TERMINAL),
     Key("statusline.github", True, "Whether the status bar shows the branch's pull request. `gh` then asks GitHub about the "
-        "branch, at most once a minute.", user_only=True),
+        "branch, at most once a minute.", user_only=True,
+        title="Pull request of the branch in the status line", group="Sessions", who=MACHINE),
     Key("dashboard.user", "coworker", "The name the dashboard asks for.", env="WW_DASHBOARD_USER",
-        user_only=True),
+        user_only=True,
+        title="Name for the login", group="Dashboard", who=TERMINAL),
     Key("dashboard.password", None, "Needed to open the dashboard from another machine.",
-        env="WW_DASHBOARD_PASSWORD", secret=True, user_only=True),
+        env="WW_DASHBOARD_PASSWORD", secret=True, user_only=True,
+        title="Password", group="Dashboard", who=TERMINAL),
     Key("dashboard.web_dir", "", "The folder of the spec website. Empty: web/ of the checkout, "
-        "or ~/.ww/web for an installed package.", env="WW_WEB_DIR", user_only=True),
+        "or ~/.ww/web for an installed package.", env="WW_WEB_DIR", user_only=True,
+        title="Folder of the specs' website", group="Dashboard", who=TERMINAL, counts_from="a restart of the dashboard", empty="web/ of the checkout, or ~/.ww/web"),
     Key("dashboard.projects_root", "~/project", "The folder whose projects the spec website lists.",
-        env="WW_PROJECTS_ROOT", user_only=True),
+        env="WW_PROJECTS_ROOT", user_only=True,
+        title="Folder of your projects", group="Dashboard", who=TERMINAL),
     Key("check.tests_checkout", "", "A walter-worker source checkout. `ww service install` then schedules "
-        "its lint and tests twice a day. Empty: no test run is scheduled.", user_only=True),
+        "its lint and tests twice a day. Empty: no test run is scheduled.", user_only=True,
+        title="Checkout that is tested twice a day", group="Files", who=TERMINAL, counts_from="the next `ww service install`"),
 )
 BY_NAME = {key.name: key for key in KEYS}
 
@@ -237,12 +314,43 @@ class Value:
 class Refused(ValueError):
     """A value that cannot be used; the message says which and why.
 
-    `phrase` says why in a few fixed words, where `ww ask` keeps them of a seat (walter-worker-swarm PRD-BH).
+    `code` is its name in the answer of the dashboard. `phrase` says why in a few fixed words, where `ww ask` keeps them
+    of a seat (walter-worker-swarm PRD-BH).
     """
+
+    code = "refused"
 
     def __init__(self, why: str = "", phrase: str = "") -> None:
         super().__init__(why)
         self.phrase = phrase
+
+
+class Busy(Refused):
+    """Another program holds the lock of the file."""
+
+    code = "busy"
+
+
+class Changed(Refused):
+    """The setting no longer has the value that the caller saw."""
+
+    code = "changed"
+
+
+class Damaged(Refused):
+    """The file cannot be read or written."""
+
+    code = "damaged"
+
+
+class Unconfirmed(Refused):
+    """The change opens or sends something, and nobody has said yes. `yes` is the name of the button that does."""
+
+    code = "confirm"
+
+    def __init__(self, sentence: str, yes: str):
+        super().__init__(sentence)
+        self.yes = yes
 
 
 class Remark(str):
@@ -258,12 +366,16 @@ class Remark(str):
 
 
 def _checked(key: Key, raw: Any, env: bool = False) -> Any:
-    """`raw` as the type the key has. Raises Refused for a value the key cannot take."""
+    """`raw` as the type the key has. Raises Refused for a value the key cannot take.
+
+    The reason says what can be taken and not what was given: that can be a key in the wrong place.
+    """
     if key.secret:
         if env:  # the variable holds the secret itself: point at it
             return {"env": places.env_name(key.env)}
-        if isinstance(raw, dict) and len(raw) == 1 and isinstance(next(iter(raw.values())), str) \
-                and next(iter(raw)) in ("env", "command"):
+        kind, held = next(iter(raw.items())) if isinstance(raw, dict) and len(raw) == 1 else ("", None)
+        # What cannot be the name of a variable may be the secret itself, and a name is printed.
+        if isinstance(held, str) and (kind == "command" or kind == "env" and re.fullmatch(r"\w+", held)):
             return raw
         raise Refused('a secret is written as a reference, {"env": "NAME"} or {"command": "..."}, never as text')
     kind = type(key.default)
@@ -273,7 +385,7 @@ def _checked(key: Key, raw: Any, env: bool = False) -> Any:
         word = str(raw).strip().lower()
         if env or word in FALSE_WORDS + TRUE_WORDS:  # any other word in a variable means on
             return word not in FALSE_WORDS
-        raise Refused(f"{raw!r} is neither true nor false")
+        raise Refused("the value is neither true nor false")
     elif kind is int:
         if isinstance(raw, (int, str)) and not isinstance(raw, bool):
             try:
@@ -285,7 +397,7 @@ def _checked(key: Key, raw: Any, env: bool = False) -> Any:
     elif kind is dict:
         if isinstance(raw, dict):
             return raw
-        raise Refused(f"{raw!r} is not an object of names")
+        raise Refused("the value is not an object of names")
     elif kind is list:
         if isinstance(raw, str):
             return [item.strip() for item in raw.split(",") if item.strip()]
@@ -297,10 +409,10 @@ def _checked(key: Key, raw: Any, env: bool = False) -> Any:
             return text
         if text.lower() in key.choices:
             return text.lower()
-        raise Refused(f"{text!r} is not one of {', '.join(key.choices)}")
+        raise Refused(f"the value is not one of {', '.join(key.choices)}")
     if key.between:
-        raise Refused(f"{raw!r} is not a whole number from {key.between[0]} to {key.between[1]}")
-    raise Refused(f"{raw!r} is not {'a list of names' if kind is list else 'a ' + kind.__name__}")
+        raise Refused(f"the value is not a whole number from {key.between[0]} to {key.between[1]}")
+    raise Refused(f"the value is not {'a list of names' if kind is list else 'a text' if kind is str else 'a ' + kind.__name__}")
 
 
 def _flat(data: dict, prefix: str = "") -> dict[str, Any]:
@@ -315,23 +427,57 @@ def _flat(data: dict, prefix: str = "") -> dict[str, Any]:
     return out
 
 
+DEEP = 20
+
+
+def _deeper(value: Any, than: int) -> bool:
+    held = value.values() if isinstance(value, dict) else value if isinstance(value, list) else ()
+    return than == 0 or any(_deeper(one, than - 1) for one in held)
+
+
+def _load(path: Path) -> dict[str, Any]:
+    """The JSON object in the file. Raises OSError or ValueError, which say what is wrong and nothing of what stands in it."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except RecursionError:
+        raise ValueError("it holds objects in objects without end") from None
+    if not isinstance(data, dict):
+        raise ValueError("it does not hold a JSON object")
+    if _deeper(data, DEEP):
+        raise ValueError("it holds objects in objects without end")
+    return data
+
+
+def _named(name: str) -> str:
+    """The name of a setting that there is not, for a message; not when it is written as no setting is, because it can be a key."""
+    if re.fullmatch(r"[a-z_]{1,30}(\.[a-z_]{1,30}){0,3}", name):
+        return name
+    section = name.partition(".")[0]
+    return f"a name in {section}" if any(key.name.startswith(section + ".") for key in KEYS) else "one of its names"
+
+
 def _read(path: Path, problems: list[str]) -> dict[str, Any]:
     """The file's values by dotted name; {} when it is missing or cannot be read."""
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = _load(path)
     except FileNotFoundError:
         return {}
     except (OSError, ValueError) as exc:
         problems.append(Remark(f"{path} is not read: {exc}", file=path))
         return {}
-    if not isinstance(data, dict):
-        problems.append(Remark(f"{path} is not read: it does not hold a JSON object", file=path))
-        return {}
     flat = _flat(data)
     for name in [n for n in flat if n not in BY_NAME]:
-        problems.append(Remark(f"{path}: {name} is not a setting", name, path))
+        problems.append(Remark(f"{path}: {_named(name)} is not a setting", name, path))
         del flat[name]
     return flat
+
+
+def target() -> Path:
+    """The user's settings file behind all links; the link itself when it leads round in a circle."""
+    try:
+        return user_file().resolve()
+    except (OSError, RuntimeError):
+        return user_file()
 
 
 def project_file(cwd: str | os.PathLike | None = None) -> Path | None:
@@ -340,7 +486,7 @@ def project_file(cwd: str | os.PathLike | None = None) -> Path | None:
         start = Path(cwd or os.getcwd()).resolve()
     except FileNotFoundError:  # the folder this runs in was deleted
         return None
-    own = user_file().resolve()
+    own = target()
     return next((f for f in places.project_files(FILE_NAME, start, stop=Path.home()) if f.resolve() != own), None)
 
 
@@ -373,7 +519,8 @@ def _layers(keys: list[Key], cwd: str | os.PathLike | None,
     out = []
     for key in keys:
         layers: list[tuple[Any, str, str]] = []
-        if held := key.env and places.env_name(key.env):  # an empty variable is no value
+        held = key.env and places.env_name(key.env)
+        if held and held not in SET_HERE:  # an empty variable is no value
             layers.append((os.environ[held], f"environment variable {held}", "environment"))
         if key.name in theirs:
             if key.user_only:
@@ -473,7 +620,7 @@ def secret_or_why(name: str) -> tuple[str, str]:
         found = os.environ.get(ref["env"], "")
         return found, "" if found else f"the environment variable {ref['env']} is not set"
     try:
-        done = subprocess.run(shlex.split(ref["command"]), capture_output=True, text=True, timeout=SECRET_SECONDS)
+        done = subprocess.run(shlex.split(ref["command"]), stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=SECRET_SECONDS)
     except subprocess.TimeoutExpired:
         return "", f"its command took longer than {SECRET_SECONDS} seconds"
     except (OSError, ValueError, IndexError):  # IndexError: the command is empty
@@ -508,40 +655,170 @@ def _drop(data: dict, name: str) -> None:
             _drop(data[part], name[len(part) + 1:])
 
 
-def set_user(name: str, raw: Any) -> Any:
+#: Seconds a page waits for another program that holds the file. A command waits config.LOCK_PATIENCE and says so.
+PAGE_PATIENCE = 2
+#: The label of the copy that is made before each change; `ww restore config` brings the last one back.
+COPIES = "config"
+#: An older ww asks the older places of these when the file does not name them, so their default is written.
+WRITTEN_DEFAULT = ("llm.fallback", "hooks.sdd_scope", "hooks.notify", "memory.feature_notes")
+_NOT_SAID = object()
+
+
+@contextmanager
+def alone(patience: float | None = None):
+    """Hold the user's file from reading it to writing it, so that of two programs none drops what the other wrote.
+
+    The lock lies beside the file that all links lead to: two names of one file have one lock.
+    """
+    from . import config
+
+    held = target()
+    try:
+        lock = config.take_lock(held.with_name(f".{held.name}.lock"),
+                                config.LOCK_PATIENCE if patience is None else patience, tell=patience is None)
+    except config.NotTaken as exc:
+        raise (Busy if exc.busy else Damaged)(str(exc)) from None
+    with lock:
+        yield
+
+
+TRACKER = ("tracker.type", "tracker.project")
+
+
+def tracker_at_home(kind: Value, repo: Value) -> dict[str, tuple[Any, str]]:
+    """What the tracker settings are in the home folder where the files alone do not say it, with the place that says it.
+
+    The `tracker:` line of ~/.claude/CLAUDE.md counts when the user's file names no tracker setting; a repository
+    there without a type means GitHub (install-and-uninstall DSGN-E, tracker._named).
+    """
+    from . import tracker
+
+    if "user" not in (kind.layer, repo.layer):
+        line = tracker.of_machine()
+        where = f"the line `tracker:` in {Path.home() / '.claude' / 'CLAUDE.md'}"
+        return {name: (value, where) for name, value in zip(TRACKER, line)} if line else {}
+    if kind.layer != "user" and repo.value:
+        return {"tracker.type": ("github", repo.source)}
+    return {}
+
+
+def _held(name: str) -> Any:
+    """What a page shows as the value and a change replaces: of a setting put together by name, the user's own names."""
+    if BY_NAME[name].merged:
+        own = _read(user_file(), []).get(name)
+        return own if isinstance(own, dict) else {}
+    if name in TRACKER:
+        kind, repo = (find(one, Path.home()) for one in TRACKER)
+        own = kind if name == TRACKER[0] else repo
+        return tracker_at_home(kind, repo).get(name, (own.value,))[0]
+    return get(name, Path.home())  # in the home folder no project's file counts
+
+
+def in_force(data: dict) -> dict[str, Any]:
+    """What each setting of this machine is when the user's file holds `data`. Variables and projects are left out:
+    they can be gone tomorrow, and the file still says the same."""
+    from . import tracker
+
+    flat, held = _flat(data), {}
+    for key in KEYS:
+        value = None
+        try:
+            value = _checked(key, flat[key.name]) if key.name in flat else None
+        except Refused:
+            pass
+        if key.merged:
+            value = {**key.default, **(value or {})}
+        elif value is None:
+            value = (key.old and key.old() or (key.default_now(),))[0]
+        held[key.name] = value
+    named = [name for name in ("tracker.type", "tracker.project") if name in flat]
+    if not named and (line := tracker.of_machine()):
+        held["tracker.type"], held["tracker.project"] = line
+    elif named == ["tracker.project"] and held["tracker.project"]:  # a repository without a type means GitHub
+        held["tracker.type"] = "github"
+    return held
+
+
+def _can_be_written(text: str) -> bool:
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
+def _change(name: str, edit: Callable[[dict], None], was: Any, patience: float | None, confirmed: bool) -> None:
+    """Hand the whole file to `edit` and write what it made of it. Nothing is written when that is the same."""
+    from . import backup, config, settings_ask
+
+    file = user_file()
+    if file.is_symlink() and not file.exists():
+        raise Damaged(f"{file} is not changed: it is a link that leads nowhere")
+    with alone(patience):
+        try:
+            data = _load(file)
+        except FileNotFoundError:
+            data = {}
+        except (OSError, ValueError) as exc:
+            raise Damaged(f"{file} is not changed: {exc}") from exc
+        if was is not _NOT_SAID and _held(name) != was:
+            raise Changed(f"{name} was changed meanwhile, so {file} is not changed. Look at the value that it has now.")
+        before = json.dumps(data, sort_keys=True)
+        edit(data)
+        if json.dumps(data, sort_keys=True) == before:
+            return
+        if not confirmed and (asked := settings_ask.question(name, in_force(json.loads(before)), in_force(data))):
+            raise Unconfirmed(*asked)
+        whole, held = json.dumps(data, indent=2, ensure_ascii=False) + "\n", target()
+        if not _can_be_written(whole):
+            raise Damaged(f"{file} is not changed: a value in it holds half a character")
+        for at in (held, held.parent):  # before the copy: a change that cannot be made leaves none
+            if at.exists() and not os.access(at, os.W_OK):
+                raise Damaged(f"{file} is not changed: {at}: {os.strerror(errno.EACCES)}")
+        try:
+            if held.exists():
+                backup.snapshot([held], COPIES, quiet=True)
+            config.write_whole(held, whole, new_mode=0o600)
+        except OSError as exc:
+            raise Damaged(f"{file} is not changed: {exc}") from exc
+
+
+def set_user(name: str, raw: Any, *, was: Any = _NOT_SAID, patience: float | None = None, confirmed: bool = False) -> Any:
     """Write one setting into the user's file and keep the rest of it. Returns the value as it was kept.
 
+    `was` is the value that the caller saw: when the setting has another one by now, it is not written over.
+    `patience` is how many seconds to wait, without a word, for another program that writes the file.
+
     Raises Refused for a value the key cannot take, and for a file that is not a JSON object:
-    a file the user can still repair is never replaced.
+    a file the user can still repair is never replaced. Raises Unconfirmed when the change opens or sends
+    something, until the caller has the user's yes and says `confirmed`.
     """
     value = _checked(BY_NAME[name], raw)
+    if _deeper(value, DEEP) or not _can_be_written(json.dumps(value, ensure_ascii=False)):
+        raise Refused("the value holds half a character, or objects in objects without end")
     if BY_NAME[name].inside:
         BY_NAME[name].inside(value)
-    file = user_file()
-    try:
-        data = json.loads(file.read_text(encoding="utf-8"))
-    except FileNotFoundError:
-        data = {}
-    except (OSError, ValueError) as exc:
-        raise Refused(f"{file} is not changed: {exc}") from exc
-    if not isinstance(data, dict):
-        raise Refused(f"{file} is not changed: it does not hold a JSON object")
-    _drop(data, name)
-    at = data
-    *sections, last = name.split(".")
-    for section in sections:
-        at = at.setdefault(section, {})
-        if not isinstance(at, dict):
-            raise Refused(f"{file} is not changed: {section} is not a section in it")
-    at[last] = value
-    from .config import write_whole
 
-    try:
-        places.mkdir(file.parent)
-        write_whole(file, json.dumps(data, indent=2, ensure_ascii=False) + "\n", new_mode=0o600)
-    except OSError as exc:
-        raise Refused(f"{file} is not changed: {exc}") from exc
+    def put(data: dict) -> None:
+        _drop(data, name)
+        at = data
+        *sections, last = name.split(".")
+        for section in sections:
+            at = at.setdefault(section, {})
+            if not isinstance(at, dict):
+                raise Damaged(f"{user_file()} is not changed: {section} is not a section in it")
+        at[last] = value
+
+    _change(name, put, was, patience, confirmed)
     return value
+
+
+def to_default(name: str, *, was: Any = _NOT_SAID, patience: float | None = None, confirmed: bool = False) -> Any:
+    """Take one setting out of the user's file. Returns the value it has then: of the tracker, that of the older place."""
+    if name in WRITTEN_DEFAULT:
+        return set_user(name, BY_NAME[name].default, was=was, patience=patience, confirmed=confirmed)
+    _change(name, lambda data: _drop(data, name), was, patience, confirmed)
+    return get(name, Path.home())
 
 
 def shown(value: Value) -> Any:
