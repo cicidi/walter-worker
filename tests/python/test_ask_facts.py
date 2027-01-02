@@ -90,6 +90,46 @@ def test_answer_creation_keeps_existing_drafts_and_answers(tmp_path, monkeypatch
     assert not draft.exists()
 
 
+@pytest.mark.parametrize("fail_write", [False, True])
+def test_descriptor_close_error_cleans_up_and_preserves_the_first_error(tmp_path, monkeypatch, fail_write):
+    folder = tmp_path / "answers"
+    folder.mkdir()
+    write_error = OSError(errno.ENOSPC, "write failed")
+    close_error = OSError(errno.EIO, "close failed")
+    real_close = os.close
+    descriptor = None
+
+    class File:
+        def __init__(self, fd, mode, **kwargs):
+            nonlocal descriptor
+            descriptor = fd
+            self.held = open(fd, mode, **kwargs)
+
+        def __enter__(self):
+            return self
+
+        def write(self, data):
+            self.held.write(data[:1])
+            if fail_write:
+                raise write_error
+
+        def __exit__(self, *_):
+            self.held.close()
+
+    def fail_close(fd):
+        real_close(fd)
+        if fd == descriptor:
+            raise close_error
+
+    with monkeypatch.context() as patch:
+        patch.setattr(ask, "open", File, raising=False)
+        patch.setattr(ask.os, "close", fail_close)
+        with pytest.raises(OSError) as caught:
+            ask.save_answer(folder, "astra.md", "some text")
+    assert caught.value is (write_error if fail_write else close_error)
+    assert list(folder.iterdir()) == []
+
+
 @pytest.mark.parametrize("fallback", [False, True])
 def test_failed_write_leaves_a_replacement_file_alone(tmp_path, monkeypatch, fallback):
     folder = tmp_path / "answers"
