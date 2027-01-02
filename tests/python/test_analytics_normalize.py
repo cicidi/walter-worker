@@ -1446,3 +1446,33 @@ def test_opencode_hook_duplicates_treat_empty_arguments_as_neutral(monkeypatch, 
 
     assert rep._opencode_hook_duplicates(conn) == (["hook-dup"] if full_match else [])
     conn.close()
+
+
+@pytest.mark.parametrize("candidate_args,native_args", [
+    ({"flag": True}, {"flag": 1}),
+    ({"flag": 1}, {"flag": True}),
+    ({"flag": False}, {"flag": 0}),
+    ({"flag": 0}, {"flag": False}),
+    ({"nested": {"flag": True}}, {"nested": {"flag": 1}}),
+    ({"nested": [True, {"x": False}]}, {"nested": [1, {"x": 0}]}),
+])
+def test_call_match_tells_json_booleans_from_numbers(candidate_args, native_args):
+    from ww.analytics import repair as rep
+
+    candidate = {"ts": 100.0, "tool": "read", "args": candidate_args}
+    native = {"ts": 100.0, "tool": "read", "args": native_args}
+    assert rep._call_match(candidate, native) is None
+
+
+def test_call_match_keeps_full_match_for_equal_arguments_and_empty_semantics():
+    from ww.analytics import repair as rep
+
+    candidate = {"ts": 100.0, "tool": "read", "args": {"flag": True, "nested": [1, {"x": "y"}]}}
+    native = {"ts": 100.0, "tool": "read", "args": {"flag": True, "nested": [1, {"x": "y"}]}}
+    assert rep._call_match(candidate, native) == "full"
+    assert rep._call_match(
+        {"ts": 100.0, "tool": "read", "args": None},
+        {"ts": 100.0, "tool": "read", "args": {}}) == "empty"
+    assert rep._call_match(
+        {"ts": 100.0, "tool": "read", "args": {"flag": True}},
+        {"ts": 100.0, "tool": "read", "args": {}}) is None
