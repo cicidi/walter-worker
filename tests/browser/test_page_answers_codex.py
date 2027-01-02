@@ -90,6 +90,24 @@ def test_codex_card_labels_each_location_and_hides_missing_rows(page, board, tmu
     expect(card.locator("[data-live=state]")).to_be_visible()
 
 
+def test_codex_card_without_a_folder_or_tmux_hides_location_labels(page, board, tmux):
+    tmux.panes = {}
+    board.live.put("cx-1", "working", agent="codex", cwd="")
+    del board.live.alive["cx-1"]
+    go(page, board, "live")
+
+    card = page.locator('.live-item[data-sid="cx-1"]')
+    expect(card.get_by_role("img", name="Codex", exact=True)).to_be_visible()
+    for label in ("tab", "project", "tmux", "tmux position"):
+        expect(card.get_by_text(label, exact=True)).to_be_hidden()
+    project = page.locator(".live-project > h3")
+    folder = page.locator(".live-checkout > h4")
+    expect(project).to_contain_text("no project")
+    expect(folder).to_contain_text("no folder")
+    expect(project.get_by_text("project", exact=True)).to_be_hidden()
+    expect(folder.get_by_text("folder", exact=True)).to_be_hidden()
+
+
 @pytest.mark.parametrize(("pane_base", "first", "position"), [
     (1, 0, "window 1 screen 2"),
     (0, 0, "window 1 screen 3"),

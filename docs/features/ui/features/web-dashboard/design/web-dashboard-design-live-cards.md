@@ -153,3 +153,4 @@ When a card opens, its hidden parts grow from no height to their full height and
 | 0.6.2 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.7.0 | 2026-12-28 | DSGN-DC: a background, a side and a bar for each box, and the line between them (ui ARD-E) |
 | 0.8.0 | 2026-12-28 | DSGN-DD: the models that a session asked (cicidi/walter-worker#277) |
+| 0.9.0 | 2027-01-02 | DSGN-DB: separate labels for the tmux session and position (cicidi/walter-worker#332) |

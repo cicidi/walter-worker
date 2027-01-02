@@ -801,19 +801,27 @@ function glide(board, seen, laid) {
 }
 
 const liveGroup = (key, byState) => {
-  const name = h("span", { class: "live-name" }, key);
+  const name = h("span", { class: "live-name" }, key || "no project");
   return h("section", { class: "live-project" },
-    h("h3", null, byState ? name : liveField("project", name), " ", h("span", { class: "live-count" })), h("ul", null));
+    h("h3", null, byState || !key ? name : liveField("project", name), " ", h("span", { class: "live-count" })), h("ul", null));
 };
 
 // By project, the sessions of one checkout stand together under its folder's name and the branch there
 // (walter-worker-swarm DSGN-L). The key of such a group is the project and the checkout, a line break between them.
-const liveCheckout = () => h("li", { class: "live-checkout" },
-  h("h4", null, liveField("folder", h("span", { class: "live-folder" })), " ",
-    liveField("branch", h("span", { class: "live-branch" })), " ", h("span", { class: "live-count" })),
-  h("ul", null));
 const projectOf = (key) => key.split("\n")[0];
-const folderOf = (key) => key.split("\n")[1].replace(/\/+$/, "").split("/").pop() || "no folder";
+const checkoutOf = (key) => key.split("\n")[1];
+const folderOf = (key) => {
+  const checkout = checkoutOf(key);
+  return checkout.replace(/\/+$/, "").split("/").pop() || checkout || "no folder";
+};
+const liveCheckout = (key) => {
+  const checkout = checkoutOf(key);
+  const folder = h("span", { class: "live-folder", title: checkout }, folderOf(key));
+  return h("li", { class: "live-checkout" },
+    h("h4", null, checkout ? liveField("folder", folder) : folder, " ",
+      liveField("branch", h("span", { class: "live-branch" })), " ", h("span", { class: "live-count" })),
+    h("ul", null));
+};
 
 // How many sessions are in each state, in words: "2 working · 1 idle".
 const tally = (sessions) => Object.keys(LIVE_SHORT).map((state) => [sessions.filter((s) => s.state === state).length, LIVE_SHORT[state]])
@@ -1040,7 +1048,7 @@ export function watchLive(root, ask = () => api("v2/sessions/live")) {
     for (const s of data.sessions) {
       if (s.state === "ended" && (byState || !(now - s.since < LINGER_S))) continue;
       if (s.by_script && ++ran && !scripts) continue;
-      const due = !byState ? (s.project || "no project") + "\n" + (s.checkout || "") : grouped.has(s.state) ? s.state : "idle";
+      const due = !byState ? (s.project || "") + "\n" + (s.checkout || "") : grouped.has(s.state) ? s.state : "idle";
       const key = held.has(s.id) && placed.has(s.id) ? placed.get(s.id) : due;
       placed.set(s.id, key);
       grouped.set(key, [...(grouped.get(key) || []), s]);
@@ -1049,7 +1057,8 @@ export function watchLive(root, ask = () => api("v2/sessions/live")) {
     }
     const quiet = !drawn; // what is there when the page opens does not come in with a movement
     const seen = new Map([...board.querySelectorAll(".live-item")].map((el) => [el.dataset.sid, el.getBoundingClientRect()]));
-    const tops = byState ? COLUMNS : [...new Set([...grouped.keys()].map(projectOf))].sort((a, b) => a.localeCompare(b));
+    const tops = byState ? COLUMNS : [...new Set([...grouped.keys()].map(projectOf))]
+      .sort((a, b) => (a || "no project").localeCompare(b || "no project"));
     sync(board, groups, tops, (key) => liveGroup(key, byState), quiet);
     for (const key of items.keys()) if (!grouped.has(key)) items.delete(key);
     for (const top of byState ? [] : tops) {
@@ -1076,9 +1085,7 @@ export function watchLive(root, ask = () => api("v2/sessions/live")) {
       sync(group.lastChild, items.get(key), ids, liveItem, quiet);
       if (byState) group.dataset.column = key;
       else {
-        const [, folder] = key.split("\n");
-        group.querySelector(".live-folder").textContent = folderOf(key);
-        group.querySelector(".live-folder").title = folder;
+        const folder = checkoutOf(key);
         group.querySelector(".live-branch").textContent = sessions.find((s) => (s.checkout || "") === folder && s.branch)?.branch || "";
       }
       group.querySelector(".live-count").textContent = String(sessions.length);
