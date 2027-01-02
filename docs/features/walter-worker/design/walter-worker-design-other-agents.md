@@ -23,7 +23,7 @@ The rules reach both agents without a second copy. Rules for all projects of a u
 
 ### DSGN-M — The rules of a project
 
-This implements PRD-AA.
+This implements PRD-AA. It is what is built today; [DSGN-P](walter-worker-design-project-files.md#dsgn-p) replaces the table when its plan is carried out.
 
 | File | Holds | Read by Claude Code | Read by Codex |
 |---|---|---|---|
@@ -94,4 +94,5 @@ PRD-AD is a rule for documents and is checked in the review of each feature. TST
 | 0.2.3 | 2026-12-28 | DSGN-N: the mark for `ww check` (cicidi/walter-worker#285) |
 | 0.3.0 | 2026-12-28 | DSGN-O (cicidi/walter-worker#275) |
 | 0.3.1 | 2026-12-28 | DSGN-N: the state and the process of a session are kept for the Live page (cicidi/walter-worker#273) |
-| 0.3.2 | 2027-01-01 | DSGN-N: the import after a turn (`after-turn.ts`) |
+| 0.3.2 | 2026-12-28 | DSGN-M: DSGN-P will replace the table (cicidi/walter-worker#286) |
+| 0.3.3 | 2027-01-01 | DSGN-N: the import after a turn (`after-turn.ts`) |

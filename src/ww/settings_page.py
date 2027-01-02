@@ -14,7 +14,7 @@ from typing import Any
 
 import click
 
-from . import flags, migrate, settings, switches, tracker
+from . import flags, migrate, project_files, settings, switches, tracker
 from .redact import looks_like_key
 
 #: The title of each behaviour of flags.py.
@@ -134,8 +134,9 @@ def _tracker(rows: dict[str, dict], values: dict[str, settings.Value], elsewhere
     for name, (value, source) in settings.tracker_at_home(*(values[name] for name in settings.TRACKER)).items():
         rows[name] |= {"value": value, "source": source}
     for folder, _, own in elsewhere:
-        file = folder / "CLAUDE.local.md"
-        if not {"tracker.type", "tracker.project"} & own.keys() and (line := tracker.line_in(file)):
+        # The new name counts, the old one for what the new one does not say (walter-worker DSGN-S).
+        file, line = next(((file, line) for file in project_files.private_files(folder) if (line := tracker.line_in(file))), (None, ""))
+        if not {"tracker.type", "tracker.project"} & own.keys() and line:
             for row, value in zip((kind, repo), tracker.named_in(line)):
                 row["overrides"].append({"where": str(file), "says": value or "none"})
 

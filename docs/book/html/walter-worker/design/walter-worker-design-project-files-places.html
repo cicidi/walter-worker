@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>walter-worker — Design: every place that names the project files · design · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/walter-worker-prd.html"><span class="tree-ord">1</span>walter-worker — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-dev-tooling.html">walter-worker — PRD: developer tooling</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-feature-list.html">walter-worker — PRD: feature list</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-other-agents.html">walter-worker — PRD: agents beside Claude Code</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-project-files.html">walter-worker — PRD: the project&#x27;s two files</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../decision-history/walter-worker-decision-history.html"><span class="tree-ord">2</span>walter-worker — Decision History</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../decision-history/walter-worker-decision-history-02-project-files.html">walter-worker — Decision History, part 02 (the project&#x27;s two files)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="walter-worker-design.html"><span class="tree-ord">3</span>walter-worker — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="walter-worker-design-dev-tooling.html">walter-worker — Design: developer tooling</a></li><li class="tree-leaf"><a class="tree-link" href="walter-worker-design-other-agents.html">walter-worker — Design: agents beside Claude Code</a></li><li class="tree-leaf"><a class="tree-link" href="walter-worker-design-project-files-places.html" aria-current="page">walter-worker — Design: every place that names the project files</a></li><li class="tree-leaf"><a class="tree-link" href="walter-worker-design-project-files.html">walter-worker — Design: the project&#x27;s two files</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/walter-worker-impl-plan.html"><span class="tree-ord">4</span>walter-worker Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html">walter-worker — Implementation Plan, part 02 (developer tooling)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-impl-plan-03-project-files.html">walter-worker — Implementation Plan, part 03 (the project&#x27;s two files)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/walter-worker-test-plan.html"><span class="tree-ord">5</span>walter-worker — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-cli-compatibility-checklist.html">四端兼容性测试计划已迁移</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-test-plan-client-parity.html">Claude Code and Codex release checklist</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-test-plan-dev-tooling.html">walter-worker — Test Plan: developer tooling</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-test-plan-project-files.html">walter-worker — Test Plan: the project&#x27;s two files</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-three-client-verification.html">Walter Worker three-client verification</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>walter-worker</span> / <span>design</span> / <span>walter-worker — Design: every place that names the project files</span></nav>
+    <article class="doc" data-doc="walter-worker/design/walter-worker-design-project-files-places">
+      <header class="doc-head">
+        <p class="eyebrow">walter-worker</p>
+        <h1>walter-worker — Design: every place that names the project files</h1>
+        <p class="source">Canonical: docs/features/walter-worker/design/walter-worker-design-project-files-places.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="walter-worker--design-every-place-that-names-the-project-files">walter-worker — Design: every place that names the project files</h2>
+<p>This list belongs to <a href="walter-worker-design-project-files.html#dsgn-s">DSGN-S</a>. Its line numbers are those of commit <code>02bca9b0</code>, except those of the program. It was made with <code>git grep -nE &quot;CLAUDE(\.local)?\.md|AGENTS(\.[a-z]+)?\.md&quot;</code>; when a task begins, the same command gives the lines of that day. &quot;Private file&quot; means <code>CLAUDE.local.md</code> and &quot;shared file&quot; means <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>. It finds what is written in this repository. What it cannot find: the user&#x27;s own <code>~/.claude/CLAUDE.md</code> and <code>~/.codex/AGENTS.md</code>, older skills in the user&#x27;s folder that write a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>, and Claude Code&#x27;s <code>/init</code> and <code>/import</code> (<a class="id-ref" href="walter-worker-design-project-files.html#DSGN-T">DSGN-T</a> and <a class="id-ref" href="walter-worker-design-project-files.html#DSGN-W">DSGN-W</a> deal with them). The pages under <code>docs/book/html</code> are built from the documents. The last column names the task of the <a href="../impl-plan/walter-worker-impl-plan-03-project-files.html">plan</a> that changes the place.</p>
+<h3 id="the-program-srcww">The program, <code>src/ww/</code></h3>
+<p><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-W">IMPL-W</a>, <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-X">IMPL-X</a>, <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AA">IMPL-AA</a> and <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-Y">IMPL-Y</a> are built, so every reader and writer goes through <code>project_files.py</code>. This table holds what is left, with the lines of commit <code>8ce9380b</code>. <code>test_only_the_listed_places_name_an_old_file</code> in <a href="../../../../../tests/python/test_project_files.py"><code>tests/python/test_project_files.py</code></a> keeps the list of files.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Place</th>
+<th>What it does with the name</th>
+<th>Task</th>
+</tr></thead><tbody>
+<tr>
+<td><code>adapters/claude.py:101,523,525</code>, <code>tracker.py:5,67</code>, <code>backup.py:224</code>, <code>memory/llm.py:337</code>, <code>semantic_merge.py:1,208,250</code></td>
+<td>Claude Code&#x27;s own files, or an old fault; stay</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>autoworker/engine.py:250</code></td>
+<td>the text of a task handed to an agent</td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a></td>
+</tr>
+<tr>
+<td><code>cli.py:320,321,322</code></td>
+<td><code>ww init</code> prints the command that makes the two shared files</td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a></td>
+</tr>
+<tr>
+<td><code>cli.py:767,769,770,777</code></td>
+<td>help and message of <code>ww upgrade</code></td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-Z">IMPL-Z</a></td>
+</tr>
+<tr>
+<td><code>cli_analytics.py:154</code>, <code>cli_purge.py:41</code></td>
+<td>comment; help</td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a></td>
+</tr>
+<tr>
+<td><code>dashboard/static/app/pages-memory.js:130</code>, <code>pages-rules.js:67</code></td>
+<td>texts</td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a></td>
+</tr>
+<tr>
+<td><code>features/worktree.py:18</code></td>
+<td>comment</td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a></td>
+</tr>
+<tr>
+<td><code>marker_migration.py:3,10,11,46,61</code></td>
+<td><code>ww upgrade</code> rewrites old markers</td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-Z">IMPL-Z</a></td>
+</tr>
+<tr>
+<td><code>memory/__init__.py:9</code>, <code>memory/inject.py:1,4,29,73,76,85,124,280</code>, <code>memory/wrong_history.py:4,129</code></td>
+<td>comments and one log line; the path comes from the caller</td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a></td>
+</tr>
+<tr>
+<td><code>memory/validate.py:125</code></td>
+<td>tells a model not to read the private file</td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a></td>
+</tr>
+<tr>
+<td><code>purge.py</code></td>
+<td>what the uninstaller says (<a class="id-ref" href="../prd/walter-worker-prd-project-files.html#PRD-AR">PRD-AR</a>)</td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-Z">IMPL-Z</a></td>
+</tr>
+<tr>
+<td><code>rules.py:4,149</code>, <code>settings.py:210</code></td>
+<td>comments; the help of a setting</td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a></td>
+</tr>
+<tr>
+<td><code>tasks.py:249</code></td>
+<td>the text of a task handed to an agent</td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a></td>
+</tr>
+<tr>
+<td><code>templates/global_claude_md.py:156,160,169</code></td>
+<td>the template for the user&#x27;s own file names a project&#x27;s files; line 175 names <code>~/.claude/CLAUDE.md</code> and stays</td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a></td>
+</tr>
+<tr>
+<td><code>templates/local_claude_md.py:44,83</code></td>
+<td>comments</td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a></td>
+</tr>
+<tr>
+<td><code>templates/project_claude_md.py:7,32,39,57,67</code></td>
+<td>the template of a project&#x27;s shared rules</td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a></td>
+</tr>
+<tr>
+<td><code>tui/pages.py:631,785</code></td>
+<td>texts</td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a></td>
+</tr>
+</tbody></table></div>
+<h3 id="plugins-and-setup">Plugins and setup</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Place</th>
+<th>What it does with the name</th>
+<th>Task</th>
+</tr></thead><tbody>
+<tr>
+<td><code>.opencode/coworker-analytics/index.ts:89</code></td>
+<td>asks the start script again when a private file changed; looks for both names, because it cannot load the module</td>
+<td>stays</td>
+</tr>
+<tr>
+<td><a href="../../../../../hooks/hooks.json"><code>hooks/hooks.json</code></a></td>
+<td>names no file, and has the entries of <a class="id-ref" href="walter-worker-design-project-files.html#DSGN-R">DSGN-R</a>. The plugin for Codex uses the same <code>hooks.json</code></td>
+<td>done</td>
+</tr>
+<tr>
+<td><a href="../../../../../setup/opencode-cursor.sh"><code>setup/opencode-cursor.sh</code></a></td>
+<td>names none of the files; Cursor gets only skills from it</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>setup/uninstall.sh:41</code></td>
+<td>comment about the old installer; stays</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>scripts/seed_dashboard.py:49</code></td>
+<td>invented data for pictures</td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a></td>
+</tr>
+</tbody></table></div>
+<h3 id="not-there-yet">Not there yet</h3>
+<p>These places name none of the files today and change all the same: <code>models.py:93-106</code>, <code>cli.py:1012-1063</code> and <code>cli_check.py</code> get the kind of a project (<a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AB">IMPL-AB</a>). <code>features/worktree.py:133-140</code> and <a href="../../../../../hooks/hooks.json"><code>hooks/hooks.json</code></a> get what a company project needs, and so does <code>.opencode/coworker-analytics/index.ts</code> (<a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AG">IMPL-AG</a>).</p>
+<h3 id="skills-and-documents">Skills and documents</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Place</th>
+<th>Task</th>
+</tr></thead><tbody>
+<tr>
+<td><code>skills/dashboard/SKILL.md:81,101</code>, <code>skills/init/SKILL.md:31,32,34</code>, <code>skills/project/SKILL.md:71</code>, <code>skills/walter-worker-fix/SKILL.md:29,58</code>, <code>skills/worktree-lead/SKILL.md:20,23</code></td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a></td>
+</tr>
+<tr>
+<td><code>AGENTS.md:9,32,38,54</code>, <code>CLAUDE.md:1</code>, <code>.gitignore:34</code></td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AE">IMPL-AE</a></td>
+</tr>
+<tr>
+<td><code>README.md:5,35,87,129,135,214,216,263</code></td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a></td>
+</tr>
+<tr>
+<td><a href="../../../../../coworker-blueprint.md"><code>coworker-blueprint.md</code></a>, 62 lines</td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a></td>
+</tr>
+<tr>
+<td><code>CHANGELOG.md:34,38</code> are history and stay</td>
+<td>none</td>
+</tr>
+</tbody></table></div>
+<p>Specifications that state the current state, without decision histories, change logs and finished tasks:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Feature</th>
+<th>Lines</th>
+<th>Task</th>
+</tr></thead><tbody>
+<tr>
+<td>analytics-listener</td>
+<td><code>design/analytics-listener-design.md:87,89</code></td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a></td>
+</tr>
+<tr>
+<td>autoworker</td>
+<td><code>design/autoworker-design.md:40,42,119,125</code></td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a></td>
+</tr>
+<tr>
+<td>core-cli</td>
+<td><code>design/core-cli-design.md:28,36,82,125,137,203</code>; <code>prd/core-cli-prd.md:14,32,41,46,48</code>; <code>prd/core-cli-prd-skills.md:40</code>; <code>test-plan/core-cli-test-plan.md:19,28</code></td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a></td>
+</tr>
+<tr>
+<td>feature-system</td>
+<td><code>design/feature-system-design.md:20,28,62,64,70,78,79,88,94,114,146,210,214,224,244,246,257,262,280</code>; <code>design/feature-system-design-pr-mode.md:140</code>; <code>design/feature-system-design-standing-rules.md:43,49,51,61,65,69,77,94</code>; <code>prd/feature-system-prd.md:14,22,47,52,57,58,71,76,80</code>; <code>prd/feature-system-prd-standing-rules.md:16,26,39,43,44</code>; <code>test-plan/feature-system-test-plan.md:43,128</code>; <code>test-plan/feature-system-test-plan-standing-rules.md:31</code></td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a></td>
+</tr>
+<tr>
+<td>install-and-uninstall</td>
+<td><code>design/install-and-uninstall-design.md:131,132,146,148,150,151,200,202,267,303,304,307</code>; <code>prd/install-and-uninstall-prd.md:56,74</code>; <code>test-plan/install-and-uninstall-test-plan.md:29,32,33,40</code></td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a></td>
+</tr>
+<tr>
+<td>memory-platform</td>
+<td><code>design/memory-platform-design.md:156,158,160,189,280,296</code>; <code>prd/memory-platform-prd.md:14,49</code></td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a></td>
+</tr>
+<tr>
+<td>web-dashboard</td>
+<td><code>design/web-dashboard-design-live-board.md:139,154,233,244,259</code>; <code>design/web-dashboard-design-live-sessions.md:51</code>; <code>design/web-dashboard-design.md:326,358</code>; <code>design/web-dashboard-design-session-search.md:106</code>; <code>design/web-dashboard-design-usage-pages.md:49</code>; <code>prd/web-dashboard-prd-live-sessions.md:42,59</code>; <code>prd/web-dashboard-prd-session-search.md:55</code>; <code>test-plan/web-dashboard-test-plan-live-sessions.md:31</code>; <code>test-plan/web-dashboard-test-plan-session-search.md:26</code></td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a></td>
+</tr>
+<tr>
+<td>walter-worker</td>
+<td><code>design/walter-worker-design-dev-tooling.md:70</code>; <code>design/walter-worker-design.md:48,125,194,219</code>; <code>design/walter-worker-design-other-agents.md:16,20,30,31,32,34,38,39,40,54,56,74</code>; <code>prd/walter-worker-prd-dev-tooling.md:47</code>; <code>prd/walter-worker-prd-other-agents.md:45</code>; <code>test-plan/walter-worker-test-plan.md:41</code></td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a></td>
+</tr>
+<tr>
+<td>walter-worker-swarm</td>
+<td><code>design/walter-worker-swarm-design.md:41,55,66,88,134,431,448,462</code>; <code>prd/walter-worker-swarm-prd.md:57,70,72</code>; <code>test-plan/walter-worker-swarm-test-plan.md:36,62</code></td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AC">IMPL-AC</a></td>
+</tr>
+</tbody></table></div>
+<h3 id="tests">Tests</h3>
+<p>53 files hold 350 lines with an old name. With the lines that name <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> the search finds 54 files and 357 lines. Most make a private file for the program to read. A test changes in the task that changes its subject; one case that reads the old name stays for each reader, because <a class="id-ref" href="walter-worker-design-project-files.html#DSGN-S">DSGN-S</a> still reads it. <code>tests/python/test_repo_hygiene.py:256-259</code> asks for this repository&#x27;s <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> and changes in <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AE">IMPL-AE</a>.</p>
+<ul>
+<li><code>tests/analytics/test_data.py:12</code></li>
+<li><code>tests/analytics/test_hooks.py:718,858,865,877,882,890,892,895</code></li>
+<li><code>tests/browser/conftest.py:164,165</code></li>
+<li><code>tests/browser/test_pages.py:394,1706</code></li>
+<li><code>tests/field/field.py:42</code></li>
+<li><code>tests/field/world.py:32,88,159,160,164,188</code></li>
+<li><code>tests/hooks/on-pre-tool.bats:56,166</code></li>
+<li><code>tests/hooks/on-session-start.bats:14,60,70,71,77,85,92,100,107,115,168,181,192,203,212,423,424,427,428,433,439,440,443,444,446,450,451,478,485,493,496,499,545,556,589,598,607,628,646,700,729,737</code></li>
+<li><code>tests/hooks/opencode-rules.bats:104,145,197,217</code></li>
+<li><code>tests/python/conftest.py:56,258,269</code></li>
+<li><code>tests/python/test_backup.py:276,280</code></li>
+<li><code>tests/python/test_claude_adapter.py:37,43,74,79,98,706,709,725,729,735,736,739,743,747,750,751,758,761,776,779,795,820,832,855,1135</code></li>
+<li><code>tests/python/test_cli.py:82,84,90,91,94,108,137,343,759,1933,2122,2135,2341,2358,2367,2373,2374,2624,2630,2660</code></li>
+<li><code>tests/python/test_cloud_switch.py:153</code></li>
+<li><code>tests/python/test_curator.py:206</code></li>
+<li><code>tests/python/test_dashboard.py:478</code></li>
+<li><code>tests/python/test_dashboard_v2.py:440,519,545,1072</code></li>
+<li><code>tests/python/test_draw_status.py:49</code></li>
+<li><code>tests/python/test_facts.py:169,261,268,269</code></li>
+<li><code>tests/python/test_feature_gate.py:37,71,82,98,111,117,119,146,150,151,162,331,359,382,389,390,394</code></li>
+<li><code>tests/python/test_features_manager.py:164,165,253,266,281</code></li>
+<li><code>tests/python/test_feature_worktree.py:25,142,144,171,172,182,189,198,218,233,250,259,271,274,280,287,300,302,320,332,338,339,351,372,374</code></li>
+<li><code>tests/python/test_handoff.py:37,135,550,700,747</code></li>
+<li><code>tests/python/test_import_data.py:1204</code></li>
+<li><code>tests/python/test_init_command.py:1,19,25,26,30,36,40,42</code></li>
+<li><code>tests/python/test_injection.py:136</code></li>
+<li><code>tests/python/test_inject.py:1,52,60,72,82,89,101,111</code></li>
+<li><code>tests/python/test_lead_brief.py:30,92,203,229</code></li>
+<li><code>tests/python/test_lead_start.py:20,27,140,143</code></li>
+<li><code>tests/python/test_local_claude_md.py:151</code></li>
+<li><code>tests/python/test_local_files.py:15,17,46,48,56,60</code></li>
+<li><code>tests/python/test_marker_migration.py:81,83,89,99,107,116,117,122,123,124,129,150,171</code></li>
+<li><code>tests/python/test_new_name.py:972</code></li>
+<li><code>tests/python/test_own_marker.py:32,92,98,128</code></li>
+<li><code>tests/python/test_purge.py:80,81,97,247,248,297,306,307,319,443,444,448,451,520,529,537</code></li>
+<li><code>tests/python/test_repo_hygiene.py:88,256,257,258,259</code></li>
+<li><code>tests/python/test_rules.py:1,66,75,77,86,93,160,162,171,173,182,190,301,314,317,318,319,324,326,334,372,377,394,395,396,400,417,418,420,421,443,444</code></li>
+<li><code>tests/python/test_semantic_merge.py:21,37,402</code></li>
+<li><code>tests/python/test_session_start_peers.py:174</code></li>
+<li><code>tests/python/test_skill_factory_integration.py:186,193,196</code></li>
+<li><code>tests/python/test_spec_progress.py:141,151,165,191,193</code></li>
+<li><code>tests/python/test_state_update.py:62,69,79,83</code></li>
+<li><code>tests/python/test_task_gate.py:74,140</code></li>
+<li><code>tests/python/test_tasks.py:292</code></li>
+<li><code>tests/python/test_templates.py:55,65,66,94,99,110</code></li>
+<li><code>tests/python/test_tracker.py:110,115,126,132,134,139,146,148,230,307,339,356,378,381,401</code></li>
+<li><code>tests/python/test_tst_n_no_claude_md_writes.py:1,3,7,8,37,41,75,92,95</code></li>
+<li><code>tests/python/test_tst_v_non_interference.py:4,37,90</code></li>
+<li><code>tests/python/test_upgrade_command.py:1,15,23,60</code></li>
+<li><code>tests/python/test_worktree_lead_skill.py:58</code></li>
+<li><code>tests/setup/test_uninstall.bats:22,76,78,87</code></li>
+<li><code>tests/tui/test_look.py:100</code></li>
+<li><code>tests/tui/test_tui.py:418,635</code></li>
+</ul>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1.0</td>
+<td>2026-12-28</td>
+<td>The list at <code>02bca9b0</code> (cicidi/walter-worker#286)</td>
+</tr>
+<tr>
+<td>0.2.0</td>
+<td>2026-12-28</td>
+<td>Lines of <code>02bca9b0</code>; what a search cannot find; the tasks of the changed plan</td>
+</tr>
+<tr>
+<td>0.2.1</td>
+<td>2026-12-28</td>
+<td>Lines of <code>02bca9b0</code>; <code>ww init</code> leaves <code>.gitignore</code> alone</td>
+</tr>
+<tr>
+<td>0.2.2</td>
+<td>2026-12-28</td>
+<td>The places of <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AG">IMPL-AG</a></td>
+</tr>
+<tr>
+<td>0.3.0</td>
+<td>2026-12-28</td>
+<td>What is left in the program after <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-Y">IMPL-Y</a>, with the lines of <code>8ce9380b</code></td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="walter-worker-design-other-agents.html"><span class="label">Previous</span>walter-worker — Design: agents beside Claude Code</a><a class="next" href="walter-worker-design-project-files.html"><span class="label">Next</span>walter-worker — Design: the project&#x27;s two files</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

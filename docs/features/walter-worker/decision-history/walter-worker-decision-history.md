@@ -9,7 +9,7 @@ last_verified: 2026-11-24
 
 # walter-worker — Decision History
 
-Decisions that span walter-worker's areas. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected. Decisions about one area live in that area's own decision history.
+Decisions that span walter-worker's areas. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected. Decisions about one area live in that area's own decision history. ARD-V to ARD-AJ, about the two files of a project, are in [part 02](walter-worker-decision-history-02-project-files.md).
 
 ## Decision Log
 
@@ -18,7 +18,7 @@ Decisions that span walter-worker's areas. Newest first. Each decision has an en
 | ARD-AG | 2026-12-28 | One job runs on a Mac: the test files that failed there because of the tests. It runs after a push to `master` and not for a pull request. ARD-N holds for the rest: no pull request waits for a Mac. |
 | ARD-U | 2026-12-28 | A feature is finished only when it works in Claude Code and in Codex, or when its specification names what Codex does not allow. The owner. |
 | ARD-T | 2026-12-28 | A session of OpenCode gets the edit gate, the PR mode and the private context, as one of Codex has them. The owner. The scripts of the hooks decide, and the plugin inside OpenCode only passes on. |
-| ARD-S | 2026-12-28 | `AGENTS.md` holds the rules of a project for every agent, and `CLAUDE.md` only takes them in. The private context stays in `CLAUDE.local.md`. The owner. |
+| ~~ARD-S~~ | 2026-12-28 | ~~`AGENTS.md` holds the rules of a project for every agent, and `CLAUDE.md` only takes them in. The private context stays in `CLAUDE.local.md`. The owner.~~ Replaced by [ARD-V](walter-worker-decision-history-02-project-files.md#ard-v). |
 | ARD-R | 2026-12-27 | The list of walter-worker's features stands in the specification, the README shows it, and a feature that is completed gets a picture. The owner. |
 | ARD-Q | 2026-12-26 | While the old name goes: a new machine has the link `~/.coworker` too; a project's `.ww/` is read before its `.coworker/` and nothing there is moved; the old names end only when nothing uses them, and the-super-lab is changed first. The owner. |
 | ARD-P | 2026-12-26 | The name `coworker` is given up; everything says `ww`. The owner. |
@@ -210,3 +210,8 @@ The first workflow had these three jobs. The comment on the build job gives its 
 | 0.15.0 | 2026-12-28 | ARD-U added |
 | 0.16.0 | 2026-12-28 | ARD-AG added |
 | 0.16.1 | 2026-12-28 | ARD-AG: the kind of Mac |
+| 0.17.0 | 2026-12-28 | Part 02 added, ARD-V to ARD-Z; ARD-S is replaced by ARD-V (cicidi/walter-worker#286) |
+| 0.17.1 | 2026-12-28 | Part 02 goes to ARD-AF (cicidi/walter-worker#286) |
+| 0.17.2 | 2026-12-28 | Part 02 goes to ARD-AI (cicidi/walter-worker#286) |
+| 0.17.3 | 2026-12-28 | Part 02 goes to ARD-AJ (cicidi/walter-worker#286) |
+| 0.17.4 | 2026-12-28 | Part 02 goes to ARD-AK (cicidi/walter-worker#286) |
