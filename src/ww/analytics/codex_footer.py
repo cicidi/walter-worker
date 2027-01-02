@@ -79,6 +79,10 @@ def quota_items(account):
     return result
 
 
+def _valid_context(used, window):
+    return type(used) is int and type(window) is int and used >= 0 and window > 0
+
+
 def snapshot(thread, meter):
     folder = (thread.get("workspace") or {}).get("cwd") or draw.here()
     data = draw.codex_status(folder, meter.sid)
@@ -94,7 +98,7 @@ def snapshot(thread, meter):
     context = usage.get("context") or {}
     used, window = context.get("used_tokens"), context.get("context_window_size")
     pct = context.get("used_percentage")
-    if type(used) is int and type(window) is int and used >= 0 and window > 0:
+    if _valid_context(used, window):
         data["context_percent"] = min(100, used * 100 // window)
     elif type(pct) in (int, float) and 0 <= pct <= 100:
         data["context_percent"] = int(pct)
@@ -108,7 +112,7 @@ def extras(thread, meter):
     total = usage.get("total") or {}
     fields = []
     used, window = context.get("used_tokens"), context.get("context_window_size")
-    if type(used) is int and type(window) is int and window > 0:
+    if _valid_context(used, window):
         fields.append(f"{used:,}/{window:,}")
     if meter.responses:
         fields.append(f"Calls {len(meter.responses)}")

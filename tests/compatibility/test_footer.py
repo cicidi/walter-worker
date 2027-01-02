@@ -274,3 +274,19 @@ def test_large_record_read_budget(tmp_path, monkeypatch, terminated):
     meter.refresh()
     assert meter.priced == 2 and not meter.catching_up
     assert sum(reads) + budget == path.stat().st_size
+
+
+@pytest.mark.parametrize("used,window,percent,fields", [
+    (-1, 100, 25, []),
+    (0, 100, 0, ["0/100"]),
+    (400, 1000, 40, ["400/1,000"]),
+    (1, 0, 25, []),
+    (1, -100, 25, []),
+])
+def test_context_counts_and_percentage_agree(workspace, monkeypatch, used, window, percent, fields):
+    monkeypatch.setattr(draw, "paint", lambda value, color: value)
+    thread = {"usage": {"context": {"used_tokens": used, "context_window_size": window, "used_percentage": 25}}}
+    meter = Meter("abc")
+    data, _ = footer.snapshot(thread, meter)
+    assert data["context_percent"] == percent
+    assert footer.extras(thread, meter) == fields
