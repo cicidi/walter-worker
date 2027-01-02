@@ -10,6 +10,7 @@ import tempfile
 import threading
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextlib import suppress
 from pathlib import Path
 
 from . import asks, places, seats, teams
@@ -70,8 +71,15 @@ def check_folder(folder: Path, names: list[str]) -> None:
 
 def _make(file: Path, data: bytes) -> None:
     """Make a file that is not there yet. Sessions can write in the folder too: a link of this name is not followed."""
-    with open(os.open(file, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC, 0o666), "wb") as held:
-        held.write(data)
+    fd = os.open(file, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC, 0o666)
+    try:
+        with open(fd, "wb") as held:
+            held.write(data)
+    except BaseException:
+        # Only clean up after exclusive creation succeeds, and keep the original error.
+        with suppress(OSError):
+            file.unlink(missing_ok=True)
+        raise
 
 
 def _draft(folder: Path, name: str) -> Path:

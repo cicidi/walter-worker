@@ -1,12 +1,71 @@
 """`facts.json` (walter-worker-swarm PRD-AR; TST-BY and TST-BZ)."""
 from __future__ import annotations
 
+import errno
 import json
 import os
 import re
 import time
 
 import pytest
+
+from ww import ask
+
+
+@pytest.mark.parametrize("publish", ["answer", "facts"])
+@pytest.mark.parametrize("failure_at", ["write", "close"])
+def test_failed_write_removes_its_draft(tmp_path, monkeypatch, publish, failure_at):
+    folder = tmp_path / "answers"
+    folder.mkdir()
+    facts = folder / ask.FACTS
+    facts.write_bytes(b'{"ended": null}')
+    error = OSError(errno.ENOSPC, "No space left on device")
+
+    class FullFile:
+        def __init__(self, fd, mode):
+            self.held = open(fd, mode)
+
+        def __enter__(self):
+            return self
+
+        def write(self, data):
+            self.held.write(data[:1])
+            if failure_at == "write":
+                raise error
+
+        def __exit__(self, *_):
+            self.held.close()
+            if failure_at == "close":
+                raise error
+
+    monkeypatch.setattr(ask, "open", FullFile, raising=False)
+    with pytest.raises(OSError) as caught:
+        if publish == "answer":
+            ask.save_answer(folder, "astra.md", "some text")
+        else:
+            ask.replace_facts(folder, {"ended": "now"})
+    assert caught.value is error
+    assert list(folder.iterdir()) == [facts]
+    assert facts.read_bytes() == b'{"ended": null}'
+
+
+def test_answer_creation_keeps_existing_drafts_and_answers(tmp_path, monkeypatch):
+    draft = tmp_path / ".astra.md.fixed"
+    draft.write_bytes(b"another call's draft")
+    monkeypatch.setattr(ask, "_draft", lambda *_: draft)
+    answer = tmp_path / "astra.md"
+
+    with pytest.raises(FileExistsError):
+        ask.save_answer(tmp_path, answer.name, "first answer")
+    assert draft.read_bytes() == b"another call's draft"
+    assert not answer.exists()
+
+    draft.unlink()
+    ask.save_answer(tmp_path, answer.name, "first answer")
+    with pytest.raises(FileExistsError):
+        ask.save_answer(tmp_path, answer.name, "second answer")
+    assert answer.read_text() == "first answer"
+    assert not draft.exists()
 
 
 def test_the_facts_hold_every_field(world):  # TST-BY
