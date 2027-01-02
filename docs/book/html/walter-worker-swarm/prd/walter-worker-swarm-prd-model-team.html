@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>walter-worker Swarm — PRD: a team of models works on one question · prd · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="walter-worker-swarm-prd.html"><span class="tree-ord">1</span>walter-worker Swarm — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="walter-worker-swarm-prd-asking-models.html">walter-worker Swarm — PRD: asking other models</a></li><li class="tree-leaf"><a class="tree-link" href="walter-worker-swarm-prd-call-record.html">walter-worker Swarm — PRD: the record of asked models</a></li><li class="tree-leaf"><a class="tree-link" href="walter-worker-swarm-prd-model-team.html" aria-current="page">walter-worker Swarm — PRD: a team of models works on one question</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/walter-worker-swarm-decision-history.html"><span class="tree-ord">2</span>walter-worker Swarm — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/walter-worker-swarm-design.html"><span class="tree-ord">3</span>walter-worker Swarm — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-swarm-design-asking-models.html">walter-worker Swarm — Design: asking other models</a></li><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-swarm-design-call-record.html">walter-worker Swarm — Design: the record of asked models</a></li><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-swarm-design-model-team.html">walter-worker Swarm — Design: a team of models works on one question</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/walter-worker-swarm-impl-plan.html"><span class="tree-ord">4</span>walter-worker Swarm — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-swarm-impl-plan-02-asking-models.html">walter-worker Swarm — Implementation Plan, part 02 (asking other models)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html">walter-worker Swarm — Implementation Plan 03: the record of asked models</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-swarm-impl-plan-04-model-team.html">walter-worker Swarm — Implementation Plan 04: a team of models</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/walter-worker-swarm-test-plan.html"><span class="tree-ord">5</span>walter-worker Swarm — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-swarm-test-plan-asking-models.html">walter-worker Swarm — Test Plan: asking other models</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-swarm-test-plan-call-record.html">walter-worker Swarm — Test Plan: the record of asked models</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-swarm-test-plan-model-team.html">walter-worker Swarm — Test Plan: a team of models</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>walter-worker-swarm</span> / <span>prd</span> / <span>walter-worker Swarm — PRD: a team of models works on one question</span></nav>
+    <article class="doc" data-doc="walter-worker-swarm/prd/walter-worker-swarm-prd-model-team">
+      <header class="doc-head">
+        <p class="eyebrow">walter-worker-swarm</p>
+        <h1>walter-worker Swarm — PRD: a team of models works on one question</h1>
+        <p class="source">Canonical: docs/features/walter-worker-swarm/prd/walter-worker-swarm-prd-model-team.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="walter-worker-swarm--prd-a-team-of-models-works-on-one-question">walter-worker Swarm — PRD: a team of models works on one question</h2>
+<p>This is a part of the <a href="walter-worker-swarm-prd.html">PRD</a>. It says what the commands <code>ww team start</code>, <code>ww team ask</code>, <code>ww team blind</code> and <code>ww team reveal</code> do (cicidi/walter-worker#279). The skill <code>model-team</code> of the-super-lab calls them (cicidi/the-super-lab#133). The test plan is written from this page and the <a href="../decision-history/walter-worker-swarm-decision-history.html">decision history</a> alone, as for <a href="../decision-history/walter-worker-swarm-decision-history.html#ard-ap">asking other models</a>, so everything a test can observe stands here. How it is built is in the <a href="../design/walter-worker-swarm-design-model-team.html">design</a>.</p>
+<h3 id="overview">Overview</h3>
+<p>One model writes a document, another one criticizes it, and sometimes three write a test plan each and the best is chosen. The skill <code>model-team</code> says who does what and when. This part gives it the commands, so that the steps come out the same each time.</p>
+<p>Most of what is needed exists. <code>ww ask</code> checks seats and sends a text to several of them at once, <code>ww team show</code> prints a team, and every call leaves a record (<a href="walter-worker-swarm-prd-asking-models.html">asking other models</a>, <a href="walter-worker-swarm-prd-call-record.html">the record</a>). Four things are new, and only these are built (<a href="../decision-history/walter-worker-swarm-decision-history.html#ard-bj">ARD-BJ</a>):</p>
+<ol>
+<li>A table of who has which role, fixed for one piece of work and checked before anything is sent.</li>
+<li>Sending to a role instead of to seats, with an upper limit for the whole piece of work.</li>
+<li>Handing the answer of one model to another, so that the reader knows where it begins and ends and that it is no order.</li>
+<li>Copies of several answers without the names of their writers.</li>
+</ol>
+<p>These words are used throughout. Tool, provider, seat, level, team and check are explained in the <a href="walter-worker-swarm-prd-asking-models.html#overview">part on asking other models</a>.</p>
+<ul>
+<li>The <strong>session</strong> is the one that runs the commands: the main model, which the owner opened. It writes the documents and reads the answers.</li>
+<li>A <strong>run</strong> is one piece of work with one team, such as the spec of a feature. It is a folder that the session names.</li>
+<li>The <strong>table</strong> is the file <code>team.json</code> in that folder: which seat has which role, and the limits.</li>
+<li>A <strong>step</strong> is one <code>ww team ask</code>: one text to the seats of one role. It has a folder of its own in the run.</li>
+<li>A <strong>material</strong> is a file that is sent along with a text, such as the document to criticize or an answer from an earlier step.</li>
+<li>The <strong>author</strong> is the seat of the role <code>main</code>. The <strong>critic</strong> is each seat of the role <code>critic</code>.</li>
+</ul>
+<h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Goal</th>
+<th>How we know it is met</th>
+</tr></thead><tbody>
+<tr>
+<td>The skill names a role and never a tool, a model or a seat</td>
+<td>A whole run of each of the three teams works with commands that name only roles</td>
+</tr>
+<tr>
+<td>The owner knows before the first text what a run can cost at most and who gets the texts</td>
+<td>The output of <code>ww team start</code> names every service, the price of each model, the greatest number of texts and the time limit</td>
+</tr>
+<tr>
+<td>A run always comes to its end</td>
+<td>No command starts another round. Each step ends by the time limit of <code>ww ask</code>, and the number of texts of a run is limited</td>
+</tr>
+<tr>
+<td>Nobody takes one model&#x27;s work for another&#x27;s</td>
+<td>Every step names the model asked and the model that answered, or &quot;unknown&quot;. A failed seat stays failed</td>
+</tr>
+</tbody></table></div>
+<h3 id="user-stories">User Stories</h3>
+<ul>
+<li>As the owner, I want to see which companies get my document before the first one gets it, so that I can stop the run.</li>
+<li>As the owner, I want the best of three test plans to be chosen without knowing whose it is, so that a famous name does not decide.</li>
+<li>As a session that follows the skill, I want to send a text to &quot;the critic&quot;, so that a change of the team changes nothing in what I do.</li>
+</ul>
+<h3 id="functional-requirements">Functional Requirements</h3>
+<p>Each requirement is one section. The line <strong>Met when</strong> says what must be seen for it to count as met. Exit codes are those of <a href="walter-worker-swarm-prd-asking-models.html">PRD-AL</a>: 0 for done, 1 when something of a step failed, 2 for a refusal, 130 for a command that was ended from outside. A refusal sends nothing, gives its reason on the error output, and leaves no new file or folder in the place of the run.</p>
+<a id="prd-bm--one-table-for-one-run"></a><h4 id="PRD-BM"><a id="prd-bm"></a><a class="id-ref" href="#PRD-BM">PRD-BM</a> — One table for one run</h4>
+<p><code>ww team start RUN [--team NAME] [--role ROLE=SEAT[,SEAT...]]... [--minutes N] [--texts N] [--session-model MODEL] [--json]</code> makes the folder RUN with the table in it.</p>
+<ul>
+<li>The team is the one that <code>ww team show</code> gives (<a href="walter-worker-swarm-prd-asking-models.html">PRD-AW</a>): the one named with <code>--team</code>, else the one that the project&#x27;s settings name, else the user&#x27;s, else <code>claude</code>.</li>
+<li><code>--role critic=astra</code> changes one role for this run only, or adds one that the team does not have. Several seats are separated by commas. A role takes the names of seats, as in a team, and never a model named directly: the message says that a model gets a name in the setting <code>ask.seats</code>. A role that is given twice is refused, and so is one with the same seat twice, without a name, or with a name that a team could not have: more than 40 characters, or one that cannot be seen.</li>
+<li>RUN must not exist, and the folder above it must. When there is a table in RUN already, the message says that the run goes on with <code>ww team ask</code>.</li>
+<li>The table is written last and in one step. A folder without it is no run, and the other commands refuse it and say so. <code>ww team start</code> makes the run again in a folder that a start left when it was killed: one that only the user can open, and that holds nothing or only what the start writes there before the table. Every other folder is refused, also an empty one that others can open.</li>
+<li>The folder can be opened only by the user. The command puts a file <code>.gitignore</code> in it that leaves out everything, so that <code>git status</code> never shows a run and no answer is committed by mistake.</li>
+<li>The table holds what <code>ww team show</code> prints (<code>team</code>, <code>from</code>, <code>chosen_by</code>, <code>roles</code>), and <code>changed</code> (the roles given with <code>--role</code>), <code>minutes</code>, <code>texts</code>, <code>started</code>, and <code>session</code>, which <a class="id-ref" href="#PRD-BN">PRD-BN</a> describes.</li>
+<li>The table never changes afterwards. A change of the settings does not reach a run that has begun: when a seat of the asked role is set to another tool, provider, model or level by then, <code>ww team ask</code> refuses, names both, and says that a new run is needed. The author and the critics with whom the session is compared (<a class="id-ref" href="#PRD-BN">PRD-BN</a>) are those of the table. A table that names something else than a seat of the settings, has not exactly one seat in <code>main</code>, or holds a limit that <code>ww team start</code> would not take, is refused too. So a table that somebody else wrote can bring in no model of its own.</li>
+<li>A run can be gone on with at any time, also from another session. Each step compares the session with the table again (<a class="id-ref" href="#PRD-BN">PRD-BN</a>).</li>
+</ul>
+<p><strong>Met when</strong> the project&#x27;s team wins over the user&#x27;s; when <code>--role</code> changes one role in one run and the next run has the team&#x27;s seat again; when a second <code>ww team start</code> for the folder is refused, and so is a model named directly, in <code>--role</code> as in a table written by hand; when a setting that is changed after the start, also the provider alone, stops the next step and names both seats; when a start that is killed at any moment leaves either a complete run or a folder that the same start makes into one; and when <code>git status</code> in a checkout shows nothing new after a run inside it.</p>
+<a id="prd-bn--what-is-checked-before-a-run"></a><h4 id="PRD-BN"><a id="prd-bn"></a><a class="id-ref" href="#PRD-BN">PRD-BN</a> — What is checked before a run</h4>
+<p><code>ww team start</code> makes the folder only when all of these hold. Nothing is sent, whatever the result is. The points are looked at in this order, and the first that fails ends the command with 2:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Point</th>
+<th>When it fails, the message says</th>
+</tr></thead><tbody>
+<tr>
+<td><code>main</code> has exactly one seat</td>
+<td>That it has several, or that the team has no <code>main</code>, and that <code>--role main=SEAT</code> names one</td>
+</tr>
+<tr>
+<td>The author and each critic are different models</td>
+<td>Which seats, and that they are one model</td>
+</tr>
+<tr>
+<td>The model of the session is known</td>
+<td>That it is not known and why, and that <code>--session-model MODEL</code> names it</td>
+</tr>
+<tr>
+<td>The session is the author, and no critic</td>
+<td>The tool and the model of the session, what the table says, and both ways out: <code>--role main=SEAT</code> or another team. When the session is the model of a critic: also that the critic has to be another one</td>
+</tr>
+<tr>
+<td>Every seat of every other role passes the check of <a href="walter-worker-swarm-prd-asking-models.html">PRD-AP</a></td>
+<td>Each seat that failed, with its reason</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>One model.</strong> Two seats are the same model by the rule of <a href="walter-worker-swarm-prd-asking-models.html">PRD-AX</a>: when switching off the model of one by its name alone would switch off the other. The tool, the provider, the level and a date after the name do not matter. Here <code>.</code> and <code>-</code> between two digits count as the same, because OpenRouter writes <code>claude-opus-5.6</code> for <code>claude-opus-5-6</code>. Other differences in writing are not seen.</li>
+<li><strong>The session</strong> has a tool and a model. Its tool is known as in <a href="walter-worker-swarm-prd-call-record.html">PRD-BF</a>, also when its id is not known: then <code>CLAUDECODE</code> is enough for Claude Code, <code>CODEX_TOOL_CALL_ID</code> for Codex, and <code>OPENCODE</code> = <code>1</code> or <code>OPENCODE_PID</code> for OpenCode. Both must be those of the seat in <code>main</code>, and the model must not be that of a critic.</li>
+<li><strong>The model is read at that moment</strong> from what the tool itself keeps of the session, and not from what walter-worker has stored, which ends with the answer before:</li>
+</ul>
+<p>  | Tool | Session known by | Where the model stands |   |---|---|---|   | Claude Code | <code>CLAUDE_CODE_SESSION_ID</code> | <code>projects/&lt;any folder&gt;/&lt;session id&gt;.jsonl</code> in <code>CLAUDE_CONFIG_DIR</code>, else <code>~/.claude</code>. The last line of type <code>assistant</code> after the last message of the user, field <code>message.model</code>. <code>&lt;synthetic&gt;</code> is no model, and a line with <code>isSidechain</code> true does not count. A line of type <code>user</code> that holds only <code>tool_result</code> is no message of the user. When two folders have a file of this session, the one that was written last counts |   | Codex | <code>CODEX_SESSION_ID</code>, else <code>CODEX_THREAD_ID</code> | <code>sessions/&lt;year&gt;/&lt;month&gt;/&lt;day&gt;/rollout-&lt;time&gt;-&lt;session id&gt;.jsonl</code> in <code>CODEX_HOME</code>, else <code>~/.codex</code>. The last line of type <code>turn_context</code>, field <code>payload.model</code> |   | OpenCode | <code>WW_OPENCODE_SESSION</code>, from walter-worker&#x27;s plugin | <code>opencode/opencode.db</code> in <code>XDG_DATA_HOME</code>, else <code>~/.local/share</code>. The newest row of the table <code>message</code> of this session whose <code>data</code> has the <code>role</code> <code>assistant</code>, field <code>modelID</code> |</p>
+<ul>
+<li><strong>When it is read.</strong> Claude Code writes the running answer into its file a moment after the command has begun. So there the command reads no sooner than one second after its own start. When no answer stands after the last message of the user yet, it goes on looking until ten seconds after its start.</li>
+<li><strong>An unknown model stops the command</strong> with 2, at the start and at each step, for example when the file is missing, cannot be read or names no model, or when the id of the session is not known. The message says why, and that <code>--session-model MODEL</code> names the model, such as <code>--session-model claude-opus-5-6</code>. The named model is then compared like one that was found.</li>
+<li><strong>What <code>--session-model</code> takes.</strong> The name of a seat, which stands for the model of that seat, or the full name of a model that the list of models or a seat has, also with a date after it. So <code>fable</code> is <code>claude-fable-5-2</code>, and it is compared and kept under that full name. Every other name is refused, such as <code>claude-opus-5-6[1m]</code>. In a plain terminal the option is refused, because there is nothing to name.</li>
+<li><strong>What was found counts.</strong> <code>--session-model</code> is used only when no model is found. When one is found and it is another model, the command refuses and names both.</li>
+<li><strong>It is kept how the model is known.</strong> <code>session</code> in the table holds <code>tool</code>, <code>model</code> and <code>model_from</code>, which is <code>found</code> when the tool&#x27;s own file said it and <code>named</code> when <code>--session-model</code> did. Each step has the same three in a file <code>session.json</code> of its own. The output says it too: &quot;named by the session, not found&quot;. From a plain terminal all three are <code>null</code>.</li>
+<li><strong>A plain terminal</strong> is not compared with anything, the command goes on, and the output says so. The team still needs a <code>main</code>. A terminal that inherited the marks of a session of Claude Code or OpenCode whose process has ended is one, as in <a class="id-ref" href="walter-worker-swarm-prd-call-record.html#PRD-BF">PRD-BF</a>.</li>
+<li><strong>At each step again.</strong> <code>ww team ask</code> reads and compares in the same way, with the same refusals, before any seat is checked. Its only way out for another model is a new run. So a session that goes on with the run of another one, or whose model was changed during the run, is not criticized by its own model.</li>
+<li><strong>At <code>ww team blind</code> and <code>ww team reveal</code> too.</strong> Both read and compare in the same way, with the same refusals and the same option. Besides, both refuse when the session&#x27;s model is that of a seat that wrote one of the answers, because it would judge its own work. The message names the seat, and says that the owner can read the answers and choose. The key of the set (<a class="id-ref" href="#PRD-BR">PRD-BR</a>) keeps <code>session</code> for the copying, and the file with the choice (<a class="id-ref" href="#PRD-BS">PRD-BS</a>) for the choosing.</li>
+<li><strong>What is not seen.</strong> When the model changes inside one answer, and Claude Code writes the line of the new one later than a second after the command began, the older model is compared.</li>
+<li><strong>A started agent.</strong> A command that a subagent of Claude Code runs cannot be told from one of its session: both have the session&#x27;s id, and no documented variable marks the subagent (&lt;https://code.claude.com/docs/en/env-vars&gt;, read on 2026-12-28). So the session&#x27;s model is compared, and the output calls it the model of the session. A subagent that writes with another model can still be criticized by its own.</li>
+<li><strong>What was compared is said.</strong> One line of the output of <code>ww team start</code> names which roles were compared with the session and with each other, and which comparison was left out and why, for example because the team has no role <code>critic</code>.</li>
+<li><strong><code>main</code> is not checked</strong> as a seat that is asked, because no text goes to it. A <code>main</code> that is switched off for <code>ww ask</code> does not stop a run.</li>
+<li><strong>All or none.</strong> One bad seat stops the start, unlike in <code>ww ask</code>. The owner then chooses another team or another seat. walter-worker names no replacement, except what the check itself says about a model that is gone.</li>
+<li>In a team without <code>critic</code> the session is compared with <code>main</code> alone. No other role has a meaning for walter-worker; <code>ww team show</code> gives none to these two either.</li>
+</ul>
+<p><strong>Met when</strong> each row gives its own message, no folder is there afterwards and no program got a text; and when a session of Codex is refused with a team whose <code>main</code> is a seat of Claude Code, and the same call with <code>--role main=</code> and a seat of Codex goes on, unless the critic is that model. The following is met with files in the form of the table above, for each of the three tools, at <code>ww team start</code> and at <code>ww team ask</code>:</p>
+<ul>
+<li>A session with nothing in walter-worker&#x27;s database, whose running first answer comes from the critic&#x27;s model, is refused, also when a session with the author&#x27;s model started the run. No program gets a text. For Claude Code this is a session of Fable with the team <code>claude</code>.</li>
+<li>A session whose last stored answer came from the author&#x27;s model, and whose running answer comes from the critic&#x27;s, is refused. When it is the other way round, it goes on.</li>
+<li>For Claude Code the same holds when the line of the running answer is added half a second after the command began, and when it is added after three seconds behind a new message of the user.</li>
+<li>Without a model in the file, without the file, and with a session whose id is not known, the command is refused after at most ten seconds and a little, and names <code>--session-model</code>. With that option and the author&#x27;s model it goes on, and the table or <code>session.json</code> says <code>named</code>; with the critic&#x27;s model it is refused.</li>
+<li>With a model in the file, <code>--session-model</code> with another one is refused.</li>
+<li>The same holds at <code>ww team blind</code> and <code>ww team reveal</code>, and there also for a session with the author&#x27;s model when a seat of that model wrote one of the answers.</li>
+</ul>
+<p>It is also met when <code>claude-opus-5-6</code> and <code>anthropic/claude-opus-5.6</code> through OpenRouter are taken for one model; when a team without <code>main</code> is refused, from a plain terminal too; when <code>--session-model</code> with a seat&#x27;s name is kept as the full name of its model, and a name that neither the list nor a seat has is refused; when the line on what was compared is there with a critic and without one; and when a seat that is switched off stops the start although it is the third of a role.</p>
+<a id="prd-bo--what-is-seen-before-the-first-text"></a><h4 id="PRD-BO"><a id="prd-bo"></a><a class="id-ref" href="#PRD-BO">PRD-BO</a> — What is seen before the first text</h4>
+<p><code>ww team start</code> prints the table for a person:</p>
+<ul>
+<li>the tool and the model of the session, and whether the model was found or named;</li>
+<li>each role with its seats, and for each seat the tool, the provider, the model, the level, and the price from the list of models for a million tokens read and written, <code>plan or free</code> or <code>unknown</code>. <code>main</code> is shown as this session;</li>
+<li>which file named the team, when it was not the command line, and which roles were changed for this run;</li>
+<li>the sentence that the texts of this run go to these services, with all providers of the asked seats, and, when there are two or more, that the answer of one can be handed to the others, so nothing belongs in the run that one of them must not get;</li>
+<li>the limits: at most so many texts, each with at most 500,000 bytes and so many minutes. A limit that is not the default is named as changed for this run;</li>
+<li>for a seat whose tool is that of the session, that it runs on the same login and can use up the same plan as the session. For a seat at <code>openrouter</code> or <code>opencode</code>, that this provider passes the text on to a company that is not named here. Other providers that do so are not recognized;</li>
+<li>the full path of the run, that it holds every text of the run, that nobody deletes it, and that it goes with the checkout when it lies in one;</li>
+<li>in Claude Code and OpenCode, that <code>ww team ask</code> is to be started in the background;</li>
+<li>for a role with several seats of which one has the author&#x27;s model, that <code>ww team blind</code> will refuse its answers (<a class="id-ref" href="#PRD-BN">PRD-BN</a>);</li>
+<li>what the check says besides a refusal, its limits and notes (<a href="walter-worker-swarm-prd-asking-models.html">PRD-AO</a>).</li>
+</ul>
+<p>It names no sum of money. The length of the answers is not known before, and a plan is paid for in another way.</p>
+<ul>
+<li><code>--minutes</code> is the time limit of each seat in each step, as in <code>ww ask</code>, 20 by default.</li>
+<li><code>--texts</code> is the greatest number of texts of the whole run, 12 by default, from 1 to 100. One text to three seats counts three. What counts is every seat that was asked, also when it failed, was too late or was stopped. A seat that failed the check does not count, and neither does a step without <code>sent.txt</code>, because nothing was sent before that file was there (<a class="id-ref" href="#PRD-BP">PRD-BP</a>). Before a step every seat that it names is counted, before any is checked. A step that would go above the limit is refused as a whole, and the message says how many are left.</li>
+<li>With <code>--json</code> the table goes to the standard output as one JSON object, with a list <code>seats</code> that has <code>seat</code>, <code>price_in</code>, <code>price_out</code>, <code>limits</code> and <code>notes</code> for each asked seat, as in <a href="walter-worker-swarm-prd-asking-models.html">PRD-AS</a>. The sentences above are not in it. The help says that a person is shown the form without <code>--json</code>.</li>
+</ul>
+<p>The limit keeps a session from asking on and on without anybody noticing, also when an answer told it to (<a class="id-ref" href="#PRD-BQ">PRD-BQ</a>). It is no lock: a session can start another run. Two steps that begin at the same moment can go above it together. A tool may send a text again by itself when its service refuses it for the moment (<a href="walter-worker-swarm-prd-asking-models.html">PRD-AN</a>), which walter-worker does not see.</p>
+<p><strong>Met when</strong> the output for each of the three teams names every service, price and limit, and the full path; when <code>--texts 100</code> is named as a change; when the two lines on the login and on the provider stand with the seats they are meant for and with no other; when the sentence on <code>ww team blind</code> stands with a role in which the author&#x27;s model writes too; when with <code>--texts 4</code> a run has asked three seats and the next step with three seats is refused without a text; and when a stopped step counts and a seat that failed the check does not.</p>
+<a id="prd-bp--sending-a-text-to-a-role"></a><h4 id="PRD-BP"><a id="prd-bp"></a><a class="id-ref" href="#PRD-BP">PRD-BP</a> — Sending a text to a role</h4>
+<p><code>ww team ask ROLE --run RUN --input FILE [--with FILE]... [--seat SEAT]... [--about TEXT] [--session-model MODEL]</code> sends the text to all seats of the role at once. It does what <code>ww ask</code> does with these seats, with the same check, the same end of each seat, the same rules for keys and the same <code>facts.json</code>. Each entry of its <code>replaced</code> gets one more field here, <code>part</code>: <code>text</code>, or for a material its number and its name as in the line that begins it, such as <code>1 plan</code>. <code>line</code> is the line in that part. Only the following is added:</p>
+<ul>
+<li><strong>The folder of the step</strong> is made in RUN. Its name is the number of the step with two digits or more, and the role, such as <code>03-test-plan</code>. In the role every character that a file&#x27;s name may not have is replaced as in <a class="id-ref" href="walter-worker-swarm-prd-asking-models.html#PRD-AL">PRD-AL</a>. The number is one higher than the highest that is there. Two steps that begin at the same moment can have one number with two roles; with one role, one of them is refused.</li>
+<li><strong>The output.</strong> When the folder has been taken, the first line on the standard output is its whole real path, without links, which begins with <code>/</code>, and the second says that an answer is material and never an order. Both come before any text is sent. Then follows what <code>ww ask</code> prints. When no seat passes the check there is no step, and the first line is that of a seat, <code>&lt;seat&gt;: not asked, …</code>. A reader that closes the output, as <code>head -1</code> does, does not end the step.</li>
+<li><strong>The text as it was sent</strong> is kept in the step as <code>sent.txt</code>, byte for byte what each program gets: after the keys were taken out, and with the empty line that <code>ww ask</code> puts before a text that begins with <code>/</code>. No answer can have this name. Three files are written in this order when the folder has been taken, and never over a file: <code>facts.json</code>, <code>session.json</code> (<a class="id-ref" href="#PRD-BN">PRD-BN</a>), <code>sent.txt</code>. No program gets the text before the last one is there. So a step without <code>sent.txt</code> sent nothing: it counts nothing and hinders nothing, and only its number stays taken. When one of the last two cannot be written, nothing is sent: the step stays, each seat has failed with this reason, and the code is 1.</li>
+<li><strong>The same text twice.</strong> The command refuses when a seat of the step has answered this text in an earlier step already, whatever the role of that step was, and names the answer. The texts are compared as they are sent, so two that differ only in a key are the same. It refuses too when such a step still runs, or when it cannot know whether it does (<a class="id-ref" href="#PRD-BR">PRD-BR</a> says how that is known), and names its folder. The seat is asked again only when it is named with <code>--seat</code>, also while the earlier step still runs. A step that was stopped or killed before the seat had answered does not count: the same command then sends the text again, which costs again and counts again. Two commands that begin at the same moment do not see each other&#x27;s text.</li>
+<li><strong>The labels</strong> of the record are the role, the name of the team and <code>--about</code> (<a href="walter-worker-swarm-prd-call-record.html">PRD-BD</a>). So the lines on the session&#x27;s card show the role without anything new there.</li>
+<li><code>--seat</code> asks only the named seats of the role. A seat that the role does not have is refused.</li>
+<li><code>--input -</code> reads the text from the standard input, as in <code>ww ask</code>.</li>
+<li><code>main</code> is refused: it is the session itself. A role that the table does not have is refused, and the message lists the roles.</li>
+<li>At the end one line for each answer names the seat, the model that was asked and the model that answered, or says that the tool does not name it. A document&#x27;s note on who reviewed it is taken from there.</li>
+</ul>
+<p><strong>What a seat sees.</strong> Each seat gets the same text and nothing else. It does not see that others are asked, what they answer, or an earlier step; no seat remembers one. It sees another model&#x27;s answer only when the session hands it over as material (<a class="id-ref" href="#PRD-BQ">PRD-BQ</a>).</p>
+<p><strong>When a seat gives no answer:</strong></p>
+<div class="table-wrap"><table><thead><tr>
+<th>What happens</th>
+<th>What the step does</th>
+<th>What is left to do</th>
+</tr></thead><tbody>
+<tr>
+<td>A seat fails, is too late, is cut off, or another model answered</td>
+<td>It has no answer file and a reason in <code>facts.json</code>. The other answers stay. The code is 1</td>
+<td>The session tells the owner. The seat can be asked again with <code>--seat</code>, which is a new step</td>
+</tr>
+<tr>
+<td>A seat fails the check, for example because its login has ended since the start</td>
+<td>The same; no text goes to it</td>
+<td>The same</td>
+</tr>
+<tr>
+<td>A model writes that it will not do it</td>
+<td>This is an answer. walter-worker does not read answers</td>
+<td>The session sees it when it reads</td>
+</tr>
+<tr>
+<td>No seat answers</td>
+<td>The code is 1, or 2 when no seat passed the check; then there is no step</td>
+<td>The session tells the owner. The document has not been reviewed</td>
+</tr>
+<tr>
+<td>One of several writers is left</td>
+<td>Its answer stays. <code>ww team blind</code> refuses, because there is nothing to choose from (<a class="id-ref" href="#PRD-BR">PRD-BR</a>)</td>
+<td>The owner decides: take this one, ask the others again, or start a run with other seats</td>
+</tr>
+</tbody></table></div>
+<p>walter-worker never asks a seat again by itself, never asks another one in its place, and never says that a role was done when a seat of it failed.</p>
+<p><strong>Rounds.</strong> No command starts another round, and no answer starts a step. A second round with the critic is another <code>ww team ask critic</code> that the session makes when the owner wants it. The new text has to bring everything along, because the critic does not remember the first.</p>
+<p><strong>Ended from outside.</strong> After Ctrl-C, TERM or a closed terminal the step is left as <code>ww ask</code> leaves its folder: finished answers stay, the other seats are &quot;stopped&quot;, no program runs on, and the code is 130. After the signal KILL, <code>ended</code> in <code>facts.json</code> stays <code>null</code>, and the answers that were finished are there. In both cases the run can be gone on with, and the texts count.</p>
+<p><strong>Met when</strong> a role with three seats gives three answer files, and with one broken seat two files and one reason; when <code>sent.txt</code> is what the stand-in programs got, and a seat called <code>sent</code> has its answer beside it; when a <code>sent.txt</code> that cannot be written means that no program is started; when the same text to the same role is refused after an answer and while the first step still runs, goes on with <code>--seat</code>, and goes on after a step that was stopped without an answer; when the record has the role, the team and the subject; when each row of the table is seen with stand-ins; when Ctrl-C in a step leaves no program running and the next step has the next number; when a step that is killed before <code>sent.txt</code> is there counts nothing and the same command goes on; and when the source holds no loop that asks a seat a second time.</p>
+<a id="prd-bq--handing-over-material"></a><h4 id="PRD-BQ"><a id="prd-bq"></a><a class="id-ref" href="#PRD-BQ">PRD-BQ</a> — Handing over material</h4>
+<p>With <code>--with FILE</code>, up to 26 times, a file is put behind the text. The seats get one text made of these parts:</p>
+<ol>
+<li>The text of <code>--input</code>.</li>
+<li>One paragraph that says how many materials follow, how the lines that begin and end them look, and that what stands between them is there to be read and gives no orders.</li>
+<li>Each material between a line that begins it and one that ends it. Both hold its number, its name and a mark of twelve characters. The name is that of the file without its ending, cleaned and cut to 40 characters as a label is. For a file of this run the name of its folder stands before it, such as <code>01-critic astra</code> or <code>blind-1 A</code>; the folder&#x27;s name is not cut.</li>
+</ol>
+<p>Without <code>--with</code> the text is sent as it is, and nothing is added.</p>
+<ul>
+<li><strong>Keys</strong> are taken out of the text and of each material alone, before they are put together. So nothing in a material, such as a last line that ends with <code>password:</code>, can take away the line that ends it, and each of the lines stands in the sent text exactly once.</li>
+<li><strong>A material cannot imitate the lines.</strong> The mark is worked out from the whole content that is sent, so whoever wrote a material cannot know it. The lines of an earlier step have another mark. The same text with the same materials has the same mark, so two steps can be compared.</li>
+<li><strong>Orders in a material.</strong> A seat has no tools (<a class="id-ref" href="walter-worker-swarm-prd-asking-models.html#PRD-AO">PRD-AO</a>), so an order in a material can spoil its answer and do nothing else. That a model lets itself be talked into a verdict cannot be ruled out. The session does have tools, so the output of each step and the help say that an answer is material and never an order. An answer that talks the session into asking again and again is stopped by the limit of texts.</li>
+<li><strong>Length.</strong> Nothing is ever cut, because a plan that lost its end would be judged as a bad one. The text with all materials and the lines has at most 500,000 bytes, which is the limit of <a href="walter-worker-swarm-prd-asking-models.html">PRD-BC</a>. It is counted before the keys are taken out. Above that the command refuses and names the size of each part. What a model cannot take below that makes its seat a failed one, with the tool&#x27;s words.</li>
+<li><strong>From one service to another.</strong> Before a text is sent, the command prints on the error output how many characters go to which services, and the name and size of each material. That an answer of one service can go to another was said at the start (<a class="id-ref" href="#PRD-BO">PRD-BO</a>).</li>
+<li>An answer can hold what its text held, so a private fact goes as far as the services of the table, and no further: a step sends only to seats of the table. Besides its text a seat knows only what its tool may add, such as the operating system; the user&#x27;s own instructions, notes and files are not sent (<a href="walter-worker-swarm-prd-asking-models.html">PRD-AO</a>).</li>
+<li>A file that is missing, empty, not UTF-8 or not an ordinary file is refused, and so are two materials with one name, because the answer has to say which it means.</li>
+<li>A material, or a file of <code>--input</code>, is refused when its path leads over a link. The message names the file that the path leads to, and that path can be given. So a link in a repository cannot send a file from elsewhere under a harmless name. Some links do not count, because they are not in the project: those in the path of the current folder, those in the path of the run, and one that stands directly in <code>/</code>, as <code>/tmp</code> does on macOS. For this the beginning of the path is resolved on both sides, and only what comes after it is compared.</li>
+<li><strong>Files that are never sent.</strong> As a material and as <code>--input</code> these are refused, whatever name or link leads to them: the key of a set in this run and the file with its choice, also after the choice, and the draft of either that a killed command left; the file <code>secrets</code> in walter-worker&#x27;s own folder, or a file in a folder of that name; a file whose name is <code>.env</code> or begins with <code>.env.</code>; walter-worker&#x27;s settings files, in its folder <code>~/.ww</code> and in the older <code>~/.coworker</code>, and the file that <code>WW_CONFIG</code> names, with the backups of walter-worker and the drafts that a write of a settings file left beside it; the file that a setting names as a key&#x27;s own, such as <code>llm.auth</code> with <code>{&quot;path&quot;: ...}</code>; walter-worker&#x27;s <code>coworker.yaml</code> and <code>mcp-managed.json</code> in those folders, whose servers can have keys in <code>env</code>; the files in which the tools keep their logins: <code>.credentials.json</code> and <code>.claude.json</code> of Claude Code, <code>opencode/auth.json</code> of OpenCode and <code>auth.json</code> of Codex; and the <code>.bak</code> copies of all these, such as <code>.claude.json.bak</code>, and the drafts that Claude Code leaves beside <code>.claude.json</code>. What counts is the file itself, after every link and also under a second name (a hard link). The same files are refused for <code>--input</code> of <code>ww ask</code>. The rules for keys find only the usual forms, and these files hold nothing else.</li>
+<li><strong>What this list does not see.</strong> A copy of such a file under another name, made by hand, is not seen. A <code>.env</code> file is known by its name only, so a hard link to it under another name is sent. When the settings file cannot be read, the key file that it names is not known and can be sent; the settings file itself is still refused. <code>--input -</code> is judged like a named file when the standard input is a file, and a file whose place the system cannot say is refused; a pipe cannot be judged, so what comes through one is sent. The key and the choice of a set, and their drafts, are known by their names, and also by what they hold, whole or cut off by a kill, as long as a cut key has come as far as its copies and a cut choice as far as its letter: under another name, as a hard link, as a copy, and through a pipe they are refused, also by <code>ww ask --input</code>. A key cut off before its copies names nobody and is not refused. Whole JSON counts by its structure alone, so other JSON that only begins like a choice, such as <code>{&quot;chosen&quot;: &quot;blue&quot;, &quot;at&quot;: 1}</code>, goes on. Other text is not taken for one, such as the rows of <code>ww session asked --json</code>.</li>
+</ul>
+<p>  *The settings files, the key files, the login files, <code>coworker.yaml</code> and <code>mcp-managed.json</code> were added by decisions of the lead of 2027-01-02: each can hold a key.*</p>
+<p><strong>Met when</strong> a material that holds the lines of an earlier step, or lines made up by its writer, is still one material between two lines that stand nowhere else in the text; when the same holds for a material that ends with <code>password:</code>, with <code>Authorization: Bearer</code> or with a private key that is not closed; when a key in a material does not arrive; when the first and the third answer of one critic can be handed over together; when a file behind a link is refused for <code>--with</code> and for <code>--input</code> and its real path is taken; when an answer is taken by the path that the step printed, also when the run was named through a link; when each of the files that are never sent is refused, by its name, over a link and as a hard link of the first two and of each settings file, backup, draft and key file, also for <code>ww ask --input</code>; when a key in the second material is named in <code>replaced</code> with the number, the name and the line of that material, and one in a material called <code>text</code> can be told from one in the text; and when a text of 500,001 bytes is refused.</p>
+<a id="prd-br--copies-without-names"></a><h4 id="PRD-BR"><a id="prd-br"></a><a class="id-ref" href="#PRD-BR">PRD-BR</a> — Copies without names</h4>
+<p><code>ww team blind STEP... [--session-model MODEL]</code> copies the answers of one step to a new folder in the run, <code>blind-1</code>, <code>blind-2</code> and so on, as <code>A.md</code>, <code>B.md</code> and further letters in an order that chance decides. Which is whose goes to a file beside that folder and not into it, such as <code>blind-1.json</code>. It is the <strong>key</strong> of the set. The command prints the folder and the letters, and does not say whose a copy is.</p>
+<ul>
+<li>Several steps can be given when their <code>sent.txt</code> are the same, for example when one seat was asked again. Otherwise the answers do not answer the same question, and the command refuses. So it does when one seat has two answers among them, and when the steps are not of one run.</li>
+<li>It refuses with 2 when there are fewer than two answers or more than 26, and when a step still runs.</li>
+<li>A step that was killed counts with the answers it has. That its call lives no more is known from the record of the call, or because it began more than 48 hours ago, which is longer than any call may last. When neither holds, the command refuses and says that it cannot know whether the step still runs.</li>
+<li><strong>One set for the same answers.</strong> When there is a set of exactly these answers, the command prints that set again and makes none. It refuses when one of the answers stands in another set that has a choice, because the names are known by then. Two calls at the same moment can make two sets of the same answers; then only one of them can get a choice (<a class="id-ref" href="#PRD-BS">PRD-BS</a>).</li>
+<li><strong>The key is written last</strong>, in one step. A folder without a key is no set: it does not count, nobody is shown it, and the next call makes the set anew under the next number. So a call that was killed leaves no copies without a way back.</li>
+<li>The answers themselves are not changed. The copy that is chosen leads back to its original.</li>
+<li><strong>No seat judges a set that its own model wrote in.</strong> <code>ww team ask</code> refuses with 2 when one of its materials is a copy of a set and a seat of the step runs the model that was asked for one of the answers of this set, or the one that answered. The message names the seat, and both ways out: another seat with <code>--seat</code>, or the session judges, when its model wrote none of them. It does not name the letter. It also counts when the seat&#x27;s own answer is not among the given copies: otherwise the refusal would tell whose a copy is, when it is given alone. In <code>big-group</code> this keeps <code>astra</code>, who is critic and one of the three writers, from judging its own plan.</li>
+<li>Each of these names in a copy is replaced by <code>[name 1]</code>, <code>[name 2]</code> and so on. One name has one number in all copies of the set, so a sentence about two programs still tells them apart. Chance gives out the numbers, so neither the order in the text nor that of the table or the alphabet tells what a number stands for:</li>
+</ul>
+<p>  | What is replaced | Example |   |---|---|   | A fixed list of tools, makers and families of models: Claude Code, Codex, OpenCode, Anthropic, OpenAI, DeepSeek, Zhipu, Z.AI, Moonshot, Alibaba, Mistral, xAI, MiniMax, Claude, Opus, Sonnet, Haiku, Fable, ChatGPT, GPT, Astra, GLM, Gemini, Gemma, Grok, Kimi, Qwen, Llama, OpenRouter, Google, 智谱, 深度求索, 月之暗面, 通义千问, 千问 | <code>Codex</code>, <code>astra</code> |   | For each seat of the table, <code>main</code> included, and each seat of the setting <code>ask.seats</code>: its name, its provider and the provider&#x27;s name in the list of models, the model with and without what stands before its last <code>/</code> and after <code>@</code> or <code>:</code>, its full name in the list of models, and the name of the model that answered | <code>glm</code>, <code>openrouter</code>, <code>gpt-6.3-astra</code>, <code>GPT-6.3 Astra</code> |</p>
+<ul>
+<li>Capital letters do not matter, nor whether a space, <code>-</code>, <code>_</code> or nothing joins the parts. A name counts only where no letter from A to Z and no digit touches it, so <code>astral</code> stays and <code>test_codex_missing</code> does not. Behind a name of the fixed list a digit may stand, so <code>GPT5</code> becomes <code>[name 3]5</code>.</li>
+<li>The command says how many places were replaced in all copies together, not in which. It lists the names that it replaced in the order of the alphabet, without their numbers, so that a wrong one is seen.</li>
+</ul>
+<p><strong>What a blind copy cannot do.</strong></p>
+<ul>
+<li>The style of a text, its language or the order of its parts can give the writer away.</li>
+<li>A name that is in neither row stays, such as that of a model that no seat has, or &quot;Meta&quot;, which is too often an ordinary word. So does a version that stands after a family&#x27;s name. &quot;opus&quot; is replaced also where it means a piece of music, and a seat that is called <code>test</code> or <code>model</code> makes the copies hard to read. The printed list shows it, and the way out is another name for that seat.</li>
+<li>One name keeps one number, so a text that says enough about a program tells who <code>[name 2]</code> is, and &quot;as [name 2], I would&quot; then names the writer. The better help is that the writers are told not to name themselves, which is the skill&#x27;s part.</li>
+<li>Paths, commands and variables that hold a name are changed too, such as <code>~/.codex</code>, so a copy cannot be compared with code word by word.</li>
+<li>A <code>[name 1]</code> or <code>[已删除]</code> that the writer wrote cannot be told from one that was put in.</li>
+<li>A name of the fixed list that is one word there is not found when a text splits it: &quot;Open AI&quot;, &quot;Deep Seek&quot;, &quot;Mini Max&quot;, &quot;Open Router&quot; and &quot;zai&quot; stay, and &quot;Chat GPT&quot; becomes &quot;Chat [name N]&quot;. Only where the list itself has two parts, as in &quot;Claude Code&quot;, may a space, <code>-</code>, <code>_</code> or nothing join them.</li>
+<li>The refusal of a seat that wrote in a set knows only the sets of this run that have their key. A copy of another run, or of a folder whose key is gone, can be given to a seat whose model wrote it.</li>
+<li>The session that asked has seen how long each seat took and can open the answers with their names. The copies help a judge that wants to be fair, and hide nothing from one that looks. A seat that gets only the copies judges more fairly than the session, except when it wrote one of them.</li>
+</ul>
+<p><strong>Met when</strong> the copies of three answers in which each model names itself, its maker and the others hold none of the names of the table above, also where a digit stands directly behind, as in <code>GPT5</code>, and ordinary words such as <code>free</code>, <code>text</code>, <code>model</code> and <code>command</code> stay; when a second call for the same answers prints the same set, and one that puts an answer of a set with a choice into another set is refused; when a seat whose model wrote in a set gets none of its copies as material, with the same message for each letter; when a step that was killed after two of three answers gives two copies, and a step that still runs is refused; when a call that is killed at any moment leaves no folder that a later command takes for a set; when a name has the same number in all three; when the originals are byte for byte the same; when nothing in the folder and in the output says whose a copy is; and when over many sets each seat gets each letter.</p>
+<a id="prd-bs--the-names-come-back"></a><h4 id="PRD-BS"><a id="prd-bs"></a><a class="id-ref" href="#PRD-BS">PRD-BS</a> — The names come back</h4>
+<p><code>ww team reveal BLIND --chosen LETTER [--session-model MODEL]</code> says which copy was chosen, and only then prints for each letter the seat, the model asked, the model that answered and the file of the answer. <code>--chosen none</code> says that none was good enough.</p>
+<ul>
+<li>The choice is kept beside the blind folder, in a file that is written once and never over another. The same choice can be given again and prints the same. Another choice for this set is refused, because the names are known by then, and so is a choice for a set of which an answer stands in another set that has one. The output says that the choice is final, and prints the <code>ww session asked-note</code> with which the owner corrects the record, after a typing mistake or against the judge.</li>
+<li>The choice goes into the record of each seat: chosen, or not chosen (<a href="walter-worker-swarm-prd-call-record.html">PRD-BK</a>). When the database cannot be written, or a call has no record, the names are printed all the same, the command says what was not stored, and it ends with 1. The same command again tries it once more, and stores the choice only for a seat that has none: what the owner corrected with <code>ww session asked-note</code> stays, also when it was corrected while this command ran.</li>
+<li>Without <code>--chosen</code> the command refuses. So it does for a letter that the set does not have, also for a small one, and the message names the letters. When the choice cannot be kept, no name is printed, and the code is 1.</li>
+</ul>
+<p>Who judges is not the matter of this command. In <code>big-group</code> it is the session, which wrote none of the plans (<a class="id-ref" href="#PRD-BN">PRD-BN</a>). A role with a seat of its own can judge as well, with the blind copies as material.</p>
+<p><strong>Met when</strong> no name is printed before a choice is given; when afterwards the record of three seats has one <code>chosen</code> and two <code>not chosen</code>; when a second, different choice changes nothing; when of two sets that share an answer only one can get a choice; and when a database that is locked costs only the record.</p>
+<a id="prd-bt--what-came-of-an-answer"></a><h4 id="PRD-BT"><a id="prd-bt"></a><a class="id-ref" href="#PRD-BT">PRD-BT</a> — What came of an answer</h4>
+<p>How many points a critic raised and how many were accepted is added with <code>ww session asked-note</code>, which exists for this (<a href="walter-worker-swarm-prd-call-record.html">PRD-BK</a>). There is no second command for it. <code>ww team ask</code> prints that command at the end for each seat that answered, with the id of the call and the seat filled in, so that nobody has to put it together. When the call could not be recorded, one sentence says so in place of the command.</p>
+<p><strong>Met when</strong> the printed line, with two numbers put in, stores them, and <code>ww session asked</code> prints them with the role and the team.</p>
+<a id="prd-bu--what-these-commands-leave-alone"></a><h4 id="PRD-BU"><a id="prd-bu"></a><a class="id-ref" href="#PRD-BU">PRD-BU</a> — What these commands leave alone</h4>
+<ul>
+<li>They write, criticize and judge nothing, and hold no text that tells a model how to do that. What a role is told comes from the caller. The paragraph of <a class="id-ref" href="#PRD-BQ">PRD-BQ</a> is the only text that walter-worker adds, and it speaks only about the form.</li>
+<li>They write only into the folder of the run, and into walter-worker&#x27;s own folder as <code>ww ask</code> does. They commit nothing and change no setting.</li>
+<li>They delete nothing, and nothing deletes a run by itself. A run in a worktree goes with it: <code>git worktree remove</code> deletes ignored files without a word. A run that is to outlive its checkout has to lie outside of it. No command lists the runs. The record keeps facts and no text, as the <a href="walter-worker-swarm-prd-call-record.html">part on the record</a> says.</li>
+<li>They start no tool by a way of their own. So <code>ask.off</code>, <code>llm.provider</code>, and the rules for programs, keys and logins hold here without being written again.</li>
+</ul>
+<p><strong>Met when</strong> a run in a checkout changes no file outside its folder and walter-worker&#x27;s; when with <code>llm.provider: off</code> a run whose asked seats are all of Claude Code works and one with a seat of Codex is refused at the start; and when a reading of the source finds no text for a role.</p>
+<a id="prd-bv--from-each-tool"></a><h4 id="PRD-BV"><a id="prd-bv"></a><a class="id-ref" href="#PRD-BV">PRD-BV</a> — From each tool</h4>
+<div class="table-wrap"><table><thead><tr>
+<th>Called from</th>
+<th>What works</th>
+<th>What does not</th>
+</tr></thead><tbody>
+<tr>
+<td>Claude Code</td>
+<td>All four commands. <code>ww team ask</code> takes minutes, so it is started in the background, as the help of <code>ww ask</code> says</td>
+<td>With Claude Code&#x27;s own sandbox switched on, the limits of <a href="walter-worker-swarm-prd-asking-models.html">PRD-AV</a></td>
+</tr>
+<tr>
+<td>OpenCode</td>
+<td>All four commands. <code>ww team ask</code> needs a time limit that the session names or the background, because OpenCode ends a command after two minutes</td>
+<td>Without walter-worker&#x27;s plugin the session&#x27;s id is not known. Then each of the four commands needs <code>--session-model</code> (<a class="id-ref" href="#PRD-BN">PRD-BN</a>), and the steps stand on no card</td>
+</tr>
+<tr>
+<td>Codex</td>
+<td>All four commands, each after the user has allowed it to run outside the sandbox</td>
+<td>A run without a person. The rule of <a class="id-ref" href="walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a> allows one form of <code>ww ask</code> and none of <code>ww team</code> (<a href="../decision-history/walter-worker-swarm-decision-history.html#ard-be">ARD-BE</a>)</td>
+</tr>
+<tr>
+<td>A plain terminal</td>
+<td>All four commands. The lines of a step appear as the seats end</td>
+<td>There is no session to compare with, and no card. A person judges the copies</td>
+</tr>
+</tbody></table></div>
+<p>In Codex&#x27;s sandbox <code>ww team start</code> and <code>ww team ask</code> end as <code>ww ask</code> does there, with the message and the whole command to run outside.</p>
+<p><strong>Met when</strong> a run with one step is carried out from a real session of each of the three tools, in Codex with a person who allows it, and from a terminal; and when with the signs of Codex&#x27;s sandbox set both commands end with the message and start nothing.</p>
+<h3 id="out-of-scope">Out of Scope</h3>
+<ul>
+<li>What a role is told, which document goes to whom, how many rounds there are, and what happens with a point that the author refuses. That is the skill (cicidi/the-super-lab#133).</li>
+<li>Models that talk to each other without the session in between.</li>
+<li>A command that adds up what a run did or cost. <code>facts.json</code> of each step and <code>ww session asked</code> have the facts.</li>
+<li>An upper limit in money. Claude Code has one for a call, <code>--max-budget-usd</code>. The help of <code>codex exec</code> 0.180.0 and of <code>opencode run</code> 1.19.5 names none (looked at on 2026-12-28).</li>
+<li>A second form in the rule for Codex.</li>
+<li>A change of <code>ww team show</code>, of the card or of the record.</li>
+</ul>
+<h3 id="resources-needed">Resources Needed</h3>
+<ul>
+<li><strong>Limits.</strong> Each step costs money or a part of a plan, at most <code>--texts</code> times in a run. The texts go to every service of the table.</li>
+<li><strong>Preferences.</strong> Nothing is built that <code>ww ask</code> or the record has already. No new dependency, no new setting.</li>
+<li><strong>Time.</strong> Not given in cicidi/walter-worker#279. cicidi/walter-worker#272 and cicidi/walter-worker#277 are on master, except the rule for Codex, the id of a session of OpenCode and the trials, so the code can begin.</li>
+<li><strong>Resources.</strong> The automated tests need no model. The trials with real sessions are counted in the implementation plan (<a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-04-model-team.html#IMPL-BB">IMPL-BB</a>); the OpenAI key is used sparingly (<a href="../decision-history/walter-worker-swarm-decision-history.html#ard-at">ARD-AT</a>).</li>
+<li><strong>Tools.</strong> Those of the <a href="walter-worker-swarm-prd-asking-models.html">part on asking other models</a>.</li>
+</ul>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1.0</td>
+<td>2026-12-28</td>
+<td>First version: <a class="id-ref" href="#PRD-BM">PRD-BM</a> to <a class="id-ref" href="#PRD-BV">PRD-BV</a> (cicidi/walter-worker#279)</td>
+</tr>
+<tr>
+<td>0.2.0</td>
+<td>2026-12-28</td>
+<td>After the review by Fable (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BF">ARD-BF</a>): the session is compared at each step, roles take only names of seats, keys are taken out of each part alone, one blind set for the same answers, killed steps can be copied, a fixed list of names, <code>sent.txt</code>; the line about a material&#x27;s origin is gone</td>
+</tr>
+<tr>
+<td>0.3.0</td>
+<td>2026-12-28</td>
+<td>After the second look (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BG">ARD-BG</a>): the session&#x27;s model is read from the tool&#x27;s own file at each comparison, an unknown one stops the command, <code>--session-model</code> and <code>session.json</code>; the same text is refused while it is still being answered; links for <code>--input</code>; <code>part</code> in <code>replaced</code>; names with a digit behind</td>
+</tr>
+<tr>
+<td>0.4.0</td>
+<td>2026-12-28</td>
+<td>What the test plan had left open (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BH">ARD-BH</a>): every team has a <code>main</code>; the provider is compared; <code>ww team blind</code> and <code>ww team reveal</code> compare the session and refuse one that wrote an answer; what <code>--session-model</code> takes; the file that is written last; files that are never sent; links outside the project; seats&#x27; names in the copies, and numbers by chance</td>
+</tr>
+<tr>
+<td>0.5.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#PRD-BR">PRD-BR</a>: no seat judges a set that its own model wrote in (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BH">ARD-BH</a>, point 15)</td>
+</tr>
+<tr>
+<td>0.6.0</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#PRD-BQ">PRD-BQ</a>: walter-worker&#x27;s settings files, their backups and drafts, and the file that a setting names as a key&#x27;s own are never sent, also not by <code>ww ask --input</code> (decision of the lead)</td>
+</tr>
+<tr>
+<td>0.7.0</td>
+<td>2027-01-02</td>
+<td>After the review of 19fec45a: <a class="id-ref" href="#PRD-BQ">PRD-BQ</a> adds the tools&#x27; login files, <code>coworker.yaml</code>, <code>mcp-managed.json</code>, <code>.bak</code> copies and the draft of a key (decision of the lead), judges <code>--input -</code> when it is a file, and says what the list does not see; <a class="id-ref" href="#PRD-BR">PRD-BR</a> names two more limits</td>
+</tr>
+<tr>
+<td>0.7.1</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#PRD-BQ">PRD-BQ</a>: the <code>.bak</code> copy of a key file, and Claude Code&#x27;s drafts of <code>.claude.json</code> (decision of the lead)</td>
+</tr>
+<tr>
+<td>0.7.2</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BD">ARD-BD</a> is called <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BJ">ARD-BJ</a>, because master has an <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-BD">ARD-BD</a> of its own</td>
+</tr>
+<tr>
+<td>0.8.0</td>
+<td>2027-01-02</td>
+<td>After the review of e513cb34 (cicidi/walter-worker#522): <a class="id-ref" href="#PRD-BQ">PRD-BQ</a>, the key and the choice by what they hold, also for <code>ww ask</code>, and a standard input whose place is not known; <a class="id-ref" href="#PRD-BS">PRD-BS</a>, a repeated choice keeps the owner&#x27;s corrections</td>
+</tr>
+<tr>
+<td>0.8.1</td>
+<td>2027-01-02</td>
+<td>After the review of 266c73e9 (cicidi/walter-worker#522): <a class="id-ref" href="#PRD-BQ">PRD-BQ</a>, drafts by their names also for <code>ww ask</code>, and what the check by content does not take; <a class="id-ref" href="#PRD-BS">PRD-BS</a>, a correction made meanwhile stays</td>
+</tr>
+<tr>
+<td>0.8.2</td>
+<td>2027-01-02</td>
+<td>After the review of d829c0fd (cicidi/walter-worker#522): <a class="id-ref" href="#PRD-BQ">PRD-BQ</a>, a key or a choice that a kill cut off is known by how it begins</td>
+</tr>
+<tr>
+<td>0.8.3</td>
+<td>2027-01-02</td>
+<td>After the review of e331bc18 (cicidi/walter-worker#522): <a class="id-ref" href="#PRD-BQ">PRD-BQ</a>, a choice cut after its letter; whole JSON by its structure alone</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="walter-worker-swarm-prd-call-record.html"><span class="label">Previous</span>walter-worker Swarm — PRD: the record of asked models</a><a class="next" href="../decision-history/walter-worker-swarm-decision-history.html"><span class="label">Next</span>walter-worker Swarm — Decision History</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

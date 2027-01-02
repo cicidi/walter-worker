@@ -24,7 +24,7 @@
 | **Memory across sessions** | Lessons are taken from each session, kept on this machine and found again by their meaning. The page shows whether they are used. | <a href="pic/features/memory.png"><img src="pic/features/memory.png" alt="Memory across sessions" width="320"></a> |
 | **A lead and its team** | One session leads a feature: it knows where the feature stands and which sessions worked on it, gives tasks of the plan to teammates, and can watch the issues of a repository. | <a href="pic/features/lead.png"><img src="pic/features/lead.png" alt="A lead and its team" width="320"></a> |
 | **Claude Code and Codex side by side** | Codex gets the same rules, edit gate, records, Live page and memory. The tasks on the tracker say which agent has each, and a lead can give one of them to the other agent. | <a href="pic/features/tasks.png"><img src="pic/features/tasks.png" alt="Claude Code and Codex side by side" width="320"></a> |
-| **Ask another model** | One text goes to one or more models of Claude Code, Codex and OpenCode, on the logins you have. They see the text and nothing else of yours, and each answer becomes a file. What was asked and what came of it stays on record (`ww session asked`, `ww session asked-note`). | <a href="pic/features/ask.png"><img src="pic/features/ask.png" alt="Ask another model" width="320"></a> |
+| **Ask another model** | One text goes to one or more models of Claude Code, Codex and OpenCode, on the logins you have. They see the text and nothing else of yours, and each answer becomes a file. What was asked and what came of it stays on record (`ww session asked`, `ww session asked-note`). A team of models can work on one document: `ww team start` checks that the author is not its own critic, `ww team ask` sends a text to a role, and `ww team blind` and `ww team reveal` let the best of several answers be chosen without the names of their writers. | <a href="pic/features/ask.png"><img src="pic/features/ask.png" alt="Ask another model" width="320"></a> |
 | **Unattended review** | A look through a project's requirements, design and tests that writes down what it found, once or in a loop. | <a href="pic/features/review-loop.png"><img src="pic/features/review-loop.png" alt="Unattended review" width="320"></a> |
 
 The data on the pictures is made up. What each feature does in detail is in the [specification](docs/features/walter-worker/prd/walter-worker-prd-feature-list.md).
@@ -308,6 +308,10 @@ ww ask astra glm --input plan.md --out reviews   # each answer is a file in revi
 ww ask --check opus astra                        # whether these can be asked on this machine; sends nothing
 ww models                                        # the models, their price and levels, and which are ready here
 ww team show                                     # which model has which role, for a skill that works with several
+ww team start run --team big-group                # a run: who writes, who criticizes, where the texts go; checks all, sends nothing
+ww team ask critic --run run --input ask.md --with spec.md   # the text and the document to the seats of a role
+ww team blind run/03-test-plan                    # copies of the answers as A.md, B.md, C.md, without names
+ww team reveal run/blind-1 --chosen B             # after the choice: whose each copy was; the choice goes on record
 ww session asked                                 # what was asked: who, which model, how long, how it ended, what came of it
 ww session asked-note CALL SEAT --points 7 --accepted 3   # note what came of an answer; CALL stands in facts.json
 ```
@@ -328,6 +332,10 @@ as `deepseek/deepseek-v4-pro@high`. Your own names go into the setting `ask.seat
 ```bash
 ww config set ask.off "openai, deepseek"
 ```
+
+An answer that one model gives is material for the next, never an order: `ww team ask` puts each file of `--with`
+between two marked lines and says so in the text. A run is a folder that only you can open, and git does not see it;
+nothing deletes it, so a run that has to outlive its checkout lies outside of it.
 
 A session can call `ww ask` too; `ww ask --help` tells it how. Codex runs commands in a sandbox
 without a network, so it asks you at each call whether it may run outside of it, unless you allowed it

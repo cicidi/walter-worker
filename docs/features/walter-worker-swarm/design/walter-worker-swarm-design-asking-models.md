@@ -35,6 +35,10 @@ This implements PRD-AL, PRD-AN and PRD-AR. The three stages of PRD-AL are carrie
 
 Each answer is written under another name in the same folder and then linked to its own name, which fails when that name is taken. When a hard link cannot be made, the completed draft is renamed with an exclusive operation that fails if the destination exists. If neither operation can publish the file, the command reports the error and removes the draft. `facts.json` is replaced in one step. So a reader never sees half of a file.
 
+**For a caller in the same program**, `ww team ask` (DSGN-AL), `Call.ask` takes two more things. `replaced` says that the keys are out of the text already, and where they stood. `begin` is a function that runs once, when the folder is taken and before a program gets the text. When it raises an `OSError`, no program is started, each open seat has failed with this reason, and its phrase in the record is "answer not saved". After the call, `facts` holds what `facts.json` has, and `recorded` says whether there is a record.
+
+**A reader that closes the output** ends nothing. What cannot be written any more goes nowhere; otherwise Python tries it again at its end, and the code would be 120 in place of that of PRD-AL.
+
 An adapter offers these two operations. They are all that the command knows of a tool:
 
 | Operation | Gets | Gives |
@@ -225,7 +229,7 @@ The file `~/.ww/models.json` keeps the time of fetching and, for each model, the
 
 | Field | From models.dev |
 |---|---|
-| Provider, model, name, family | As they are |
+| Provider, model, name, family | As they are. The name of the provider, such as "Z.AI Coding Plan", is kept with each of its models as `maker`, for blind copies (DSGN-AN); a file of an older version has no names until the next fetch |
 | Price for tokens read and written | `cost.input`, `cost.output`, in dollars for a million tokens |
 | Levels | The values of the entry with the type `effort` in `reasoning_options`. Its other types, `toggle` and `budget_tokens`, are no levels and are left out. For OpenCode the variants that the tool names count |
 | Login | `env` of the provider: the names of the variables that hold its key |
@@ -284,7 +288,7 @@ On a Linux that does not let programs open a sandbox, every command inside Codex
 
 ### DSGN-AA — Room for `model-team` and for the record of a call
 
-`model-team` will be a part of walter-worker (ARD-AS, cicidi/walter-worker#279) and is not designed here. `ww team` is a group of commands from the start, with `show` as its only one, so that the others can be added. It needs three things of this part: reading a team, checking seats, and asking them. Each is a function in `src/ww/` that gives its result back as data and prints nothing; the commands only print what these functions return. So `model-team` calls them in the same program and need not start `ww ask` and read its files.
+`model-team` is a part of walter-worker (ARD-AS, cicidi/walter-worker#279) and is designed in the [part on a team of models](walter-worker-swarm-design-model-team.md). `ww team` is a group of commands: `show` stands in this part, `start` and `ask` in that one. It needs three things of this part: reading a team, checking seats, and asking them. Each is a function in `src/ww/` that gives its result back as data and prints nothing; the commands only print what these functions return. So `model-team` calls them in the same program and need not start `ww ask` and read its files.
 
 cicidi/walter-worker#277 shows the calls of a session on its card and keeps their facts. How is in the [design part on the record](walter-worker-swarm-design-call-record.md). It uses this:
 
@@ -433,3 +437,5 @@ See the [PRD part](../prd/walter-worker-swarm-prd-asking-models.md#out-of-scope)
 | 0.12.1 | 2027-01-01 | Follows PRD 0.12.1. DSGN-AB: the call uses the seats that `allow()` compared; setup shows the old and the new target of each seat; `codex_settings`, `danger-full-access`; what is not seen |
 | 0.12.2 | 2027-01-02 | DSGN-AB: a leading colon is taken away before the comparison with `danger-full-access` |
 | 0.12.3 | 2027-01-02 | DSGN-R: publish complete answers even when hard links are unavailable (#531). |
+| 0.13.0 | 2027-01-02 | DSGN-R: what `ww team ask` gives to a call and gets back, and the exit code when the reader has left; DSGN-AA: the part on a team of models (cicidi/walter-worker#279) |
+| 0.13.1 | 2027-01-02 | DSGN-X: the list keeps the names of models and providers (cicidi/walter-worker#279, IMPL-AZ) |

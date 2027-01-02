@@ -18,7 +18,7 @@
   <aside class="sidebar">
   <nav aria-label="Directory">
     <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
-    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/walter-worker-swarm-prd.html"><span class="tree-ord">1</span>walter-worker Swarm — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-swarm-prd-asking-models.html">walter-worker Swarm — PRD: asking other models</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-swarm-prd-call-record.html">walter-worker Swarm — PRD: the record of asked models</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="walter-worker-swarm-decision-history.html" aria-current="page"><span class="tree-ord">2</span>walter-worker Swarm — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/walter-worker-swarm-design.html"><span class="tree-ord">3</span>walter-worker Swarm — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-swarm-design-asking-models.html">walter-worker Swarm — Design: asking other models</a></li><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-swarm-design-call-record.html">walter-worker Swarm — Design: the record of asked models</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/walter-worker-swarm-impl-plan.html"><span class="tree-ord">4</span>walter-worker Swarm — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-swarm-impl-plan-02-asking-models.html">walter-worker Swarm — Implementation Plan, part 02 (asking other models)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html">walter-worker Swarm — Implementation Plan 03: the record of asked models</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/walter-worker-swarm-test-plan.html"><span class="tree-ord">5</span>walter-worker Swarm — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-swarm-test-plan-asking-models.html">walter-worker Swarm — Test Plan: asking other models</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-swarm-test-plan-call-record.html">walter-worker Swarm — Test Plan: the record of asked models</a></li></ul></details></li></ul>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/walter-worker-swarm-prd.html"><span class="tree-ord">1</span>walter-worker Swarm — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-swarm-prd-asking-models.html">walter-worker Swarm — PRD: asking other models</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-swarm-prd-call-record.html">walter-worker Swarm — PRD: the record of asked models</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-swarm-prd-model-team.html">walter-worker Swarm — PRD: a team of models works on one question</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="walter-worker-swarm-decision-history.html" aria-current="page"><span class="tree-ord">2</span>walter-worker Swarm — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/walter-worker-swarm-design.html"><span class="tree-ord">3</span>walter-worker Swarm — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-swarm-design-asking-models.html">walter-worker Swarm — Design: asking other models</a></li><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-swarm-design-call-record.html">walter-worker Swarm — Design: the record of asked models</a></li><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-swarm-design-model-team.html">walter-worker Swarm — Design: a team of models works on one question</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/walter-worker-swarm-impl-plan.html"><span class="tree-ord">4</span>walter-worker Swarm — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-swarm-impl-plan-02-asking-models.html">walter-worker Swarm — Implementation Plan, part 02 (asking other models)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html">walter-worker Swarm — Implementation Plan 03: the record of asked models</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-swarm-impl-plan-04-model-team.html">walter-worker Swarm — Implementation Plan 04: a team of models</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/walter-worker-swarm-test-plan.html"><span class="tree-ord">5</span>walter-worker Swarm — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-swarm-test-plan-asking-models.html">walter-worker Swarm — Test Plan: asking other models</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-swarm-test-plan-call-record.html">walter-worker Swarm — Test Plan: the record of asked models</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-swarm-test-plan-model-team.html">walter-worker Swarm — Test Plan: a team of models</a></li></ul></details></li></ul>
   </nav>
 </aside>
   <main class="content">
@@ -49,6 +49,31 @@
 <td><a class="id-ref" href="#ARD-BD">ARD-BD</a></td>
 <td>2027-01-01</td>
 <td>Every pull request of a lead that watches a source is reviewed by another agent before it is merged. The lead also watches its pull requests that are not merged for new reviews, and what a review asks for is fixed or argued against with evidence. The fix goes to the session that did the issue, resumed if need be, else to a new one in the same checkout, else in a new checkout with the earlier context. The owner. It changes one point of <a class="id-ref" href="#ARD-AW">ARD-AW</a>.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-BH">ARD-BH</a></td>
+<td>2026-12-28</td>
+<td>The lead session, after the test plan: a run needs a <code>main</code>, the provider counts, a session whose model wrote an answer does not judge, and key files are never sent. With these, all that the test plan had left open is settled in the appendix. It changes points 6, 9, 11 and 12 of <a class="id-ref" href="#ARD-BF">ARD-BF</a> and adds to <a class="id-ref" href="#ARD-BG">ARD-BG</a>.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-BG">ARD-BG</a></td>
+<td>2026-12-28</td>
+<td>The lead session, after the second look: the session&#x27;s model is read from the tool&#x27;s own file at each comparison, and an unknown model stops the command until the session names it. Four smaller points are in the appendix. It changes points 1, 2, 6 and 10 of <a class="id-ref" href="#ARD-BF">ARD-BF</a>.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-BF">ARD-BF</a></td>
+<td>2026-12-28</td>
+<td>After the review by Fable: twelve details of a team of models, listed in the appendix. The lead session&#x27;s rule decided them, not the owner. It changes points 2, 4, 6, 7 and 8 of <a class="id-ref" href="#ARD-BE">ARD-BE</a>.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-BE">ARD-BE</a></td>
+<td>2026-12-28</td>
+<td>Decided for the lead session: ten details of a team of models, listed in the appendix (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AH">QUES-AH</a> to <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AL">QUES-AL</a>). It answers what <a class="id-ref" href="#ARD-BB">ARD-BB</a>, point 9, left to cicidi/walter-worker#279.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-BJ">ARD-BJ</a></td>
+<td>2026-12-28</td>
+<td>Decided for the lead session: of <code>model-team</code> only four commands are built, <code>ww team start</code>, <code>ask</code>, <code>blind</code> and <code>reveal</code>. No program carries out rounds.</td>
 </tr>
 <tr>
 <td><a class="id-ref" href="#ARD-BC">ARD-BC</a></td>
@@ -360,7 +385,82 @@
 <li>After the fifth review of #435: each list of a pull request or an issue that has more than was read is read whole; a review counts from when it was sent; a mark counts only as the whole last line, any reviewer&#x27;s as a review, and in the merge only that of the reviewer filled in; <code>--run</code> starts a session by a name only in its own checkout.</li>
 </ol>
 <p><strong>Rejected:</strong> a merge after the lead&#x27;s own look at the diff (the owner, rule 1); a new teammate for every fix after the first one ended, as <a class="id-ref" href="#ARD-AW">ARD-AW</a> had it (the owner, rule 3).</p>
-<p><strong>Later changed.</strong> Since 2027-01-02 a review lead is the usual reviewer, three rounds count instead of two, and labels carry the state (<a href="#ard-bi">ARD-BI</a>).</p>
+<p><strong>Later changed.</strong> Since 2027-01-02 a review lead is the usual reviewer, three rounds count instead of two, and labels carry the state (<a href="#ard-bi">ARD-BI</a>). &lt;a id=&quot;ard-bh&quot;&gt;&lt;/a&gt;</p>
+<a id="ard-bh--what-the-test-plan-of-a-team-of-models-had-left-open"></a><h4 id="ARD-BH"><a id="ard-bh"></a><a class="id-ref" href="#ARD-BH">ARD-BH</a> — What the test plan of a team of models had left open</h4>
+<p><strong>Status.</strong> Points 1 to 8 and 15 were decided by the lead session of cicidi/walter-worker#279 on 2026-12-28, the others by the session that wrote the documents, under the lead&#x27;s rule to take the simpler way. The owner has not seen the points and can overturn each (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AI">QUES-AI</a>, <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AJ">QUES-AJ</a>, <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AL">QUES-AL</a>).</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-BG">ARD-BG</a>, <a class="id-ref" href="#ARD-BF">ARD-BF</a>, <a class="id-ref" href="#ARD-BE">ARD-BE</a></p>
+<ol>
+<li><strong>A seat whose provider changed since the start stops the step.</strong> Reason: the text would go to a service that nobody named.</li>
+<li><strong><code>ww team blind</code> and <code>ww team reveal</code> compare the session as a step does, and refuse a session whose model wrote one of the answers.</strong> Reason: nobody judges their own work. So a team with the author&#x27;s model among its writers cannot use blind copies, and the start says so. <strong>Rejected:</strong> letting such a session make the copies for another judge, because the program cannot see who judges.</li>
+<li><strong><code>--session-model</code> takes the name of a seat or a full name that the list of models or a seat has, and a team without <code>main</code> is refused.</strong> Reason: a writing that the rule does not know, or a team with nothing to compare with, would let every model pass. It is refused in a plain terminal, where there is nothing to name. <strong>Rejected:</strong> comparing with the critics alone.</li>
+<li><strong>In <code>replaced</code> a material has its number before its name, and <code>sent.txt</code> is byte for byte what each program got.</strong> Reason: a material can be called <code>text</code>; and the file is there to show what was sent.</li>
+<li><strong>In the copies the fixed list is replaced, and every name, provider and model of the seats of the table and of the settings. Chance gives out the numbers.</strong> &quot;Catalog&quot; in the lead&#x27;s sentence is read as the seats of <code>ask.seats</code>. Reason: a seat&#x27;s name can stand in a plan, and an order that can be worked out names the writer. <strong>Rejected:</strong> every id of the list of models, which holds words such as <code>auto</code> and <code>free</code>; names of one ordinary word only when the fixed list has them, because then a provider&#x27;s name could stay; numbers by the first place in the copies. &quot;Meta&quot; is left out of the list, because it is an ordinary word too.</li>
+<li><strong>The key of a set, <code>secrets</code> in walter-worker&#x27;s folder, and <code>.env</code> files are never sent</strong>, neither as material nor as <code>--input</code>, also over a link. Reason: the rules for keys find only the usual forms, and the key would tell the judge the names. A copy under another name is not seen.</li>
+<li><strong>A link counts only in the part of a path that lies in the project.</strong> The beginning, that is the run, the current folder or the first folder behind <code>/</code>, is resolved on both sides. Reason: <code>/tmp</code> is a link on macOS. A step prints its real path. <strong>Rejected:</strong> no link anywhere.</li>
+<li><strong>A file that is written last says that a run, a step or a set is complete</strong>: <code>team.json</code>, <code>sent.txt</code> and the key. Without it nothing counts, and it is made again. A start uses a folder again only when it is closed to others and holds nothing else; a set takes the next number. <strong>Rejected:</strong> an existing empty folder that others can open; deleting what is half done.</li>
+<li><strong>The table counts for author and critics</strong>, also when the settings have changed since. Reason: a run is one table.</li>
+<li><strong>Of two session files of one id the one written last counts.</strong> Reason: after the wait it is the one with the running answer. <strong>Rejected:</strong> &quot;unknown&quot; when two files name two models, as the test plan proposed: a session that was gone on with in another folder would have to name its model each time.</li>
+<li><strong>A step that sent nothing costs nothing; <code>--seat</code> goes past every step with the same text; that step can be of any role; and texts are compared as they were sent.</strong> Reason: what counts is what a service got.</li>
+<li><strong>When a choice cannot be kept, no name is printed and the code is 1. A letter counts only as it is printed.</strong></li>
+<li><strong>When a call has no record, the step says so in place of the command for its note.</strong></li>
+<li><strong>Refused are:</strong> a missing folder above RUN, a role with one seat twice or with a name that a team could not have, and steps of two runs in one set. <code>--input -</code> works as in <code>ww ask</code>, and a reader that closes the output does not end a step. The folder&#x27;s name in a material&#x27;s name is not cut. With <code>--json</code> the sentences for a person are left out, and the help says so.</li>
+<li><strong>No seat judges a set that its own model wrote in.</strong> Reason: point 2 keeps only the session from it, and in <code>big-group</code> <code>astra</code> is critic and writer. The lead decided that a copy which the seat&#x27;s model wrote is refused, without the letter in the message. That every copy of such a set is refused was added when it was written down, because a refusal of one copy alone would name its writer. <strong>Rejected:</strong> a remark.</li>
+</ol>
+<a id="ard-bg"></a>
+<a id="ard-bg--the-model-of-the-running-answer"></a><h4 id="ARD-BG"><a class="id-ref" href="#ARD-BG">ARD-BG</a> — The model of the running answer</h4>
+<p><strong>Status.</strong> Points 1 and 2 were decided by the lead session of cicidi/walter-worker#279 on 2026-12-28, after a second look at the documents by Claude Opus 5.6. The rest follows its rule to take what is simplest and safest. The owner has not seen the points and can overturn each (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AI">QUES-AI</a>, <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AL">QUES-AL</a>).</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-BF">ARD-BF</a>, <a class="id-ref" href="#ARD-BE">ARD-BE</a></p>
+<ol>
+<li><strong>The session&#x27;s model is read from the tool&#x27;s own file at the start and at each step.</strong> Reason: walter-worker stores an answer when it has ended. A new session of Fable that is told to go on with a run would be compared by its tool alone, and be criticized by Fable. <strong>Rejected:</strong> the stored model; the whole import before each comparison, which reads every subagent and needs the database.</li>
+<li><strong>An unknown model stops the command, and <code>--session-model</code> names it.</strong> It is kept that the model was named and not found. Reason: a remark is read by nobody (<a class="id-ref" href="#ARD-BE">ARD-BE</a>, point 2). <strong>Rejected:</strong> going on with the tool alone; believing the named model against one that was found.</li>
+<li><strong><code>--role main=</code> changes the table and nothing in the comparison.</strong> Reason: the model is now that of the running answer, so there is no old one to argue with. <strong>Rejected:</strong> a session with another model than its author, as <a class="id-ref" href="#ARD-BF">ARD-BF</a>, point 2, still allowed.</li>
+<li><strong>In Claude Code the command waits one second, and up to ten for an answer.</strong> Reason: its running answer stood in the file a tenth of a second after the command began, and before that the model of the answer before (<a class="id-ref" href="../design/walter-worker-swarm-design-model-team.html#DSGN-AK">DSGN-AK</a>). <strong>Rejected:</strong> reading at once.</li>
+<li><strong>The same text is refused also while a step with it still runs.</strong> A step that ended without an answer does not count, so the text is then paid for again. Reason: a session that sees no answer repeats the command. <strong>Rejected:</strong> a promise that a repeated command never costs.</li>
+<li><strong>The rule for links holds for <code>--input</code> too, <code>replaced</code> names the part, and a digit may stand behind a name of the fixed list.</strong> Reason: the text of <code>--input</code> goes to the same services, a line without its file says nothing, and <code>GPT5</code> names a maker.</li>
+</ol>
+<p><strong>后来的修改。</strong> <a href="#ard-bh">ARD-BH</a> says what <code>--session-model</code> takes (point 2), and that a run needs a <code>main</code>.</p>
+<a id="ard-bf"></a>
+<a id="ard-bf--what-the-review-changed-in-a-team-of-models"></a><h4 id="ARD-BF"><a class="id-ref" href="#ARD-BF">ARD-BF</a> — What the review changed in a team of models</h4>
+<p><strong>Status.</strong> Decided for the lead session of cicidi/walter-worker#279 on 2026-12-28, after the review by Fable, by its rule to take what is simplest and safest. The owner has not seen the points and can overturn each (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AI">QUES-AI</a>, <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AJ">QUES-AJ</a>, <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AL">QUES-AL</a>).</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-BE">ARD-BE</a>, <a class="id-ref" href="#ARD-BJ">ARD-BJ</a>, <a class="id-ref" href="#ARD-BB">ARD-BB</a></p>
+<ol>
+<li><strong>Each step compares the session with the author again.</strong> Reason: another session can go on with a run, and would be criticized by its own model. <strong>Rejected:</strong> the comparison at the start alone.</li>
+<li><strong><code>--role main=</code> does not switch off the comparison with the critics.</strong> Reason: otherwise a session of Fable that calls itself Opus gets Fable as its critic. <strong>Rejected:</strong> believing the caller in everything.</li>
+<li><strong>A subagent is not told apart from its session.</strong> Reason: no documented variable marks it; <code>CLAUDE_CODE_CHILD_SESSION</code> is set for every command of Claude Code (<a class="id-ref" href="../design/walter-worker-swarm-design-model-team.html#DSGN-AK">DSGN-AK</a>). <strong>Rejected:</strong> a rule on that variable, which would switch the comparison of models off for every session.</li>
+<li><strong>Keys are taken out of each part alone, before the parts are joined.</strong> Reason: a material that ends with <code>password:</code> took the line after it along (<a class="id-ref" href="../design/walter-worker-swarm-design-model-team.html#DSGN-AM">DSGN-AM</a>). <strong>Rejected:</strong> cleaning the whole and refusing when a line is gone, which refuses harmless documents.</li>
+<li><strong>A role takes only names of seats.</strong> Reason: a model named directly has no setting to be compared with, so a foreign table could name any. <strong>Rejected:</strong> trusting a table like a command line.</li>
+<li><strong>A material behind a link is refused, with its real path.</strong> Reason: a link in a repository can lead to any file under a harmless name. <strong>Rejected:</strong> following it and printing where it leads, at a moment when nobody can stop the sending.</li>
+<li><strong>The line about the service that a material came from is not built.</strong> Reason: the start has said it for the whole run. <strong>Rejected:</strong> following each material back to its step or set.</li>
+<li><strong>The same answers have one set of blind copies, and an answer in a set with a choice goes into no other.</strong> Reason: a second choice would be made with the names known. <strong>Rejected:</strong> a new set for each call.</li>
+<li><strong>A step that was killed can be copied with the answers it has</strong>, when the record or its age says that its call is over. Reason: they are complete and paid for. <strong>Rejected:</strong> asking three seats again; an option with which a person says it.</li>
+<li><strong>A text that a seat has answered is not sent to it again without <code>--seat</code>.</strong> Reason: a session whose tool ended the command repeats it. <strong>Rejected:</strong> a remark that comes when the text is already on its way.</li>
+<li><strong>Names in blind copies come from a fixed list and from the full names of the seats&#x27; models.</strong> Reason: 362 of 941 words in the names of models are ordinary words (<a class="id-ref" href="../design/walter-worker-swarm-design-model-team.html#DSGN-AN">DSGN-AN</a>). <strong>Rejected:</strong> a rule for each word, with or without an option that leaves one out.</li>
+<li><strong>A run must be a new folder, and the text that was sent is called <code>sent.txt</code>.</strong> Reason: an existing folder can be open to others, and an answer can be called <code>sent.md</code>. <strong>Rejected:</strong> changing the mode of a folder that the command did not make.</li>
+</ol>
+<p><strong>后来的修改。</strong> <a href="#ard-bg">ARD-BG</a> changes point 1 (the model is that of the running answer, and must be known), 2 (<code>--role main=</code> allows no other model), 6 (also for <code>--input</code>) and 10 (also while a step runs). <a href="#ard-bh">ARD-BH</a> changes point 6 (links outside the project), 9 (a set is complete with its key), 11 (also the names of the seats, and single words) and 12 (a folder that a killed start left).</p>
+<a id="ard-be"></a>
+<a id="ard-be--ten-details-of-a-team-of-models"></a><h4 id="ARD-BE"><a class="id-ref" href="#ARD-BE">ARD-BE</a> — Ten details of a team of models</h4>
+<p><strong>Status.</strong> Decided for the lead session of cicidi/walter-worker#279 on 2026-12-28 by the session that wrote the documents. The owner has not seen the points and can overturn each (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AH">QUES-AH</a> to <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AL">QUES-AL</a>).</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-BJ">ARD-BJ</a>, <a class="id-ref" href="#ARD-AO">ARD-AO</a>, <a class="id-ref" href="#ARD-AR">ARD-AR</a>, <a class="id-ref" href="#ARD-AX">ARD-AX</a>, <a class="id-ref" href="#ARD-BB">ARD-BB</a></p>
+<ol>
+<li><strong>A run has a limit of texts, twelve by default.</strong> Reason: a session that asks on and on must come to an end, and the owner sees the number before the first text. <strong>Rejected:</strong> a limit in money (one of three tools has it, and the length of an answer is not known before); no limit.</li>
+<li><strong>The start is refused when the session&#x27;s model is not the team&#x27;s main one, not only when its tool differs.</strong> Reason: with the team <code>claude</code>, a session opened with Fable would be criticized by Fable. <strong>Rejected:</strong> the tool alone, as cicidi/walter-worker#279 has it; a remark instead of a refusal, which nobody has to read.</li>
+<li><strong>One bad seat stops the start, but not a later step.</strong> Reason: cicidi/the-super-lab#133, R8, stops a run before it starts, and cicidi/walter-worker#279 wants two answers of three seats. <strong>Rejected:</strong> one rule for both.</li>
+<li><strong>The table must fit the settings at each step.</strong> Reason: a run keeps its seats, and a file in a repository brings in no model of its own (<a class="id-ref" href="#ARD-AR">ARD-AR</a>, point 7). <strong>Rejected:</strong> the table alone; the settings alone, which can change in the middle of a run.</li>
+<li><strong>A one-time change in the middle of a run is a new run.</strong> Reason: the check of author and critic and the list of services hold for the whole run. <strong>Rejected:</strong> a seat of any kind at a step.</li>
+<li><strong>The text as it was sent is kept in the run.</strong> Reason: only so can it be shown that the writer of a test plan got no design (cicidi/the-super-lab#133, R11). It stays in the caller&#x27;s folder and never goes into the record (<a class="id-ref" href="#ARD-BA">ARD-BA</a>, point 2). <strong>Rejected:</strong> the names of the files alone.</li>
+<li><strong>An answer that is handed on stands between lines with a mark that its writer cannot know.</strong> Reason: otherwise a text could end its own material and go on as the session. <strong>Rejected:</strong> fixed lines; a mark by chance, with which two equal steps would differ; cutting a long material.</li>
+<li><strong>In blind copies each name becomes a number.</strong> Reason: 28 of the 30 test plans in this repository name these programs (<a class="id-ref" href="../design/walter-worker-swarm-design-model-team.html#DSGN-AN">DSGN-AN</a>), so one mark for all would make them unreadable. <strong>Rejected:</strong> one mark; leaving the names that the sent text has.</li>
+<li><strong>The names come back only with a choice.</strong> Reason: a choice that is made afterwards is not blind. <strong>Rejected:</strong> a command that only prints the names.</li>
+<li><strong>The rule for Codex gets no form for <code>ww team</code>.</strong> Reason: the owner agreed to one narrow form of <code>ww ask</code>, and <code>ww team ask</code> writes into a folder that the caller names, which that form forbids (<a class="id-ref" href="#ARD-AX">ARD-AX</a>). <strong>Rejected:</strong> a second form now.</li>
+</ol>
+<p><strong>后来的修改。</strong> <a href="#ard-bf">ARD-BF</a> changes point 2 (compared at each step), 4 (no model named directly), 6 (the name of the file), 7 (keys are taken out before the parts are joined) and 8 (which names).</p>
+<a id="ard-bj"></a>
+<a id="ard-bj--four-commands-and-no-rounds-in-the-program"></a><h4 id="ARD-BJ"><a class="id-ref" href="#ARD-BJ">ARD-BJ</a> — Four commands, and no rounds in the program</h4>
+<p><strong>Status.</strong> Decided for the lead session of cicidi/walter-worker#279 on 2026-12-28 by the session that wrote the documents, under the lead&#x27;s rule that nothing is built twice. The owner has not seen it and can overturn it (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AL">QUES-AL</a>).</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-AS">ARD-AS</a>, <a class="id-ref" href="#ARD-AQ">ARD-AQ</a>, <a class="id-ref" href="#ARD-AZ">ARD-AZ</a></p>
+<p><strong>Reason.</strong> The draft in cicidi/walter-worker#279 names six commands. <code>ww team show</code> exists. <code>ww team check</code> would be <code>ww ask --check</code> with two comparisons, and belongs to the start of a run. <code>ww team note</code> would be <code>ww session asked-note</code>. So the start, the sending to a role, the copies without names and the way back remain. The rounds stay with the skill, because after each document the owner decides (cicidi/the-super-lab#133, R10), and because a program without a loop cannot spend money on its own.</p>
+<p><strong>Rejected.</strong> The six commands as they were drafted. One command that carries out a whole run. Only the blind copies, with everything else put together by the skill: the smallest form, but it leaves the mistakes that cicidi/walter-worker#279 is about.</p>
 <a id="ard-bc"></a>
 <a id="ard-bc--what-the-test-plan-had-left-open"></a><h4 id="ARD-BC"><a class="id-ref" href="#ARD-BC">ARD-BC</a> — What the test plan had left open</h4>
 <p><strong>Status.</strong> Decided for the lead session of cicidi/walter-worker#277 on 2026-12-28, by its rule to take what is simplest and safest. The owner has not seen the points and can overturn each (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AG">QUES-AG</a>).</p>
@@ -394,6 +494,7 @@
 <li><strong>The rule for Codex gets no second form now.</strong> So a session of Codex adds and reads facts only after the user agrees. cicidi/walter-worker#279 decides it for <code>ww team note</code>. <strong>Rejected:</strong> a form for the two commands.</li>
 <li><strong>The phrase for each refusal and failure is written in the first task of this part, not in cicidi/walter-worker#272.</strong> Reason: the lead did not want that pull request to grow. <strong>Rejected:</strong> writing them there, as the review advised.</li>
 </ol>
+<p><strong>后来的修改。</strong> What point 9 left to cicidi/walter-worker#279 is decided in <a href="#ard-be">ARD-BE</a>, point 10.</p>
 <a id="ard-ba"></a>
 <a id="ard-ba--eight-details-of-the-record"></a><h4 id="ARD-BA"><a class="id-ref" href="#ARD-BA">ARD-BA</a> — Eight details of the record</h4>
 <p><strong>Status.</strong> Answered for the owner by the session that wrote the documents, 2026-12-28. The owner has not seen them yet and can overturn each (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-AG">QUES-AG</a>).</p>
@@ -479,6 +580,7 @@
 <p><strong>Status.</strong> The owner, 2026-12-28, in cicidi/walter-worker#272, whose order of work was changed.</p>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-AO">ARD-AO</a>, <a class="id-ref" href="#ARD-AP">ARD-AP</a></p>
 <p><strong>Reason.</strong> The owner wants to spare the OpenAI key: every call with it is paid by use. The order of <a class="id-ref" href="#ARD-AP">ARD-AP</a> stays, and so does the rule that the author and the critic are different models. Astra had reviewed the PRD part and the decisions before this. cicidi/walter-worker#272 asks that Fable reviews each document, so it reviewed those two as well, without knowing Astra&#x27;s review, and then the design and the implementation plan. <strong>Rejected:</strong> the team <code>claude-codex</code> for this feature, for now.</p>
+<p><strong>Once not followed.</strong> The decision stands. The test plan for cicidi/walter-worker#279 was written by Claude Opus 5.6 on 2026-12-28, because Fable cannot be reached until 2027-01-01. The owner was told.</p>
 <a id="ard-as"></a>
 <a id="ard-as--model-team-is-a-part-of-walter-worker"></a><h4 id="ARD-AS"><a class="id-ref" href="#ARD-AS">ARD-AS</a> — <code>model-team</code> is a part of walter-worker</h4>
 <p><strong>Status.</strong> The owner, 2026-12-28, in the lead session of cicidi/walter-worker#272.</p>
@@ -919,10 +1021,40 @@
 <td>2027-01-02</td>
 <td><a class="id-ref" href="#ARD-BI">ARD-BI</a>: a review lead, labels for the state, three rounds, clean-up after the merge; a line in <a class="id-ref" href="#ARD-BD">ARD-BD</a> (one edit over the limit, agreed by the user: SDD ARD-ED)</td>
 </tr>
+<tr>
+<td>0.29.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#ARD-BJ">ARD-BJ</a> and <a class="id-ref" href="#ARD-BE">ARD-BE</a>: a team of models (cicidi/walter-worker#279)</td>
+</tr>
+<tr>
+<td>0.30.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#ARD-BF">ARD-BF</a>: what the review by Fable changed in a team of models; a line in <a class="id-ref" href="#ARD-BE">ARD-BE</a></td>
+</tr>
+<tr>
+<td>0.31.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#ARD-BG">ARD-BG</a>: the model of the running answer, after the second look; a line in <a class="id-ref" href="#ARD-BF">ARD-BF</a></td>
+</tr>
+<tr>
+<td>0.32.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#ARD-BH">ARD-BH</a>: what the test plan of a team of models had left open; a line in <a class="id-ref" href="#ARD-AT">ARD-AT</a>, <a class="id-ref" href="#ARD-BF">ARD-BF</a> and <a class="id-ref" href="#ARD-BG">ARD-BG</a></td>
+</tr>
+<tr>
+<td>0.32.1</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#ARD-BH">ARD-BH</a>, point 15: no seat judges a set that its own model wrote in</td>
+</tr>
+<tr>
+<td>0.32.2</td>
+<td>2027-01-02</td>
+<td>The decision on the four commands of a team of models is called <a class="id-ref" href="#ARD-BJ">ARD-BJ</a>: master has an <a class="id-ref" href="#ARD-BD">ARD-BD</a> of its own since 2027-01-01 (cicidi/walter-worker#279)</td>
+</tr>
 </tbody></table></div>
       </div>
     </article>
-    <nav class="pager" aria-label="Previous and next"><a class="prev" href="../prd/walter-worker-swarm-prd-call-record.html"><span class="label">Previous</span>walter-worker Swarm — PRD: the record of asked models</a><a class="next" href="../design/walter-worker-swarm-design.html"><span class="label">Next</span>walter-worker Swarm — Design</a></nav>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="../prd/walter-worker-swarm-prd-model-team.html"><span class="label">Previous</span>walter-worker Swarm — PRD: a team of models works on one question</a><a class="next" href="../design/walter-worker-swarm-design.html"><span class="label">Next</span>walter-worker Swarm — Design</a></nav>
   </main>
 </div>
 <footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>

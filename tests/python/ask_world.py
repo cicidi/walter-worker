@@ -8,6 +8,7 @@ import json
 import os
 import secrets
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -44,11 +45,11 @@ def model(family="", released=None, levels=LEVELS, price=(1, 2), **more):
 def real_list() -> dict:
     """A list with the models of the five seats, in the form of models.dev."""
     return {
-        "anthropic": {"env": ["ANTHROPIC_API_KEY"], "models": {"claude-opus-5-6": model("claude-opus", "2026-12-21"),
-                                                               "claude-fable-5-2": model("claude-fable", "2026-11-02")}},
-        "openai": {"env": ["OPENAI_API_KEY"], "models": {"gpt-6.3-astra": model("gpt-astra", "2026-12-11", price=(8, 40))}},
-        "deepseek": {"env": ["DEEPSEEK_API_KEY"], "models": {"deepseek-v4-pro": model("deepseek-pro", "2026-08-13")}},
-        "zai-coding-plan": {"env": ["ZHIPU_API_KEY"], "models": {"glm-5.4": model("glm", "2026-10-01", price=(0, 0))}},
+        "anthropic": {"name": "Anthropic", "env": ["ANTHROPIC_API_KEY"], "models": {
+            "claude-opus-5-6": model("claude-opus", "2026-12-21", name="Claude Opus 5.6"), "claude-fable-5-2": model("claude-fable", "2026-11-02", name="Claude Fable 5.2")}},
+        "openai": {"name": "OpenAI", "env": ["OPENAI_API_KEY"], "models": {"gpt-6.3-astra": model("gpt-astra", "2026-12-11", price=(8, 40), name="GPT-6.3 Astra")}},
+        "deepseek": {"name": "DeepSeek", "env": ["DEEPSEEK_API_KEY"], "models": {"deepseek-v4-pro": model("deepseek-pro", "2026-08-13", name="DeepSeek V4 Pro")}},
+        "zai-coding-plan": {"name": "Z.AI Coding Plan", "env": ["ZHIPU_API_KEY"], "models": {"glm-5.4": model("glm", "2026-10-01", price=(0, 0), name="GLM-5.4")}},
     }
 
 
@@ -66,6 +67,7 @@ class Said:
 class World:
     def __init__(self, top: Path, monkeypatch):
         self.top, self.patch = top, monkeypatch
+        self.started: list[subprocess.Popen] = []
         self.home, self.bin, self.tmp, self.work, self.project = (top / n for n in ("home", "bin", "tmp", "work", "shop"))
         self.system_tmp = top / "system-tmp"
         for folder in (self.home / ".ww", self.bin, self.tmp, self.work, self.project, self.system_tmp):
@@ -217,8 +219,20 @@ class World:
         changed = {"ww.ask_places.SYSTEM_TMP": str(self.system_tmp), "ww.model_list.URL": model_list.URL,
                    "ww.ask_places.CODE": ask_places.CODE, **(patches or {})}
         surroundings = {**os.environ, "WW_ASK_TEST": json.dumps(changed), "PYTHONPATH": str(Path(ask_places.__file__).parents[1]), **(env or {})}
-        return subprocess.Popen([sys.executable, str(STAND_IN.with_name("ask_main.py")), *args], cwd=cwd or self.work, env=surroundings,
-                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, **how)
+        call = subprocess.Popen([sys.executable, str(STAND_IN.with_name("ask_main.py")), *args], cwd=cwd or self.work,
+                                env={name: value for name, value in surroundings.items() if value is not None},  # None takes a variable away
+                                **{"stdout": subprocess.PIPE, "stderr": subprocess.PIPE, "text": True, **how})
+        self.started.append(call)
+        return call
+
+    def clean_up(self) -> None:
+        """End what the test left running: a call, and the stand-ins of a call that got KILL and could not end them itself."""
+        for call in self.started:
+            if call.poll() is None:
+                call.kill()
+                call.wait(10)
+        if any(call.returncode == -signal.SIGKILL for call in self.started):
+            subprocess.run(["pkill", "-KILL", "-f", f"{self.bin}/"], capture_output=True)
 
     # ── the rule for Codex ──────────────────────────────────────────────────
 
@@ -266,7 +280,9 @@ class World:
 
 @pytest.fixture
 def world(tmp_path, monkeypatch):
-    return World(tmp_path, monkeypatch)
+    there = World(tmp_path, monkeypatch)
+    yield there
+    there.clean_up()
 
 
 @pytest.fixture

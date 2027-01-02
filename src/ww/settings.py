@@ -629,7 +629,7 @@ def secret_or_why(name: str) -> tuple[str, str]:
         why = _exposed(target())
         return ("", f"its key is not used: {why}") if why else _a_key(ref["text"].strip(), "its text")
     if "path" in ref:
-        return _key_file(Path(os.path.expanduser(ref["path"])))
+        return _key_file(_key_place(ref["path"]))
     try:
         done = subprocess.run(shlex.split(ref["command"]), stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=SECRET_SECONDS)
     except subprocess.TimeoutExpired:
@@ -677,11 +677,21 @@ def _a_key(found: str, where: str) -> tuple[str, str]:
     return found, ""
 
 
+def _key_place(named: str) -> Path:
+    """The file that a key's {"path": ...} names. A relative path counts from the settings file's folder."""
+    path = Path(os.path.expanduser(named))
+    return path if path.is_absolute() else user_file().parent / path
+
+
+def key_files() -> list[Path]:
+    """The files that the settings name as keys' own: they are never sent to a model (PRD-BQ)."""
+    refs = [explain(only=key.name)[0][0].value for key in KEYS if key.secret and "path" in key.forms]
+    return [_key_place(ref["path"]) for ref in refs if isinstance(ref, dict) and isinstance(ref.get("path"), str)]
+
+
 def _key_file(path: Path) -> tuple[str, str]:
-    """The key alone in a plain file of its own, spaces and line ends around it left out. A relative path counts from
-    the settings file's folder. The path is named only once a file is there: a path that leads nowhere may be the key."""
-    if not path.is_absolute():
-        path = user_file().parent / path
+    """The key alone in a plain file of its own, spaces and line ends around it left out.
+    The path is named only once a file is there: a path that leads nowhere may be the key."""
     try:
         path = path.resolve(strict=True)
         fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK)  # a pipe would wait for a writer

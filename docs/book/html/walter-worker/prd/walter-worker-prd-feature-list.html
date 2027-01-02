@@ -161,7 +161,7 @@
 </tr>
 <tr>
 <td><strong>Ask another model</strong></td>
-<td>One text goes to one or more models of Claude Code, Codex and OpenCode, on the logins you have. They see the text and nothing else of yours, and each answer becomes a file. What was asked and what came of it stays on record (<code>ww session asked</code>, <code>ww session asked-note</code>).</td>
+<td>One text goes to one or more models of Claude Code, Codex and OpenCode, on the logins you have. They see the text and nothing else of yours, and each answer becomes a file. What was asked and what came of it stays on record (<code>ww session asked</code>, <code>ww session asked-note</code>). A team of models can work on one document: <code>ww team start</code> checks that the author is not its own critic, <code>ww team ask</code> sends a text to a role, and <code>ww team blind</code> and <code>ww team reveal</code> let the best of several answers be chosen without the names of their writers.</td>
 <td><a href="../../walter-worker-swarm/prd/walter-worker-swarm-prd-asking-models.html">walter-worker-swarm</a></td>
 <td><a href="../../../../../pic/features/ask.png">ask</a></td>
 </tr>
@@ -220,6 +220,11 @@
 <td>0.4.0</td>
 <td>2026-12-28</td>
 <td>Ask another model: the record of what was asked (cicidi/walter-worker#277)</td>
+</tr>
+<tr>
+<td>0.5.0</td>
+<td>2027-01-02</td>
+<td>Ask another model: a team of models, <code>ww team start</code>, <code>ask</code>, <code>blind</code> and <code>reveal</code> (cicidi/walter-worker#279)</td>
 </tr>
 </tbody></table></div>
       </div>

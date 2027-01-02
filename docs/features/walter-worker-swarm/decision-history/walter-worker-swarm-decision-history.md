@@ -19,6 +19,11 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 |---|---|---|
 | ARD-BI | 2027-01-02 | A session of its own, the review lead, reviews the pull requests of a repository. Each review is made by a new agent of the other provider, in the pull request's checkout, with a model and an effort that fit its size. Labels carry the state, and after three rounds on one point a person decides. What is approved is merged, and its branch and checkout are deleted. The owner. It changes points 1 and 2 of ARD-BD. |
 | ARD-BD | 2027-01-01 | Every pull request of a lead that watches a source is reviewed by another agent before it is merged. The lead also watches its pull requests that are not merged for new reviews, and what a review asks for is fixed or argued against with evidence. The fix goes to the session that did the issue, resumed if need be, else to a new one in the same checkout, else in a new checkout with the earlier context. The owner. It changes one point of ARD-AW. |
+| ARD-BH | 2026-12-28 | The lead session, after the test plan: a run needs a `main`, the provider counts, a session whose model wrote an answer does not judge, and key files are never sent. With these, all that the test plan had left open is settled in the appendix. It changes points 6, 9, 11 and 12 of ARD-BF and adds to ARD-BG. |
+| ARD-BG | 2026-12-28 | The lead session, after the second look: the session's model is read from the tool's own file at each comparison, and an unknown model stops the command until the session names it. Four smaller points are in the appendix. It changes points 1, 2, 6 and 10 of ARD-BF. |
+| ARD-BF | 2026-12-28 | After the review by Fable: twelve details of a team of models, listed in the appendix. The lead session's rule decided them, not the owner. It changes points 2, 4, 6, 7 and 8 of ARD-BE. |
+| ARD-BE | 2026-12-28 | Decided for the lead session: ten details of a team of models, listed in the appendix (design QUES-AH to QUES-AL). It answers what ARD-BB, point 9, left to cicidi/walter-worker#279. |
+| ARD-BJ | 2026-12-28 | Decided for the lead session: of `model-team` only four commands are built, `ww team start`, `ask`, `blind` and `reveal`. No program carries out rounds. |
 | ARD-BC | 2026-12-28 | After the second look by Fable and its test plan: ten small points of the record, listed in the appendix. The lead session decided them, not the owner. |
 | ARD-BB | 2026-12-28 | After the review by Fable: ten details of the record, listed in the appendix. The lead session decided them, not the owner. It changes points 6 and 7 of ARD-BA and adds to point 1. |
 | ARD-BA | 2026-12-28 | Answered for the owner: eight details of the record of asked models, listed in the appendix (design QUES-AD to QUES-AG). |
@@ -125,6 +130,102 @@ The details:
 **Rejected:** a merge after the lead's own look at the diff (the owner, rule 1); a new teammate for every fix after the first one ended, as ARD-AW had it (the owner, rule 3).
 
 **Later changed.** Since 2027-01-02 a review lead is the usual reviewer, three rounds count instead of two, and labels carry the state ([ARD-BI](#ard-bi)).
+<a id="ard-bh"></a>
+
+### ARD-BH — What the test plan of a team of models had left open
+
+**Status.** Points 1 to 8 and 15 were decided by the lead session of cicidi/walter-worker#279 on 2026-12-28, the others by the session that wrote the documents, under the lead's rule to take the simpler way. The owner has not seen the points and can overturn each (design QUES-AI, QUES-AJ, QUES-AL).
+
+**Depends on:** ARD-BG, ARD-BF, ARD-BE
+
+1. **A seat whose provider changed since the start stops the step.** Reason: the text would go to a service that nobody named.
+2. **`ww team blind` and `ww team reveal` compare the session as a step does, and refuse a session whose model wrote one of the answers.** Reason: nobody judges their own work. So a team with the author's model among its writers cannot use blind copies, and the start says so. **Rejected:** letting such a session make the copies for another judge, because the program cannot see who judges.
+3. **`--session-model` takes the name of a seat or a full name that the list of models or a seat has, and a team without `main` is refused.** Reason: a writing that the rule does not know, or a team with nothing to compare with, would let every model pass. It is refused in a plain terminal, where there is nothing to name. **Rejected:** comparing with the critics alone.
+4. **In `replaced` a material has its number before its name, and `sent.txt` is byte for byte what each program got.** Reason: a material can be called `text`; and the file is there to show what was sent.
+5. **In the copies the fixed list is replaced, and every name, provider and model of the seats of the table and of the settings. Chance gives out the numbers.** "Catalog" in the lead's sentence is read as the seats of `ask.seats`. Reason: a seat's name can stand in a plan, and an order that can be worked out names the writer. **Rejected:** every id of the list of models, which holds words such as `auto` and `free`; names of one ordinary word only when the fixed list has them, because then a provider's name could stay; numbers by the first place in the copies. "Meta" is left out of the list, because it is an ordinary word too.
+6. **The key of a set, `secrets` in walter-worker's folder, and `.env` files are never sent**, neither as material nor as `--input`, also over a link. Reason: the rules for keys find only the usual forms, and the key would tell the judge the names. A copy under another name is not seen.
+7. **A link counts only in the part of a path that lies in the project.** The beginning, that is the run, the current folder or the first folder behind `/`, is resolved on both sides. Reason: `/tmp` is a link on macOS. A step prints its real path. **Rejected:** no link anywhere.
+8. **A file that is written last says that a run, a step or a set is complete**: `team.json`, `sent.txt` and the key. Without it nothing counts, and it is made again. A start uses a folder again only when it is closed to others and holds nothing else; a set takes the next number. **Rejected:** an existing empty folder that others can open; deleting what is half done.
+9. **The table counts for author and critics**, also when the settings have changed since. Reason: a run is one table.
+10. **Of two session files of one id the one written last counts.** Reason: after the wait it is the one with the running answer. **Rejected:** "unknown" when two files name two models, as the test plan proposed: a session that was gone on with in another folder would have to name its model each time.
+11. **A step that sent nothing costs nothing; `--seat` goes past every step with the same text; that step can be of any role; and texts are compared as they were sent.** Reason: what counts is what a service got.
+12. **When a choice cannot be kept, no name is printed and the code is 1. A letter counts only as it is printed.**
+13. **When a call has no record, the step says so in place of the command for its note.**
+14. **Refused are:** a missing folder above RUN, a role with one seat twice or with a name that a team could not have, and steps of two runs in one set. `--input -` works as in `ww ask`, and a reader that closes the output does not end a step. The folder's name in a material's name is not cut. With `--json` the sentences for a person are left out, and the help says so.
+15. **No seat judges a set that its own model wrote in.** Reason: point 2 keeps only the session from it, and in `big-group` `astra` is critic and writer. The lead decided that a copy which the seat's model wrote is refused, without the letter in the message. That every copy of such a set is refused was added when it was written down, because a refusal of one copy alone would name its writer. **Rejected:** a remark.
+
+<a id="ard-bg"></a>
+
+### ARD-BG — The model of the running answer
+
+**Status.** Points 1 and 2 were decided by the lead session of cicidi/walter-worker#279 on 2026-12-28, after a second look at the documents by Claude Opus 5.6. The rest follows its rule to take what is simplest and safest. The owner has not seen the points and can overturn each (design QUES-AI, QUES-AL).
+
+**Depends on:** ARD-BF, ARD-BE
+
+1. **The session's model is read from the tool's own file at the start and at each step.** Reason: walter-worker stores an answer when it has ended. A new session of Fable that is told to go on with a run would be compared by its tool alone, and be criticized by Fable. **Rejected:** the stored model; the whole import before each comparison, which reads every subagent and needs the database.
+2. **An unknown model stops the command, and `--session-model` names it.** It is kept that the model was named and not found. Reason: a remark is read by nobody (ARD-BE, point 2). **Rejected:** going on with the tool alone; believing the named model against one that was found.
+3. **`--role main=` changes the table and nothing in the comparison.** Reason: the model is now that of the running answer, so there is no old one to argue with. **Rejected:** a session with another model than its author, as ARD-BF, point 2, still allowed.
+4. **In Claude Code the command waits one second, and up to ten for an answer.** Reason: its running answer stood in the file a tenth of a second after the command began, and before that the model of the answer before (DSGN-AK). **Rejected:** reading at once.
+5. **The same text is refused also while a step with it still runs.** A step that ended without an answer does not count, so the text is then paid for again. Reason: a session that sees no answer repeats the command. **Rejected:** a promise that a repeated command never costs.
+6. **The rule for links holds for `--input` too, `replaced` names the part, and a digit may stand behind a name of the fixed list.** Reason: the text of `--input` goes to the same services, a line without its file says nothing, and `GPT5` names a maker.
+
+**后来的修改。** [ARD-BH](#ard-bh) says what `--session-model` takes (point 2), and that a run needs a `main`.
+
+<a id="ard-bf"></a>
+
+### ARD-BF — What the review changed in a team of models
+
+**Status.** Decided for the lead session of cicidi/walter-worker#279 on 2026-12-28, after the review by Fable, by its rule to take what is simplest and safest. The owner has not seen the points and can overturn each (design QUES-AI, QUES-AJ, QUES-AL).
+
+**Depends on:** ARD-BE, ARD-BJ, ARD-BB
+
+1. **Each step compares the session with the author again.** Reason: another session can go on with a run, and would be criticized by its own model. **Rejected:** the comparison at the start alone.
+2. **`--role main=` does not switch off the comparison with the critics.** Reason: otherwise a session of Fable that calls itself Opus gets Fable as its critic. **Rejected:** believing the caller in everything.
+3. **A subagent is not told apart from its session.** Reason: no documented variable marks it; `CLAUDE_CODE_CHILD_SESSION` is set for every command of Claude Code (DSGN-AK). **Rejected:** a rule on that variable, which would switch the comparison of models off for every session.
+4. **Keys are taken out of each part alone, before the parts are joined.** Reason: a material that ends with `password:` took the line after it along (DSGN-AM). **Rejected:** cleaning the whole and refusing when a line is gone, which refuses harmless documents.
+5. **A role takes only names of seats.** Reason: a model named directly has no setting to be compared with, so a foreign table could name any. **Rejected:** trusting a table like a command line.
+6. **A material behind a link is refused, with its real path.** Reason: a link in a repository can lead to any file under a harmless name. **Rejected:** following it and printing where it leads, at a moment when nobody can stop the sending.
+7. **The line about the service that a material came from is not built.** Reason: the start has said it for the whole run. **Rejected:** following each material back to its step or set.
+8. **The same answers have one set of blind copies, and an answer in a set with a choice goes into no other.** Reason: a second choice would be made with the names known. **Rejected:** a new set for each call.
+9. **A step that was killed can be copied with the answers it has**, when the record or its age says that its call is over. Reason: they are complete and paid for. **Rejected:** asking three seats again; an option with which a person says it.
+10. **A text that a seat has answered is not sent to it again without `--seat`.** Reason: a session whose tool ended the command repeats it. **Rejected:** a remark that comes when the text is already on its way.
+11. **Names in blind copies come from a fixed list and from the full names of the seats' models.** Reason: 362 of 941 words in the names of models are ordinary words (DSGN-AN). **Rejected:** a rule for each word, with or without an option that leaves one out.
+12. **A run must be a new folder, and the text that was sent is called `sent.txt`.** Reason: an existing folder can be open to others, and an answer can be called `sent.md`. **Rejected:** changing the mode of a folder that the command did not make.
+
+**后来的修改。** [ARD-BG](#ard-bg) changes point 1 (the model is that of the running answer, and must be known), 2 (`--role main=` allows no other model), 6 (also for `--input`) and 10 (also while a step runs). [ARD-BH](#ard-bh) changes point 6 (links outside the project), 9 (a set is complete with its key), 11 (also the names of the seats, and single words) and 12 (a folder that a killed start left).
+
+<a id="ard-be"></a>
+
+### ARD-BE — Ten details of a team of models
+
+**Status.** Decided for the lead session of cicidi/walter-worker#279 on 2026-12-28 by the session that wrote the documents. The owner has not seen the points and can overturn each (design QUES-AH to QUES-AL).
+
+**Depends on:** ARD-BJ, ARD-AO, ARD-AR, ARD-AX, ARD-BB
+
+1. **A run has a limit of texts, twelve by default.** Reason: a session that asks on and on must come to an end, and the owner sees the number before the first text. **Rejected:** a limit in money (one of three tools has it, and the length of an answer is not known before); no limit.
+2. **The start is refused when the session's model is not the team's main one, not only when its tool differs.** Reason: with the team `claude`, a session opened with Fable would be criticized by Fable. **Rejected:** the tool alone, as cicidi/walter-worker#279 has it; a remark instead of a refusal, which nobody has to read.
+3. **One bad seat stops the start, but not a later step.** Reason: cicidi/the-super-lab#133, R8, stops a run before it starts, and cicidi/walter-worker#279 wants two answers of three seats. **Rejected:** one rule for both.
+4. **The table must fit the settings at each step.** Reason: a run keeps its seats, and a file in a repository brings in no model of its own (ARD-AR, point 7). **Rejected:** the table alone; the settings alone, which can change in the middle of a run.
+5. **A one-time change in the middle of a run is a new run.** Reason: the check of author and critic and the list of services hold for the whole run. **Rejected:** a seat of any kind at a step.
+6. **The text as it was sent is kept in the run.** Reason: only so can it be shown that the writer of a test plan got no design (cicidi/the-super-lab#133, R11). It stays in the caller's folder and never goes into the record (ARD-BA, point 2). **Rejected:** the names of the files alone.
+7. **An answer that is handed on stands between lines with a mark that its writer cannot know.** Reason: otherwise a text could end its own material and go on as the session. **Rejected:** fixed lines; a mark by chance, with which two equal steps would differ; cutting a long material.
+8. **In blind copies each name becomes a number.** Reason: 28 of the 30 test plans in this repository name these programs (DSGN-AN), so one mark for all would make them unreadable. **Rejected:** one mark; leaving the names that the sent text has.
+9. **The names come back only with a choice.** Reason: a choice that is made afterwards is not blind. **Rejected:** a command that only prints the names.
+10. **The rule for Codex gets no form for `ww team`.** Reason: the owner agreed to one narrow form of `ww ask`, and `ww team ask` writes into a folder that the caller names, which that form forbids (ARD-AX). **Rejected:** a second form now.
+
+**后来的修改。** [ARD-BF](#ard-bf) changes point 2 (compared at each step), 4 (no model named directly), 6 (the name of the file), 7 (keys are taken out before the parts are joined) and 8 (which names).
+
+<a id="ard-bj"></a>
+
+### ARD-BJ — Four commands, and no rounds in the program
+
+**Status.** Decided for the lead session of cicidi/walter-worker#279 on 2026-12-28 by the session that wrote the documents, under the lead's rule that nothing is built twice. The owner has not seen it and can overturn it (design QUES-AL).
+
+**Depends on:** ARD-AS, ARD-AQ, ARD-AZ
+
+**Reason.** The draft in cicidi/walter-worker#279 names six commands. `ww team show` exists. `ww team check` would be `ww ask --check` with two comparisons, and belongs to the start of a run. `ww team note` would be `ww session asked-note`. So the start, the sending to a role, the copies without names and the way back remain. The rounds stay with the skill, because after each document the owner decides (cicidi/the-super-lab#133, R10), and because a program without a loop cannot spend money on its own.
+
+**Rejected.** The six commands as they were drafted. One command that carries out a whole run. Only the blind copies, with everything else put together by the skill: the smallest form, but it leaves the mistakes that cicidi/walter-worker#279 is about.
 
 <a id="ard-bc"></a>
 
@@ -165,6 +266,8 @@ The details:
 8. **A call is named by its whole id, and the command has no `--days`.** Reason: a program has the id from `facts.json`, and no requirement asks for either. **Rejected:** the last six characters.
 9. **The rule for Codex gets no second form now.** So a session of Codex adds and reads facts only after the user agrees. cicidi/walter-worker#279 decides it for `ww team note`. **Rejected:** a form for the two commands.
 10. **The phrase for each refusal and failure is written in the first task of this part, not in cicidi/walter-worker#272.** Reason: the lead did not want that pull request to grow. **Rejected:** writing them there, as the review advised.
+
+**后来的修改。** What point 9 left to cicidi/walter-worker#279 is decided in [ARD-BE](#ard-be), point 10.
 
 <a id="ard-ba"></a>
 
@@ -283,6 +386,8 @@ The details of the fourth, tried with Codex 0.180.0 on 2026-12-28:
 **Depends on:** ARD-AO, ARD-AP
 
 **Reason.** The owner wants to spare the OpenAI key: every call with it is paid by use. The order of ARD-AP stays, and so does the rule that the author and the critic are different models. Astra had reviewed the PRD part and the decisions before this. cicidi/walter-worker#272 asks that Fable reviews each document, so it reviewed those two as well, without knowing Astra's review, and then the design and the implementation plan. **Rejected:** the team `claude-codex` for this feature, for now.
+
+**Once not followed.** The decision stands. The test plan for cicidi/walter-worker#279 was written by Claude Opus 5.6 on 2026-12-28, because Fable cannot be reached until 2027-01-01. The owner was told.
 
 <a id="ard-as"></a>
 
@@ -751,3 +856,9 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 | 0.26.0 | 2027-01-01 | ARD-BD: a review before every merge, and the same session fixes |
 | 0.27.0 | 2027-01-02 | ARD-BD point 7: whole lists, sent times, whole marks, names in one checkout |
 | 0.28.0 | 2027-01-02 | ARD-BI: a review lead, labels for the state, three rounds, clean-up after the merge; a line in ARD-BD (one edit over the limit, agreed by the user: SDD ARD-ED) |
+| 0.29.0 | 2026-12-28 | ARD-BJ and ARD-BE: a team of models (cicidi/walter-worker#279) |
+| 0.30.0 | 2026-12-28 | ARD-BF: what the review by Fable changed in a team of models; a line in ARD-BE |
+| 0.31.0 | 2026-12-28 | ARD-BG: the model of the running answer, after the second look; a line in ARD-BF |
+| 0.32.0 | 2026-12-28 | ARD-BH: what the test plan of a team of models had left open; a line in ARD-AT, ARD-BF and ARD-BG |
+| 0.32.1 | 2026-12-28 | ARD-BH, point 15: no seat judges a set that its own model wrote in |
+| 0.32.2 | 2027-01-02 | The decision on the four commands of a team of models is called ARD-BJ: master has an ARD-BD of its own since 2027-01-01 (cicidi/walter-worker#279) |

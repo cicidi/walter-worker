@@ -375,6 +375,8 @@ DSGN-R to DSGN-AB are in the part [asking other models](walter-worker-swarm-desi
 
 DSGN-AC to DSGN-AH are in the part [the record of asked models](walter-worker-swarm-design-call-record.md), for PRD-BD to PRD-BL.
 
+DSGN-AI to DSGN-AO are in the part [a team of models](walter-worker-swarm-design-model-team.md): `ww team start`, `ask`, `blind` and `reveal`, for PRD-BM to PRD-BV.
+
 ## Testing Decisions
 
 Three kinds of test are used, and the [test plan](../test-plan/walter-worker-swarm-test-plan.md) says which case uses which.
@@ -444,6 +446,7 @@ Instruction files in Claude Code's own temporary folder are not loaded (test run
 | A project's file chooses a team whose seats send the text to a service the owner did not expect | It can only name the user's seats, it is read only in a project of the catalog, and `ww team show` prints which file the team came from (PRD-AW) |
 | A session of Codex that was led astray, for example by a text it read, sends a private file to a model without a question | The owner accepted this for what a session has read (ARD-AX). The allowed form takes only files of the catalog's projects and of the temporary folder, and only seats (PRD-BC). `ask.off`, `llm.provider` and the rules for keys still hold, and `ww setup --remove` takes the rule out |
 | A session of Codex uses the rule to run a program of its own outside the sandbox | No rule with an editable build or with settings inside a project, the tools start only from the paths the user saw, and what steers them lies where a session cannot write (DSGN-AB). A session that was started in the home folder can still change walter-worker itself; the question of setup warns of it |
+| The answer of one model misleads the next one, or brings a private fact to another service | The lines around a material, and services that are named before the first text ([DSGN-AM](walter-worker-swarm-design-model-team.md#dsgn-am--material)). Further risks stand in that part |
 
 ## Open Questions
 
@@ -477,6 +480,11 @@ Instruction files in Claude Code's own temporary folder are not loaded (test run
 | QUES-AE | May the free label `--about` be kept, which can hold a private word? | Decided by the lead session, 2026-12-28: yes, at most 200 characters, without keys, never on the dashboard (PRD-BE) | Owner | no |
 | QUES-AF | Are calls from a plain terminal, without a session, recorded too? | Decided by the lead session, 2026-12-28: yes, on no card, only in the command's output (PRD-BF) | Owner | no |
 | QUES-AG | Does the owner overturn a detail of ARD-BA, ARD-BB or ARD-BC, or an answer to QUES-AD to QUES-AF? | They stand until then | Owner | no |
+| QUES-AH | Is a run limited to twelve texts when nobody says otherwise? | Decided for the lead session, 2026-12-28: yes. It is enough for the six texts of `big-group` and a second round (PRD-BO). Recommended: keep it | Owner | no |
+| QUES-AI | Does a run stop at its start when the session runs another model than the team's main one, and not only another tool? | Decided for the lead session, 2026-12-28: yes, because the critic could be the author's own model (PRD-BN). All three teams that come with walter-worker have `main` = `opus`, so a session with Fable is refused with each. A model that cannot be read stops it too, until `--session-model` names it (ARD-BG). The same comparison stands before the blind copies and the choice (ARD-BH). Recommended: keep it, and add a team with `main` = `fable` and another critic to your own settings | Owner | no |
+| QUES-AJ | May names in the copies for a judge become `[name 1]`, `[name 2]`, also where the text speaks about these programs? | Decided for the lead session, 2026-12-28: yes; the original stays as it is (PRD-BR). A text that says much about a program still tells who it is. Recommended: keep it | Owner | no |
+| QUES-AK | Does Codex go on asking at each `ww team start`, `ask` and `reveal`? | Decided for the lead session, 2026-12-28: yes. The rule of PRD-BC gets no second form, so a run of Codex without a person cannot use a team. Recommended: keep it until it is a nuisance | Owner | no |
+| QUES-AL | Does the owner overturn another detail of ARD-BE to ARD-BH and ARD-BJ? | They stand until then | Owner | no |
 
 QUES-A to QUES-I were talked through on 2026-12-25 in the feature's map in the tracker, cicidi/agent-job-tracker#102. Each question, and each further one that came up in the talk, had an issue of its own (#103 to #109, #113 to #118, #123, #124), and every one of those issues is closed. No question is marked blocking, so the gate of DSGN-H lets this feature's own plan be worked.
 
@@ -517,6 +525,10 @@ Everything here can be taken out without loss. `ww lead brief` reads and prints,
 | Does a Codex older than 0.180.0 set `CODEX_SESSION_ID`? | AI 查 | UNKNOWN: not tried. Without it, a call of a started agent stands on no card |
 | Does a lock on a file tell on macOS that a killed call is gone? | AI 查 | UNKNOWN: not tried there; on Linux yes (DSGN-AE) |
 | How long finished lines stay, the label `--about`, calls without a session, and the details of ARD-BA to ARD-BC | 人决定 | QUES-AD to QUES-AG |
+| Can the main model of a session be known from outside? | AI 查 | Yes for the answers that are stored: the column `model` of the table `replies` in `src/ww/analytics/db.py`. For the first answer of a session no (DSGN-AK) |
+| Does a judge recognize the writer of a copy by its style? | AI 查 | UNKNOWN: not tried. The PRD says that it can happen (PRD-BR) |
+| What does a run of a team cost, and how long does it take? | AI 查 | UNKNOWN: no run was measured. IMPL-BB writes down tokens and seconds of its six texts |
+| The limit of texts, the stop for another model, names in copies, and Codex's questions | 人决定 | QUES-AH to QUES-AL |
 | What a lead does when the plan itself is wrong | 人决定 | It asks the owner and the plan is changed first (DSGN-I, ARD-Q) |
 
 ## Glossary
@@ -546,6 +558,7 @@ Everything here can be taken out without loss. `ww lead brief` reads and prints,
 | Project catalog | walter-worker's list of the owner's projects and their folders |
 | Provider | The service that receives a text for a model, such as `anthropic` or `deepseek` ([asking other models](../prd/walter-worker-swarm-prd-asking-models.md)) |
 | Roster | The record of which session started in which folder and belonged to which team. The checkout and the feature of that folder are worked out when the roster is read |
+| Run | One piece of work with one team of models: a folder with the table of roles and every answer ([a team of models](../prd/walter-worker-swarm-prd-model-team.md)) |
 | Seat | A tool, a model and an effort level under a short name, such as `astra`. `ww ask` sends a text to it |
 | Skill | A file of instructions Claude Code loads when a task fits its description |
 | Teammate | A session started by a lead as a member of its team |
@@ -616,3 +629,8 @@ Everything here can be taken out without loss. `ww lead brief` reads and prints,
 | 3.3.0 | 2027-01-01 | DSGN-P: a review by another agent before every merge, the owner's reviewer first, who fixes, and four more kinds of reply a pull request waits on; DSGN-F: `--run` (ARD-BD) |
 | 3.4.0 | 2027-01-02 | DSGN-P: whole lists, the time a review was sent, whole marks, any reviewer's mark, `<reviewer>` in the merge; DSGN-F: `--run` by a name only in this checkout (ARD-BD) |
 | 3.5.0 | 2027-01-02 | DSGN-P: the review lead, its labels, its rounds, the clean-up and the update after the merge (ARD-BI) (one edit over the limit, agreed by the user: SDD ARD-ED) |
+| 3.6.0 | 2026-12-28 | The part on a team of models, DSGN-AI to DSGN-AO; QUES-AH to QUES-AL (cicidi/walter-worker#279) |
+| 3.6.1 | 2026-12-28 | QUES-AI, QUES-AJ and QUES-AL after the review by Fable (ARD-BF) |
+| 3.6.2 | 2026-12-28 | QUES-AI and QUES-AL after the second look (ARD-BG) |
+| 3.6.3 | 2026-12-28 | QUES-AI and QUES-AL after the test plan (ARD-BH) |
+| 3.6.4 | 2027-01-02 | QUES-AL: ARD-BD is called ARD-BJ, because master has an ARD-BD of its own |

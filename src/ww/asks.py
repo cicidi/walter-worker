@@ -78,24 +78,39 @@ def _is_gone(pid: str | None) -> bool:
     return False
 
 
-def caller() -> tuple[str | None, str | None]:
-    """The tool and the session that this command runs in. The first tool that left a mark is the caller's."""
+def marks() -> tuple[str | None, str | None]:
+    """The tool that this command runs in, and what it left as the id of its session. The first tool that left a mark is the caller's."""
     env = os.environ.get
     if env("CODEX_SESSION_ID") or env("CODEX_THREAD_ID") or env("CODEX_TOOL_CALL_ID"):
-        agent, session = "codex", env("CODEX_SESSION_ID") or env("CODEX_THREAD_ID")
-    elif (env("WW_OPENCODE_SESSION") or env("OPENCODE_PID") or env("OPENCODE") == "1") and not _is_gone(env("OPENCODE_PID")):
-        agent, session = "opencode", env("WW_OPENCODE_SESSION")
-    else:
-        agent, session = "claude-code", None if _is_gone(env("CLAUDE_PID")) else env("CLAUDE_CODE_SESSION_ID")
-    return (agent, session) if re.fullmatch(r"[A-Za-z0-9_-]{1,80}", session or "") else (None, None)
+        return "codex", env("CODEX_SESSION_ID") or env("CODEX_THREAD_ID")
+    if (env("WW_OPENCODE_SESSION") or env("OPENCODE_PID") or env("OPENCODE") == "1") and not _is_gone(env("OPENCODE_PID")):
+        return "opencode", env("WW_OPENCODE_SESSION")
+    if (env("CLAUDE_CODE_SESSION_ID") or env("CLAUDECODE")) and not _is_gone(env("CLAUDE_PID")):
+        return "claude-code", env("CLAUDE_CODE_SESSION_ID")
+    return None, None
+
+
+def is_id(session: str | None) -> bool:
+    return bool(re.fullmatch(r"[A-Za-z0-9_-]{1,80}", session or ""))
+
+
+def caller() -> tuple[str | None, str | None]:
+    """The tool and the session that this command runs in, or neither."""
+    agent, session = marks()
+    return (agent, session) if is_id(session) else (None, None)
 
 
 # ── the file of a call ──────────────────────────────────────────────────────
 
 
-def _clean(text: str) -> str:
+def plain(text: str) -> str:
     """The text without line ends, control characters and what cannot be written."""
     return "".join(c if c.isprintable() else " " for c in text)
+
+
+def label(text: str, longest: int | None = None) -> str:
+    """A name that somebody gave, for one line of a text: without keys, and cut to its length."""
+    return plain(redact_for_review(text)[0]).strip()[:longest].strip()
 
 
 def _known(value: object) -> object:
@@ -106,8 +121,8 @@ def _seat(facts: dict, phrase: str | None, ended: str | None) -> dict:
     """A seat of facts.json as the record has it."""
     state = {None: "running", True: "done", False: "failed"}[facts["ok"]]
     answered = _known(facts["model_answered"])
-    return {"seat": _clean(facts["seat"]), "tool": facts["tool"], "provider": _clean(facts["provider"]), "model_asked": _clean(facts["model_asked"]),
-            "model_answered": _clean(answered.split()[0]) if answered else None, "level": facts["level_asked"] or None,
+    return {"seat": plain(facts["seat"]), "tool": facts["tool"], "provider": plain(facts["provider"]), "model_asked": plain(facts["model_asked"]),
+            "model_answered": plain(answered.split()[0]) if answered else None, "level": facts["level_asked"] or None,
             "state": state, "reason": phrase if state == "failed" else None, "ended": None if state == "running" else ended, "found": None,
             "seconds": facts["seconds"], "tokens_in": _known(facts["tokens_in"]), "tokens_out": _known(facts["tokens_out"])}
 
@@ -153,8 +168,11 @@ class Record:
         except Exception as exc:  # noqa: BLE001 - the call goes on, whatever happens to its record
             self._trouble = str(exc)
 
-    def finish(self, say: Callable[[str], None]) -> None:
-        """Wait for the last writing, for a second at most, and say what went wrong. A signal ends only the waiting."""
+    def finish(self, say: Callable[[str], None]) -> bool:
+        """Wait for the last writing, for a second at most, and say what went wrong. A signal ends only the waiting.
+
+        Whether the call is recorded.
+        """
         try:
             if self._thread:
                 self._states.put(None)
@@ -163,8 +181,9 @@ class Record:
             pass
         if self._thread and not self._done.is_set():
             self._trouble = "it was still being written at the end of the call"
-        for line in [*self._cut, *([f"this call is not recorded: {_clean(self._trouble)}"] if self._trouble else [])]:
+        for line in [*self._cut, *([f"this call is not recorded: {plain(self._trouble)}"] if self._trouble else [])]:
             say(line)
+        return not self._trouble
 
     def _start(self) -> None:
         thread = threading.Thread(target=self._work, daemon=True)
@@ -201,7 +220,7 @@ class Record:
         labels: dict[str, str | None] = {}
         cut = []
         for name, longest in LABELS.items():
-            text = _clean(redact_for_review(self.labels.get(name) or "")[0]).strip()
+            text = label(self.labels.get(name) or "")
             if len(text) > longest:
                 cut.append(f"--{name} was cut to {longest} characters")
             labels[name] = text[:longest] or None
@@ -229,6 +248,11 @@ class Record:
 # ── reading the files (DSGN-AE) ─────────────────────────────────────────────
 
 
+def _is_old(began: str, at: datetime | None = None) -> bool:
+    """Whether a call began more than 48 hours ago, by the time in its name. Raises ValueError when that is no time."""
+    return ((at or datetime.now(timezone.utc)) - datetime.fromisoformat(began)).total_seconds() > KEPT
+
+
 def files(at: datetime | None = None) -> Iterator[tuple[Path, str, bool]]:
     """Each file of ours in the folder, its kind (record, lock or draft), and whether its call began more than 48 hours ago."""
     try:
@@ -239,10 +263,9 @@ def files(at: datetime | None = None) -> Iterator[tuple[Path, str, bool]]:
     for name in names:
         if found := _NAME.fullmatch(name):
             try:
-                began = datetime.fromisoformat(found[2])
+                old = _is_old(found[2], at)
             except ValueError:  # no such date: none of ours
                 continue
-            old = ((at or datetime.now(timezone.utc)) - began).total_seconds() > KEPT
             yield folder() / name, "draft" if found[1] else {"json": "record", "lock": "lock"}[found[3]], old
 
 
@@ -267,7 +290,7 @@ def _checked(part: dict, needed: tuple[str, ...]) -> dict:
             raise ValueError(name)
         elif name in _TIMES:
             _seconds(value)
-    return {name: _clean(value) if isinstance(value, str) else value for name, value in part.items()}
+    return {name: plain(value) if isinstance(value, str) else value for name, value in part.items()}
 
 
 def _read(file: Path) -> dict | None:
@@ -311,6 +334,34 @@ def _lives(file: Path) -> bool:
         return False
     except OSError:
         return True
+
+
+def lives(call: str) -> bool | None:
+    """Whether a call still runs; None when it has no record and began less than 48 hours ago, so that nobody can know."""
+    file = folder() / f"{call}.json"
+    if not (found := _NAME.fullmatch(file.name)) or found[1]:
+        return None
+    if file.exists():
+        return _lives(file)
+    try:
+        return False if _is_old(found[2]) else None
+    except ValueError:
+        return None
+
+
+def answered(call: str) -> dict[str, str]:
+    """The model that answered, by seat, as the record of a call has it: its file, or after 48 hours the table. Writes nothing."""
+    from .analytics.db import _default_db_path
+
+    if not _NAME.fullmatch(f"{call}.json"):
+        return {}
+    if record := _read(folder() / f"{call}.json"):
+        return {seat["seat"]: seat["model_answered"] for seat in record["seats"] if seat.get("model_answered")}
+    try:
+        with contextlib.closing(sqlite3.connect(f"{_default_db_path().absolute().as_uri()}?mode=ro", uri=True)) as conn:
+            return dict(conn.execute("SELECT seat, model_answered FROM asks WHERE call = ? AND model_answered IS NOT NULL", (call,)).fetchall())
+    except sqlite3.Error:
+        return {}
 
 
 def look_at(file: Path) -> dict | None:
@@ -467,8 +518,10 @@ def rows(conn: sqlite3.Connection, session: str = "") -> list[dict]:
     return [{**row, "chosen": None if row["chosen"] is None else bool(row["chosen"])} for row in map(dict, found)]
 
 
-def note(conn: sqlite3.Connection, call: str, seat: str, points: int | None = None, accepted: int | None = None, chosen: bool | None = None) -> None:
-    """Add to a seat what came of its answer. What is None stays as it was. Raises Refused, and then nothing is stored."""
+def note(conn: sqlite3.Connection, call: str, seat: str, points: int | None = None, accepted: int | None = None, chosen: bool | None = None,
+         keep: bool = False) -> None:
+    """Add to a seat what came of its answer. What is None stays as it was, and with `keep` also what is stored already.
+    Raises Refused, and then nothing is stored."""
     given = {name: value for name, value in (("points", points), ("accepted", accepted), ("chosen", chosen)) if value is not None}
     row = conn.execute("SELECT * FROM asks WHERE call = ? AND seat = ?", (call, seat)).fetchone()
     if not given:
@@ -484,5 +537,9 @@ def note(conn: sqlite3.Connection, call: str, seat: str, points: int | None = No
         raise Refused("a number of points that large cannot be stored")
     if points is not None and accepted is not None and accepted > points:
         raise Refused(f"{accepted} points accepted are more than the {points} raised")
-    conn.execute(f"UPDATE asks SET {', '.join(f'{name} = :{name}' for name in given)} WHERE call = :call AND seat = :seat", {**given, "call": call, "seat": seat})
+    if keep:  # in the write itself, so that a value stored meanwhile by another command stays too
+        for name, value in given.items():
+            conn.execute(f"UPDATE asks SET {name} = ? WHERE call = ? AND seat = ? AND {name} IS NULL", (value, call, seat))
+    else:
+        conn.execute(f"UPDATE asks SET {', '.join(f'{name} = :{name}' for name in given)} WHERE call = :call AND seat = :seat", {**given, "call": call, "seat": seat})
     conn.commit()

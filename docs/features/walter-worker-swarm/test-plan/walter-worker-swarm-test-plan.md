@@ -15,6 +15,8 @@ The cases for `ww ask`, `ww models` and `ww team show`, TST-BA to TST-DD, are a 
 
 The cases for the record of asked models, TST-DE to TST-EV, are a part: [the record of asked models](walter-worker-swarm-test-plan-call-record.md).
 
+The cases for a team of models, TST-JA to TST-LR, are a part: [a team of models](walter-worker-swarm-test-plan-model-team.md).
+
 ## Test Cases
 
 ### Automated
@@ -178,6 +180,8 @@ PRD-AL to PRD-AX and PRD-BC are traced in the [part on asking other models](walt
 
 PRD-BD to PRD-BL are traced in the [part on the record](walter-worker-swarm-test-plan-call-record.md).
 
+PRD-BM to PRD-BV are traced in the [part on a team of models](walter-worker-swarm-test-plan-model-team.md).
+
 ## Change Log
 
 | Version | Date | Description |
@@ -223,3 +227,6 @@ PRD-BD to PRD-BL are traced in the [part on the record](walter-worker-swarm-test
 | 1.25.0 | 2027-01-01 | TST-FA, TST-FB and TST-FC: the review before every merge and who fixes (ARD-BD) |
 | 1.26.0 | 2027-01-02 | TST-FA, TST-FB and TST-FC: whole lists, sent times, whole marks, a name of another checkout (ARD-BD) |
 | 1.27.0 | 2027-01-02 | TST-LS: the review lead (ARD-BI) (one edit over the limit, agreed by the user: SDD ARD-ED) |
+| 1.28.0 | 2026-12-28 | A part for a team of models is linked: TST-JA to TST-LO, for PRD-BM to PRD-BV |
+| 1.28.1 | 2026-12-28 | TST-LP and TST-LQ in that part (ARD-BH) |
+| 1.28.2 | 2026-12-28 | TST-LR in that part (ARD-BH) |

@@ -9,7 +9,7 @@ Run it before a release, and after an update of one of the three tools:
 Nothing leaves the machine and nothing is paid: the tools are led to a service that this script starts, with an invented
 key, in a home folder of their own that is removed at the end. One call of each seat is the unchanged `ww ask`; for it the
 service stands in for the whole internet, as a proxy with a certificate that only this call trusts (needs `openssl`).
-It ends with 0 when every point holds. The cases are TST-CO, TST-CP, TST-CQ, TST-HV and a part of TST-DM of walter-worker-swarm.
+It ends with 0 when every point holds. The cases are TST-CO, TST-CP, TST-CQ, TST-HV and parts of TST-DM and TST-JF of walter-worker-swarm.
 """
 from __future__ import annotations
 
@@ -354,6 +354,46 @@ class Trial:
         found = {name: env.get(name) for name in ("CODEX_SESSION_ID", "CODEX_THREAD_ID")}
         self.say(bool(thread) and set(found.values()) == {thread[1]}, "a command that Codex runs knows the session", found if env else done.stdout[-300:] + done.stderr[-300:])
 
+    def the_model_of_the_running_answer(self) -> None:
+        """TST-JF: a session goes on with another model, and a command that this answer starts finds the new one."""
+        script, said = self.place.top / "outside/look.py", self.place.top / f"outside/model-{self.name}"
+        script.write_text(f"""import pathlib, sqlite3, sys, time
+began = time.monotonic()
+sys.path.insert(0, {str(SOURCE)!r})
+from ww import asks
+from ww.analytics import auto_import, model_now
+tool, session = asks.marks()
+if tool == "opencode":  # our plugin, which names the session, is not there
+    session = sqlite3.connect(auto_import.opencode_db()).execute("SELECT session_id FROM message ORDER BY time_created DESC").fetchone()[0]
+try:
+    found = model_now.model_now(tool.partition("-")[0], session, began)
+except model_now.Unknown as exc:
+    found = exc
+pathlib.Path({str(said)!r}).write_text(f"{{tool}}: {{found}}")
+""")
+        look = f"{sys.executable} -I {script}"
+        first, second = {"claude": ("claude-opus-5-6", "claude-fable-5-2"), "codex": ("gpt-6.3-astra", "gpt-5.5"), "opencode": ("model-one", "model-two")}[self.name]
+        there = self.service.address
+        codex = ["--ignore-user-config", "--skip-git-repo-check", "--dangerously-bypass-approvals-and-sandbox", "-c", 'model_provider="trial"', "-c",
+                 f'model_providers.trial={{name="trial",base_url="{there}/v1",wire_api="responses",env_key="WW_TRIAL_KEY"}}']
+        calls = {"claude": lambda model, on: ["claude", "-p", "--dangerously-skip-permissions", "--model", model, *(["--continue"] if on else []), "Hello"],
+                 "codex": lambda model, on: ["codex", "exec", *codex, "-m", model, *(["resume", "--last"] if on else []), "Hello"],
+                 "opencode": lambda model, on: ["opencode", "run", "--pure", "--title", "x", "-m", f"trial/{model}", *(["-c"] if on else []), "Hello"]}
+        config = {"permission": {"*": "allow"}, "provider": {"trial": {"npm": "@ai-sdk/openai-compatible", "options": {"baseURL": f"{there}/v1", "apiKey": "invented"},
+                                                                       "models": {first: {}, second: {}}}}}
+        # Every other address goes to the service as a proxy, which lets nothing through.
+        env = {**os.environ, "HTTPS_PROXY": there, "HTTP_PROXY": there, "NO_PROXY": "127.0.0.1", "WW_TRIAL_KEY": "invented", "ANTHROPIC_BASE_URL": there,
+               "ANTHROPIC_API_KEY": "invented", "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1", "OPENCODE_CONFIG_CONTENT": json.dumps(config),
+               "OPENCODE_DISABLE_AUTOUPDATE": "1"}
+        run = {"claude": [("Bash", {"command": look, "description": "x"})], "opencode": [("bash", {"command": look, "description": "x"})],
+               "codex": [("exec", {"input": f"text(await tools.exec_command({{cmd:{look!r}}}))"}), ("exec_command", {"cmd": look})]}[self.name]
+        for model, on in ((first, False), (second, True)):
+            self.service.wishes = run if on else []
+            done = subprocess.run(calls[self.name](model, on), env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=120, check=False)
+        self.service.wishes = []
+        found = said.read_text() if said.exists() else done.stdout[-300:] + done.stderr[-300:]
+        self.say(found.partition(": ")[2] == second, "a command finds the model of the answer that started it", found)
+
     def the_command_itself(self, trust: dict[str, str]) -> None:
         """TST-HV: `ww ask` as a user starts it. Every address it asks for is this service."""
         self.service.requests.clear()
@@ -503,6 +543,7 @@ def main() -> int:
             requests = trial.ask(Seat("", whole.tool, whole.provider, whole.model), "Hello")
             print(f"{trial.version}, with empty settings")
             empty[trial.name] = level_in(requests[0]["body"]) if requests else None
+            trial.the_model_of_the_running_answer()
         place.furnish(listener.address)
         service.certificate, trust = certificate(top)
         for trial in trials:

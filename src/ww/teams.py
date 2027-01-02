@@ -26,7 +26,7 @@ def _roles(name: str, team: object, seats: dict[str, Seat] | None = None) -> dic
                           + (f": {held!r}" if seats is not None else ""))
         for seat in names if seats is not None else []:
             if seat not in seats:
-                raise Refused(f"the team {name}: the role {role} names {seat!r}, which is no seat. The seats are: {', '.join(seats)}")
+                raise Refused(f"the team {name}: the role {role} names {seat!r}, which is no seat. The seats are: {', '.join(seats)}; a model gets a name in the setting ask.seats")
         roles[role] = names
     return roles
 
@@ -36,8 +36,11 @@ def check_teams(raw: dict) -> None:
         _roles(name, team)
 
 
-def show(name: str | None = None) -> dict:
-    """A team as `ww team show` prints it. Raises Refused when it cannot be used; a mistake in another team does not matter."""
+def show(name: str | None = None, changed: dict[str, list[str]] | None = None) -> dict:
+    """A team as `ww team show` prints it, with the roles that are changed for one run.
+
+    Raises Refused when it cannot be used; a mistake in another team does not matter.
+    """
     held, problems = settings.layers(("ask.team", "ask.teams"))
     unread = [p for p in problems if not p.key and not p.endswith("is not a project of the catalog")]
     if unread:
@@ -53,7 +56,7 @@ def show(name: str | None = None) -> dict:
             raise Refused(f"{source}: ask.teams is not an object of teams")
         if name in teams:
             seats = configured()
-            roles = _roles(name, teams[name], seats)
+            roles = _roles(name, teams[name], seats) | (_roles(name, changed, seats) if changed else {})
             return {"team": name, "from": source, "chosen_by": chosen_by, "roles": {
                 role: [{"seat": seat, **facts(seats[seat])} for seat in names] for role, names in roles.items()}}
     known = dict.fromkeys(n for teams, _ in places for n in teams)

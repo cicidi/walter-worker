@@ -161,8 +161,12 @@ def _time(at: float | None) -> str | None:
     return None if at is None else datetime.fromtimestamp(at, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def _cells(row: dict) -> tuple[str, ...]:
+def price(row: dict) -> str:
+    """What a million tokens cost, read and written."""
     prices = [row["price_in"], row["price_out"]]
-    price = "plan or free" if prices == [0, 0] else "unknown" if prices == [None, None] else " / ".join("?" if p is None else f"${p:g}" for p in prices)
+    return "plan or free" if prices == [0, 0] else "unknown" if prices == [None, None] else " / ".join("?" if p is None else f"${p:g}" for p in prices)
+
+
+def _cells(row: dict) -> tuple[str, ...]:
     ready = {True: "yes", False: row["why"], None: f"unknown: {row['why']}"}[row["ready"]]
-    return row["model"], f"{row['tool']} ({row['provider']})", price, ", ".join(row["levels"]) or "-", row["released"] or "unknown", ready
+    return row["model"], f"{row['tool']} ({row['provider']})", price(row), ", ".join(row["levels"]) or "-", row["released"] or "unknown", ready

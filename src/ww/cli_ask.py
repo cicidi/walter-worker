@@ -1,8 +1,8 @@
 """`ww ask`, `ww models` and `ww team show`: asking other models (walter-worker-swarm PRD-AL to PRD-AX)."""
 from __future__ import annotations
 
-import contextlib
 import json
+import os
 import shlex
 import sys
 from pathlib import Path
@@ -25,9 +25,14 @@ def _json(data: object) -> None:
 
 def _say(line: str, err: bool = False) -> None:
     """Print a line of a running call. Neither a letter that cannot be printed nor a reader that is gone may end it."""
-    coding = (sys.stderr if err else sys.stdout).encoding or "utf-8"
-    with contextlib.suppress(OSError):
+    stream = sys.stderr if err else sys.stdout
+    coding = stream.encoding or "utf-8"
+    try:
         click.echo(line.encode(coding, "replace").decode(coding), err=err)
+    except BrokenPipeError:  # else Python tries the rest again at its end, and that changes the exit code
+        os.dup2(os.open(os.devnull, os.O_WRONLY), stream.fileno())
+    except OSError:
+        pass
 
 
 def _say_aside(line: str) -> None:
@@ -36,14 +41,18 @@ def _say_aside(line: str) -> None:
 
 def _read(file: str) -> str:
     """The text of --input. Raises Refused."""
-    from . import ask
+    from . import ask, never_sent
 
-    if file == "-":
-        return ask.text_of(sys.stdin.buffer.read(), "the standard input")
+    name = "the standard input" if file == "-" else file
+    if never_sent.holds_input() if file == "-" else never_sent.holds(Path(file)):
+        raise Refused(f"{name}: {never_sent.WHY}")
     try:
-        return ask.text_of(Path(file).read_bytes(), file)
+        data = sys.stdin.buffer.read() if file == "-" else Path(file).read_bytes()
     except OSError as exc:
         raise Refused(f"{file} cannot be read: {exc.strerror or exc}") from exc
+    if never_sent.tells_writers(data):
+        raise Refused(f"{name}: {never_sent.WRITERS}")
+    return ask.text_of(data, name)
 
 
 def _own_program() -> str:
@@ -172,7 +181,7 @@ def register_ask(main_group: click.Group) -> None:
 
     @main_group.group("team")
     def team():
-        """Which seats have which role."""
+        """Which seats have which role, and a run in which several models work on one document."""
 
     @team.command("show")
     @click.argument("name", required=False)
@@ -184,3 +193,7 @@ def register_ask(main_group: click.Group) -> None:
             _json(teams.show(name))
         except Refused as exc:
             _refuse(exc)
+
+    from .cli_team import register_team
+
+    register_team(team)

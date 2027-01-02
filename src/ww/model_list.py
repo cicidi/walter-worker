@@ -82,12 +82,14 @@ def _price(cost: object, side: str) -> float | None:
     return value if type(value) in (int, float) and math.isfinite(value) else None
 
 
-def _row(entry: dict) -> dict:
+def _row(entry: dict, maker: object = "") -> dict:
+    """A model of the list. `maker` is the name of its provider there, such as "Z.AI Coding Plan"; both names are for blind copies (PRD-BR)."""
     options = entry.get("reasoning_options")
     levels = [level for option in options if isinstance(option, dict) and option.get("type") == "effort"
               and isinstance(option.get("values"), list) for level in option["values"]] if isinstance(options, list) else []
-    family, released = entry.get("family"), entry.get("release_date")
-    return {"family": family if _is_name(family) else "",
+    family, released, name = entry.get("family"), entry.get("release_date"), entry.get("name")
+    return {"family": family if _is_name(family) else "", "name": name if isinstance(name, str) and name.isprintable() else "",
+            "maker": maker if isinstance(maker, str) and maker.isprintable() else "",
             "released": released if isinstance(released, str) and re.fullmatch(r"\d{4}-\d{2}(-\d{2})?", released) else None,
             "price_in": _price(entry.get("cost"), "input"), "price_out": _price(entry.get("cost"), "output"),
             "levels": [level for level in levels if _is_name(level)],
@@ -108,7 +110,7 @@ def read_raw(text: bytes) -> tuple[Rows, dict[str, list[str]]]:
         models = held.get("models") if isinstance(held, dict) else None
         if not _is_name(provider) or not isinstance(models, dict):
             continue
-        rows[provider] = {name: _row(entry) for name, entry in models.items() if _is_name(name) and isinstance(entry, dict)}
+        rows[provider] = {name: _row(entry, held.get("name")) for name, entry in models.items() if _is_name(name) and isinstance(entry, dict)}
         env = held.get("env")
         login[provider] = [n for n in env if isinstance(n, str) and re.fullmatch(r"\w+", n)] if isinstance(env, list) else []
     if missing := [name for name in NEEDED if not rows.get(name)]:
@@ -124,7 +126,8 @@ def load() -> Models:
     """The kept list; an empty one when there is none or the file is damaged."""
     try:
         data = json.loads(_file().read_text(encoding="utf-8"))
-        rows = {provider: {name: {key: row[key] for key in _row({})} for name, row in held.items() if _is_name(name)}
+        rows = {provider: {name: {key: row.get(key, empty) if key in ("name", "maker") else row[key] for key, empty in _row({}).items()}
+                          for name, row in held.items() if _is_name(name)}
                 for provider, held in data["rows"].items() if _is_name(provider)}
         return Models(float(data["fetched"]), rows, dict(data["login"]), data["compared"],
                       [n for n in data["new"] if _is_name(n)], [n for n in data["gone"] if _is_name(n)])

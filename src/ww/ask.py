@@ -42,8 +42,12 @@ def text_of(raw: bytes, name: str) -> str:
     return text
 
 
+def file_name(name: str) -> str:
+    return re.sub(r"[^A-Za-z0-9._-]", "-", name)
+
+
 def answer_file(name: str) -> str:
-    return re.sub(r"[^A-Za-z0-9._-]", "-", name) + ".md"
+    return file_name(name) + ".md"
 
 
 def check_files(names: list[str]) -> None:
@@ -100,6 +104,10 @@ def _make(file: Path, data: bytes) -> None:
         if pin is not None:
             with suppress(OSError):
                 os.close(pin)
+
+
+#: What `_draft` puts behind a name, as a pattern: a file that ends so is a draft of the file with that name.
+DRAFT_END = r"\.[0-9a-f]+"
 
 
 def _draft(folder: Path, name: str) -> Path:
@@ -194,6 +202,9 @@ class Call:
         self.id = asks.new_id()
         #: For each seat that has ended the phrase of its failure, or None, and the time.
         self.ends: dict[str, tuple[str | None, str]] = {}
+        #: Once it has ended: what facts.json holds, and whether there is a record.
+        self.facts: dict = {}
+        self.recorded = False
 
     def check(self, scratch: Path) -> tuple[Checker, list[Checked]]:
         """Stage 2: every seat in a thread of its own."""
@@ -219,7 +230,7 @@ class Call:
     def say_places(self, places: list[dict], say: Say) -> None:
         if places:
             say(f"{len(places)} place{'s' * (len(places) != 1)} of the text replaced, because of a key or a password: "
-                + "; ".join(f"line {p['line']} ({p['kind']})" for p in places))
+                + "; ".join((f"{p['part']}, " if "part" in p else "") + f"line {p['line']} ({p['kind']})" for p in places))
 
     def only_check(self, text: str | None, as_json: bool) -> tuple[int, list[dict]]:
         """`ww ask --check`: writes nothing and sends nothing."""
@@ -242,11 +253,14 @@ class Call:
         for line in ([] if bad_only else c.limits) + c.notes:
             say(f"  {seat.name}: {line}" if bad_only else f"  {line}")
 
-    def ask(self, text: str, folder: Path | None, minutes: int, role: str = "", team: str = "", about: str = "") -> int:
+    def ask(self, text: str, folder: Path | None, minutes: int, role: str = "", team: str = "", about: str = "",
+            replaced: list[dict] | None = None, begin: Callable[[], None] | None = None) -> int:
         """Send the text to every seat that passes the check, and write the files. The exit code.
 
         Without a folder the answers go to a new one in the folder for temporary files, which only the user can open.
-        The call leaves a record under `self.id`, with the three labels (PRD-BD).
+        The call leaves a record under `self.id`, with the three labels (PRD-BD). `replaced` says that the caller has
+        taken the keys out of the text already, and where. `begin` runs once, when the folder is taken and no program has
+        the text yet; when it raises an OSError, nothing is sent.
         """
         names, self.place = [seat.name for seat in self.seats], folder
         check_files(names)
@@ -255,15 +269,15 @@ class Call:
         with self._scratch() as scratch:
             checker, checked = self.check(Path(scratch))
             good = [c for c in checked if not c.reason]
-            text, places = redact_for_review(text)
-            facts = {"call": self.id, "started": asks.now(), "ended": None, "pid": os.getpid(), "replaced": places, "seats": [_first_facts(c) for c in checked]}
+            text, places = redact_for_review(text) if replaced is None else (text, replaced)
+            self.facts = facts = {"call": self.id, "started": asks.now(), "ended": None, "pid": os.getpid(), "replaced": places, "seats": [_first_facts(c) for c in checked]}
             record = asks.Record(self.id, len(text), facts["started"], {"role": role, "team": team, "about": about})
             self.ends = {c.seat.name: (c.phrase, facts["started"]) for c in checked if c.reason}
             if not good:
                 self._say_not_asked(checked)
                 if not self.sandboxed:
                     record.write(facts["seats"], self.ends)
-                    record.finish(self.err)
+                    self.recorded = record.finish(self.err)
                 return 2
             taken = False
             try:
@@ -275,21 +289,37 @@ class Call:
                 if folder != self.place:
                     self.out(f"The answers go to {self.place}")
                 record.write(facts["seats"], self.ends)
+                begun = self._begin(begin, facts, record) if begin else True
                 self._say_not_asked(checked)
                 self.say_places(places, self.err)
-                self._send(checker, checked, facts, text, folder, minutes, record)
+                if begun:
+                    self._send(checker, checked, facts, text, folder, minutes, record)
                 code = self._finish(folder, facts)
             except BaseException as exc:
                 # Whatever ends the call: from the moment that facts.json is there it gets its end.
                 if taken:
                     self._finish(folder, facts)
                     record.write(facts["seats"], self.ends)
-                    record.finish(self.err)
+                    self.recorded = record.finish(self.err)
                 if not taken or not isinstance(exc, Ended):
                     raise
                 return ENDED
-            record.finish(self.err)
+            self.recorded = record.finish(self.err)
             return code
+
+    def _begin(self, begin: Callable[[], None], facts: dict, record: asks.Record) -> bool:
+        """What the caller does before the text is sent. When it cannot, every seat has failed with this reason."""
+        try:
+            begin()
+            return True
+        except OSError as exc:
+            for f in facts["seats"]:
+                if f["ok"] is None:
+                    self.ends[f["seat"]] = asks.NOT_SAVED, asks.now()
+                    f |= {"ok": False, "reason": reason(str(exc))}
+                    self.out(f"{f['seat']}: failed, {f['reason']}")
+            record.write(facts["seats"], self.ends)
+            return False
 
     def _say_not_asked(self, checked: list[Checked]) -> None:
         for c in checked:

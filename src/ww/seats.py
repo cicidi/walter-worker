@@ -149,6 +149,12 @@ def switched_off(seat: Seat, entries: Iterable[str]) -> str:
     return ""
 
 
+def is_one_model(one: str, other: str) -> bool:
+    """Whether switching off one by its name alone would switch off the other; `.` and `-` between digits are the same (PRD-BN)."""
+    one, other = (re.sub(r"(?<=\d)\.(?=\d)", "-", model) for model in (one, other))
+    return any(switched_off(Seat("", "", "", a), [_dated(b.rpartition("/")[2])[0]]) for a, b in ((one, other), (other, one)))
+
+
 def fits_nothing(entry: str, listed: Iterable[tuple[str, str]]) -> bool:
     """Whether an entry of ask.off holds for no model of the list, which may be a typing error."""
     return not any(switched_off(Seat("", "", provider, model), [entry]) for provider, model in listed)
