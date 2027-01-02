@@ -112,3 +112,34 @@ SEDEOF
   [ "$status" -eq 0 ]
   [ -z "$output" ]
 }
+
+@test "concurrent Codex stops index a session once" {
+  # Pause a standalone index check after it reads, before either hook can append.
+  cat > "$TEST_TMP/bin/grep" <<'SH'
+#!/usr/bin/env bash
+/usr/bin/grep "$@"
+result=$?
+if [[ "${!#}" == */index.jsonl ]]; then
+  touch "$HOME/checked-$$"
+  for ((i=0; i<100; i++)); do
+    files=("$HOME"/checked-*)
+    (( ${#files[@]} >= 2 )) && break
+    sleep 0.01
+  done
+fi
+exit "$result"
+SH
+  chmod +x "$TEST_TMP/bin/grep"
+  index="$WW/analytics/index.jsonl"
+  touch "$index"
+  payload='{"session_id":"sess1","turn_id":"t1"}'
+  bash "$HOOK" <<< "$payload" &
+  first=$!
+  bash "$HOOK" <<< "$payload" &
+  second=$!
+  wait "$first"
+  wait "$second"
+  bash "$HOOK" <<< "$payload"
+  [ "$(wc -l < "$index")" -eq 1 ]
+  grep -q '"ide":"codex"' "$index"
+}
