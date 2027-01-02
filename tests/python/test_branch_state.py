@@ -196,6 +196,18 @@ def test_same_name_upstream_and_push_remote_use_the_selected_copy(shop, tmp_path
     git(shop, "update-ref", "refs/remotes/origin/mirror", latest)
     check("↑1", "origin", earlier)
 
+    git(shop, "update-ref", "-d", "refs/remotes/origin/cart")
+    git(shop, "update-ref", "refs/remotes/origin/mirror", earlier)
+    check("↑1", "origin", earlier)
+
+    def upstream_unavailable(folder, *args, **kwargs):
+        if args == ("rev-parse", "--verify", "@{upstream}"):
+            return None
+        return real_git(folder, *args, **kwargs)
+
+    monkeypatch.setattr(draw_status, "git", upstream_unavailable)
+    check("-", "origin", "")
+
 
 def test_a_remote_whose_name_has_a_slash(shop, tmp_path):
     git(shop, "remote", "rename", "origin", "team/a")
