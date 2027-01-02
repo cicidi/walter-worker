@@ -410,7 +410,9 @@ def _polled_commands(calls, outputs, unmatched, results, wrapper_outputs, duplic
         poll = _STDIN_POLL.fullmatch(script)
         if call in grouped:
             handle, polled, _ = grouped[call]
-            if handle:
+            # An unreadable group contributes no chunks. A later poll can still
+            # match the full native output, but duplicate replies are ambiguous.
+            if handle and (polled is not None or call in duplicate_outputs):
                 polls[turn, handle].append((start, end, None if end is None else polled))
         elif poll or (bound and bound["tool"] == "write_stdin"):
             if handle := _poll_handle(poll[1] if poll else bound["args"]):

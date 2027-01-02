@@ -248,7 +248,7 @@
 </tbody></table></div>
 <p><a class="id-ref" href="#TST-Z">TST-Z</a> also checks Codex 0.180 exec polling. A unique terminal poll assigns one native duration and result to the launch across two imports, including a completion recorded before the only or final poll and output delivered in multiple chunks. An interleaved wrapper can match its own completion by literal command or helper result while the running command&#x27;s completion stays reserved for the poll. Ambiguous, conflicting or out-of-scope evidence leaves the rows unchanged. <code>test_exec_polling_attributes_the_native_completion_once</code> and <code>test_yielded_exec_polling_uses_the_matching_wait</code> in <a href="../../../../../tests/python/test_codex_sessions.py"><code>tests/python/test_codex_sessions.py</code></a> cover direct and yielded results, including repeated waits, cell IDs with colons, waits without a namespace, a yielded intermediate or terminal poll, and conflicting records appended after the first import.</p>
 <p><code>test_a_yielded_launch_can_return_a_finished_shell_without_a_handle</code> checks shell completions before and after the first yield, successful and failed shells, mismatched results, overlapping calls, and replay after a conflicting wait result. <code>test_a_terminal_wait_preserves_an_interleaved_exec_result</code> checks that another command keeps its own failure and duration on first import and replay, with the yielded shell finishing before or after its yield.</p>
-<p><code>test_exec_grouped_poll_keeps_shell_results_with_their_own_calls</code> checks that a terminal poll in a <code>Promise.allSettled</code> group attributes only the confirmed shell result to its launch, including a launch that yielded. It covers both helper positions, indexed and loop printing, duplicate and conflicting results, and replay. The neighboring command keeps its own failure and duration when its literal command matches the single unreserved completion, including when the group output cannot confirm the poll (#546).</p>
+<p><code>test_exec_grouped_poll_keeps_shell_results_with_their_own_calls</code> checks that a terminal poll in a <code>Promise.allSettled</code> group attributes only the confirmed shell result to its launch, including a launch that yielded. It covers both helper positions, indexed and loop printing, duplicate and conflicting results, and replay. The neighboring command keeps its own failure and duration when its literal command matches the single unreserved completion, including when the group output cannot confirm the poll. A later standalone terminal poll still attributes the launch after a readable running result or an unreadable silent group. Missing chunks or duplicate group replies keep the launch unattributed (#546).</p>
 <p><a class="id-ref" href="#TST-Z">TST-Z</a> also checks that an explicit exec wrapper failure without a shell completion has unknown duration, and a successful retry can print the same failure text. Two imports keep one row for each call. See <code>test_exec_script_failure_is_counted_without_a_shell_completion</code> in <a href="../../../../../tests/python/test_codex_sessions.py"><code>tests/python/test_codex_sessions.py</code></a> (#509).</p>
 <p>The following behavior is not covered by any test today:</p>
 <ul>
@@ -507,6 +507,11 @@
 <td>1.11.1</td>
 <td>2027-01-02</td>
 <td><a class="id-ref" href="#TST-Z">TST-Z</a>: check yielded launches and polls, as well as ambiguous cell and shell identities (#527).</td>
+</tr>
+<tr>
+<td>1.11.2</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#TST-Z">TST-Z</a>: check grouped polls, standalone continuation and independent helper attribution on replay (#546).</td>
 </tr>
 </tbody></table></div>
       </div>

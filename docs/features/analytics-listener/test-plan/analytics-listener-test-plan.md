@@ -72,7 +72,10 @@ shell result to its launch, including a launch that yielded. It covers both
 helper positions, indexed and loop printing, duplicate and conflicting
 results, and replay. The neighboring command keeps its own failure and
 duration when its literal command matches the single unreserved completion,
-including when the group output cannot confirm the poll (#546).
+including when the group output cannot confirm the poll. A later standalone
+terminal poll still attributes the launch after a readable running result or
+an unreadable silent group. Missing chunks or duplicate group replies keep
+the launch unattributed (#546).
 
 TST-Z also checks that an explicit exec wrapper failure without a shell
 completion has unknown duration, and a successful retry can print the same
@@ -158,3 +161,4 @@ Every case with a passing test must pass; the threshold is 100%. TST-G has no te
 | 1.10.5 | 2027-01-02 | TST-AB added: the OpenCode import gap timer (#520) |
 | 1.11.0 | 2027-01-02 | TST-AC added: the import after an OpenCode turn (cicidi/walter-worker#336) |
 | 1.11.1 | 2027-01-02 | TST-Z: check yielded launches and polls, as well as ambiguous cell and shell identities (#527). |
+| 1.11.2 | 2027-01-02 | TST-Z: check grouped polls, standalone continuation and independent helper attribution on replay (#546). |
