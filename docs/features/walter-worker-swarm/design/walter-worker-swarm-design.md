@@ -123,14 +123,14 @@ The text is one argument of the program. It passes no shell, and a dash at its s
 | Codex | One tmux window in which Codex runs has its id as title | Its process has gone, or its record says so | Its process lives: it can be a server for other windows. Or two windows have the title |
 | OpenCode | Never shown | As for Codex | Its process lives: it can serve other sessions |
 
-- After `--run` opened a session it cannot be told either, until its start hook has noted the new process. For Claude Code, which has a list, this ends after five minutes.
+- After `--run` opened a session it cannot be told either, until its start hook has noted the new process. For Claude Code, which has a list, this ends after five minutes. The answer names the time it was opened.
 - Of two `--run` at once only one opens the session.
 - A process is known by its number and its start. A start that differs by a time zone cannot be told.
 - When it cannot be told, `--run` refuses and prints the command for the owner. Without `--run` the command is printed with a warning.
 
 **Known limits.**
 
-- Codex seems to run its start hook at the first prompt, not when a window opens. This is an inference from the times of the records on one machine, 2027-01-02: 26 seconds at the least in a window, 1 to 2 in `codex exec`, which has its prompt at once.
+- Codex seems to run its start hook at the first prompt, not when a window opens. This is an inference. In about 26 sessions of one machine, 2027-01-02, the start in the session's file was compared with the time of its `process` note: at least 26 seconds in a window, 1 to 2 in `codex exec`, which has its prompt at once.
 - After `/clear`, Claude Code goes on in the same process with a new session. While it lives, the old one cannot be told.
 - A session of Codex whose window was closed goes on in Codex's server (web-dashboard [DSGN-EG](../../ui/features/web-dashboard/design/web-dashboard-design-live-answers.md#dsgn-eg)). As long as that server lives, only the owner opens it again.
 
@@ -382,6 +382,7 @@ A lead watches only while its session is open. Two leads that watch one reposito
 | A claim of another checkout holds, and the caller's session did not make it | **owner**: it cannot be told who works on it |
 | No worker is named | **new** session |
 | The session of the last worker is `unknown`, also when an earlier one is known | **owner** |
+| The worker is the caller's own session | **you**: go on |
 | The worker is a subagent of the caller's own session | **yours**: the caller knows whether it runs, and waits for it, goes on with it by a message, or gives the issue to a new one when that fails |
 | This machine does not know the session, and it does not run here. It can be one of another machine | **owner** |
 | It cannot be told whether the session runs | **owner** |
@@ -395,6 +396,8 @@ A lead watches only while its session is open. Two leads that watch one reposito
 | It has ended | **open** it again with the printed command |
 
 For **owner** the command gives the reason, and the lead passes it on and starts no second session.
+
+Known limit: two projects with the same first commit, such as a fork or two copies of one template, count as one.
 
 **Starting the other agent.** `run` gives `codex exec` or `claude -p` the text of the issue and the owner's own comments on it, never those of anybody else, and refuses an issue that another account wrote. The agent works in the checkout, commits, and pushes nothing. After `--minutes` it is stopped, with every program it started. The report goes into the issue in a code block, without keys and without the path of the home folder, together with the commits that were made. The task stays claimed.
 
