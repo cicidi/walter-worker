@@ -211,6 +211,14 @@
 <td><code>test_opencode_cursor_script.py</code> <code>test_the_commands_of_the_readme_work_with_both_folder_names</code></td>
 <td>pass 2026-12-28</td>
 </tr>
+<tr>
+<td id="TST-GA"><a id="tst-ga"></a><a class="id-ref" href="#TST-GA">TST-GA</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-BI">PRD-BI</a></td>
+<td>a session of OpenCode that stopped changing more than two hours ago and is missing; changed after what is stored; a session that changed within the two hours; a later session stored while an earlier one is missing; never imported and used for days; a <code>closed_at</code> written in local time without an offset; the support for OpenCode off, a damaged <code>coworker.yaml</code>, or no <code>opencode.db</code></td>
+<td>fail and name the session and <code>ww analytics once</code>; fail; pass while it may be in a turn; fail; fail; pass; skipped in the last three cases</td>
+<td>check: <code>test_opencode_data_*</code></td>
+<td>pass 2027-01-02</td>
+</tr>
 </tbody></table></div>
 <p>Not covered: a write that is interrupted (<a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AH">PRD-AH</a>, by reading only), and whether Claude Code displays the line for the user (<a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-G">QUES-G</a>).</p>
 <h3 id="test-execution-order">Test Execution Order</h3>
@@ -282,6 +290,10 @@
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-BD">PRD-BD</a></td>
 <td><a class="id-ref" href="#TST-FR">TST-FR</a>, <a class="id-ref" href="#TST-FS">TST-FS</a></td>
 </tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-BI">PRD-BI</a></td>
+<td><a class="id-ref" href="#TST-GA">TST-GA</a></td>
+</tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -343,6 +355,11 @@
 <td>0.7.1</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#TST-AK">TST-AK</a>: a dashboard that is closed (from IMPL-U of cicidi/walter-worker#302)</td>
+</tr>
+<tr>
+<td>0.8.0</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#TST-GA">TST-GA</a> added: the check <code>opencode data</code> (cicidi/walter-worker#336)</td>
 </tr>
 </tbody></table></div>
       </div>

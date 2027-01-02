@@ -127,6 +127,7 @@
 <td>pass 2026-12-25</td>
 </tr>
 </tbody></table></div>
+<p><a class="id-ref" href="#TST-AF">TST-AF</a> also checks that cards from the same Codex session retain distinct counts and measurements, including zero, reordered values, separately written units on single values and ranges, and values beyond the word limit. Repeating either card stores no new row. A sentence-ending period after a number does not create a second card, as checked by <code>test_codex_knowledge_deduplicates_numeric_summary_punctuation</code>. The test is <code>test_codex_knowledge_keeps_distinct_numeric_facts</code>.</p>
 <p>That secrets are taken out of these requests is tested for every caller of the model client by <a class="id-ref" href="memory-platform-test-plan.html#TST-Z">TST-Z</a>.</p>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p>Run <a href="../../../../../tests/python/test_knowledge.py"><code>tests/python/test_knowledge.py</code></a> first, because the commands build on that module, then <code>TestKnowledgeCommands</code> and the cases by hand. None needs a network or a key.</p>
@@ -196,6 +197,11 @@
 <td>0.3.2</td>
 <td>2027-01-02</td>
 <td><a class="id-ref" href="#TST-AF">TST-AF</a> covers distinct and repeated short cards, including summaries that share a word (<a href="https://github.com/cicidi/walter-worker/issues/494">#494</a>).</td>
+</tr>
+<tr>
+<td>0.3.3</td>
+<td>2027-01-02</td>
+<td>TST-AF checks distinct numeric facts and repeated cards with numeric punctuation. (<a href="https://github.com/cicidi/walter-worker/issues/525">#525</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -30,6 +30,8 @@ The automated tests ran on 2026-12-25 at `07fe388`, without the tests marked `re
 | **TST-AK** | PRD-R | No hook, setup script or service runs a `ww knowledge` command | by hand: search `src/`, `hooks/`, `setup/`, `scripts/` and `.opencode/` | pass 2026-12-25 |
 | **TST-AL** | PRD-S | An unknown id and a `--since` value that is not understood exit non-zero and name the value; a batch in which every session fails exits 1 and lists them | CLI `test_summarize_unknown_session_fails_loudly`, `test_analyze_rejects_an_unrecognised_since`; `test_get_all_sessions_since_rejects_nonsense`; the batch by hand | pass 2026-12-25 |
 
+TST-AF also checks that cards from the same Codex session retain distinct counts and measurements, including zero, reordered values, separately written units on single values and ranges, and values beyond the word limit. Repeating either card stores no new row. A sentence-ending period after a number does not create a second card, as checked by `test_codex_knowledge_deduplicates_numeric_summary_punctuation`. The test is `test_codex_knowledge_keeps_distinct_numeric_facts`.
+
 That secrets are taken out of these requests is tested for every caller of the model client by TST-Z.
 
 ## Test Execution Order
@@ -61,3 +63,4 @@ Every automated case must pass. No case is open.
 | 0.3 | 2026-12-26 | TST-AC and TST-AG pass (IMPL-Y) |
 | 0.3.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.3.2 | 2027-01-02 | TST-AF covers distinct and repeated short cards, including summaries that share a word ([#494](https://github.com/cicidi/walter-worker/issues/494)). |
+| 0.3.3 | 2027-01-02 | TST-AF checks distinct numeric facts and repeated cards with numeric punctuation. ([#525](https://github.com/cicidi/walter-worker/issues/525)) |

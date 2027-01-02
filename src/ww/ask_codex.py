@@ -77,14 +77,31 @@ class Codex(Tool):
         """The models that are built into the program; without --bundled a router of the user's would answer."""
         args = ("debug", "models", "--bundled")
         done = self.question(*args)
+        if done.code:
+            raise self.unexpected(done, *args)
         try:
-            return [entry for entry in json.loads(done.out)["models"] if isinstance(entry["slug"], str)]
-        except (ValueError, KeyError, TypeError):
-            raise self.unexpected(done, *args) from None
+            models = json.loads(done.out)["models"]
+            if not isinstance(models, list):
+                raise TypeError
+            entries = [entry for entry in models if isinstance(entry["slug"], str)]
+        except (ValueError, KeyError, TypeError, RecursionError):
+            raise Refused("Codex did not return a valid bundled model catalog") from None
+        for entry in entries:
+            levels = entry.get("supported_reasoning_levels", [])
+            if not isinstance(levels, list) or any(
+                not isinstance(level, dict) or not isinstance(level.get("effort"), str) for level in levels
+            ):
+                raise Refused("Codex bundled model catalog has invalid reasoning levels")
+        return entries
 
     def offers(self, provider: str) -> dict[str, list[str]]:
-        return {entry["slug"]: [level["effort"] for level in entry.get("supported_reasoning_levels") or [] if level["effort"] not in NO_LEVELS]
-                for entry in self._catalog()}
+        return {
+            entry["slug"]: [
+                level["effort"] for level in entry.get("supported_reasoning_levels", [])
+                if level["effort"] not in NO_LEVELS
+            ]
+            for entry in self._catalog()
+        }
 
     def ready(self, seat: Seat) -> None:
         """Start the whole call with no text: Codex reads its settings first, and then says that the text is missing."""

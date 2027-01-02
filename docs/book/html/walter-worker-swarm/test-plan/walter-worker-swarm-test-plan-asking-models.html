@@ -108,6 +108,7 @@
 <li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_call.py"><code>tests/python/test_ask_call.py</code></a>: <code>test_an_answer_never_goes_over_a_file_and_is_never_seen_half</code>, <code>test_an_answer_that_cannot_be_saved_fails_its_seat_only</code>, <code>test_facts_that_cannot_be_saved_at_the_end</code></li>
 <li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
+<p><a class="id-ref" href="#TST-BC">TST-BC</a> also checks that publishing a complete draft without hard links preserves an existing file or symlink, and that an unavailable exclusive rename leaves no answer or draft for the failed seat. The initial facts file also uses exclusive rename, and if that operation is unavailable the command refuses the call before sending text. In <code>tests/python/test_ask_facts.py</code>, the cases are <code>test_answer_name_is_created_only_by_atomic_publication</code>, <code>test_atomic_fallback_keeps_a_destination_created_during_publication</code>, <code>test_atomic_fallback_failure_reports_the_codex_seat_and_removes_the_draft</code>, and <code>test_ask_claims_output_folder_atomically_without_hard_links</code>.</p>
 <a id="tst-bd--of-two-calls-with-one-folder-at-once-exactly-one-is-carried-out"></a><h5 id="TST-BD"><a id="tst-bd"></a><a class="id-ref" href="#TST-BD">TST-BD</a> — Of two calls with one folder at once, exactly one is carried out</h5>
 <ul>
 <li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AL">PRD-AL</a></li>
@@ -919,6 +920,11 @@
 <td>0.6.1</td>
 <td>2027-01-01</td>
 <td>The allowed form is called by the path of the launcher <code>bin/ww-codex</code> (<a class="id-ref" href="../design/walter-worker-swarm-design-asking-models.html#DSGN-AB">DSGN-AB</a> 0.11.0)</td>
+</tr>
+<tr>
+<td>0.6.2</td>
+<td>2027-01-02</td>
+<td>TST-BC: check atomic publication without hard links and the failure report when it is unavailable (#531).</td>
 </tr>
 </tbody></table></div>
       </div>

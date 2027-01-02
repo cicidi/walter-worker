@@ -9,10 +9,119 @@ import time
 
 import pytest
 
-from ww import ask
+from ww import ask, folder_move
 
 
-@pytest.mark.parametrize("publish", ["answer", "facts", "answer-fallback"])
+@pytest.mark.parametrize("hard_links", [True, False])
+def test_answer_name_is_created_only_by_atomic_publication(tmp_path, monkeypatch, hard_links):
+    folder = tmp_path / "answers"
+    folder.mkdir()
+    answer = folder / "astra.md"
+    real_make = ask._make
+    real_link = os.link
+    drafts = []
+
+    def record_make(file, data):
+        assert file != answer
+        real_make(file, data)
+        drafts.append(file)
+        assert not answer.exists()
+
+    def link(source, target, **kwargs):
+        assert source.read_bytes() == b"complete answer"
+        assert not target.exists()
+        if not hard_links:
+            raise OSError(errno.EOPNOTSUPP, "hard links unavailable")
+        real_link(source, target, **kwargs)
+
+    monkeypatch.setattr(ask, "_make", record_make)
+    monkeypatch.setattr(ask.os, "link", link)
+    ask.save_answer(folder, answer.name, "complete answer")
+
+    assert len(drafts) == 1
+    assert list(folder.iterdir()) == [answer]
+    assert answer.read_bytes() == b"complete answer"
+
+
+@pytest.mark.parametrize("existing", ["file", "symlink"])
+def test_atomic_fallback_keeps_a_destination_created_during_publication(tmp_path, monkeypatch, existing):
+    folder = tmp_path / "answers"
+    folder.mkdir()
+    answer = folder / "astra.md"
+    outside = tmp_path / "outside"
+
+    def no_link(*_, **__):
+        if existing == "symlink":
+            answer.symlink_to(outside)
+        else:
+            answer.write_bytes(b"earlier answer")
+        raise OSError(errno.EOPNOTSUPP, "hard links unavailable")
+
+    monkeypatch.setattr(ask.os, "link", no_link)
+    with pytest.raises(FileExistsError):
+        ask.save_answer(folder, answer.name, "complete answer")
+
+    assert list(folder.iterdir()) == [answer]
+    if existing == "symlink":
+        assert answer.readlink() == outside
+        assert not outside.exists()
+    else:
+        assert answer.read_bytes() == b"earlier answer"
+
+
+@pytest.mark.parametrize("rename_available", [True, False])
+def test_ask_claims_output_folder_atomically_without_hard_links(world, monkeypatch, rename_available):
+    # Darwin distinguishes ENOTSUP from EOPNOTSUPP, unlike the Linux test host.
+    monkeypatch.setattr(ask.errno, "ENOTSUP", 45)
+    real_link = os.link
+    folder = world.work / "out"
+
+    def no_output_link(source, target, **kwargs):
+        if target.parent == folder or target.parent == folder.relative_to(world.work):
+            raise OSError(errno.ENOTSUP, "hard links unavailable")
+        real_link(source, target, **kwargs)
+
+    def no_rename(*_):
+        raise OSError(errno.EINVAL, "unsupported rename flags")
+
+    monkeypatch.setattr(ask.os, "link", no_output_link)
+    if not rename_available:
+        monkeypatch.setattr(folder_move, "_rename_with_flags", no_rename)
+    world.plan("codex", reply={"model": "gpt-6.3-astra"})
+    said = world.ask("astra")
+    if rename_available:
+        assert said.code == 0
+        assert world.facts()["seats"][0]["ok"]
+        assert sorted(p.name for p in folder.iterdir()) == ["astra.md", "facts.json"]
+    else:
+        assert said.code == 2 and "cannot publish atomically" in said.err
+        assert not world.record("codex", asked=True)
+        assert not list(folder.iterdir())
+
+
+def test_atomic_fallback_failure_reports_the_codex_seat_and_removes_the_draft(world, monkeypatch):
+    real_link = os.link
+
+    def no_answer_link(source, target, **kwargs):
+        if target.name == "astra.md":
+            raise OSError(errno.EOPNOTSUPP, "hard links unavailable")
+        real_link(source, target, **kwargs)
+
+    def no_rename(*_):
+        raise OSError(errno.EINVAL, "unsupported rename flags")
+
+    monkeypatch.setattr(ask.os, "link", no_answer_link)
+    monkeypatch.setattr(folder_move, "_rename_with_flags", no_rename)
+    world.plan("codex", reply={"model": "gpt-6.3-astra"})
+    assert world.ask("astra", "opus").code == 1
+    astra, opus = world.facts()["seats"]
+    assert not astra["ok"] and astra["file"] is None
+    assert "cannot publish atomically" in astra["reason"]
+    assert opus["ok"] and opus["file"] == "opus.md"
+    assert sorted(p.name for p in (world.work / "out").iterdir()) == ["facts.json", "opus.md"]
+
+
+@pytest.mark.parametrize("publish", ["answer", "facts"])
 @pytest.mark.parametrize("failure_at", ["write", "close"])
 def test_failed_write_removes_its_draft(tmp_path, monkeypatch, publish, failure_at):
     folder = tmp_path / "answers"
@@ -38,29 +147,7 @@ def test_failed_write_removes_its_draft(tmp_path, monkeypatch, publish, failure_
             if failure_at == "close":
                 raise error
 
-    if publish == "answer-fallback":
-        def no_link(*_, **__):
-            raise OSError(errno.EPERM, "hard links unavailable")
-
-        monkeypatch.setattr(ask.os, "link", no_link)
-        original_open = ask.os.open
-        answer = folder / "astra.md"
-        final_fd = None
-
-        def mark_final(file, *args):
-            nonlocal final_fd
-            fd = original_open(file, *args)
-            if file == answer:
-                final_fd = fd
-            return fd
-
-        def fail_final(fd, mode, **kwargs):
-            return FullFile(fd, mode, **kwargs) if fd == final_fd else open(fd, mode, **kwargs)
-
-        monkeypatch.setattr(ask.os, "open", mark_final)
-        monkeypatch.setattr(ask, "open", fail_final, raising=False)
-    else:
-        monkeypatch.setattr(ask, "open", FullFile, raising=False)
+    monkeypatch.setattr(ask, "open", FullFile, raising=False)
     with pytest.raises(OSError) as caught:
         if publish == "facts":
             ask.replace_facts(folder, {"ended": "now"})
@@ -90,7 +177,7 @@ def test_answer_creation_keeps_existing_drafts_and_answers(tmp_path, monkeypatch
     assert not draft.exists()
 
 
-@pytest.mark.parametrize("publish", ["answer", "facts", "answer-fallback"])
+@pytest.mark.parametrize("publish", ["answer", "facts"])
 def test_final_writable_close_error_prevents_publication(tmp_path, monkeypatch, publish):
     folder = tmp_path / "answers"
     folder.mkdir()
@@ -102,7 +189,7 @@ def test_final_writable_close_error_prevents_publication(tmp_path, monkeypatch, 
 
     def track_open(file, flags, *args):
         fd = real_open(file, flags, *args)
-        if flags & os.O_ACCMODE == os.O_WRONLY and (publish != "answer-fallback" or file == folder / "astra.md"):
+        if flags & os.O_ACCMODE == os.O_WRONLY:
             writable.add(fd)
         return fd
 
@@ -119,15 +206,10 @@ def test_final_writable_close_error_prevents_publication(tmp_path, monkeypatch, 
             if not writable:
                 raise error
 
-    def no_link(*_, **__):
-        raise OSError(errno.EOPNOTSUPP, "hard links unavailable")
-
     with monkeypatch.context() as patch:
         patch.setattr(ask.os, "open", track_open)
         patch.setattr(ask.os, "dup", track_dup)
         patch.setattr(ask.os, "close", fail_last_writable_close)
-        if publish == "answer-fallback":
-            patch.setattr(ask.os, "link", no_link)
         with pytest.raises(OSError) as caught:
             if publish == "facts":
                 ask.replace_facts(folder, {"ended": "now"})
@@ -198,21 +280,13 @@ def test_descriptor_close_error_cleans_up_and_preserves_the_first_error(tmp_path
         assert list(folder.iterdir()) == []
 
 
-@pytest.mark.parametrize("fallback", [False, True])
-def test_failed_write_leaves_a_replacement_file_alone(tmp_path, monkeypatch, fallback):
+def test_failed_write_leaves_a_replacement_file_alone(tmp_path, monkeypatch):
     folder = tmp_path / "answers"
     folder.mkdir()
     draft = folder / ".astra.md.fixed"
     answer = folder / "astra.md"
-    target = answer if fallback else draft
     error = OSError(errno.ENOSPC, "No space left on device")
     monkeypatch.setattr(ask, "_draft", lambda *_: draft)
-
-    def no_link(*_, **__):
-        raise OSError(errno.EOPNOTSUPP, "hard links unavailable")
-
-    if fallback:
-        monkeypatch.setattr(ask.os, "link", no_link)
 
     class ReplacedFile:
         def __init__(self, fd, mode, **kwargs):
@@ -222,11 +296,9 @@ def test_failed_write_leaves_a_replacement_file_alone(tmp_path, monkeypatch, fal
             return self
 
         def write(self, data):
-            if not target.exists():
-                return self.held.write(data)
             replacement = folder / "replacement"
             replacement.write_bytes(b"another writer")
-            replacement.replace(target)
+            replacement.replace(draft)
             raise error
 
         def __exit__(self, *_):
@@ -236,8 +308,8 @@ def test_failed_write_leaves_a_replacement_file_alone(tmp_path, monkeypatch, fal
     with pytest.raises(OSError) as caught:
         ask.save_answer(folder, answer.name, "some text")
     assert caught.value is error
-    assert list(folder.iterdir()) == [target]
-    assert target.read_bytes() == b"another writer"
+    assert list(folder.iterdir()) == [draft]
+    assert draft.read_bytes() == b"another writer"
 
 
 def test_the_facts_hold_every_field(world):  # TST-BY
