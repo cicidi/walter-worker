@@ -474,13 +474,13 @@ export function specParts(s) {
   ].filter(Boolean);
 }
 
-// tmux writes a place as name:window.pane and counts both from 0. The page says "screen" and counts from 1; the
-// window is named only when it is not the first.
-function tmuxPlace(at) {
+// The server knows the tmux indices. Older records have only the target and use the default numbering.
+function tmuxPlace(at, position) {
   const [, name, window, pane] = /^(.*):(\d+)\.(\d+)$/.exec(at) || [null, at];
   if (pane === undefined) return { name, where: "", title: `The tmux session "${name}"` };
-  return { name, where: `${window === "0" ? "" : `window ${Number(window) + 1} `}screen ${Number(pane) + 1}`,
-    title: `The tmux session "${name}", window ${Number(window) + 1}, screen ${Number(pane) + 1}. tmux itself counts from 0 and writes ${at}.` };
+  const [shownWindow, screen, first] = position || [Number(window) + 1, Number(pane) + 1, window === "0"];
+  return { name, where: `${first ? "" : `window ${shownWindow} `}screen ${screen}`,
+    title: `The tmux session "${name}", window ${shownWindow}, screen ${screen}. tmux writes ${at}.` };
 }
 
 // The tmux session's name as a small label of its own color: the cards of one tmux session share it, and
@@ -920,9 +920,10 @@ export function watchLive(root, ask = () => api("v2/sessions/live")) {
       el.dataset.sign = sign;
       el.replaceChildren(...specParts(s));
     } else if (field === "tmux") {
-      const place = s.tmux ? tmuxPlace(s.tmux) : null;
-      if (el.dataset.sign === (s.tmux || "")) return;
-      el.dataset.sign = s.tmux || "";
+      const sign = JSON.stringify([s.tmux, s.tmux_position]);
+      if (el.dataset.sign === sign) return;
+      el.dataset.sign = sign;
+      const place = s.tmux ? tmuxPlace(s.tmux, s.tmux_position) : null;
       el.replaceChildren(...(place ? [tmuxTag(place.name), place.where ? " · " + place.where : ""] : []));
       el.title = place ? place.title : "";
     } else if (field === "prompt") {

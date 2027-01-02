@@ -1,12 +1,243 @@
 """`facts.json` (walter-worker-swarm PRD-AR; TST-BY and TST-BZ)."""
 from __future__ import annotations
 
+import errno
 import json
 import os
 import re
 import time
 
 import pytest
+
+from ww import ask
+
+
+@pytest.mark.parametrize("publish", ["answer", "facts", "answer-fallback"])
+@pytest.mark.parametrize("failure_at", ["write", "close"])
+def test_failed_write_removes_its_draft(tmp_path, monkeypatch, publish, failure_at):
+    folder = tmp_path / "answers"
+    folder.mkdir()
+    facts = folder / ask.FACTS
+    facts.write_bytes(b'{"ended": null}')
+    error = OSError(errno.ENOSPC, "No space left on device")
+
+    class FullFile:
+        def __init__(self, fd, mode, **kwargs):
+            self.held = open(fd, mode, **kwargs)
+
+        def __enter__(self):
+            return self
+
+        def write(self, data):
+            self.held.write(data[:1])
+            if failure_at == "write":
+                raise error
+
+        def __exit__(self, *_):
+            self.held.close()
+            if failure_at == "close":
+                raise error
+
+    if publish == "answer-fallback":
+        def no_link(*_, **__):
+            raise OSError(errno.EPERM, "hard links unavailable")
+
+        monkeypatch.setattr(ask.os, "link", no_link)
+        original_open = ask.os.open
+        answer = folder / "astra.md"
+        final_fd = None
+
+        def mark_final(file, *args):
+            nonlocal final_fd
+            fd = original_open(file, *args)
+            if file == answer:
+                final_fd = fd
+            return fd
+
+        def fail_final(fd, mode, **kwargs):
+            return FullFile(fd, mode, **kwargs) if fd == final_fd else open(fd, mode, **kwargs)
+
+        monkeypatch.setattr(ask.os, "open", mark_final)
+        monkeypatch.setattr(ask, "open", fail_final, raising=False)
+    else:
+        monkeypatch.setattr(ask, "open", FullFile, raising=False)
+    with pytest.raises(OSError) as caught:
+        if publish == "facts":
+            ask.replace_facts(folder, {"ended": "now"})
+        else:
+            ask.save_answer(folder, "astra.md", "some text")
+    assert caught.value is error
+    assert list(folder.iterdir()) == [facts]
+    assert facts.read_bytes() == b'{"ended": null}'
+
+
+def test_answer_creation_keeps_existing_drafts_and_answers(tmp_path, monkeypatch):
+    draft = tmp_path / ".astra.md.fixed"
+    draft.write_bytes(b"another call's draft")
+    monkeypatch.setattr(ask, "_draft", lambda *_: draft)
+    answer = tmp_path / "astra.md"
+
+    with pytest.raises(FileExistsError):
+        ask.save_answer(tmp_path, answer.name, "first answer")
+    assert draft.read_bytes() == b"another call's draft"
+    assert not answer.exists()
+
+    draft.unlink()
+    ask.save_answer(tmp_path, answer.name, "first answer")
+    with pytest.raises(FileExistsError):
+        ask.save_answer(tmp_path, answer.name, "second answer")
+    assert answer.read_text() == "first answer"
+    assert not draft.exists()
+
+
+@pytest.mark.parametrize("publish", ["answer", "facts", "answer-fallback"])
+def test_final_writable_close_error_prevents_publication(tmp_path, monkeypatch, publish):
+    folder = tmp_path / "answers"
+    folder.mkdir()
+    facts = folder / ask.FACTS
+    facts.write_bytes(b'{"ended": null}')
+    writable = set()
+    real_open, real_dup, real_close = os.open, os.dup, os.close
+    error = OSError(errno.EIO, "final writable close failed")
+
+    def track_open(file, flags, *args):
+        fd = real_open(file, flags, *args)
+        if flags & os.O_ACCMODE == os.O_WRONLY and (publish != "answer-fallback" or file == folder / "astra.md"):
+            writable.add(fd)
+        return fd
+
+    def track_dup(fd):
+        duplicate = real_dup(fd)
+        if fd in writable:
+            writable.add(duplicate)
+        return duplicate
+
+    def fail_last_writable_close(fd):
+        real_close(fd)
+        if fd in writable:
+            writable.remove(fd)
+            if not writable:
+                raise error
+
+    def no_link(*_, **__):
+        raise OSError(errno.EOPNOTSUPP, "hard links unavailable")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(ask.os, "open", track_open)
+        patch.setattr(ask.os, "dup", track_dup)
+        patch.setattr(ask.os, "close", fail_last_writable_close)
+        if publish == "answer-fallback":
+            patch.setattr(ask.os, "link", no_link)
+        with pytest.raises(OSError) as caught:
+            if publish == "facts":
+                ask.replace_facts(folder, {"ended": "now"})
+            else:
+                ask.save_answer(folder, "astra.md", "some text")
+    assert caught.value is error
+    assert list(folder.iterdir()) == [facts]
+    assert facts.read_bytes() == b'{"ended": null}'
+
+
+@pytest.mark.parametrize("case", ["close", "write and close", "replacement at close"])
+def test_descriptor_close_error_cleans_up_and_preserves_the_first_error(tmp_path, monkeypatch, case):
+    folder = tmp_path / "answers"
+    folder.mkdir()
+    write_error = OSError(errno.ENOSPC, "write failed")
+    close_error = OSError(errno.EIO, "close failed")
+    real_close = os.close
+    real_open = os.open
+    descriptor = pin = None
+    draft = folder / ".astra.md.fixed"
+
+    class File:
+        def __init__(self, fd, mode, **kwargs):
+            nonlocal descriptor
+            descriptor = fd
+            self.held = open(fd, mode, **kwargs)
+
+        def __enter__(self):
+            return self
+
+        def write(self, data):
+            self.held.write(data[:1])
+            if case == "write and close":
+                raise write_error
+
+        def __exit__(self, *_):
+            self.held.close()
+
+    def pin_file(file, flags, *args):
+        nonlocal pin
+        fd = real_open(file, flags, *args)
+        if file == draft and not flags & os.O_CREAT:
+            pin = fd
+        return fd
+
+    def fail_close(fd):
+        real_close(fd)
+        if fd == descriptor:
+            if case == "replacement at close":
+                original = draft.stat()
+                draft.unlink()
+                draft.write_bytes(b"another writer")
+                assert os.path.samestat(original, os.fstat(pin))
+            raise close_error
+
+    with monkeypatch.context() as patch:
+        patch.setattr(ask, "open", File, raising=False)
+        patch.setattr(ask.os, "close", fail_close)
+        patch.setattr(ask.os, "open", pin_file)
+        patch.setattr(ask, "_draft", lambda *_: draft)
+        with pytest.raises(OSError) as caught:
+            ask.save_answer(folder, "astra.md", "some text")
+    assert caught.value is (write_error if case == "write and close" else close_error)
+    if case == "replacement at close":
+        assert list(folder.iterdir()) == [draft]
+        assert draft.read_bytes() == b"another writer"
+    else:
+        assert list(folder.iterdir()) == []
+
+
+@pytest.mark.parametrize("fallback", [False, True])
+def test_failed_write_leaves_a_replacement_file_alone(tmp_path, monkeypatch, fallback):
+    folder = tmp_path / "answers"
+    folder.mkdir()
+    draft = folder / ".astra.md.fixed"
+    answer = folder / "astra.md"
+    target = answer if fallback else draft
+    error = OSError(errno.ENOSPC, "No space left on device")
+    monkeypatch.setattr(ask, "_draft", lambda *_: draft)
+
+    def no_link(*_, **__):
+        raise OSError(errno.EOPNOTSUPP, "hard links unavailable")
+
+    if fallback:
+        monkeypatch.setattr(ask.os, "link", no_link)
+
+    class ReplacedFile:
+        def __init__(self, fd, mode, **kwargs):
+            self.held = open(fd, mode, **kwargs)
+
+        def __enter__(self):
+            return self
+
+        def write(self, data):
+            if not target.exists():
+                return self.held.write(data)
+            replacement = folder / "replacement"
+            replacement.write_bytes(b"another writer")
+            replacement.replace(target)
+            raise error
+
+        def __exit__(self, *_):
+            self.held.close()
+
+    monkeypatch.setattr(ask, "open", ReplacedFile, raising=False)
+    with pytest.raises(OSError) as caught:
+        ask.save_answer(folder, answer.name, "some text")
+    assert caught.value is error
+    assert list(folder.iterdir()) == [target]
+    assert target.read_bytes() == b"another writer"
 
 
 def test_the_facts_hold_every_field(world):  # TST-BY
