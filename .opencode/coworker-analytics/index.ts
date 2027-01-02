@@ -131,6 +131,15 @@ export default {
         tell("before", tool, sessionID, callID, args)
       },
 
+      // What `ww ask` reads to know its caller (walter-worker-swarm DSGN-AD): the session the user talks to, also in a
+      // command of a subagent. Nothing when OpenCode does not say whose the session is; a terminal of the user has none.
+      async "shell.env"({ sessionID }, output) {
+        try {
+          const top = sessionID && isOn() ? await topOf(sessionID) : null
+          if (top) output.env.WW_OPENCODE_SESSION = top
+        } catch {}
+      },
+
       async "tool.execute.after"({ sessionID, callID }, output) {
         tell("after", sessionID, callID)
         const said = notes.get(sessionID)

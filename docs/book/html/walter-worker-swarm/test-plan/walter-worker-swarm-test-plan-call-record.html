@@ -227,7 +227,7 @@
 <li><strong>Check.</strong> The call is not refused because of the labels, and its record has them.</li>
 <li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_ask_from_codex.py"><code>tests/python/test_ask_from_codex.py</code></a>: <code>test_the_allowed_form_takes_the_labels</code>. It runs with whichever of <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AP">IMPL-AP</a> and <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-02-asking-models.html#IMPL-AN">IMPL-AN</a> is built later.</li>
 <li><strong>Before the code:</strong> fails: neither the form nor the options exist.</li>
-<li><strong>Result:</strong> pass 2026-12-28</li>
+<li><strong>Result:</strong> pass 2026-12-28; again 2027-01-02, on the rule as merged</li>
 </ul>
 <a id="impl-aq--the-session-of-opencode"></a><h4 id="IMPL-AQ"><a id="impl-aq"></a><a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AQ">IMPL-AQ</a> — The session of OpenCode</h4>
 <a id="tst-du--a-command-of-opencode-knows-its-main-session"></a><h5 id="TST-DU"><a id="tst-du"></a><a class="id-ref" href="#TST-DU">TST-DU</a> — A command of OpenCode knows its main session</h5>
@@ -236,9 +236,9 @@
 <li><strong>Start.</strong> The installed OpenCode, a home folder of its own, the stand-in service on the machine, and stand-in seats. Once with walter-worker&#x27;s plugin and once without.</li>
 <li><strong>Action.</strong> The service makes the main session run <code>ww ask</code>, and then makes an agent that the session started run it.</li>
 <li><strong>Check.</strong> With the plugin, both records name OpenCode and the id of the main session. Without it, both have no caller. The time that the plugin adds to the first and to a later command is written down and not judged. The plugin&#x27;s tests for its other hooks pass as before.</li>
-<li><strong>Runs:</strong> installed tool, by hand: <code>python scripts/try_ask_tools.py</code>, with the version of OpenCode in the result. The plugin&#x27;s own part is automated in <code>tests/hooks/</code>.</li>
+<li><strong>Runs:</strong> installed tool, by hand: <code>python scripts/try_ask_tools.py</code>, with the version of OpenCode in the result. The plugin&#x27;s own part is automated in <a href="../../../../../tests/hooks/opencode-rules.bats"><code>tests/hooks/opencode-rules.bats</code></a>: <code>a command knows the session the user talks to, also in a subagent, for ww ask</code>.</li>
 <li><strong>Before the code:</strong> fails: the plugin gives a command no id.</li>
-<li><strong>Result:</strong> not run</li>
+<li><strong>Result:</strong> pass 2027-01-02, OpenCode 1.19.5, <code>opencode run</code>. It was run with a trial script outside the repository, because <code>try_ask_tools.py</code> does not do this case yet; the times are in the design, <a class="id-ref" href="../design/walter-worker-swarm-design-call-record.html#DSGN-AD">DSGN-AD</a>. The test in <code>tests/hooks/</code> failed before the code with an environment without the id.</li>
 </ul>
 <a id="impl-ar--the-table-the-import-and-ww-session-asked"></a><h4 id="IMPL-AR"><a id="impl-ar"></a><a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AR">IMPL-AR</a> — The table, the import and <code>ww session asked</code></h4>
 <a id="tst-dv--the-import-stores-each-seat-once"></a><h5 id="TST-DV"><a id="tst-dv"></a><a class="id-ref" href="#TST-DV">TST-DV</a> — The import stores each seat once</h5>
@@ -340,11 +340,11 @@
 <a id="tst-ex--a-bad-file-and-an-end-that-is-written-meanwhile"></a><h5 id="TST-EX"><a id="tst-ex"></a><a class="id-ref" href="#TST-EX">TST-EX</a> — A bad file, and an end that is written meanwhile</h5>
 <ul>
 <li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BH">PRD-BH</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BI">PRD-BI</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BJ">PRD-BJ</a></li>
-<li><strong>Start.</strong> Beside a good record and one that is due to be removed, one bad thing at a time, 2 hours and 49 hours old: a name with a 13th month; a folder, a pipe or a link to nothing with the name of a record; a folder or a pipe with the name of a lock; a record with a number too large for the database, a negative one, a text for a number, a number for a text, or a time that is none. Then a running record whose call writes its end after a reader read it and before that reader looks at the lock.</li>
+<li><strong>Start.</strong> Beside a good record and one that is due to be removed, one bad thing at a time, 2 hours and 49 hours old: a name with a 13th month; a folder, a pipe or a link to nothing with the name of a record; a folder, a pipe or a link to nothing with the name of a lock; a record with a number too large for the database, a negative one, a text for a number, a number for a text, or a time that is none. Then a running record whose call writes its end after a reader read it and before that reader looks at the lock.</li>
 <li><strong>Action.</strong> The dashboard, the import and <code>ww session asked</code> read the folder. A call is made with a folder that is open to others.</li>
-<li><strong>Check.</strong> Each reader ends without an error and does not hang, and gives the good record; the one that is due is stored and removed. No control character of a record is printed. The end that was written meanwhile is shown, stands on the card and is stored, and the seat is never broken off. The folder has mode 0700.</li>
+<li><strong>Check.</strong> Each reader ends without an error and does not hang, and gives the good record; the one that is due is stored and removed. No control character of a record is printed. The end that was written meanwhile is shown, stands on the card and is stored, and the seat is never broken off. The folder has mode 0700. The seat of a record whose lock is no plain file is stored as broken off, and nothing is made where the link leads.</li>
 <li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_bad_files.py"><code>tests/python/test_asks_bad_files.py</code></a></li>
-<li><strong>Before the code:</strong> 32 of its 41 tests fail. Those for the end that is written meanwhile pass and guard: each fails when its second reading is taken out.</li>
+<li><strong>Before the code:</strong> 32 of its 41 tests fail. Of the tests for a lock that is no file, those for a folder and for a link failed before 2027-01-02: for a folder the import left the seat running, and through a link it made a file where the link led. Those for the end that is written meanwhile pass and guard: each fails when its second reading is taken out.</li>
 <li><strong>Result:</strong> pass 2026-12-28</li>
 </ul>
 <a id="impl-as--ww-session-asked-note"></a><h4 id="IMPL-AS"><a id="impl-as"></a><a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AS">IMPL-AS</a> — <code>ww session asked-note</code></h4>
@@ -376,7 +376,7 @@
 <li><strong>Check.</strong> Both commands end with code 1 and say that they cannot write there. The file of rules names <code>ww ask</code> and no command of this part.</li>
 <li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_session_asked.py"><code>tests/python/test_session_asked.py</code></a>: <code>test_both_commands_need_to_write</code>; <a href="../../../../../tests/python/test_ask_from_codex.py"><code>tests/python/test_ask_from_codex.py</code></a>: <code>test_the_rule_names_no_command_of_the_record</code></li>
 <li><strong>Before the code:</strong> fails: there are no commands. The second test waits for <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-02-asking-models.html#IMPL-AN">IMPL-AN</a>.</li>
-<li><strong>Result:</strong> pass 2026-12-28</li>
+<li><strong>Result:</strong> pass 2026-12-28; again 2027-01-02, on the rule as merged</li>
 </ul>
 <a id="impl-at--the-lines-on-the-web-page"></a><h4 id="IMPL-AT"><a id="impl-at"></a><a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AT">IMPL-AT</a> — The lines on the web page</h4>
 <a id="tst-ei--which-calls-reach-which-card-and-what-reaches-none"></a><h5 id="TST-EI"><a id="tst-ei"></a><a class="id-ref" href="#TST-EI">TST-EI</a> — Which calls reach which card, and what reaches none</h5>
@@ -612,6 +612,11 @@
 <td>0.6.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#TST-DT">TST-DT</a> and the second part of <a class="id-ref" href="#TST-EH">TST-EH</a>: run and passed, because the rule for Codex is built</td>
+</tr>
+<tr>
+<td>0.7.0</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#TST-DU">TST-DU</a>: run and passed; <a class="id-ref" href="#TST-EX">TST-EX</a>: a link in place of the lock, and the import closes such a seat; <a class="id-ref" href="#TST-DT">TST-DT</a> and <a class="id-ref" href="#TST-EH">TST-EH</a> run again on the rule as merged (cicidi/walter-worker#432, #459) and passed</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -208,6 +208,27 @@ def test_a_confirmed_failed_wrapper_keeps_the_native_duration(home, conn):
     assert rows(conn, "SELECT is_error, duration_ms FROM tool_calls") == [(1, 512)]
 
 
+@pytest.mark.parametrize("timing", ["0.0 seconds", "0.002 seconds (code-mode 0.003 seconds; overhead -0.001 seconds)"])
+def test_exec_script_failure_is_counted_without_a_shell_completion(home, conn, timing):
+    trace = Rollout(home)
+    trace.said("fixture")
+    for call, handle, status, result in (
+        ("failed-poll", '"123"', "failed", "write_stdin: invalid type: string, expected integer"),
+        ("retry", "123", "completed", "Script failed\nWall time 0.0 seconds\nOutput:\n"),
+    ):
+        trace.line("response_item", {"type": "custom_tool_call", "name": "exec", "call_id": call,
+                                     "input": f'text(await tools.write_stdin({{session_id: {handle}, chars: ""}}))'})
+        trace.line("response_item", {"type": "custom_tool_call_output", "call_id": call, "output": [
+            {"type": "input_text", "text": f"Script {status}\nWall time {timing}\nOutput:\n"},
+            {"type": "input_text", "text": result},
+        ]})
+    for _ in range(2):
+        assert codex.import_file(trace.path, conn)
+        assert rows(conn, "SELECT call_id, is_error, duration_ms FROM tool_calls ORDER BY call_id") == [
+            ("failed-poll", 1, None), ("retry", 0, None),
+        ]
+
+
 @pytest.mark.parametrize("case,code", [
     ("match", 0), ("match", 1), ("colon-header", 1), ("between-polls", 1), ("single-poll", 1), ("chunked", 1),
     ("bound-launch", 1), ("bound-polls", 1), ("bound-both", 1), ("wrong-launch-binding", 1),
