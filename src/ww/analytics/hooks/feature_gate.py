@@ -303,7 +303,7 @@ def said_by(*command, timeout):
 
 
 def branch_of(root):
-    return said_by("git", "-C", root, "branch", "--show-current", timeout=5) or ""
+    return said_by("git", "-c", "safe.bareRepository=explicit", "-C", root, "branch", "--show-current", timeout=5) or ""
 
 
 def reply(**fields):

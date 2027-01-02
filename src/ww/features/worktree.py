@@ -26,7 +26,7 @@ from pathlib import Path
 
 def _git(cwd: Path, *args: str, timeout: int = 60) -> subprocess.CompletedProcess:
     return subprocess.run(
-        ["git", "-C", str(cwd), *args], capture_output=True, text=True, timeout=timeout
+        ["git", "-c", "safe.bareRepository=explicit", "-C", str(cwd), *args], capture_output=True, text=True, timeout=timeout
     )
 
 
@@ -39,12 +39,13 @@ def main_checkout(project_dir: Path) -> Path | None:
     """
     project_dir = Path(project_dir).resolve()
     top = _git(project_dir, "rev-parse", "--show-toplevel")
-    if top.returncode != 0 or Path(top.stdout.strip()).resolve() != project_dir:
+    # Only the line end goes: a folder named ".git" and a tab is not ".git".
+    if top.returncode != 0 or Path(top.stdout.removesuffix("\n")).resolve() != project_dir:
         return None
     common = _git(project_dir, "rev-parse", "--path-format=absolute", "--git-common-dir")
     if common.returncode != 0:
         return None
-    git_dir = Path(common.stdout.strip())
+    git_dir = Path(common.stdout.removesuffix("\n"))
     return git_dir.parent if git_dir.name == ".git" else None
 
 

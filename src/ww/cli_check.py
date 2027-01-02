@@ -723,7 +723,7 @@ def _python_for(repo: Path) -> tuple[list[str], list[str]] | None:
 
 def run_tests(repo: Path) -> dict:
     """ruff and pytest in `repo`. Counts and a verdict only; never the output."""
-    git_rc, commit = _run(["git", "rev-parse", "--short", "HEAD"], repo, 30)
+    git_rc, commit = _run(["git", "-c", "safe.bareRepository=explicit", "rev-parse", "--short", "HEAD"], repo, 30)
     commit = commit.strip() if git_rc == 0 else "unknown"
     pythons = _python_for(repo)
     if pythons is None:

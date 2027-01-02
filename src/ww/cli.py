@@ -135,7 +135,7 @@ def _scan_project(cwd: str | Path | None = None) -> dict:
     }
     import subprocess
     try:
-        r = subprocess.run(["git", "remote", "get-url", "origin"],
+        r = subprocess.run(["git", "-c", "safe.bareRepository=explicit", "remote", "get-url", "origin"],
                           capture_output=True, text=True, cwd=str(cwd))
         if r.returncode == 0:
             info["repo_url"] = r.stdout.strip()

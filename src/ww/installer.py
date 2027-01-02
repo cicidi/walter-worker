@@ -161,7 +161,7 @@ def git_head(source: Path) -> str | None:
     if not (source / ".git").exists():
         return None
     try:
-        r = subprocess.run(["git", "-C", str(source), "rev-parse", "HEAD"],
+        r = subprocess.run(["git", "-c", "safe.bareRepository=explicit", "-C", str(source), "rev-parse", "HEAD"],
                            capture_output=True, text=True)
     except OSError:
         return None
@@ -177,7 +177,7 @@ def is_older(new: str | None, old: str | None, repos: list[Path | None]) -> bool
         if not repo or not (repo / ".git").exists():
             continue
         try:
-            r = subprocess.run(["git", "-C", str(repo), "merge-base", "--is-ancestor", new, old],
+            r = subprocess.run(["git", "-c", "safe.bareRepository=explicit", "-C", str(repo), "merge-base", "--is-ancestor", new, old],
                                capture_output=True)
         except OSError:
             return False
