@@ -24,6 +24,7 @@ import urllib.error
 import urllib.request
 import uuid
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing, contextmanager
 from datetime import datetime
 from pathlib import Path
@@ -43,6 +44,21 @@ PATIENCE = 8 * LIMIT  # seconds a stand-in waits for the test, which has several
 
 def missing() -> list[str]:
     return [name for name in ("tmux", "bun", "git", "jq") if not shutil.which(name)]
+
+
+def missing_browser() -> list[str]:
+    """For what the Live page shows: pip install -e ".[browser-test]" && playwright install chromium"""
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return ["playwright"]
+
+    def found():
+        with sync_playwright() as play:
+            return Path(play.chromium.executable_path).exists()
+
+    with ThreadPoolExecutor(1) as thread:
+        return [] if thread.submit(found).result() else ["Chromium for playwright"]
 
 
 def wait_for(condition, what, timeout=LIMIT):
@@ -106,6 +122,8 @@ class World:
         for name in ("tmux", "bun", "git", "jq"):
             (self.bin / name).symlink_to(shutil.which(name))
         self.agents, self.calls, self.errors = self.root / "agents.json", self.root / "log/ww", self.root / "log/errors"
+        self.imports = self.root / "log/imports"
+        self.errors.mkdir()
         self.agents.write_text("[]")
         script(self.bin / "claude", f'[ "$1" = agents ] && exec cat {self.agents}\nexit 1\n')
         script(self.bin / "notify-send", f'printf "%s\\n" "$*" >> {self.root}/log/alerts\n')
@@ -118,9 +136,10 @@ class World:
         known = "|".join(f'"{name}"' for name in OUTSIDE)
         script(self.ww / "bin/ww", f'''echo "$1 $2" >> {self.calls}
 case "$1 $2" in {known}) exit 0 ;; esac
-PYTHONPATH={shlex.quote(str(ROOT / "src"))} {python} -c "from ww.cli import main; main()" "$@" 2>> {self.errors}
+PYTHONPATH={shlex.quote(str(ROOT / "src"))} {python} -c "from ww.cli import main; main()" "$@" 2> {self.errors}/$$
 code=$?
-[ $code = 0 ] || echo "ww $1 $2 ended with $code" >> {self.errors}
+[ $code = 0 ] || echo "ww $1 $2 ended with $code" >> {self.errors}/$$
+[ -s {self.errors}/$$ ] || rm {self.errors}/$$
 exit $code
 ''')
         # The names a process is known by: Codex is found by its command line, Claude Code by the process of its list.
@@ -209,7 +228,7 @@ exit $code
 
     def trouble(self) -> str:
         here = sorted(path.name for path in self.meets.iterdir())
-        return f"{here}; {self.errors.read_text() if self.errors.exists() else ''}; " + "; ".join(
+        return f"{here}; {self.troubles()}; " + "; ".join(
             f"{one.name}: {one.log.read_text()[-600:] if one.log.exists() else 'nothing'}" for one in self.sessions)
 
     def serve(self) -> None:
@@ -245,7 +264,34 @@ exit $code
 
     def import_all(self) -> subprocess.Popen:
         """What the import daemon does every half hour; OpenCode reaches the database only this way."""
-        return subprocess.Popen([str(self.ww / "bin/ww"), "analytics", "once"], env=self.env, cwd=self.home, stdout=subprocess.DEVNULL)
+        with self.imports.open("a") as out:
+            return subprocess.Popen([str(self.ww / "bin/ww"), "analytics", "once"], env=self.env, cwd=self.home, stdout=out)
+
+    def failed_imports(self) -> list[str]:
+        """The sessions that an import could not bring in. It says so on its standard output and ends with 0."""
+        return [line.strip() for line in (self.imports.read_text().splitlines() if self.imports.exists() else []) if "] fail " in line]
+
+    def troubles(self) -> list[str]:
+        """What each command of `ww` said on its standard error, how it failed, and the sessions that an import passed over."""
+        return [text for file in sorted(self.errors.iterdir()) if (text := file.read_text())] + self.failed_imports()
+
+    @contextmanager
+    def browser(self):
+        """The Live page in a real browser, which asks by itself every three seconds. Gives a function that calls a method of playwright's page."""
+        from playwright.sync_api import sync_playwright
+
+        # In a thread of its own: tests/browser can have a playwright in this one.
+        with ThreadPoolExecutor(1) as thread:
+            play = thread.submit(lambda: sync_playwright().start()).result()
+            try:
+                browser = thread.submit(play.chromium.launch, env=self.env).result()
+                page = thread.submit(browser.new_page).result()
+                thread.submit(page.goto, f"http://127.0.0.1:{self.port}/dashboard/#/live").result()
+                thread.submit(page.wait_for_selector, ".live-board", state="attached").result()
+                yield lambda method, *about: thread.submit(getattr(page, method), *about).result()
+                thread.submit(browser.close).result()
+            finally:
+                thread.submit(play.stop).result()
 
     def query(self, sql: str, *values) -> list[tuple]:
         if not self.database.exists():
@@ -302,7 +348,7 @@ class Session:
         self.steps, self.meets = [], set()
         self.said: list[tuple[str, str]] = []  # the messages, in order
         self.called: dict[str, str] = {}  # the id of each call, and a word of what it did
-        self.fired = Counter()  # the events that go to the log of the hooks
+        self.fired = Counter()  # how often each prompt and each part of a call goes to the log of the hooks, replays included
         self.gates: list[str] = []  # what the gates have to say: "", ask or deny
         self.edited: list[Path] = []  # the checkouts in which it was let change a file
         self.ends = False
@@ -374,9 +420,11 @@ class Claude(Session):
 
     def _fire(self) -> None:
         self.steps.append(self.last)
-        event = self.last[1]
-        self.fired["messages"] += event == "UserPromptSubmit"
-        self.fired["tools"] += event in ("PreToolUse", "PostToolUse")
+        event, sent = self.last[1], json.loads(self.last[2])
+        if event == "UserPromptSubmit":
+            self.fired["prompt", sent["prompt"]] += 1
+        elif event in ("PreToolUse", "PostToolUse"):
+            self.fired["before" if event == "PreToolUse" else "after", sent["tool_use_id"]] += 1
 
     def again(self) -> None:
         """The client sends its last event a second time."""
@@ -428,8 +476,9 @@ class Claude(Session):
     def pr_mode(self, words: str) -> None:
         """The user's own word; no turn begins and nothing is recorded."""
         # Codex keeps a line that starts with / for itself, so there the word comes without it.
-        self.hook("UserPromptSubmit", PROMPT=f"{'' if self.client == 'codex' else '/'}pr-mode {words}")
-        self.fired["messages"] -= 1
+        text = f"{'' if self.client == 'codex' else '/'}pr-mode {words}"
+        self.hook("UserPromptSubmit", PROMPT=text)
+        del self.fired["prompt", text]
 
     def input(self, command: str, purpose: str) -> dict:
         return {"command": command, "description": purpose}
@@ -510,9 +559,13 @@ class Claude(Session):
         """The user stops a command that runs."""
         self._stop(self._begin(self.shell, self.input(command, f"Long work of {self.name}"), command), "stopped", "stopped")
 
-    def begin(self, command: str) -> None:
-        """A call of which nothing more is heard."""
-        self._begin(self.shell, self.input(command, f"Run a part of {self.name}"), command)
+    def begin(self, command: str) -> dict:
+        """A call that runs. Without `finish` nothing more is heard of it."""
+        return self._begin(self.shell, self.input(command, f"Run a part of {self.name}"), command)
+
+    def finish(self, call: dict) -> None:
+        self.write("result", **self._stored(call))
+        self.hook("PostToolUse", **call)
 
     def reply(self, text: str, twice: bool = False) -> None:
         self.write("reply", REPLY=text)
@@ -617,7 +670,11 @@ class OpenCode(Session):
         self.steps.append(self.last)
 
     def again(self) -> None:
-        self.steps.append(self.last)
+        """A replay comes when the first one is written down. Until then the plugin puts it in the place of the first."""
+        last = self.last
+        self._do(f"n=0; until [ $n = 3 ]; do [ $SECONDS -lt {PATIENCE} ] || kill $PPID; "
+                 "if pgrep -P $PPID -f '[o]n-opencode.sh' > /dev/null; then n=0; else n=$((n + 1)); fi; sleep 0.02; done")
+        self.steps += last if isinstance(last[0], list) else [last]
 
     def raw(self, event: str, text: str) -> None:
         self.steps.append(["event", {"event": {"type": event, "properties": {"nothing": text}}}, {}])
@@ -642,9 +699,11 @@ class OpenCode(Session):
     def prompt(self, text: str, twice: bool = False) -> None:
         self.write("prompt", PROMPT=text)
         self.send("prompt", PROMPT=text)
+        said = self.last
+        self.send("busy")
+        self.last = [said, self.last]  # the second of them makes the plugin write
         if twice:
             self.again()
-        self.send("busy")
         self.said.append(("user", text))
 
     def pr_mode(self, words: str) -> None:
@@ -718,9 +777,16 @@ class OpenCode(Session):
         self._rest()
         self.write("stopped", **call)
 
-    def begin(self, command) -> None:
-        """What OpenCode stores of a call that runs was not recorded, so nothing is, and nothing of it is expected."""
-        del self.called[self._begin(self.shell, self.input(command, f"Run a part of {self.name}"), command)["CALL"]]
+    def begin(self, command) -> dict:
+        """What OpenCode stores of a call that runs was not recorded, so nothing is, and nothing is expected before `finish`."""
+        call = self._begin(self.shell, self.input(command, f"Run a part of {self.name}"), command)
+        del self.called[call["CALL"]]
+        return call
+
+    def finish(self, call) -> None:
+        self.called[call["CALL"]] = call["COMMAND"]
+        self.send("after", **call)
+        self.write("result", **call)
 
     def reply(self, text, twice=False) -> None:
         self.write("reply", REPLY=text)
