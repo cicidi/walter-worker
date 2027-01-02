@@ -1,4 +1,5 @@
 """TST-AV: the skill `lead-watch` states the rules of design DSGN-P, and what it names exists."""
+import json
 import os
 import re
 import shutil
@@ -22,9 +23,41 @@ RULES = {
     "at most three, the rest wait": ["one new teammate", "at most three at once", "wait in line"],
     "with agent teams off": ["agent teams off", "background subagent does the same"],
     "the teammate finds and fixes": [r"\d\. The teammate reads", "the cause", "commits"],
-    "a fresh agent reads the diff": ["run the checks again", "fresh agent reads the diff", "findings only", "same teammate"],
+    "the lead runs the checks again": ["run the checks again", "same teammate"],
     "an own checkout": ["starts in your folder", "absolute path of its own checkout", "checks and `git archive` are there"],
-    "after the teammate is gone": ["merge conflict or a failed check", "new one", "`issue-170-2`"],
+    # ARD-BD: the owner's three rules of 2027-01-01
+    "goes before worktree-lead, also for reopening": ["goes before", "`worktree-lead`", "resume", "tmux"],
+    "every pull request is reviewed": ["reviewed by another agent before it is merged", "both PR modes"],
+    "the owner's reviewer counts": ["owner has an agent that reviews", "its review is the one", "no second reviewer"],
+    "how the lead finds out": ["owner says so", "earlier pull requests", "such reviews"],
+    "only where there is none": ["Only where there is none", "`review-<number>`"],
+    "the reviewer is neither": ["`review-<number>`", "neither the teammate nor you", "the issue, the diff and the check results"],
+    "it may merge by itself": ["may merge by itself", "you do not merge", "found merged counts as merged", "clean-up"],
+    "threads are resolved only when": ["Resolve a line thread only when its point is fixed or withdrawn"],
+    "a review of the owner's account": ["`review on pull request #12 from the owner's account`", "cannot be told",
+                                        "check its points", "argue where they are wrong", "not an order of the owner",
+                                        "never a yes"],
+    "the verdict": ["`review: approve <head sha>`", "`review: changes <head sha>`", "numbered points", "ww-review:<folder>"],
+    "the reviewer's mark in the merge": ["`<reviewer>`", "checkout of whoever reviews", "your own folder", "last line is the whole mark", "nothing before it"],
+    "every reviewer's mark is a review": ["`ww-review:`", "any reviewer", "walter-worker-github-pr-review"],
+    "point by point, with evidence": ["point by point", "`fixed in <sha>`", "`disagree:`", "evidence", "No disagreement without evidence"],
+    "a new verdict on the new head": ["new verdict", "new head"],
+    "two rounds, then the owner": ["two rounds", "When you do not understand", "owner's word counts"],
+    "a person or a bot": ["person or a bot", "the same way"],
+    "every pull request that is not merged": ["Every pull request of yours that is not merged", "review", "must be fixed",
+                                              "merged ones", "10 that changed last"],
+    "who fixes: the checkout first": ["checkout is gone", "first", "made anew"],
+    "who fixes: the teammate": ["still runs", "message", "absolute path of the checkout"],
+    "who fixes: the whole session id": ["whole session id", "handoff", "`ww lead brief --json`", "another checkout"],
+    "who fixes: the same session": ["`ww lead reopen <session> --run`", "that very session", "folder it was started in",
+                                    "absolute path of the checkout", "teammate name"],
+    "who fixes: the same checkout": ["cannot be resumed", "`issue-<number>-2`", "same checkout", "every review point", "old session", "handoff"],
+    "who fixes: a new checkout": ["checkout is gone", "`git worktree add", "fetch", "ww feature activate"],
+    "who fixes: the new teammate's brief": ["`issue-<number>-2`", "handoff", "spec documents"],
+    "resuming was tried": ["2027-01-02", "teammate name", "message to that name arrived", "answered"],
+    "when the resumed session does not answer": ["no answer comes", "list of sessions", "window shows",
+                                                  "name the window to the owner", "go on with 4", "same checkout"],
+    "the old session stops first": ["does not work on", "same files"],
     "a bug of its own feature": ["bug of your own feature", "teammate works in your checkout", "feature's pull request"],
     "the log is read separately": ["end of the log separately", "a pipe hides"],
     "not merged": ["the issue stays open"],
@@ -38,7 +71,7 @@ RULES = {
     "two leads do not answer each other": ["colleague's claim", "another lead signed", "no answer"],
     "claims": ["Claim it", "`claimed`", "claimed-by:"],
     "a test first": ["test that fails", "full tests"],
-    "merges in auto": ["`auto`", "At once", "checks have passed", "no conflict"],
+    "merges in auto": ["`auto`", "At once", "checks have passed", "approves its head", "no conflict"],
     "does not merge in ask": ["`ask`", "holds your session", "Only when the owner tells"],
     "does not switch the mode": ["owner alone switches the mode"],
     "no connection, no browser": ["MCP tools", "missing and stop", "browser"],
@@ -77,9 +110,14 @@ def test_who_does_what(row, lead, teammate):
 
 
 # A stand-in for gh: what the test says about the pull request, and a line for each merge that GitHub would make.
+# The comments are filtered by the command's own jq expression, as `gh --jq` does.
 GH = """#!/bin/sh
 case "$2" in
-  view) [ "$SAYS" ] && echo "$SAYS" ;;
+  view) case "$*" in
+    *"--json comments"*) if [ -s "$READ" ] && [ "$LATER" ]; then said=$LATER; else said=$COMMENTS; fi; echo >> "$READ"
+      printf '%s' "$said" | jq -r "$7" ;;
+    *) [ "$SAYS" ] && echo "$SAYS" ;;
+  esac ;;
   checks) exit "$CHECKS" ;;
   merge) case "$*" in *"--match-head-commit $NOW"*) echo "$3" >> "$MERGED" ;; *) exit 1 ;; esac ;;
 esac
@@ -91,10 +129,28 @@ esac
     ("all passed", True), ("the first check failed", False), ("the last check failed", False),
     ("one failed on GitHub", False), ("one is pending", False), ("no checks", False), ("gh fails", False),
     ("the head moved before", False), ("the head moved meanwhile", False), ("a file is not committed", False),
+    # TST-FC: the review agent's latest verdict approves the very head (ARD-BD)
+    ("no review", False), ("the review asks for changes", False), ("the approval names an older head", False),
+    ("a later review asks for changes", False), ("an approval after changes", True),
+    ("an approval from another account", False), ("an approval without the mark", False),
+    ("a change request comes during the checks", False),
+    # GitHub's own reviews on the pull request: a person's last opinion counts (ARD-BD)
+    ("a change request, then a comment by the same person", False),
+    ("a change request, then an approval by the same person", True),
+    ("an approval by one and a change request by another", False),
+    ("a change request of a deleted account", False), ("two deleted accounts with an empty login", False),
+    ("an approval listed before the change request it replaced", True),
+    ("a change request appears at the second read", False),
+    # the whole mark of this checkout at the end, and a verdict in the first line (review of #435 at 7737712a)
+    ("an approval with another checkout's mark", False), ("an approval that quotes the mark", False),
+    ("a marked note after the approval", True), ("a verdict in the second line", False),
+    ("the reviewer's folder is filled in", True), ("a mark that is not at the end", False),
+    ("a quoted mark as the last line", False), ("a mark behind a word in the last line", False),
 ])
 def test_the_merge_command(case, merges, shell, tmp_path):
-    if not shutil.which(shell):
-        pytest.skip(f"{shell} is not installed")
+    for tool in (shell, "jq"):
+        if not shutil.which(tool):
+            pytest.skip(f"{tool} is not installed")
     (command,) = re.findall(r"```bash\n(.*?gh pr merge.*?)```", TEXT, re.S)
     repo, tools = tmp_path / "piece", tmp_path / "bin"
     tools.mkdir()
@@ -108,16 +164,52 @@ def test_the_merge_command(case, merges, shell, tmp_path):
         (repo / "new.py").touch()
     checks = iter(["false" if case == "the first check failed" else "true", "false" if case == "the last check failed" else "true"])
     command = re.sub("<check>", lambda _: next(checks), command)
-    command = command.replace("<checkout>", str(repo)).replace("<number>", "12").replace("/tmp/pr-", f"{tmp_path}/pr-")
-    assert "<" not in command
+    reviewer = "walter-worker-github-pr-review" if case == "the reviewer's folder is filled in" else "app"
+    command = command.replace("<checkout>", str(repo)).replace("<number>", "12").replace("<reviewer>", reviewer).replace("/tmp/pr-", f"{tmp_path}/pr-")
+    assert not re.search(r"<[a-z]+>", command)
     other = "0" * 40
+
+    def review(verdict, sha=head, mine=True, marked=True):
+        body = f"review: {verdict} {sha}\n\n1. A point.\n" + (f"\n{watch.review_mark(reviewer)}" if marked else "")
+        return {"body": body, "viewerDidAuthor": mine}
+    def native(state, who="bob", at="2027-01-02T10:00:00Z"):
+        return {"id": f"r-{state}-{at}", "state": state, "author": {"login": who} if who is not None else None, "submittedAt": at}
+    later = "2027-01-02T11:00:00Z"
+    natives = {"a change request, then a comment by the same person": [native("CHANGES_REQUESTED"), native("COMMENTED", at=later)],
+               "a change request, then an approval by the same person": [native("CHANGES_REQUESTED"), native("APPROVED", at=later)],
+               "an approval by one and a change request by another": [native("APPROVED", "ann", later), native("CHANGES_REQUESTED")],
+               "a change request of a deleted account": [native("APPROVED", at=later), native("CHANGES_REQUESTED", None)],
+               # gh gives a deleted account the login "", not null: two of them are not one reviewer (review of #435)
+               "two deleted accounts with an empty login": [native("CHANGES_REQUESTED", ""), native("APPROVED", "", later)],
+               "an approval listed before the change request it replaced": [native("APPROVED", at=later), native("CHANGES_REQUESTED")],
+               }.get(case, [])
+    def marked(body, mark=watch.review_mark(reviewer)):
+        return {"body": f"{body}\n{mark}" if mark else body, "viewerDidAuthor": True}
+    reviews = {"an approval with another checkout's mark": [marked(f"review: approve {head}", watch.review_mark("other"))],
+               "an approval that quotes the mark": [marked(f"review: approve {head}\n\nIt ends with {watch.review_mark('app')}.", "")],
+               "a marked note after the approval": [review("approve"), marked("Thanks for the answers.")],
+               "a verdict in the second line": [marked(f"Done.\nreview: approve {head}")],
+               "a quoted mark as the last line": [marked(f"review: approve {head}", f"> {watch.review_mark('app')}")],
+               "a mark behind a word in the last line": [marked(f"review: approve {head}", f"Signed {watch.review_mark('app')}")],
+               "a mark that is not at the end": [marked(f"review: approve {head}", f"{watch.review_mark('app')}\nOne more thing.")]}.get(case)
+    reviews = reviews if reviews is not None else {"no review": [], "the review asks for changes": [review("changes")],
+               "the approval names an older head": [review("approve", other)],
+               "a later review asks for changes": [review("approve"), review("changes")],
+               "an approval after changes": [review("changes"), {"body": "1. fixed", "viewerDidAuthor": True}, review("approve")],
+               "an approval from another account": [review("approve", mine=False)],
+               "an approval without the mark": [review("approve", marked=False)]}.get(case, [review("approve")])
     env = {**os.environ, "PATH": f"{tools}{os.pathsep}{os.environ['PATH']}", "MERGED": str(tmp_path / "merged"),
            "SAYS": {"gh fails": "", "the head moved before": other}.get(case, head),
-           "NOW": other if "moved" in case else head,
+           "NOW": other if "moved" in case else head, "COMMENTS": json.dumps({"comments": reviews, "reviews": natives}), "READ": str(tmp_path / "read"),
+           "LATER": json.dumps({"comments": [review("approve"), review("changes")], "reviews": []}) if case == "a change request comes during the checks"
+           else json.dumps({"comments": reviews, "reviews": [native("CHANGES_REQUESTED")]}) if case == "a change request appears at the second read"
+           else "",
            "CHECKS": {"one failed on GitHub": "1", "one is pending": "8", "no checks": "1"}.get(case, "0")}
     ran = subprocess.run([shell, "-c", command], env=env, capture_output=True, text=True)
     assert (tmp_path / "merged").exists() is merges
     assert (ran.returncode == 0) is merges and ("not merged" in ran.stdout) is not merges, ran.stderr
+    if merges:
+        assert (tmp_path / "read").read_text().count("\n") == 2, "the verdict is read before the checks and again before the merge"
 
 
 def test_the_pr_mode_sees_the_merge(tmp_path):
@@ -126,12 +218,14 @@ def test_the_pr_mode_sees_the_merge(tmp_path):
 
 
 def test_the_mark_is_the_one_the_watch_looks_for():
-    assert watch.mark("<folder>") in TEXT
+    assert watch.mark("<folder>") in TEXT and watch.review_mark("<folder>") in TEXT
 
 
 def test_the_command_and_its_options_exist():
     known = {opt for p in main.commands["lead"].commands["watch"].params for opt in p.opts}
     assert set(re.findall(r"ww lead watch[^`]*?(--\w+)", TEXT)) <= known and "--label" in known
+    reopen = {opt for p in main.commands["lead"].commands["reopen"].params for opt in p.opts}
+    assert set(re.findall(r"ww lead reopen[^`]*?(--\w+)", TEXT)) == {"--run"} <= reopen
 
 
 def test_the_lead_is_sent_here_when_told_to_watch():

@@ -1,6 +1,6 @@
 ---
 name: worktree-lead
-version: 0.5.0
+version: 0.5.1
 description: Use when one session should lead one feature - know where it stands and which sessions work on it, and have its implementation plan worked by several Claude sessions at once, as a Claude Code agent team that shares the checkout's folder and branch and ends in one pull request. Started by `ww lead start`.
 triggers:
   - worktree lead
@@ -233,7 +233,8 @@ name:
 - Send nothing to a session of another feature.
 
 A session that is in neither list has ended and gets no message: `ww lead reopen <session>` prints the
-command that opens it again, and the owner runs it.
+command that opens it again, and the owner runs it. Only for work from a watched source do you
+start it yourself, with `--run` (skill `lead-watch`).
 
 ## When an earlier lead has ended
 
