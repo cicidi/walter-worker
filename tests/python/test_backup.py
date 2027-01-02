@@ -266,6 +266,31 @@ def test_one_run_is_restored_as_one_when_the_second_changes_under_it(fake_backup
     assert backup.restore("json-sync") == [c]
 
 
+@pytest.mark.parametrize("with_history", [False, True])
+def test_clock_rollback_keeps_newest_snapshot_separate(fake_backup_root, tmp_path, monkeypatch, with_history):
+    first, second = tmp_path / "before.toml", tmp_path / "after.toml"
+    first.write_text("before rollback")
+    second.write_text("after rollback")
+    label = "codex-sync"
+    clock = 1_800_000_000
+    monkeypatch.setattr(backup.time, "time", lambda: clock)
+    previous = backup.snapshot([first], label)
+    if with_history:
+        for number in range(backup.KEEP_PER_LABEL - 1):
+            stamp = f"{previous.name[:15]}.{981 + number:03}"
+            (fake_backup_root / f"{stamp}-{label}").mkdir()
+
+    clock -= 60
+    current = backup.snapshot([second], label)
+
+    expected_number = 1000 if with_history else 1
+    assert current.name == f"{previous.name[:15]}.{expected_number:03}-{label}"
+    assert backup.find(label) == current
+    assert (current / backup._mirror(second)).read_text() == "after rollback"
+    assert not (current / backup._mirror(first)).exists()
+    assert len(list(fake_backup_root.iterdir())) == (backup.KEEP_PER_LABEL if with_history else 2)
+
+
 def test_a_restore_can_be_undone_at_once(fake_backup_root, tmp_path):
     f = tmp_path / "a.txt"
     f.write_text("old")

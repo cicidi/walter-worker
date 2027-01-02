@@ -109,7 +109,7 @@
 <tr>
 <td><strong id="TST-L"><a id="tst-l"></a><a class="id-ref" href="#TST-L">TST-L</a></strong></td>
 <td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-J">PRD-J</a></td>
-<td>Restore by label works, an unknown backup is an error, declining leaves the file alone, a label does not match a longer one, snapshots of the same file in one second all survive across processes, a later copy remains newest when an earlier copy is slow, disjoint paths from different runs keep their own backups, the backups of one run are restored together even when the second changes during the run, and a restore can be undone at once</td>
+<td>Restore by label works, an unknown backup is an error, declining leaves the file alone, a label does not match a longer one, snapshots of the same file in one second all survive across processes, a later copy remains newest when an earlier copy is slow or the local clock goes back, pruning keeps that new copy, disjoint paths from different runs keep their own backups, the backups of one run are restored together even when the second changes during the run, and a restore can be undone at once</td>
 <td><code>test_backup.py</code>; <code>test_cli.py</code> <code>test_it_restores_by_label</code>, <code>test_an_unknown_backup_is_an_error</code>, <code>test_declining_leaves_the_file_alone</code></td>
 </tr>
 <tr>

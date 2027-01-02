@@ -36,16 +36,22 @@ def _mirror(p: Path) -> Path:
 
 _STAMP = "%Y%m%d-%H%M%S"
 #: What snapshot() names its folders: <date>-<time>-<label>, and <date>-<time>.<number>-<label> for a further copy of the same
-#: file in one second. In the order of the names they are in the order of time. Only those hold files at their mirrored
-#: absolute paths.
+#: file in one second or after a clock rollback. The timestamp and numeric suffix give the order of publication.
+#: Only these folders hold files at their mirrored absolute paths.
 _NAME = re.compile(r"(\d{8}-\d{6}(?:\.\d{3,})?)-(.+)")
 RUN_S = 5  # copies of one label that this program makes this close together belong to one run
 _made: dict[str, tuple[str, float]] = {}  # label -> the stamp of the folder this program used last, and when
 
 
+def _snapshot_order(folder: Path) -> tuple[str, int]:
+    second, _, number = _NAME.fullmatch(folder.name)[1].partition(".")
+    return second, int(number or 0)
+
+
 def _labelled(label: str) -> list[Path]:
     """The snapshot folders with exactly this label, the newest last."""
-    return sorted(d for d in BACKUP_ROOT.glob("*") if (m := _NAME.fullmatch(d.name)) and m[2] == label and d.is_dir())
+    matches = (d for d in BACKUP_ROOT.glob("*") if (m := _NAME.fullmatch(d.name)) and m[2] == label and d.is_dir())
+    return sorted(matches, key=_snapshot_order)
 
 
 def _runs(pid: str) -> bool:
@@ -59,12 +65,17 @@ def _runs(pid: str) -> bool:
 
 
 def _publish(making: Path, mirrors: list[Path], label: str, now: float, trim: bool) -> tuple[Path, list[Path]]:
-    newest = max((_NAME.fullmatch(d.name)[1] for d in _labelled(label)), default="")
+    labelled = _labelled(label)
+    newest = _NAME.fullmatch(labelled[-1].name)[1] if labelled else ""
+    newest_second, _, newest_number = newest.partition(".")
     last, at = _made.get(label, ("", 0.0))
     second = time.strftime(_STAMP, time.localtime(now))
     # Disjoint paths from one run share a folder even when the second changes.
     same_run = newest and newest == last and 0 <= now - at < RUN_S
-    stamp = newest if same_run or newest.partition(".")[0] == second else second
+    if second < newest_second:
+        stamp = f"{newest_second}.{int(newest_number or 0) + 1:03}"
+    else:
+        stamp = newest if same_run or second == newest_second else second
     dest = BACKUP_ROOT / f"{stamp}-{label}"
     while any(os.path.lexists(dest / mirror) for mirror in mirrors):
         second, _, number = stamp.partition(".")
@@ -185,7 +196,7 @@ def prune(keep_per_label: int = KEEP_PER_LABEL) -> list[Path]:
     for label, dirs in by_label.items():
         if label in KEEP_ALL or len(dirs) <= keep_per_label:
             continue
-        for old in sorted(dirs, key=lambda p: p.name)[:-keep_per_label]:
+        for old in sorted(dirs, key=_snapshot_order)[:-keep_per_label]:
             try:
                 shutil.rmtree(old)
                 removed.append(old)
