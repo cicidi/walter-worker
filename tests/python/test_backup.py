@@ -1,6 +1,7 @@
 """Tests for the backup layer (F-BACKUP)."""
 from __future__ import annotations
 
+import errno
 import multiprocessing
 import os
 import shutil
@@ -11,7 +12,7 @@ from threading import Event, current_thread
 
 import pytest
 
-from ww import backup
+from ww import backup, folder_move
 
 
 @pytest.fixture
@@ -549,6 +550,58 @@ def test_a_copy_that_is_cut_off_is_no_copy(fake_backup_root, tmp_path, monkeypat
         backup.snapshot([held], "config")
     assert backup.find("config") == good
     assert [d.name for d in fake_backup_root.iterdir()] == [good.name], "nothing half made is left"
+
+
+@pytest.mark.parametrize("error", [OSError("disk error"), KeyboardInterrupt()])
+def test_an_interrupted_merge_leaves_the_published_snapshot_whole(fake_backup_root, tmp_path, monkeypatch, error):
+    tmux, codex, other = (tmp_path / name for name in ("tmux.conf", "config.toml", "other.toml"))
+    for file in (tmux, codex, other):
+        file.write_text(file.name)
+    monkeypatch.setattr(backup.time, "time", lambda: 1_800_000_000)
+    published = backup.snapshot([tmux], "setup")
+    replace = os.replace
+    replacements = []
+
+    def interrupted(source, target):
+        replacements.append(source)
+        if len(replacements) == 2:
+            raise error
+        replace(source, target)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "replace", interrupted)
+        with pytest.raises(type(error)):
+            backup.snapshot([codex, other], "setup")
+
+    assert len(replacements) == 2
+    assert list(fake_backup_root.iterdir()) == [published]
+    assert (published / backup._mirror(tmux)).read_text() == tmux.name
+    assert all(not (published / backup._mirror(file)).exists() for file in (codex, other))
+    assert backup.snapshot([codex, other], "setup") == published
+    assert all((published / backup._mirror(file)).read_text() == file.name for file in (tmux, codex, other))
+
+
+def test_a_merge_requires_atomic_exchange_of_the_complete_snapshot(fake_backup_root, tmp_path, monkeypatch):
+    tmux, codex = tmp_path / "tmux.conf", tmp_path / "config.toml"
+    tmux.write_text("old tmux settings")
+    codex.write_text("old Codex settings")
+    monkeypatch.setattr(backup.time, "time", lambda: 1_800_000_000)
+    published = backup.snapshot([tmux], "setup")
+
+    def exchange_unavailable(staged, dest):
+        assert dest == published
+        assert (staged / backup._mirror(tmux)).read_text() == "old tmux settings"
+        assert (staged / backup._mirror(codex)).read_text() == "old Codex settings"
+        assert not (dest / backup._mirror(codex)).exists()
+        raise OSError(errno.EOPNOTSUPP, "Atomic exchange unavailable")
+
+    monkeypatch.setattr(folder_move, "_swap", exchange_unavailable)
+    with pytest.raises(OSError, match="Atomic exchange unavailable"):
+        backup.snapshot([codex], "setup")
+
+    assert list(fake_backup_root.iterdir()) == [published]
+    assert (published / backup._mirror(tmux)).read_text() == "old tmux settings"
+    assert not (published / backup._mirror(codex)).exists()
 
 
 def test_the_settings_are_put_back_in_one_step_or_not_at_all(fake_backup_root, fake_home, monkeypatch):

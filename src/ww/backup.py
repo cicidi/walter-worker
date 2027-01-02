@@ -6,6 +6,7 @@ Modeled on the intuit port's setup/lib/backup.py; stdlib only.
 """
 from __future__ import annotations
 
+import errno
 import fcntl
 import json
 import os
@@ -17,7 +18,7 @@ import uuid
 from contextlib import suppress
 from pathlib import Path
 
-from . import places
+from . import folder_move, places
 
 BACKUP_ROOT = places.folder() / "backups"
 
@@ -64,6 +65,29 @@ def _runs(pid: str) -> bool:
     return True
 
 
+def _merge_snapshot(making: Path, dest: Path) -> None:
+    """Build the merged snapshot under a private name, then exchange the directories."""
+    if dest.is_symlink():
+        raise OSError(errno.ELOOP, "Cannot merge a backup through a symbolic link", dest)
+    merged = Path(tempfile.mkdtemp(dir=BACKUP_ROOT, prefix=f".{os.getpid()}.", suffix=".tmp"))
+    try:
+        shutil.copytree(dest, merged, symlinks=True, dirs_exist_ok=True)
+        for made in sorted(making.rglob("*")):
+            target = merged / made.relative_to(making)
+            if made.is_dir() and not made.is_symlink():
+                if target.is_symlink():
+                    raise OSError(errno.ELOOP, "Cannot merge a backup through a symbolic link", target)
+                target.mkdir(exist_ok=True)
+            else:
+                os.replace(made, target)
+        try:
+            folder_move._swap(merged, dest)
+        except (AttributeError, ImportError) as error:
+            raise OSError(errno.ENOSYS, "Atomic directory exchange is unavailable", dest) from error
+    finally:
+        shutil.rmtree(merged, ignore_errors=True)
+
+
 def _publish(making: Path, mirrors: list[Path], label: str, now: float, trim: bool) -> tuple[Path, list[Path]]:
     labelled = _labelled(label)
     newest = _NAME.fullmatch(labelled[-1].name)[1] if labelled else ""
@@ -85,13 +109,8 @@ def _publish(making: Path, mirrors: list[Path], label: str, now: float, trim: bo
         dest = BACKUP_ROOT / f"{stamp}-{label}"
     if not os.path.lexists(dest):
         making.rename(dest)
-    else:
-        for made in sorted(making.rglob("*")):
-            target = dest / made.relative_to(making)
-            if made.is_dir() and not made.is_symlink():
-                target.mkdir(exist_ok=True)
-            else:
-                os.replace(made, target)
+    elif mirrors:
+        _merge_snapshot(making, dest)
     _made[label] = stamp, now
     return dest, prune() if trim else []
 

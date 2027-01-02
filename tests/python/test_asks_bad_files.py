@@ -6,12 +6,15 @@ import os
 import signal
 import stat
 import time
+from pathlib import Path
 
 import pytest
 
+from ask_world import World
 from test_asks_import import conn, rows, states  # noqa: F401
 from test_live_asks import ONE, cards  # noqa: F401
 from ww import asks
+from ww.analytics import auto_import
 
 OLD, YOUNG = 49, 2
 
@@ -67,6 +70,24 @@ BAD ={"a name without a date": name_without_a_date, "a folder": no_file(os.mkdir
        "a beginning that is no time": value(started="yesterday"), "no beginning": value(started=None)}
 LOCKS = {"a folder": lock_that_is(os.mkdir), "a pipe": lock_that_is(os.mkfifo),
          "a link to nothing": lock_that_is(lambda file: file.symlink_to(file.parents[3] / "made-through-the-link"))}
+
+
+def test_analytics_once_leaves_the_outer_home_alone(tmp_path, monkeypatch):
+    outer = tmp_path / "outer-home"
+    monkeypatch.setattr(auto_import, "CLAUDE_PROJECTS", outer / ".claude/projects")
+    monkeypatch.setattr(auto_import, "SESSIONS", outer / ".ww/analytics/sessions")
+    monkeypatch.setattr(auto_import, "OPCODE_DB", outer / ".local/share/opencode/opencode.db")
+    isolated = World(tmp_path / "ask-world", monkeypatch)
+    (isolated.home / ".ww/coworker.yaml").write_text("opencode:\n  enabled: true\n")
+    stat_path = Path.stat
+
+    def stat_inside_world(path, *args, **kwargs):
+        assert not path.is_relative_to(outer), "analytics looked in the outer home"
+        return stat_path(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "stat", stat_inside_world)
+    said = isolated.ww("analytics", "once")
+    assert said.code == 0, said.err
 
 
 @pytest.mark.parametrize("hours", [YOUNG, OLD], ids=["young", "old"])
