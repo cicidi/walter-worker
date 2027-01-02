@@ -30,7 +30,7 @@ The automated tests ran on 2026-12-25 at `07fe388`, without the tests marked `re
 | **TST-AK** | PRD-R | No hook, setup script or service runs a `ww knowledge` command | by hand: search `src/`, `hooks/`, `setup/`, `scripts/` and `.opencode/` | pass 2026-12-25 |
 | **TST-AL** | PRD-S | An unknown id and a `--since` value that is not understood exit non-zero and name the value; a batch in which every session fails exits 1 and lists them | CLI `test_summarize_unknown_session_fails_loudly`, `test_analyze_rejects_an_unrecognised_since`; `test_get_all_sessions_since_rejects_nonsense`; the batch by hand | pass 2026-12-25 |
 
-TST-AF also checks that cards from the same Codex session retain distinct counts and measurements, including zero, reordered values, separately written units and values beyond the word limit. Repeating either card stores no new row. A sentence-ending period after a number does not create a second card, as checked by `test_codex_knowledge_deduplicates_numeric_summary_punctuation`. The test is `test_codex_knowledge_keeps_distinct_numeric_facts`.
+TST-AF also checks that cards from the same Codex session retain distinct counts and measurements, including zero, reordered values, separately written units on single values and ranges, and values beyond the word limit. Repeating either card stores no new row. A sentence-ending period after a number does not create a second card, as checked by `test_codex_knowledge_deduplicates_numeric_summary_punctuation`. The test is `test_codex_knowledge_keeps_distinct_numeric_facts`.
 
 That secrets are taken out of these requests is tested for every caller of the model client by TST-Z.
 

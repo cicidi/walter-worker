@@ -12,13 +12,14 @@ from .db import get_db
 from .normalize import utc_iso
 
 
-_NUMBER = re.compile(r"[+−-]?(?:\d+(?:[.,]\d+)*|[.,]\d+)")
+_NUMBER_PART = r"[+−-]?(?:\d+(?:[.,]\d+)*|[.,]\d+)(?:e[+-]?\d+)?"
+_NUMBER = re.compile(rf"[~≈]?{_NUMBER_PART}(?:[-–—]{_NUMBER_PART})?")
 
 
 def _key_words(text: str) -> list[str]:
     words = text.lower().split()
     return [
-        word.lstrip("'\"([{").rstrip("'\")]}.,:;!?") if any(char.isdecimal() for char in word) else word
+        word.lstrip("'`\"([{").rstrip("'`\")]}.,:;!?") if any(char.isdecimal() for char in word) else word
         for word in words
     ]
 
