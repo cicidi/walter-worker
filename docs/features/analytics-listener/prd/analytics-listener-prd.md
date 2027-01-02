@@ -56,7 +56,7 @@ As a developer, I want my session data kept locally and easy to find, so that I 
 | **PRD-S** | Whatever recorded a session, the database holds its times in UTC in one form, one name for each tool, and counts taken from the stored rows. |
 | **PRD-T** | A session of Codex, the coding agent of OpenAI, is recorded like the others: its prompts and replies, tool calls, changed files, model, tokens and sub-agents. |
 | **PRD-U** | A session of Codex shows on the Live page with its state while it runs. When it ends it gets a summary, a handoff and lessons like a session of Claude Code. |
-| **PRD-V** | When a turn of an OpenCode session ends, the session is imported into the database without the user running a command. Turns that end within ten seconds share one import, and one still owed when OpenCode quits is started at once. A sub-agent's turn starts nothing, and when the support for OpenCode is off or `ww` is not built nothing is started. |
+| **PRD-V** | When a turn of an OpenCode session ends, the session is imported into the database without the user running a command. Turns that end within ten seconds share one import, and one still owed when OpenCode quits is started at once. A sub-agent's turn starts nothing; when `ww` is not built nothing is started, and when the support for OpenCode is off nothing is imported. |
 
 ## Out of Scope
 

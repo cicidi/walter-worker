@@ -210,3 +210,108 @@ PY
   [ "${lines[0]}" = "opencode export ses_1" ]
   [ "${lines[3]}" = "memory close" ]
 }
+
+# The gap rests on one timer at a time: a timer of an earlier window that fires late
+# must not start an import inside the newer gap, the window imports once, and quit
+# still starts what it owes at once (#520). The clock and the timers are driven by hand.
+@test "a late timer of an earlier window does not import inside a newer gap, and the window imports once" {
+  cat > "$TEST_TMP/gap.ts" <<'GAP'
+const dir = process.argv[2]
+type Timer = { what: () => void; unref: () => Timer }
+const timers: Timer[] = []
+;(globalThis as any).setTimeout = (what: any, _ms: number) => {
+  const timer: any = { what }
+  timer.unref = () => timer
+  timers.push(timer)
+  return timer
+}
+;(globalThis as any).clearTimeout = () => {}
+let now = 1
+Date.now = () => now
+const { importTurn, importWhatIsOwed } = await import(dir + "/after-turn.ts")
+importTurn("ses_a")
+const first = timers[0]
+now = 10002
+importTurn("ses_b")
+const second = timers[timers.length - 1]
+now = 10003
+importTurn("ses_c")
+first.what() // the timer of the first window, delivered late
+if (timers.length !== 2) throw new Error("the late timer started an import: " + timers.length)
+now = 20002
+second.what() // the second window ends, so ses_c is owed
+if (timers.length !== 3) throw new Error("the window did not import: " + timers.length)
+now = 20003
+for (const timer of [...timers]) timer.what() // nothing falls due again
+if (timers.length !== 3) throw new Error("an expired timer imported again: " + timers.length)
+importWhatIsOwed()
+if (timers.length !== 3) throw new Error("quit imported with nothing owed: " + timers.length)
+GAP
+  bun "$TEST_TMP/gap.ts" "${PLUGIN%/*}"
+  _wait_calls 3
+  sleep 0.5
+  run grep -c '^analytics import-session' "$TEST_TMP/calls"
+  [ "$output" -eq 3 ]
+  run bash -c "grep -o '\"session_id\":\"ses_[a-c]\"' '$TEST_TMP/calls' | sort"
+  [ "${lines[0]}" = '"session_id":"ses_a"' ]
+  [ "${lines[1]}" = '"session_id":"ses_b"' ]
+  [ "${lines[2]}" = '"session_id":"ses_c"' ]
+}
+
+@test "quit starts an owed turn at once, before its gap ends" {
+  cat > "$TEST_TMP/quit.ts" <<'GAP'
+const dir = process.argv[2]
+const timers: any[] = []
+;(globalThis as any).setTimeout = (what: any, _ms: number) => {
+  const timer: any = { what }
+  timer.unref = () => timer
+  timers.push(timer)
+  return timer
+}
+;(globalThis as any).clearTimeout = () => {}
+let now = 1
+Date.now = () => now
+const { importTurn, importWhatIsOwed } = await import(dir + "/after-turn.ts")
+importTurn("ses_a")
+now = 5000
+importTurn("ses_b")
+if (timers.length !== 1) throw new Error("a turn inside the gap started its own import")
+importWhatIsOwed()
+if (timers.length !== 2) throw new Error("quit did not import what was owed")
+GAP
+  bun "$TEST_TMP/quit.ts" "${PLUGIN%/*}"
+  _wait_calls 2
+  sleep 0.5
+  run grep -c '^analytics import-session' "$TEST_TMP/calls"
+  [ "$output" -eq 2 ]
+  run bash -c "grep -o '\"session_id\":\"ses_[a-b]\"' '$TEST_TMP/calls' | sort"
+  [ "${lines[0]}" = '"session_id":"ses_a"' ]
+  [ "${lines[1]}" = '"session_id":"ses_b"' ]
+}
+
+@test "after a failed start the next turn starts an import at once" {
+  root="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)"
+  mkdir -p "$TEST_TMP/copy/.opencode"
+  cp -r "$root/.opencode/coworker-analytics" "$TEST_TMP/copy/.opencode/"
+  PLUGIN="$TEST_TMP/copy/.opencode/coworker-analytics/index.ts"
+  python3 - "$(dirname "$PLUGIN")/after-turn.ts" <<'PY'
+import sys
+path = sys.argv[1]
+text = open(path, encoding="utf-8").read()
+needle = "  const child = spawn("
+assert needle in text
+once = (
+    "  if (!(globalThis as any).__firstStartFailed) {\n"
+    "    (globalThis as any).__firstStartFailed = true\n"
+    '    throw new Error("the import could not start")\n'
+    "  }\n"
+)
+open(path, "w", encoding="utf-8").write(text.replace(needle, once + needle, 1))
+PY
+  # Two turns inside the gap and no quit: only the second turn can start the import.
+  run _drive "[$IDLE,$IDLE]" 0
+  [ "$status" -eq 0 ]
+  _wait_for '^analytics import-session'
+  run grep -c '^analytics import-session' "$TEST_TMP/calls"
+  [ "$output" -eq 1 ]
+}
