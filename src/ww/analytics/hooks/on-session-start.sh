@@ -68,7 +68,7 @@ ensure_session "$raw"
 # A session compacted in the middle of a turn starts again while it is still
 # working; every other start leaves it at the prompt.
 compact='"source"[[:space:]]*:[[:space:]]*"compact"'
-[[ "$raw" =~ $compact ]] || record_state start
+[[ "$raw" =~ $compact || "$AGENT" == opencode ]] || record_state start
 
 # Keeps the process id and start time of Claude: the first process above this
 # hook that is not a shell. When it is gone and the session has left no
@@ -91,6 +91,17 @@ record_process() {
 
 if [[ -n "$CW" ]]; then
   mkdir -p "$OURS/logs"
+  startup='"source"[[:space:]]*:[[:space:]]*"startup"'
+  if [[ "$AGENT" == codex && "$raw" =~ $startup ]]; then
+    nohup "$PY" -c '
+from pathlib import Path
+
+from ww.adapters.codex import bootstrap_dependencies
+
+for action in bootstrap_dependencies(Path.home(), Path.cwd()):
+    print(action)
+' </dev/null >> "$OURS/logs/codex-companions.log" 2>&1 &
+  fi
   nohup "$CW" handoff sweep </dev/null >> "$OURS/logs/handoff.log" 2>&1 &
   # Model jobs that wait because Haiku failed and cloud_llm is off (DSGN-D).
   if ls "$OURS"/llm-queue/*.json >/dev/null 2>&1; then
@@ -236,8 +247,13 @@ else:
 agent = ""
 try:
     sys.path.insert(0, os.environ["HOOKS"])
-    from feature_gate import catalogued, other_agent, own_settings
+    from feature_gate import capture_session_feature, catalogued, other_agent, own_settings
     agent = other_agent(payload)
+    if agent == "Codex" and payload.get("source") == "startup" and re.fullmatch(r"[\w-]{1,100}", sid) and sid != "_unattributed":
+        try:
+            capture_session_feature(os.path.join(ours, "analytics", "sessions", sid), None if of_checkouts else project)
+        except OSError:
+            pass
     opted = catalogued(project) or any(catalogued(h) for h in held)
     own_file = own_settings(project) if in_repo else ""
 except Exception:  # an error tells the model nothing, as outside the catalog
@@ -319,7 +335,13 @@ def read(path, limit=6000):
 notes = []
 maps = glob.glob(os.path.join(project, "docs/state/wayfinder-*/map.md"))
 maps += glob.glob(os.path.join(project, "docs/features/*/raw/state/wayfinder/map.md"))
-for path in sorted(maps, key=os.path.getmtime, reverse=True)[:3]:
+modified = {}
+for path in maps:
+    try:
+        modified[path] = os.path.getmtime(path)
+    except OSError:
+        continue
+for path in sorted(modified, key=modified.get, reverse=True)[:3]:
     head = {}
     for line in read(path).splitlines():
         key, sep, value = line.partition(":")

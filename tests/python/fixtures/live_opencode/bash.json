@@ -1,0 +1,26 @@
+{
+ "event": "permission.asked",
+ "tool": "bash",
+ "args": {
+  "command": "ls -la",
+  "description": "what it is for"
+ },
+ "request": {
+  "id": "per_2bfe7cc9c001KfH3RYuciEJJTt",
+  "sessionID": "ses_d40185078ffeXaiLWT8dR1JDZp",
+  "permission": "bash",
+  "patterns": [
+   "ls -la"
+  ],
+  "metadata": {
+   "command": "ls -la"
+  },
+  "always": [
+   "ls *"
+  ],
+  "tool": {
+   "messageID": "msg_2bfe7cc7e001IPYHI7A1PBK0Ck",
+   "callID": "k0_0"
+  }
+ }
+}

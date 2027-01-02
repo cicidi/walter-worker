@@ -112,3 +112,86 @@ SEDEOF
   [ "$status" -eq 0 ]
   [ -z "$output" ]
 }
+
+_pause_checks() {
+  # Pause a standalone check after it reads, before either hook can append.
+  cat > "$TEST_TMP/bin/grep" <<'SH'
+#!/usr/bin/env bash
+/usr/bin/grep "$@"
+result=$?
+if [[ "${!#}" == */"$CHECK_FILE" ]]; then
+  touch "$HOME/checked-$$"
+  for ((i=0; i<100; i++)); do
+    files=("$HOME"/checked-*)
+    (( ${#files[@]} >= 2 )) && break
+    sleep 0.01
+  done
+fi
+exit "$result"
+SH
+  chmod +x "$TEST_TMP/bin/grep"
+  export CHECK_FILE="$1"
+}
+
+@test "concurrent Codex stops index a session once" {
+  _pause_checks index.jsonl
+  index="$WW/analytics/index.jsonl"
+  touch "$index"
+  payload='{"session_id":"sess1","turn_id":"t1"}'
+  bash "$HOOK" <<< "$payload" &
+  first=$!
+  bash "$HOOK" <<< "$payload" &
+  second=$!
+  wait "$first"
+  wait "$second"
+  bash "$HOOK" <<< "$payload"
+  [ "$(wc -l < "$index")" -eq 1 ]
+  grep -q '"ide":"codex"' "$index"
+}
+
+@test "concurrent Codex stops write one closed timestamp and preserve metadata" {
+  _pause_checks session.yaml
+  yaml="$SESS/session.yaml"
+  /usr/bin/grep -v '^closed:' "$yaml" > "$TEST_TMP/original"
+  payload='{"session_id":"sess1","turn_id":"t1"}'
+  for initial in absent existing; do
+    if [[ "$initial" == absent ]]; then
+      cp "$TEST_TMP/original" "$yaml"
+    fi
+    bash "$HOOK" <<< "$payload" &
+    first=$!
+    bash "$HOOK" <<< "$payload" &
+    second=$!
+    wait "$first"
+    wait "$second"
+    [ "$(/usr/bin/grep -c '^closed:' "$yaml")" -eq 1 ]
+    /usr/bin/grep -Eq '^closed: "[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[+-][0-9]{4}"$' "$yaml"
+    ! /usr/bin/grep -q '^closed: "2026-09-25' "$yaml"
+    /usr/bin/grep -v '^closed:' "$yaml" | cmp - "$TEST_TMP/original"
+  done
+}
+
+@test "a locked session does not delay another Codex stop" {
+  python3 - "$SESS" "$HOOK" <<'PYTHON'
+import fcntl, json, os, subprocess, sys
+from pathlib import Path
+
+session, hook = sys.argv[1:]
+lock = os.open(session, os.O_RDONLY)
+fcntl.flock(lock, fcntl.LOCK_EX)
+
+first = subprocess.Popen(["bash", hook], stdin=subprocess.PIPE, text=True)
+first.stdin.write(json.dumps({"session_id": "sess1", "turn_id": "a"}))
+first.stdin.close()
+try:
+    subprocess.run(["bash", hook], input=json.dumps({"session_id": "sess2", "turn_id": "b"}),
+                   text=True, check=True, timeout=5)
+    assert "closed:" in Path(session).with_name("sess2").joinpath("session.yaml").read_text()
+    assert first.poll() is None
+    assert 'closed: "2026-09-25' in Path(session, "session.yaml").read_text()
+finally:
+    os.close(lock)
+    first.wait(timeout=5)
+assert 'closed: "2026-09-25' not in Path(session, "session.yaml").read_text()
+PYTHON
+}

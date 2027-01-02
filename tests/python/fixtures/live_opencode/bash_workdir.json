@@ -1,0 +1,28 @@
+{
+ "event": "permission.asked",
+ "tool": "bash",
+ "args": {
+  "command": "ls",
+  "description": "what it is for",
+  "workdir": "sub",
+  "timeout": 5000
+ },
+ "request": {
+  "id": "per_2bfe7db02001cUbjObk3IHw5eR",
+  "sessionID": "ses_d40185078ffeXaiLWT8dR1JDZp",
+  "permission": "bash",
+  "patterns": [
+   "ls"
+  ],
+  "metadata": {
+   "command": "ls"
+  },
+  "always": [
+   "ls *"
+  ],
+  "tool": {
+   "messageID": "msg_2bfe7daf2001kFX2tbLIC4o9PX",
+   "callID": "k0_0"
+  }
+ }
+}

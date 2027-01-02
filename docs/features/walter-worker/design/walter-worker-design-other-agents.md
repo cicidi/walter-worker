@@ -59,7 +59,7 @@ OpenCode starts the plugin in `.opencode/coworker-analytics/` inside its own pro
 
 **A stopped call.** OpenCode makes an edit also when the user stopped the session while the script ran. The plugin hears of the stop as the event `session.error` with the name `MessageAbortedError`. It then ends the script and throws, so the edit is not made. The user's next message is not touched by it.
 
-**Nothing recorded.** The scripts keep no session folder and no state record for OpenCode, because its sessions come from its own database ([analytics-listener](../../analytics-listener/design/analytics-listener-design.md) QUES-S). The log of changed files is the exception: the gate reads it itself.
+**Little recorded.** The scripts record nothing of what is said and done in OpenCode, because its sessions come from its own database ([analytics-listener](../../analytics-listener/design/analytics-listener-design.md) QUES-S). Three things are kept: the log of changed files, which the gate reads itself, and for the Live page the state of the session and its process (web-dashboard [DSGN-EH](../../ui/features/web-dashboard/design/web-dashboard-design-live-opencode.md#dsgn-eh)). The part of the plugin that has these two written is a file of its own. The plugin does not wait for it, and the rules here hold whatever goes wrong in it.
 
 **The import after a turn.** The sessions come from OpenCode's own database, and until 2027-01-01 nothing read it but a hand-run `ww analytics once`. The plugin now starts `ww analytics import-session` with `agent: opencode` when a session of the user's ends a turn (`session.idle`; `after-turn.ts`), detached as the summary on quit is, and the importer reads every session of OpenCode that changed since the last import ([analytics-listener](../../analytics-listener/design/analytics-listener-design.md) DSGN-C). Turns that end within ten seconds share one import, and one still owed when OpenCode quits is started by `dispose`. A subagent's turn is its parent's and starts nothing. When the program is not built, nothing is started.
 
@@ -93,4 +93,5 @@ PRD-AD is a rule for documents and is checked in the review of each feature. TST
 | 0.2.2 | 2026-12-28 | DSGN-N: a call that the user stops is not made; what 60 seconds do not cover |
 | 0.2.3 | 2026-12-28 | DSGN-N: the mark for `ww check` (cicidi/walter-worker#285) |
 | 0.3.0 | 2026-12-28 | DSGN-O (cicidi/walter-worker#275) |
-| 0.3.1 | 2027-01-01 | DSGN-N: the import after a turn (`after-turn.ts`) |
+| 0.3.1 | 2026-12-28 | DSGN-N: the state and the process of a session are kept for the Live page (cicidi/walter-worker#273) |
+| 0.3.2 | 2027-01-01 | DSGN-N: the import after a turn (`after-turn.ts`) |

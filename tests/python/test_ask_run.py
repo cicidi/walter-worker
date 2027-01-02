@@ -306,7 +306,7 @@ def test_the_facts_are_complete_wherever_the_signal_comes(world, monkeypatch, wh
 
 
 def test_a_signal_while_another_call_has_the_folder_leaves_its_facts_alone(world, monkeypatch):
-    def taken(*args):
+    def taken(*args, **how):
         (world.work / "out/facts.json").write_text('{"pid": 1}')
         os.kill(os.getpid(), signal.SIGTERM)
         raise FileExistsError

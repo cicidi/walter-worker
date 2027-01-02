@@ -11,6 +11,7 @@ requires-python = ">=3.11"
 dependencies = [
     "pydantic>=2.0",
     "pyyaml>=6.0",
+    "tomlkit>=0.13",
     "click>=8.0",
     "rich>=13.0",
     "markdown-it-py>=2.2",
@@ -46,7 +47,7 @@ memory = [
 
 [project.scripts]
 coworker = "ww.cli:old_name"
-ww = "ww.cli:main"
+ww = "ww.start:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -5,6 +5,7 @@ The lines are those of Codex 0.154.0, with the fields the importer reads.
 import json
 import os
 import time
+from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
@@ -110,6 +111,135 @@ def test_a_call_that_failed_or_was_refused_is_an_error(home, conn, output, error
     assert rows(conn, "SELECT json_extract(args, '$.command'), is_error, result FROM tool_calls") == [("git status", error, output)]
 
 
+def test_recorded_feature_survives_checkout_changes_and_history_reimport(home, conn, tmp_path, monkeypatch):
+    from ww import places
+    from ww.dashboard import spec_progress
+
+    monkeypatch.setenv("HOME", str(tmp_path))
+    for sid, feature in ((SID, "checkout-one"), (SUB, "checkout-two")):
+        checkout = tmp_path / feature
+        checkout.mkdir()
+        (checkout / "CLAUDE.local.md").write_text("<!-- FEATURE:new-feature START -->\n")
+        trace = Rollout(home, sid=sid, cwd=str(checkout))
+        trace.said("fixture")
+        snapshot = places.folder() / "analytics" / "sessions" / sid / "feature-at-start"
+        places.mkdir(snapshot.parent)
+        snapshot.write_text(feature)
+        spec, _, _ = spec_progress.of_session(None, str(checkout), captured=codex.captured_feature(sid))
+        assert spec["feature"] == feature
+        assert codex.import_file(trace.path, conn)
+        snapshot.unlink()
+        assert codex.import_file(trace.path, conn)
+    assert rows(conn, "SELECT feature FROM sessions ORDER BY feature") == [("checkout-one",), ("checkout-two",)]
+    unrecorded = Rollout(home, sid="historical", cwd=str(tmp_path / "checkout-one"), git={"branch": "feat/today"})
+    unrecorded.said("old fixture")
+    assert codex.import_file(unrecorded.path, conn)
+    assert rows(conn, "SELECT feature FROM sessions WHERE id = 'historical'") == [(None,)]
+
+
+def _wrapper(trace, call="wrapper", command="sleep 0.5"):
+    trace.line("response_item", {"type": "custom_tool_call", "name": "exec", "call_id": call,
+                                "input": f'text(await tools.exec_command({{cmd: "{command}"}}));'})
+
+
+def _child(trace, command="sleep 0.5", *, name="exec-native", status="completed", exit_code=0):
+    trace.item("CommandExecution", id=name, source="unified_exec_startup", status=status, exit_code=exit_code,
+               command=["/bin/zsh", "-lc", command], duration={"secs": 0, "nanos": 512_000_000})
+
+
+def _wrapper_output(trace, call="wrapper"):
+    trace.line("response_item", {"type": "custom_tool_call_output", "call_id": call, "output": "fixture result"})
+
+
+def test_native_wrapper_duration_reaches_the_tool_and_dashboard(home, conn):
+    from ww.dashboard import queries_v2
+
+    trace = Rollout(home)
+    trace.said("Run one test command")
+    _wrapper(trace)
+    assert codex.import_all(conn, force=True)[0] == 1
+    assert rows(conn, "SELECT duration_ms FROM tool_calls") == [(None,)]
+    _child(trace)
+    _wrapper_output(trace)
+    for _ in range(2):
+        assert codex.import_all(conn, force=True)[0] == 1
+        assert rows(conn, "SELECT call_id, duration_ms, is_error FROM tool_calls") == [("wrapper", 512, 0)]
+    tool, = queries_v2.tools(queries_v2.Filters())["tools"]
+    assert tool["median_ms"] == 512 and tool["calls"] == 1
+    coverage = next(row for row in queries_v2.health()["checks"] if row["name"] == "Tool call duration")
+    assert (coverage["covered"], coverage["total"]) == (1, 1)
+
+
+@pytest.mark.parametrize("case", ["concurrent", "different", "interrupted", "multiple", "subagent", "later-turn"])
+def test_native_completion_without_unique_identity_stays_unknown(home, conn, case):
+    trace = Rollout(home)
+    trace.said("fixture")
+    _wrapper(trace)
+    finishing = trace
+    if case == "concurrent":
+        _wrapper(trace, "another")
+    if case == "subagent":
+        finishing = Rollout(home, sid=SUB, session_id=SID)
+    if case == "later-turn":
+        trace.line("turn_context", {"turn_id": "t2", "model": "fixture"})
+        trace.line("event_msg", {"type": "item_completed", "turn_id": "t2", "item": {
+            "type": "CommandExecution", "id": "exec-native", "source": "unified_exec_startup", "status": "completed",
+            "command": ["/bin/zsh", "-lc", "sleep 0.5"], "duration": {"secs": 1},
+        }})
+    else:
+        _child(finishing, "echo other" if case == "different" else "sleep 0.5")
+    if case == "multiple":
+        _child(trace, name="second-native")
+    if case == "concurrent":
+        _wrapper_output(trace, "another")
+    if case != "interrupted":
+        _wrapper_output(trace)
+    assert codex.import_all(conn, force=True)[0] == 1
+    assert rows(conn, "SELECT duration_ms FROM tool_calls") == [(None,)] * (2 if case == "concurrent" else 1)
+
+
+def test_a_confirmed_failed_wrapper_keeps_the_native_duration(home, conn):
+    trace = Rollout(home)
+    trace.said("fixture")
+    _wrapper(trace, command="false")
+    _child(trace, command="false", status="failed", exit_code=1)
+    _wrapper_output(trace)
+    assert codex.import_all(conn, force=True)[0] == 1
+    assert rows(conn, "SELECT is_error, duration_ms FROM tool_calls") == [(1, 512)]
+
+
+def test_failed_template_command_keeps_its_result_after_reimport(home, conn):
+    trace = Rollout(home)
+    trace.said("fixture")
+    trace.line("response_item", {"type": "custom_tool_call", "name": "exec", "call_id": "wrapper",
+                                "input": r"""text(await tools.exec_command({cmd:`printf '%s\\n' demo; exit 1`}))"""})
+    trace.item("CommandExecution", id="child", source="unified_exec_startup", status="failed", exit_code=1,
+               command=["/bin/zsh", "-lc", r"printf '%s\n' demo; exit 1"], duration={"nanos": 58_886_388})
+    trace.line("response_item", {"type": "custom_tool_call_output", "call_id": "wrapper",
+                                "output": '{"exit_code":1}'})
+    for _ in range(2):
+        assert codex.import_all(conn, force=True)[0] == 1
+    assert rows(conn, "SELECT call_id, is_error, duration_ms FROM tool_calls") == [("wrapper", 1, 59)]
+
+
+@pytest.mark.parametrize("source", [
+    "cmd:`echo${value}`",
+    "cmd:`echo` + suffix",
+    r"cmd:`echo \x41`",
+    "cmd:`echo`}); tools.exec_command({cmd:`echo`",
+    "cmd:`echo`}); tools.exec_command({cmd:variable",
+])
+def test_uncertain_template_commands_do_not_inherit_a_failure(home, conn, source):
+    trace = Rollout(home)
+    trace.said("fixture")
+    trace.line("response_item", {"type": "custom_tool_call", "name": "exec", "call_id": "wrapper",
+                                "input": "tools.exec_command({" + source + "})"})
+    _child(trace, "echo", status="failed", exit_code=1)
+    _wrapper_output(trace)
+    assert codex.import_all(conn, force=True)[0] == 1
+    assert rows(conn, "SELECT is_error, duration_ms FROM tool_calls") == [(0, None)]
+
+
 def test_a_second_import_adds_only_what_is_new(home, conn):
     one = Rollout(home)
     one.said("first")
@@ -150,6 +280,54 @@ def test_an_older_file_and_one_that_was_opened_and_left(home, conn):
     (home / "sessions/2026/12/28/rollout-broken.jsonl").write_text('{"type": "sess')
     assert codex.import_all(conn)[0] == 1
     assert rows(conn, "SELECT type, content FROM messages ORDER BY seq") == [("user", "from before"), ("assistant", "yes")]
+
+
+@pytest.mark.parametrize("value,expected", [("", "demo"), ("  ", "demo"), ("\tshop", "shop")])
+def test_codex_hook_only_feature_stays_on_the_heading_line(home, conn, tmp_path, value, expected):
+    (tmp_path / "CLAUDE.local.md").write_text(f"## Active Feature:{value}\n## Notes\n")
+    hooks = tmp_path / "hooks" / SID
+    hooks.mkdir(parents=True)
+    (hooks / "session.yaml").write_text(
+        f'session_id: "{SID}"\nide: "codex"\ncwd: "{tmp_path}"\nbranch: "feat/demo"\n'
+    )
+    (hooks / "messages.jsonl").write_text('{"content": "go"}\n')
+    auto_import.run_once(force=True)
+    assert rows(conn, "SELECT ide, feature FROM sessions") == [("codex", expected)]
+
+
+@pytest.mark.parametrize("missing", ["a.jsonl", "a/subagents/agent-x.jsonl"])
+def test_transcript_stat_failure_does_not_block_codex(home, conn, monkeypatch, missing):
+    Rollout(home).said("go")
+    project = auto_import.CLAUDE_PROJECTS / "p"
+    (project / "a/subagents").mkdir(parents=True)
+    for sid in ("a", "b"):
+        (project / f"{sid}.jsonl").touch()
+        conn.execute("INSERT INTO sessions (id, ide, created_at) VALUES (?, 'claude-code', '')", (sid,))
+    conn.execute("INSERT INTO session_stats (session_id, updated_at) VALUES ('a', '2000-01-01')")
+    conn.commit()
+    if missing != "a.jsonl":
+        os.utime(project / "a.jsonl", (1, 1))  # Only the sub-agent changed.
+        (project / missing).touch()
+
+    imported = []
+    monkeypatch.setattr(auto_import, "import_claude_jsonl", lambda path, db: imported.append(path.stem))
+    stat = Path.stat
+
+    def unavailable(path, *args, **kwargs):
+        if path == project / missing:
+            raise FileNotFoundError(path)
+        return stat(path, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "stat", unavailable)
+        stats = auto_import.run_once()
+    assert stats["claude_jsonl"] == 1
+    assert imported == ["b"]
+    assert stats["codex"] == 1
+    assert rows(conn, "SELECT id FROM sessions WHERE ide = 'codex'") == [(SID,)]
+    imported.clear()
+    auto_import.run_once()
+    assert "a" in imported
 
 
 def test_the_hook_and_the_general_import_know_codex(home, conn, tmp_path):
@@ -226,3 +404,31 @@ def test_a_killed_session_is_found_for_its_summary(home, conn, tmp_path, monkeyp
     conn.execute("UPDATE sessions SET closed_at = ?", (time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),))
     conn.commit()
     assert outcome.killed() == [(SID, one.path)]
+
+
+def test_legacy_talk_keeps_tools_between_messages(home):
+    one = Rollout(home)
+    for i in range(2):
+        one.line("event_msg", {"type": "user_message", "message": f"ask {i}"})
+        one.line("response_item", {"type": "function_call", "name": "shell", "arguments": "{}"})
+        one.line("response_item", {"type": "function_call_output", "output": f"result {i}"})
+        one.line("event_msg", {"type": "agent_message", "message": f"reply {i}"})
+    assert [role for role, _ in codex.talk(one.path)] == ["user", "call", "result", "assistant"] * 2
+    one.said("modern", "answer")
+    assert [msg for msg in codex.talk(one.path) if msg[0] in ("user", "assistant")] == [
+        ("user", "modern"), ("assistant", "answer")]
+
+
+def test_memory_sql_counts_only_literal_tool_prefixes(home, conn):
+    from ww.analytics.lookups import LOOKUP_SQL, questions, register
+
+    one = Rollout(home)
+    one.said("check memory")
+    tools = ["mcp__memory_search", "memory-graph_search", "mcpXXmemory_search",
+             "memory-graphXsearch", "MCP__memory_search"]
+    for name in tools:
+        one.command(name, "fixture", name=name, key="query")
+    assert codex.import_file(one.path, conn)
+    register(conn)
+    selected = rows(conn, f"SELECT tool FROM tool_calls tc WHERE {LOOKUP_SQL} ORDER BY tool")
+    assert selected == sorted((name,) for name in tools if questions(name, {"query": "fixture"}))

@@ -1,0 +1,37 @@
+{
+ "event": "permission.asked",
+ "tool": "apply_patch",
+ "args": {
+  "patchText": "*** Begin Patch\n*** Update File: a.txt\n*** Move to: important/b.txt\n@@\n-new\n+newer\n*** End Patch"
+ },
+ "request": {
+  "id": "per_2bfe8dd650027SAGef3JAo0U4I",
+  "sessionID": "ses_d40173126ffe5k3Q34IhB4QHmG",
+  "permission": "edit",
+  "patterns": [
+   "a.txt"
+  ],
+  "metadata": {
+   "filepath": "a.txt",
+   "diff": "Index: /home/me/project/app/a.txt\n===================================================================\n--- /home/me/project/app/a.txt\n+++ /home/me/project/app/a.txt\n@@ -1,1 +1,1 @@\n-new\n+newer\n\n",
+   "files": [
+    {
+     "filePath": "/home/me/project/app/a.txt",
+     "relativePath": "important/b.txt",
+     "type": "move",
+     "patch": "Index: /home/me/project/app/a.txt\n===================================================================\n--- /home/me/project/app/a.txt\n+++ /home/me/project/app/a.txt\n@@ -1,1 +1,1 @@\n-new\n+newer\n",
+     "additions": 1,
+     "deletions": 1,
+     "movePath": "/home/me/project/app/important/b.txt"
+    }
+   ]
+  },
+  "always": [
+   "*"
+  ],
+  "tool": {
+   "messageID": "msg_2bfe8dd57001hUVuesbrBA4O1a",
+   "callID": "k0_0"
+  }
+ }
+}

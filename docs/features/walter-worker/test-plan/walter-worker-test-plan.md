@@ -47,6 +47,8 @@ TST-J to TST-U, about the repository's own checks, tests and scripts, are in the
 
 Run `bats tests/setup/` first, because the installer sets up the files the other areas use. Then `python3 -m pytest tests/`, which covers every Python area. The order inside pytest does not matter.
 
+Use the [CLI compatibility standard](../../../compatibility.md) and [four-client checklist](../../install-and-uninstall/test-plan/install-and-uninstall-test-plan-compatibility.md) for Claude Code, Codex, OpenCode, and Cursor acceptance runs.
+
 ## Expected Pass Threshold
 
 Every bats and pytest case must pass; the threshold is 100%. An area requirement without a test is listed in that area's test plan as not verified.
@@ -68,7 +70,7 @@ Every bats and pytest case must pass; the threshold is 100%. An area requirement
 | PRD-X | TST-V, TST-Z, TST-AA to TST-AE |
 | PRD-AA | TST-AG |
 | PRD-AB, PRD-AC | TST-AH |
-| PRD-AD | none: a rule for documents, checked in the review of each feature |
+| PRD-AD | [Claude Code and Codex release checklist](walter-worker-test-plan-client-parity.md) |
 
 ## Change Log
 

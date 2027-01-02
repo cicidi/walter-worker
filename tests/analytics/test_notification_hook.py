@@ -147,3 +147,32 @@ def test_a_permission_codex_asks_for_is_told_without_its_command(tmp_path):
     assert log.read_text().splitlines() == ["--app-name=Codex", "Codex · stock", "Codex asks before it uses Bash"]
     _run({**ask, "session_id": "c2", "tool_input": {"command": "x", "description": "It needs the network"}}, tmp_path, f"{bindir}:/usr/bin:/bin")
     assert log.read_text().splitlines()[-1] == "It needs the network"
+
+
+def test_concurrent_codex_permission_requests_share_one_alert(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+
+    bindir, log = _fake_bin(tmp_path)
+    # Hold both hooks at the directory creation before either can write a stamp.
+    mkdir = bindir / "mkdir"
+    mkdir.write_text("""#!/bin/sh
+case "$2" in
+    */notify)
+        touch "$HOME/ready-$$"
+        i=0
+        while [ "$i" -lt 100 ]; do
+            i=$((i + 1))
+            [ "$(ls "$HOME"/ready-* | wc -l)" -ge 2 ] && break
+            sleep 0.01
+        done ;;
+esac
+exec /bin/mkdir "$@"
+""")
+    mkdir.chmod(0o755)
+    payload = _payload(hook_event_name="PermissionRequest", turn_id="t1", tool_name="Bash")
+    with ThreadPoolExecutor(2) as pool:
+        jobs = [pool.submit(_run, payload, tmp_path, f"{bindir}:/usr/bin:/bin") for _ in range(2)]
+        for job in jobs:
+            result = job.result()
+            assert result.returncode == 0 and result.stdout == result.stderr == ""
+    assert log.read_text().splitlines().count("--app-name=Codex") == 1

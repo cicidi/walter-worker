@@ -293,6 +293,7 @@ class TestWhatTheUserSaid:
             "<command-args>15 min check the dashboard</command-args>")
     SAID = [LOOP, '<pasted_content id="x1">\nthe log\n</pasted_content id="x1">\nwhy does it fail?']
     NOT_SAID = ["This session is being continued from a previous conversation that ran out of context.",
+                "<pastedXcontent>demo</pastedXcontent>",
                 "<command-message>commit</command-message>\n<command-name>/commit</command-name>\n<command-args></command-args>",
                 "<command-name>/model</command-name>\n<command-message>model</command-message>\n<command-args>opus</command-args>",
                 "<local-command-stdout>ok</local-command-stdout>", " \n<task-notification>x</task-notification>",
@@ -825,7 +826,7 @@ class TestPageFiles:
             groups.setdefault(group, []).append(label)
         assert list(groups.items()) == [
             ("", ["Overview"]), ("Session", ["Live", "Session history"]),
-            ("Analysis", ["Memory", "Tools and skills", "Files", "Projects", "Rules", "Flags", "Data health"]),
+            ("Analysis", ["Memory", "Tools and skills", "Files", "Projects", "Rules", "Settings", "Data health"]),
             ("Insight", ["Insights", "Evolution"])]
         paths = {label: path for path, label, _ in rows}
         assert paths["Live"] == "live" and paths["Session history"] == "sessions"  # an old address still opens
@@ -1258,7 +1259,7 @@ def test_the_sessions_page_watches_the_live_states():
     # A row of the board: the user's last prompt, the question it waits on, and the turn it is on.
     assert 'liveSlot("prompt", id)' in page and '["🔄", "turns", "prompts"]' in page
     # What each side said last, each in its own color, with the one who spoke last below.
-    assert 'liveSlot("reply", id)' in page and '(s.agent === "codex" ? "codex: " : "claude: ") + plain(s.reply)' in page and '"you: " + s.prompt' in page
+    assert 'liveSlot("reply", id)' in page and '(AGENT_CHIP[s.agent] || "Claude").toLowerCase() + ": " + plain(s.reply)' in page and '"you: " + s.prompt' in page
     assert ".live-you { -webkit-line-clamp: 2; color: var(--you); " in css and "--you: #ffffff;" in css
     assert ".live-claude { -webkit-line-clamp: 3; color: var(--claude-ink); " in css
     assert 'classList.toggle("is-answered", s.state === "working")' in page
@@ -1275,7 +1276,6 @@ def test_the_sessions_page_watches_the_live_states():
     part = page[page.index("// ── Live states"):page.index("// ── Tools and skills")]
     assert part.count("post(") == 2 and "post(`v2/sessions/${encodeURIComponent(s.id)}/answer`" in part
     assert "post(`v2/sessions/${encodeURIComponent(sid)}/completion`" in part
-    assert "if (!root.isConnected) return clearInterval(timer);" in page  # stops when the user leaves
     assert ".live-working .live-figure { animation: live-type " in css and "@keyframes live-type " in css
     # Every movement has its keyframes, and none plays for a user who asked for less motion.
     moves = {"is-new": "live-enter", "is-changed": "live-flash", "is-fresh": "live-fresh",

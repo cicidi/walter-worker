@@ -46,16 +46,25 @@ This implements PRD-AC, PRD-AD, PRD-AE, PRD-AF, PRD-BC and PRD-BD. Each check is
 |---|---|---|
 | `dashboard` | the dashboard replies | no dashboard service file is installed |
 | `hooks` | at least one walter-worker hook is listed and every listed file exists | the plugin is not installed, there is no manifest of the old install, and no hook is listed |
+| `codex hooks` | Codex reports enabled and trusted Walter Worker hooks | no Codex executable or profile config is found |
 | `session data` | no finished reply is missing from the database | Claude Code has no transcripts (its record files of sessions) |
 | `opencode data` | no session of OpenCode that stopped changing two hours ago is missing from the database | the support for OpenCode is off, or there is no `opencode.db` |
 | `claude state` | `.claude.json` holds a key besides `mcpServers` | the file does not exist |
 | `tmux` | the version, the plugins and the block are in place, and the sessions are saved ([DSGN-U](install-and-uninstall-design-setup.md#dsgn-u)) | `ww setup` never ran |
 | `opencode plugin` | walter-worker's plugin was loaded when OpenCode was last used on its screen, and is of the version of `ww` | no `opencode` is on the search path, its support is off, it was never used, or it is not certain |
 | `old data` | never: it fails while files of the older install wait for `ww migrate` ([DSGN-Y](install-and-uninstall-design-old-data.md)) | there are none |
+| `codex rule` | the rule that lets sessions of Codex run `ww ask --from-codex` is as `ww setup` wrote it, and every condition for it still holds ([walter-worker-swarm DSGN-AB](../../walter-worker-swarm/design/walter-worker-swarm-design-asking-models.md#dsgn-ab)) | there is no such rule |
 
 **Dashboard.** The port is taken from the first of these that exists: the macOS service file `com.walter-worker.dashboard.plist`, `walter-worker-dashboard.service`, or the hand-made `coworker-dashboard.service` of the old install. For the last two, the override files in the folder `<service file>.d/` count too, and the last `--port` wins. Without a port it is 8099. The check sends one request to `http://127.0.0.1:<port>/` and waits at most 15 seconds, longer than the dashboard waits for the command of its password. The request never goes through a proxy named in the environment, because the proxy's own error page would count as a reply (ARD-AL). Any HTTP reply passes, including 401, which asks for a password, but not 503: the dashboard is closed then, because its password cannot be read, and the check repeats its reason. The service file alone decides whether a dashboard is expected, so a service that the user stopped on purpose fails.
 
 **Hooks.** Two lists are read: the plugin's (DSGN-H says how it is found) and the hooks in `~/.claude/settings.json` whose command contains `/.coworker/analytics/hooks/`, which the old install wrote. The check fails when a listed file is missing, when `settings.json` cannot be read as JSON, when the machine has the plugin or the old manifest and no hook is listed, or when `settings.json` has `disableAllHooks: true` or turns the plugin off in `enabledPlugins` (ARD-AL). The settings of a single project are not looked at. An empty list is what a wiped `settings.json` looks like (ARD-AC).
+
+**Codex hooks.** Read `config.toml` in `CODEX_HOME` or `~/.codex` for the Walter Worker
+plugin and the hooks feature setting. If enabled, query the installed client's local app server
+using `hooks/list` from the home directory. Disabled, untrusted and modified hooks are failures
+with a pointer to `/hooks`. If the client cannot supply metadata, report that trust could not be
+verified. The app-server request lists hooks without starting a session or approving any of them.
+The shared and Codex-specific hook manifests give each handler a distinct review title (#334).
 
 **Session data.** The check looks for finished replies that are newer than the newest reply of Claude Code in the analytics database, and fails when the oldest of them ended more than two hours ago (ARD-AG). Prompts, and messages of OpenCode in the same database, do not count (ARD-AL). A reply is finished when the transcript has Claude Code's `turn_duration` entry after the reply's last text. Sessions that a script started are left out, because they can have their hooks off. The database is the one the setting `session.storage.path` names, or `~/.ww/analytics/analytics.db`, and it is opened read-only. A missing database, or one without a readable time, is a failure. How messages get there is in the [analytics-listener design](../../analytics-listener/design/analytics-listener-design.md).
 
@@ -151,4 +160,5 @@ The feature has one table of open questions, in the [entry file](install-and-uni
 | 0.8.0 | 2026-12-28 | DSGN-O, DSGN-R: the check compares the clone of OpenCode with `ww` (cicidi/walter-worker#297) |
 | 0.9.0 | 2026-12-28 | DSGN-O: the quick check `old data` (cicidi/walter-worker#300) |
 | 0.9.1 | 2026-12-28 | Dashboard: a closed one fails, with its reason (from IMPL-U of cicidi/walter-worker#302) |
-| 0.10.0 | 2027-01-01 | DSGN-O: the quick check `opencode data` |
+| 0.10.0 | 2027-01-01 | DSGN-O: the quick check `codex rule` (cicidi/walter-worker#272) |
+| 0.11.0 | 2027-01-01 | DSGN-O: the quick check `opencode data` |

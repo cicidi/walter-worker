@@ -156,13 +156,18 @@ FORGED = f"{RULE}\n Bash command\n List files\n\n{BOX}\n ls"
     (made_up((" │ echo two > b.txt", " │ … +12 lines")), answers.CUT),
     (made_up((" │ echo two > b.txt", " │ echo \u202etxt.b")), answers.UNKNOWN),
     (made_up((" │ echo two > b.txt", " │ echo \x1b]0;x")), answers.UNKNOWN),
+    # tmux gives these on as they are: ends of a line to Python, a blank, and one that is not seen at all.
+    (made_up((" │ echo two > b.txt", " │ echo two\u2028 > b.txt")), answers.UNKNOWN),
+    (made_up((" │ echo two > b.txt", " │ echo two\x85 > b.txt")), answers.UNKNOWN),
+    (made_up((" │ echo two > b.txt", " │ echo two\u3164 > b.txt")), answers.UNKNOWN),
+    (made_up((" │ echo two > b.txt", " │ echo two\U000e0041 > b.txt")), answers.UNKNOWN),
     # The number of lines above the screen is not the number that was read.
     (made_up((" ↑ 36 more lines", " ↑ 90 more lines"), name="perm_tall_history"), answers.CUT),
     (made_up((" ↑ 36 more lines\n", ""), name="perm_tall_history"), answers.CUT),
     (made_up((" ↑ 36 more lines", " ↓ 3 more lines"), name="perm_tall_history"), answers.CUT),
     (made_up((" │ echo one > a.txt\n │ echo two > b.txt\n │ echo three > c.txt\n", "")), answers.NO_BOX),
 ], ids=["second prompt", "second prompt, closed", "short", "other sign", "end of a row", "purpose line", "narrower pane",
-        "older prompt", "open box", "shortened", "direction sign", "control sign", "wrong count", "no count", "scrolled", "empty box"])
+        "older prompt", "open box", "shortened", "direction sign", "control sign", "line sign", "next line", "blank letter", "tag", "wrong count", "no count", "scrolled", "empty box"])
 def test_a_made_up_prompt_the_reader_cannot_be_sure_of_is_flagged(text, flag):
     ask = answers.read_dialog(text, 120, 40)
     assert ask["kind"] == "permission" and ask["flag"] == flag, ask

@@ -61,3 +61,27 @@ def test_the_model_hears_of_the_trace_only_in_a_catalog_project(tmp_path):
     assert _call("no, that's wrong", tmp_path, cwd=theirs).stdout == ""
     assert "correction trace written" in _call("you should have asked", tmp_path, cwd=ours).stdout
     assert len(list((home / ".ww" / "analytics" / "traces").glob("correction-*.md"))) >= 1
+
+
+def test_codex_corrections_in_one_second_keep_both_drafts(tmp_path, monkeypatch, capsys):
+    import io
+    import runpy
+    from datetime import datetime
+    from unittest.mock import Mock
+
+    monkeypatch.syspath_prepend(str(HOOK.parent))
+    main = runpy.run_path(str(HOOK))["main"]
+    clock = Mock()
+    clock.now.return_value = datetime(2026, 12, 31)
+    monkeypatch.setitem(main.__globals__, "datetime", clock)
+    monkeypatch.setitem(main.__globals__, "_catalogued", lambda path: True)
+    monkeypatch.setattr("feature_gate.our_path", lambda *parts: tmp_path)
+    paths = []
+    for word in ("alpha", "beta"):
+        payload = {"turn_id": word, "prompt": f"you should have used {word}"}
+        monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps(payload)))
+        main()
+        paths.append(Path(capsys.readouterr().out.strip().removeprefix("correction trace written: ")))
+    assert paths[0] != paths[1]
+    assert "used alpha" in paths[0].read_text()
+    assert "used beta" in paths[1].read_text()

@@ -47,7 +47,7 @@ The merge takes the global file as the base. A project MCP server is added, repl
 
 ### DSGN-C — `sync`
 
-`sync [--tool claude|gemini|opencode|all] [--project]` runs the selected adapters, `all` by default, against the global targets or, with `--project`, the current folder's targets. The configuration used is always the merged one. A map in `extra` is merged into the user's map key by key. A settings file that holds no JSON object is left alone and named. Each adapter reports its actions; a failing adapter prints an error and the others still run. The command ends with "Done." or "Finished with errors" and exits 0 in both cases. `--global` is accepted and has no effect (QUES-F).
+`sync [--tool claude|codex|gemini|opencode|all] [--project]` runs the selected adapters, `all` by default, against the global targets or, with `--project`, the current folder's targets. The configuration used is always the merged one. A map in `extra` is merged into the user's map key by key. A settings file that holds no JSON object is left alone and named. Each adapter reports its actions; a failing adapter prints an error and the others still run. The command ends with "Done." or "Finished with errors" and exits 0 in both cases. `--global` is accepted and has no effect (QUES-F).
 
 | Adapter | Files (global / `--project`) | What it writes |
 |---|---|---|
@@ -57,7 +57,7 @@ The merge takes the global file as the base. A project MCP server is added, repl
 
 No adapter writes the `claude` section: `effortLevel`, `skipDangerousModePermissionPrompt`, and `claude.extra` have no effect, although the global template ships the first two (QUES-P).
 
-For every adapter, MCP servers the user wrote are kept, and a configured server replaces a same-named one. A server is removed only when walter-worker's record at `~/.ww/mcp-managed.json` shows it wrote that server, the server is no longer configured, and the file still holds exactly what was written. This holds with an empty `mcp` list too. Every adapter writes through one function, `_write_json_atomic`: a backup under the label `json-sync`, a temporary file, then a rename. Permissions are only ever added: `sync` never removes a permission, even one it added earlier that the configuration no longer lists. It adds no hook, and it removes the `ww state-update` Stop hook while keeping other hooks in the same group (ARD-G).
+For the JSON adapters, MCP servers the user wrote are kept, and a configured server replaces a same-named one. A server is removed only when walter-worker's record at `~/.ww/mcp-managed.json` shows it wrote that server, the server is no longer configured, and the file still holds exactly what was written. This holds with an empty `mcp` list too. The JSON adapters write through one function, `_write_json_atomic`: a backup under the label `json-sync`, a temporary file, then a rename. Permissions are only ever added: `sync` never removes a permission, even one it added earlier that the configuration no longer lists. It adds no hook, and it removes the `ww state-update` Stop hook while keeping other hooks in the same group (ARD-G).
 
 `~/.claude.json` belongs to Claude Code, which rewrites it often. `sync` writes only its key `mcpServers` and keeps every other key. When the file holds no JSON object, `sync` leaves it and says so (PRD-AH). Servers the user has in Claude Code's `settings.json`, where Claude Code does not read them, move to `~/.claude.json`, or to `.mcp.json` with `--project` (QUES-O). A name that is there already keeps its entry, and the action list says so. While that file cannot be read, the servers stay in `settings.json`.
 
@@ -66,6 +66,21 @@ A skill folder that is a link is left alone: a copy would go through the link an
 This clause covers PRD-AI, PRD-AJ.
 
 A skill that `sync` installed is bound to where it came from (ARD-P). `sync` removes it when it is no longer configured, is switched off there, or no longer exists in its source folder. The record `~/.ww/skills-managed.json` lists the files `sync` installed; only these are removed, after a backup with the label `skill-sync`, so a file the user added stays. Not removed: a skill `sync` did not install or installed before this record existed, one from a `personal-skills/` folder, one that is now a link, one whose whole source folder is away, and, in a global `sync`, one that a project named. A skill folder is copied with its subfolders, without `.git` and `__pycache__`. A skill that is already in its place is left there, and one that cannot be copied is named in a warning; the other skills are still installed. With `--project`, the files are written in the current folder even when the project file was found in a parent folder. A relative skill path starts at the folder of the file that names it: `~/.ww/` for the global file, the project's folder for the project's, whichever way `sync` runs. So a skill that the project names is also found by a `sync` without `--project`, which installs it for every project, as it does the project's MCP servers. These rules implement PRD-D; no adapter makes a network call, which implements PRD-E.
+
+**Codex (#333).** The adapter edits `mcp_servers` in `CODEX_HOME/config.toml` (default
+`~/.codex/config.toml`) or `.codex/config.toml` for project sync. It keeps the surrounding TOML,
+backs up changes, and retires only entries that still match the managed record. On a name collision
+a manual entry takes precedence. The optional `--from claude` import previews names only, asks for
+confirmation, and translates user-level stdio and HTTP servers. Normal sync retains those imports;
+another confirmed import refreshes them from Claude Code.
+
+User-level sync mirrors Claude skills and commands into `~/.agents/skills`, with stable names up to
+64 characters and a name/description-only header. The mirror keeps locally edited copies and includes
+safe auxiliary files of skill folders. `ww skill import` also refreshes it for an installed Codex.
+A trusted fresh Codex session installs missing Walter Worker marketplace companions in the
+background. The bootstrap serializes attempts per profile, respects the offline setting and
+keeps deliberately disabled companions. The explicit `--install-dependencies` switch retries
+marketplace installation; ordinary sync remains local.
 
 ### DSGN-D — `status`
 
@@ -134,7 +149,7 @@ Until commit `80e4465` (2026-12-16) the command also merged the template into `~
 
 ### DSGN-H — `restore`
 
-Backups are folders named `<YYYYMMDD-HHMMSS>-<label>` under `~/.ww/backups/`, each holding copies at their original absolute paths. At most twenty folders are kept per label; the `pristine` folder, the snapshot the installer takes before its first change and `uninstall --restore-pristine` restores, is never pruned, and neither are the folders labelled `old-layout`, which `ww migrate` makes. `restore BACKUP` accepts a path, a folder name, or a label, and a label picks the newest folder with exactly that label. A folder or label under `~/.ww/backups/` takes precedence over a folder of the same name in the current directory. It lists up to ten files, asks for confirmation unless `-y` is given, and copies every file back. The files it overwrites are copied first, under the label `pre-restore`; it does not delete files absent from the backup. Backups with the same label share a folder when one program makes them within 5 seconds of each other, or when they fall in the same second. The files of one run therefore come back together. When that folder already holds a copy of the file, the older copy is kept and the new one goes into a folder one second later. An unknown backup, or a backup folder that holds no files, is an error with exit status 1. A folder whose name is not `<YYYYMMDD-HHMMSS>-<label>`, such as `pristine`, is refused (PRD-AK). So is a path to a folder that is not directly in `~/.ww/backups/` (QUES-V). Of `~/.claude.json` only the key `mcpServers` is put back (PRD-AH). This implements PRD-J.
+Backups are folders named `<YYYYMMDD-HHMMSS>-<label>` under `~/.ww/backups/` (`<YYYYMMDD-HHMMSS>.<NNN>-<label>` for a further copy of the same file in one second), each holding copies at their original absolute paths. At most twenty folders are kept per label; the `pristine` folder, the snapshot the installer takes before its first change and `uninstall --restore-pristine` restores, is never pruned, and neither are the folders labelled `old-layout`, which `ww migrate` makes. `restore BACKUP` accepts a path, a folder name, or a label, and a label picks the newest folder with exactly that label. A folder or label under `~/.ww/backups/` takes precedence over a folder of the same name in the current directory. It lists up to ten files, asks for confirmation unless `-y` is given, and copies every file back. The files it overwrites are copied first, under the label `pre-restore`; it does not delete files absent from the backup. Backups with the same label share a folder when one program makes them within 5 seconds of each other, or when they fall in the same second. The files of one run therefore come back together. When that folder already holds a copy of the file, the older copy is kept and the new one goes into a folder with the next number. A copy is made under another name first, so one that a full disk cuts off is never taken for a backup. The user's settings file is put back in one step, and only from a copy that holds a JSON object. An unknown backup, or a backup folder that holds no files, is an error with exit status 1. A folder whose name is not `<YYYYMMDD-HHMMSS>-<label>`, such as `pristine`, is refused (PRD-AK). So is a path to a folder that is not directly in `~/.ww/backups/` (QUES-V). Of `~/.claude.json` only the key `mcpServers` is put back (PRD-AH). This implements PRD-J.
 
 This clause covers PRD-AC, PRD-AD.
 
@@ -151,6 +166,14 @@ Moved on 2026-12-26 to [claude-status-bar DSGN-A](../../ui/features/claude-statu
 ### DSGN-K — The settings file
 
 In the part [the settings file](core-cli-design-settings.md): the order in which the places of a setting are asked, the sections of the file, secrets, and `ww config`.
+
+### DSGN-T to DSGN-Y and DSGN-AC — One settings file and its page
+
+In the part [the settings page](core-cli-design-settings-page.md): the file `ww-config.json`, the page, who may change what, and what the first version leaves out. Not built.
+
+### DSGN-Z to DSGN-AB — Secrets in the settings
+
+In the part [secrets](core-cli-design-secrets.md): how a secret is kept, and what keeps a model away from it. Not built.
 
 ### DSGN-L to DSGN-P — The shipped skills
 
@@ -232,6 +255,11 @@ The project layer cannot override per-tool settings or a global skill of the sam
 | QUES-AH | `skill new --project` writes into a folder that, as the command itself prints, nothing looks into. Keep the option? | Still so at `07fe388`. **Answer (2026-12-26, the lead, on the owner's order to decide):** drop the option. Built by IMPL-S. | cicidi | no |
 | QUES-AI | `usage.json` says `state: pending` right after the user approved the skill. Write `active`? | The Evolution page counts only `active` skills, so an approved one is not counted until its state is changed there (`src/ww/dashboard/queries_evolution.py`). **Answer (2026-12-26, the lead, on the owner's order to decide):** yes. Built by IMPL-S. | cicidi | no |
 | QUES-AJ | In a checkout, `sync` replaces a copy in `~/.ww/skills/` that has the name of a shipped skill, also one the user edited. Take a backup first? | **Answer (2026-12-26, the lead, on the owner's order to decide):** yes; built (DSGN-C). | cicidi | no |
+| QUES-AK | The issue allows the value of a key as text in `ww-config.json` ("path here, or config in the json") and wants that no model can read it. Both cannot be had. May a key stand there as text? | Open, asked of the owner now. Until then the default is a path to a file of its own. A yes changes one line (DSGN-Z), and every session that opens the settings then sees the key. | cicidi | no |
+| QUES-AL | No model can be kept from reading a key that `ww` uses. Is protection against accidents enough, and may `ww setup` add a rule to the settings of Claude Code and OpenCode that forbids the folder of the secrets? | Open. Proposed: yes to both, and the owner tries the sandbox once by hand (DSGN-AA). The second half of IMPL-AC waits for the answer. | cicidi | no |
+| QUES-AM | May settings be changed from another machine with the dashboard's password? | Open. Not in the first version: they can be looked at (ARD-Z, the lead). The review found hardly any that is harmless. | cicidi | no |
+| QUES-AN | May the two options of the plugin in Claude Code go away, so that the page is the only place? | Open. Proposed: yes, as the last step (ARD-T, IMPL-AE). | cicidi | no |
+| QUES-AO | Should the servers, skills and permissions in `coworker.yaml` move into `ww-config.json` too? | Open. No for now (the lead, 2026-12-28): they describe other programs' files (ARD-S). "One file" then means one file for the switches of walter-worker. | cicidi | no |
 
 ## Reversibility
 
@@ -288,3 +316,5 @@ Files backed up before a change can be restored with `ww restore <label>`: `init
 | 0.34.0 | 2026-12-28 | DSGN-E: the lock of the catalog (cicidi/walter-worker#300) |
 | 0.35.0 | 2026-12-28 | DSGN-E: how long a command waits for the lock. DSGN-H: the backups of `ww migrate` are never pruned (cicidi/walter-worker#300) |
 | 0.36.0 | 2026-12-28 | DSGN-E: the files of the user are written in one step |
+| 0.37.0 | 2026-12-28 | Two parts added: DSGN-T to DSGN-Y and DSGN-AC, DSGN-Z to DSGN-AB; QUES-AK to QUES-AO (cicidi/walter-worker#302) |
+| 0.38.0 | 2026-12-28 | DSGN-H: a backup is whole or not there; a further copy in one second has a number in place of a later second; what is checked before the settings come back (cicidi/walter-worker#302) |

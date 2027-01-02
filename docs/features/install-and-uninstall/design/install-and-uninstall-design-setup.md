@@ -27,6 +27,7 @@ The command goes through these steps. It first looks at all of them, prints one 
 | `claude-tmux` | installs it with `cargo install claude-tmux --locked` when `cargo` is there and the program is not | says that it is optional and how to get it; this is not a failure |
 | status bar | switches walter-worker's on ([claude-status-bar DSGN-B](../../ui/features/claude-status-bar/design/claude-status-bar-design.md#dsgn-b)) | says why |
 | Codex | asks whether to put one line into its `config.toml` (DSGN-V); this step is there only when Codex has a folder | names the line and the table it belongs in |
+| Codex rule | asks whether sessions of Codex may run one form of `ww ask` outside their sandbox, and writes a file of its own for it ([walter-worker-swarm DSGN-AB](../../walter-worker-swarm/design/walter-worker-swarm-design-asking-models.md#dsgn-ab)); this step is there only when Codex is installed. `--yes` does not write it | says which condition is not met |
 
 | Option | Meaning |
 |---|---|
@@ -100,3 +101,4 @@ The line ends in a comment that names walter-worker, and so does a `[tui]` that 
 | 0.9.0 | 2026-12-27 | DSGN-T, DSGN-U: a `status-right` of the user's that stops the saving is named, and setup offers the missing call |
 | 0.10.0 | 2026-12-28 | DSGN-S, DSGN-V: setup offers the line for the title of a Codex window (cicidi/walter-worker#275) |
 | 0.10.1 | 2026-12-28 | DSGN-V: the file is read again after the yes, and `--remove` takes back all that setup wrote (cicidi/walter-worker#275) |
+| 0.11.0 | 2026-12-28 | DSGN-S: the step for the rule that lets Codex run `ww ask` (cicidi/walter-worker#272) |

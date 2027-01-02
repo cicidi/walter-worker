@@ -63,6 +63,11 @@ def redact(text: str) -> str:
     return _NAMED.sub(_named, text)
 
 
+def looks_like_key(value: str) -> bool:
+    """Whether a value that somebody wrote into a setting can be a key: one of the usual forms, or 24 letters and digits in a row."""
+    return redact(value) != value or any(re.search(r"\d", run) and re.search(r"[A-Za-z]", run) for run in re.findall(r"[A-Za-z0-9]{24,}", value))
+
+
 # ── for a text that another model is to review ──────────────────────────────
 #
 # A summary bears that too much is taken out. A text to be reviewed must arrive as it was written, so these rules leave

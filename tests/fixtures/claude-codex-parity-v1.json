@@ -1,0 +1,7 @@
+{
+  "sessions": [
+    {"id": "beta-1", "ide": "claude-code", "name": "Claude parity sample", "calls": 2, "cost": 1.5, "display_cost": "$1.50"},
+    {"id": "alpha-1", "ide": "codex", "name": "Codex parity sample", "calls": 35, "cost": null, "display_cost": "–"}
+  ],
+  "native_prompt": "Run pwd once with the shell tool, then reply with the directory. Do not edit files."
+}

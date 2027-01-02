@@ -21,7 +21,7 @@ from textual.screen import ModalScreen
 from textual.widgets import Button, Input, Static
 
 from .. import look
-from ..dashboard import live
+from ..dashboard import answers, live
 from . import blocks as b
 from . import fmt, motion, pages
 from .fmt import harmless
@@ -35,6 +35,7 @@ NEW_PROMPT_S = 1.5  # how long a permission prompt that follows another question
 LINGER_S = 600  # a closed session stays in its group this long
 LABEL = {"working": "● working", "waiting": "▲ waiting for you", "idle": "○ idle", "ready": "✔ ready", "unknown": "? unknown", "ended": "closed"}
 READY_FOR = {"merge": " to merge", "pr": " for a PR", "commit": " to commit", "review": " for review"}
+AGENTS = {"codex": "Codex", "opencode": "OpenCode"}  # the mark on a card; Claude Code has none
 COLUMNS = ["idle", "working", "waiting", "ready"]
 EFFORT = {"low": "low", "medium": "mid", "high": "full", "max": "max"}  # the level of an effort; another is high
 SPEC_KINDS = ["prd", "design", "impl-plan", "test-plan", "decision-history"]
@@ -276,11 +277,11 @@ class Face(b.Drawn):
         elif s["team"]:
             lead = next((m for m in self.sessions if m["id"] == s["lead_session"]), None)
             marks.append(b.chip(f"teammate {s['agent_name'] or '?'} of {called(lead) if lead else s['team']}", "lilac"))
-        elif s.get("agent") == "codex":
-            marks.append(b.chip("Codex", pages.AGENT["codex"]))
+        elif s.get("agent") in AGENTS:
+            marks.append(b.chip(AGENTS[s["agent"]], pages.AGENT[s["agent"]]))
         out += b.flowed(marks, width)
         you = (("you", "you", s["prompt"], 6 if self.open else 2),) if s["prompt"] else ()
-        claude = (("claude", "codex" if s.get("agent") == "codex" else "claude", plain(s["reply"]), 30 if self.open or s["question"] else 3),) if s["reply"] else ()
+        claude = (("claude", AGENTS.get(s.get("agent"), "Claude").lower(), plain(s["reply"]), 30 if self.open or s["question"] else 3),) if s["reply"] else ()
         for n, side in enumerate((*claude, *you) if s["state"] == "working" else (*you, *claude)):  # who spoke last stands last
             if n:
                 out.append(Text("─" * width, style=b.LINE))
@@ -492,17 +493,20 @@ class Card(Vertical, can_focus=True):
         if not ask:
             return
         made = []
+        # A terminal may draw words written from right to left in the other order; no program can tell which ones do.
+        # Such a command is answered on the web page, where the order is kept.
+        page = bool(ask.get("command") and answers.turned_round(ask["command"]))
         if ask["kind"] not in ("text", "prompt"):
             made.append(Static(b.rich(b.chip(ask["kind"], "crayon", 18), " ", (plain(ask["question"]), b.INK2))))
-        if ask.get("command"):  # whole: what is allowed here has been shown (walter-worker-swarm DSGN-N)
+        if ask.get("command") and not page:  # whole: what is allowed here has been shown (walter-worker-swarm DSGN-N)
             made.append(Static(Text(ask["command"], style=b.INK), classes="raw command"))
-        for a in ask["answers"]:
+        for a in ask["answers"] if not page else []:
             button = Button(Content(harmless(f"{'★ ' if a['recommended'] else ''}{a['key']}. {plain(a['label'])}")), name=a["key"], compact=True,
                             classes="answer" + (" recommended" if a["recommended"] else ""))
             button.tooltip = Content(a["hint"]) if a.get("hint") else None
             button.mark = mark
             made.append(button)
-        if ask["free"] is not None:
+        if ask["free"] is not None and not page:
             line = Line(draft["text"] if draft.get("mark") == mark else "", max_length=live.answers.TEXT_LIMIT,
                         suggester=PromptHints(self.app.known, self.s["project"] or "", lambda: (self.s["ask"] or {}).get("suggestion"),
                                               self.s.get("agent")))
@@ -510,7 +514,7 @@ class Card(Vertical, can_focus=True):
             made.append(line)
         for control in made:
             control.disabled = bool(self.kept.get("sending")) or self.new()
-        said = "This is a new prompt." if self.new() else self.closed()
+        said = "answer on the web page" if page else "This is a new prompt." if self.new() else self.closed()
         mounted = box.mount_all([*made, Static(words_dim(said), classes="said")])
         if self.new():
             self.set_timer(self.kept["until"] - time.monotonic() + 0.05, self.settled)

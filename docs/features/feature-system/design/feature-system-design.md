@@ -157,7 +157,7 @@ Of the decisions the five newest are given. One whose id is struck was overturne
 
 ### DSGN-J — Feature flags
 
-The rules are PIPE-H-N in the-super-lab (ARD-DF there). `flags.py` keeps them in `~/.ww/flags.json`; a name it does not hold has its default. `ww flag` and the dashboard's Flags page switch them. That page also shows the switches that are kept elsewhere (web-dashboard [DSGN-EE](../../ui/features/web-dashboard/design/web-dashboard-design.md#dsgn-ee)).
+The rules are PIPE-H-N in the-super-lab (ARD-DF there). `flags.py` keeps them in `~/.ww/flags.json`; a name it does not hold has its default. `ww flag` and the dashboard's page Settings switch them (web-dashboard [DSGN-EE](../../ui/features/web-dashboard/design/web-dashboard-design.md#dsgn-ee)).
 
 Every folder in `~/.claude/skills` is a flag `skill:<name>`, on by default. `skill_gate.py` refuses a skill that is switched off when Claude calls it. It also refuses a skill until the skills that the user's rules file names for it have run (DSGN-K). Hooks and tools read the file with the standard library.
 
@@ -311,3 +311,4 @@ Activation is undone by `deactivate`, or by activating another feature. A remove
 | 1.30.0 | 2026-12-27 | DSGN-K: the language of the automatic handoff |
 | 1.31.0 | 2026-12-28 | DSGN-G: edits made by OpenCode (ARD-Z) |
 | 1.31.1 | 2026-12-28 | DSGN-G: the note after a failed tool, and `~` in OpenCode |
+| 1.31.2 | 2026-12-28 | DSGN-J: the page Settings in place of Flags (core-cli IMPL-X) |

@@ -56,7 +56,7 @@ Typing into a session is the most powerful thing the dashboard can do, and the d
 
 ## Out of Scope
 
-A session that does not run in tmux cannot be answered from the page; the card shows the question only. A dialog whose answers have no numbers, such as Claude Code's question whether to trust a folder, and a question that takes several answers at once, are answered in the terminal. Sessions of OpenCode are not answered (cicidi/walter-worker#273).
+A session that does not run in tmux cannot be answered from the page; the card shows the question only. A dialog whose answers have no numbers, such as Claude Code's question whether to trust a folder, and a question that takes several answers at once, are answered in the terminal. For a session of OpenCode, only a permission is answered, in the way of [PRD-GJ](web-dashboard-prd-live-opencode.md).
 
 ## Resources Needed
 
@@ -81,3 +81,4 @@ A session that does not run in tmux cannot be answered from the page; the card s
 | 0.8.1 | 2026-12-27 | Wording made plainer with humanizer; no change of meaning |
 | 0.9.0 | 2026-12-28 | PRD-GE: a typed text is completed (cicidi/walter-worker#271) |
 | 0.10.0 | 2026-12-28 | PRD-GF: a session of Codex is answered too (cicidi/walter-worker#275) |
+| 0.10.1 | 2026-12-28 | Out of Scope: a permission of OpenCode is answered (cicidi/walter-worker#273) |

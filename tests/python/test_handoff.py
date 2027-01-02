@@ -159,7 +159,7 @@ def test_switched_off_no_handoff_is_written_and_none_is_promised(box):
     settings.set_user("hooks.auto_handoff", False)
     assert handoff.owed() == [] and "being written" not in handoff.show("pay", str(box.root))
     assert handoff.auto("s1", str(talk), box.llm) == [] and box.posted == [] and box.asked == []
-    settings.set_user("hooks.auto_handoff", True)
+    settings.set_user("hooks.auto_handoff", True, confirmed=True)
     assert handoff.owed() == []
 
 

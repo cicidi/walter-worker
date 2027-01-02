@@ -149,11 +149,25 @@ This implements PRD-T. Codex keeps one file for each session, `sessions/<year>/<
 | Tokens | One record for each reply. Codex counts tokens from the cache as input too; they are taken out, as they are for the other agents |
 | Model, folder, branch | The first line and the start of each turn |
 
+Codex 0.180 can give a child command completion its own ID. The importer
+first checks native call and response IDs in the same rollout. An independent
+child is attributed only when one recorded exec call encloses it in the same
+turn, the call has a recorded output, and its literal command matches the
+single native completion. Concurrent, interrupted and multi-command results
+without a proven match leave duration unknown. Replaying a rollout fills
+confirmed durations on existing rows (#339).
+
 A sub-agent has a file of its own, whose first line names the session it works for. Its calls and tokens count there, as PRD-O asks. A file of a review or another task that Codex starts for itself names no session and is left out.
 
 The Stop hook and `once` import a Codex session as they do a transcript: again when a file changed, and only new lines are added. A session has no price, because Codex writes none. The files are read without a switch, as those of Claude Code are.
 
 Three limits are known. Codex once wrote prompts and replies in another form, which is read too, but the importer was tried on no real file of that kind. A session that goes on from another one under a new id may bring its old calls along, and they are not told apart. The name a user gave a session is not stored.
+
+The first Codex SessionStart records the active feature from the checkout by
+the same marker rules as the edit gate. Import and Live use that snapshot when
+available. Resuming and replaying a session preserve its captured feature. An
+old rollout without a snapshot has an unknown feature, even if its checkout
+has an active feature today (#340).
 
 ### DSGN-H — A session of Codex while it runs and when it ends
 
@@ -192,7 +206,7 @@ The dashboard, session summaries, knowledge cards, and hook registration are spe
 
 ## Further Notes
 
-The installer also registers an OpenCode analytics plugin when the directory `.opencode/coworker-analytics` exists in the checkout and the file `~/.config/opencode/config.json` exists (`setup/install.sh:712-713` at `634adf1`). The directory is part of the repository again. Where it is missing, no plugin is registered, and OpenCode sessions still reach the database, from `opencode.db` (DSGN-C). The plugin records nothing itself: it starts an import when a turn ends (DSGN-C), starts the session summary when OpenCode quits, asks for `ww state-update` before a compaction, and holds the rules of a session (walter-worker DSGN-N). Folders it wrote before 2026-12-26 have `ide: "opencode"` in their `session.yaml`, and `once` still skips them (QUES-S).
+The installer also registers an OpenCode analytics plugin when the directory `.opencode/coworker-analytics` exists in the checkout and the file `~/.config/opencode/config.json` exists (`setup/install.sh:712-713` at `634adf1`). The directory is part of the repository again. Where it is missing, no plugin is registered, and OpenCode sessions still reach the database, from `opencode.db` (DSGN-C). The plugin records nothing of what is said and done: it starts an import when a turn ends (DSGN-C), starts the session summary when OpenCode quits, asks for `ww state-update` before a compaction, and holds the rules of a session (walter-worker DSGN-N). For the Live page it has the state of each session written, and its process into `~/.ww/analytics/sessions/<id>/`, without a `session.yaml`, so the importer passes that folder over (web-dashboard DSGN-EH). Folders it wrote before 2026-12-26 have `ide: "opencode"` in their `session.yaml`, and `once` still skips them (QUES-S).
 
 ## Alternatives Considered
 
@@ -234,7 +248,7 @@ Data is duplicated: once in the session files, once in the database. The Stop ho
 | **QUES-P** | After the Stop hook has imported a session, `import` writes its messages again under other numbers, so prompts are stored twice. Use one numbering? | Closed by walter-worker PR #27: `import` is the same pass as `once` and skips the hook directory of a stored session. `auto_import.py:135,162` and `import_data.py:95-138` at `634adf1`; reproduced in `../raw/review/2026-11-24-spec-review-analytics-listener-pr22-gaps.md`, finding I1. | cicidi | no |
 | **QUES-Q** | A last turn the user interrupts fires no `Stop`, and `once` skips the session, so that prompt never reaches the database. Import on SessionEnd too? | Answered 2026-12-14: yes. `on-session-end.sh` imports too, and catches up on the other sessions (DSGN-C). Claude Code hooks reference, read 2026-11-24; `auto_import.py:352` at `634adf1`. | cicidi | no |
 | QUES-R | A tool call read from hook records keeps the hook's local time; all other times are UTC. Convert it too? | Tried 2026-12-26 (`import_session` in `import_data.py`). **Answer (2026-12-26, the lead, on the owner's order to decide):** yes; built, and `repair` corrects the rows stored before (DSGN-C). | cicidi | no |
-| QUES-S | The OpenCode plugin writes a folder for each session that no importer reads, since sessions come from `opencode.db`. Stop writing it? | **Answer (2026-12-26, the lead, on the owner's order to decide):** yes; built. Every reader of `~/.ww/analytics/sessions/` was looked up first: the Live page, the handoff, the edit gate, the facts of a session and the outcome of a session read files that only Claude Code's hooks write, the curator only deletes folders whose session the database knows, and memory capture reads the output of `opencode export`. | cicidi | no |
+| QUES-S | The OpenCode plugin writes a folder for each session that no importer reads, since sessions come from `opencode.db`. Stop writing it? | **Answer (2026-12-26, the lead, on the owner's order to decide):** yes; built. Every reader of `~/.ww/analytics/sessions/` was looked up first: the Live page, the handoff, the edit gate, the facts of a session and the outcome of a session read files that only Claude Code's hooks write, the curator only deletes folders whose session the database knows, and memory capture reads the output of `opencode export`. Since 2026-12-28 a folder with the process of the session alone is written for the Live page (Further Notes). | cicidi | no |
 
 ## Reversibility
 
@@ -294,4 +308,5 @@ Removing the hook entries from `~/.claude/settings.json`, or running the uninsta
 | 0.27.2 | 2026-12-28 | DSGN-C: the first opening of a new database by several processes waits instead of failing |
 | 0.27.3 | 2026-12-28 | DSGN-H: how the Live page answers Codex, and what 0.180.0 changes (cicidi/walter-worker#275) |
 | 0.28.0 | 2026-12-28 | DSGN-C, DSGN-E: the records of asked models (cicidi/walter-worker#277) |
+| 0.28.1 | 2026-12-28 | Further Notes and QUES-S: the OpenCode plugin has the state and the process written for the Live page (cicidi/walter-worker#273) |
 | 0.29.0 | 2027-01-01 | DSGN-C: the OpenCode plugin imports after each turn, and `ww check` says when sessions of OpenCode do not reach the database |
