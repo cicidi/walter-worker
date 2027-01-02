@@ -59,6 +59,9 @@ def _from_claude(server: object) -> dict | None:
     if kind == "http" and isinstance(url := server.get("url"), str):
         try:
             parsed = urlsplit(url)
+            # Accessing port validates its digits and range. An empty port parses as absent.
+            if parsed.port is None and parsed.netloc.endswith(":"):
+                return None
             headers = server.get("headers", {})
             if parsed.scheme in {"http", "https"} and parsed.hostname and _string_map(headers):
                 return {"url": url, **({"http_headers": headers} if headers else {})}

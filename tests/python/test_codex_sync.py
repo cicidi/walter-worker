@@ -169,3 +169,15 @@ def test_invalid_plugin_tables_fail_before_install(profile, monkeypatch, config,
         else:
             codex.sync_dependencies(Path.home())
     assert profile.read_text() == config
+
+
+@pytest.mark.parametrize("port", ["abc", "65536", "-1", ""])
+def test_claude_http_import_rejects_invalid_explicit_ports(port):
+    server = {"type": "http", "url": f"https://example.invalid:{port}/mcp"}
+    assert codex._from_claude(server) is None
+
+
+@pytest.mark.parametrize("host", ["example.invalid", "example.invalid:65535", "[::1]", "[::1]:8080"])
+def test_claude_http_import_preserves_valid_authorities(host):
+    url = f"https://{host}/mcp"
+    assert codex._from_claude({"type": "http", "url": url}) == {"url": url}
