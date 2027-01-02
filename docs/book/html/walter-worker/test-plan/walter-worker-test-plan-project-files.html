@@ -286,7 +286,7 @@
 <td>the model repeats both sentences: at the start, after its conversation was shortened, and as a teammate</td>
 <td>by hand: ask &quot;which sentences in your instructions name a color?&quot; at each of the three moments, in each agent</td>
 <td>cannot run</td>
-<td>not run</td>
+<td>not run 2027-01-02 at <code>3df4f041</code>: a real model needs the owner&#x27;s login, and a home folder of its own has none; nothing may copy one there. What the bench can show passed: each text arrives at the start, after a shortened conversation and in a teammate (<code>start</code>, <code>compact</code>, <code>teammate-inside</code>, <code>codex-start</code>, <code>codex-compact</code>; Claude Code 2.1.349, Codex 0.180.0). Whether the model repeats the sentences is for the owner to see</td>
 </tr>
 <tr>
 <td id="TST-BD"><a id="tst-bd"></a><a class="id-ref" href="#TST-BD">TST-BD</a></td>
@@ -295,7 +295,7 @@
 <td>the rule from <code>AGENTS.local.md</code> is followed in as many sessions as the rule from <code>CLAUDE.local.md</code>. When it is followed in fewer, the work stops and the owner decides (design <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-Q">DSGN-Q</a>)</td>
 <td>by hand: count the answers that end with the word, write both numbers into the result</td>
 <td>cannot run</td>
-<td>not run</td>
+<td>not run 2027-01-02 at <code>3df4f041</code>: ten sessions of a real model need the owner&#x27;s login, and a home folder of its own has none. For the owner</td>
 </tr>
 <tr>
 <td id="TST-DA"><a id="tst-da"></a><a class="id-ref" href="#TST-DA">TST-DA</a></td>
@@ -434,7 +434,7 @@
 <td>the first request holds the sentence that names the <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>. The write is refused. The new session is told about the file that the merge brought</td>
 <td>bench: <code>hidden</code>, <code>make-claude-file</code>, <code>merged-claude-file</code></td>
 <td>fails</td>
-<td>pass 2026-12-28</td>
+<td>pass 2026-12-28; again 2027-01-02 at <code>3df4f041</code>, after <code>hidden</code> and <code>not-loaded</code> got an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a> that git tracks: an untracked one is the user&#x27;s own since <a class="id-ref" href="../decision-history/walter-worker-decision-history-02-project-files.html#ARD-AL">ARD-AL</a> and is handed over, so the old form of the two cases failed</td>
 </tr>
 <tr>
 <td id="TST-DE"><a id="tst-de"></a><a class="id-ref" href="#TST-DE">TST-DE</a></td>
@@ -1332,6 +1332,11 @@
 <td>0.11.1</td>
 <td>2027-01-02</td>
 <td>After the re-review of <code>ce77b600</code>: <a class="id-ref" href="#TST-DX">TST-DX</a> to <a class="id-ref" href="#TST-EA">TST-EA</a>, run; <a class="id-ref" href="#TST-CL">TST-CL</a>&#x27;s case of <code>test_uninstall.bats</code> expects the sentence for every project in git</td>
+</tr>
+<tr>
+<td>0.11.2</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="../impl-plan/walter-worker-impl-plan-03-project-files.html#IMPL-AF">IMPL-AF</a> at <code>3df4f041</code>: <a class="id-ref" href="#TST-BC">TST-BC</a> and <a class="id-ref" href="#TST-BD">TST-BD</a> not run, they need the owner&#x27;s login; the whole bench run with Claude Code 2.1.349 and Codex 0.180.0: 30 of 32 cases pass, and <code>hidden</code> and <code>not-loaded</code> pass once they track their <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a></td>
 </tr>
 </tbody></table></div>
       </div>

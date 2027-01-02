@@ -358,8 +358,15 @@ def failed_script(box):
     assert (box.repo / "a.txt").is_file(), "the second edit was not made"
 
 
-def hidden(box):
+def _shared(box):
+    """The project's AGENTS.md, which git tracks: an untracked one is the user's own since ARD-AL, and is handed over."""
     (box.repo / "AGENTS.md").write_text("SHAREDWORD\n")
+    box.git("add", "AGENTS.md")
+    box.git("commit", "-q", "-m", "shared")
+
+
+def hidden(box):
+    _shared(box)
     (box.repo / "CLAUDE.local.md").write_text("left over\n")
     first = box.claude("hi")[0]
     assert "SHAREDWORD" not in first and f"did not load {box.repo}/AGENTS.md" in first
@@ -395,7 +402,7 @@ def emoji(box):
 
 def not_loaded(box):
     """The start takes the import for followed; the transcript says it was not, where the user gave no yes."""
-    (box.repo / "AGENTS.md").write_text("SHAREDWORD\n")
+    _shared(box)
     (box.repo / "CLAUDE.md").write_text("rules\n@AGENTS.md\n")
     talk = box.claude("go", steps=writes(box, "a.txt"))
     assert "SHAREDWORD" in talk[0] and "did not load" not in talk[1] and (box.repo / "a.txt").is_file()
