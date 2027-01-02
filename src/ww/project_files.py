@@ -339,11 +339,13 @@ def shared_in_git(folder) -> bool:
     if any(said is None or said.returncode for said in (prefix, trees, refs)):
         return True
     at = prefix.stdout.strip() + SHARED
-    for line in trees.stdout.splitlines():  # one added in another checkout and not committed yet
-        if line.startswith("worktree ") and os.path.isdir(line[9:]):
-            said = _git(line[9:], "ls-files", "--error-unmatch", "--", at)
-            if said is None or said.returncode != 1:
-                return True
+    for block in trees.stdout.split("\n\n"):  # one added in another checkout and not committed yet
+        lines = block.splitlines()
+        if not lines or not lines[0].startswith("worktree ") or "bare" in lines or not os.path.isdir(lines[0][9:]):
+            continue  # a bare repository has no index; a checkout that is gone has none either
+        said = _git(lines[0][9:], "ls-files", "--error-unmatch", "--", at)
+        if said is None or said.returncode != 1:
+            return True
     asked = "".join(f"{ref}:{at}\n" for ref in ("HEAD", *refs.stdout.split()))
     said = _git(folder, "cat-file", "--batch-check", input=asked)
     if said is None or said.returncode:

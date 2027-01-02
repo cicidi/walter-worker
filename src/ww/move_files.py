@@ -196,8 +196,8 @@ def destination(old: Path, kinds: dict[Path, tuple[str, str]]) -> tuple[str, str
 def _claude_at_start(top: Path) -> bool:
     """Whether the commit that the branch of `ww upgrade` would start from has a CLAUDE.md at the top. It is found from
     the main checkout of the repository, as shared_file does: without a remote it is the branch checked out there."""
-    said = _git(top, "worktree", "list", "--porcelain")
-    main = Path(said.stdout.splitlines()[0][9:]) if said.returncode == 0 and said.stdout.startswith("worktree ") else top
+    said = project_files._git(top, "worktree", "list", "--porcelain")
+    main = Path(said.stdout.splitlines()[0][9:]) if said and said.returncode == 0 and said.stdout.startswith("worktree ") else top
     try:
         start, _, why = shared_file.start_of(main)
         return not why and project_files.OLD_SHARED in shared_file.files_at(main, start)

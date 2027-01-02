@@ -763,3 +763,17 @@ def test_a_home_that_changed_after_the_import_moves_nothing(machine, monkeypatch
     with pytest.raises(SystemExit, match="home"):
         move_files.run(dry_run=False)
     assert (app / OLD).read_text() == "private\n" and not (app / SHARED).exists()
+
+
+def test_a_bare_main_repository_gives_no_agents_file(machine):
+    """TST-DN: with a bare repository as the main one, as `<name>-worktrees/` holds it, the bare entry has no index and
+    says nothing about AGENTS.md; only what git has counts."""
+    seed = machine.project("seed", files={"README.md": "x\n"}, catalog=False)
+    bare = machine.home / "project" / "app.git"
+    git(machine.home, "clone", "-q", "--bare", str(seed), str(bare))
+    tree = machine.home / "project" / "app"
+    git(bare, "worktree", "add", "-q", str(tree), "main")
+    assert not project_files.shared_in_git(tree)
+    write(tree / SHARED, RULES)
+    git(tree, "add", SHARED)
+    assert project_files.shared_in_git(tree)
