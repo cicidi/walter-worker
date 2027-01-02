@@ -268,7 +268,8 @@ def in_git(folder) -> bool:
     at = Path(os.path.realpath(folder))
     if not any(os.path.lexists(up / ".git") for up in (at, *at.parents)):
         return False
-    said = _git(at, "rev-parse", "--git-dir")
+    # git cannot start in a folder that is not there yet, and says so in other words: it is asked from the one it will be in.
+    said = _git(next(up for up in (at, *at.parents) if os.path.isdir(up)), "rev-parse", "--git-dir")
     return not (said and said.returncode and "not a git repository" in said.stderr)
 
 

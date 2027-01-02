@@ -419,6 +419,11 @@ def test_a_folder_outside_git_is_written(home):
     assert "FEATURE:pay" in (home / "project" / OLD).read_text()
 
 
+def test_a_folder_that_is_not_there_yet_is_in_git_as_the_one_it_will_be_in(repo, tmp_path):
+    (tmp_path / "plain" / ".git").mkdir(parents=True)  # as a sandbox leaves it: git takes it for no repository
+    assert project_files.in_git(repo / "new" / "deep") and not project_files.in_git(tmp_path / "plain" / "new" / "deep")
+
+
 def test_a_new_private_file_has_the_old_name(repo):
     """The edit gate of a session that was opened before the update knows no other, and would refuse every edit."""
     activate(repo)
