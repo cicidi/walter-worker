@@ -118,7 +118,7 @@ def register_lead(main_group: click.Group) -> None:
         folder, why = resume.opens_in(found[0]["ide"], found[0]["id"], found[0]["cwd"] or "")
         if runs is None:
             said = (f"It cannot be told whether {found[0]['id']} still runs {lead.where(found[0]['id'], live)}, and two would change "
-                    "the same files. ")
+                    "the same files. " + lead.opened_by_run(found[0]["id"], found[0]["ide"]))
             if folder is None:
                 raise click.ClickException(f"{said}Nor can it be opened: {why}")
             if run_it:

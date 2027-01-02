@@ -165,6 +165,8 @@ def go_back(issue: dict, checkout: Path, live: list[dict]) -> str:
     if who.helper and sid == own:
         return ("It is a subagent of your own session, and you know whether it runs. It runs: wait for it, or write to it. It has "
                 "ended: go on with it by a message. When that fails, give the issue to a new one, in the same checkout.")
+    if sid == own:
+        return "That is you, your own session: go on with the issue."
     with closing(get_db()) as conn:
         known = next((s for s in lead.find_session(conn, sid) if s["id"] == sid), None)
     shown = next((s for s in live if s["id"] == sid), {})
@@ -173,7 +175,7 @@ def go_back(issue: dict, checkout: Path, live: list[dict]) -> str:
     if not known and not runs:  # it gets its row with its first reply, and the list of another machine is not asked
         return unclear(f"this machine knows no session {sid}. It can be one of another machine, or have ended before its first reply")
     if runs is None:
-        return unclear(f"it may still run {where}. `ww lead reopen {sid}` prints the command that opens it, for the owner")
+        return unclear(f"it may still run {where}. {lead.opened_by_run(sid, ide)}`ww lead reopen {sid}` prints the command that opens it, for the owner")
     if who.helper:
         if runs:
             return unclear(f"it is a subagent of {sid}, which runs now {where}")

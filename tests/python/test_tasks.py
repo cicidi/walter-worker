@@ -437,6 +437,7 @@ ROWS = {  # DSGN-Q, "The decision": who is named, what this machine noted of s-1
     "subagent of one that may run": ("claude · subagent of s-1", {}, {"claude": None}, "owner"),
     "subagent of one not known here": ("claude · subagent of s-1", None, {}, "owner"),
     "subagent of one that ended": ("claude · subagent of s-1", {}, {}, "new"),
+    "the caller itself": (CLAUDE, {}, {"caller": "s-1", "claude": {"s-1": {}}}, "you"),
     "subagent of the caller": ("claude · subagent of s-1", {}, {"caller": "s-1", "claude": {"s-1": {}}}, "yours"),
     "subagent of the caller, whose first turn it is": ("claude · subagent of s-1", None, {"caller": "s-1", "claude": None}, "yours"),
     "ended": (CLAUDE, {}, {"process": {"s-1": False}}, "open"),
@@ -450,7 +451,7 @@ ROWS = {  # DSGN-Q, "The decision": who is named, what this machine noted of s-1
     "ended, of a tool that opens none": ("cursor · session s-1", {"ide": "cursor"}, {"state": "ended"}, "new"),
 }
 ANSWERS = {"new": "A new session takes the issue", "owner": "It cannot be told who works on it", "message": "Send it a message by its name",
-           "window": "No message reaches a session", "yours": "It is a subagent of your own session", "open": "Open it again: ww lead reopen s-1 --run"}
+           "window": "No message reaches a session", "yours": "It is a subagent of your own session", "you": "That is you", "open": "Open it again: ww lead reopen s-1 --run"}
 
 
 @pytest.mark.parametrize("row", ROWS)
@@ -513,6 +514,17 @@ def test_what_the_answers_say(hub, shop, known):
     hub.issues[1]["comments"]["nodes"].pop(0)
     out = _ww(shop, "worker", "1", env={"CLAUDE_CODE_SESSION_ID": "3ebbef04-f3c8"})[1]
     assert ANSWERS["owner"] in out and "of bob" in out, "a colleague can write the same folder and session"
+
+
+def test_a_worker_that_run_opened_and_that_wrote_nothing_is_said_to_be_so(hub, shop, known):
+    known("s-1", ide="codex")
+    known.told["process"]["s-1"] = False
+    _named(hub, CODEX_1)
+    assert "opened by" not in _ww(shop, "worker", "1")[1]
+    places.mkdir(folder := places.folder() / "analytics/sessions/s-1")
+    (folder / "opened").touch()
+    out = _ww(shop, "worker", "1")[1]
+    assert ANSWERS["owner"] in out and re.search(r"opened by `ww lead reopen --run` at \d{4}-\d\d-\d\d \d\d:\d\d \S+, and has written nothing since", out)
 
 
 @pytest.mark.parametrize("other", ["s-12", "S-1"])

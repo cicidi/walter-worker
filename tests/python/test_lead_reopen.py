@@ -489,6 +489,7 @@ def test_a_session_that_was_just_opened_is_not_opened_again(three, ide, monkeypa
     assert run(IDS[ide], "--run")[1]
     out, opened = run(IDS[ide], "--run")
     assert out.exit_code != 0 and "cannot be told" in out.output and not opened
+    assert "has written nothing since" in out.output and shlex.join(OPENED[ide]) in out.output
     gone = subprocess.Popen(["true"])
     gone.wait()
     file = process(IDS[ide], gone.pid)
@@ -497,6 +498,19 @@ def test_a_session_that_was_just_opened_is_not_opened_again(three, ide, monkeypa
     monkeypatch.setattr(lead, "OPENED_S", 0)
     file.unlink() if ide == "claude-code" else os.utime(file, (1, 1))
     assert bool(run(IDS[ide], "--run")[1]) is (ide == "claude-code"), "Claude Code has a list; the others have only the hook, which can come late"
+
+
+@pytest.mark.parametrize("closed", [True, False], ids=["it may not be written", "a file is in its place"])
+def test_a_folder_that_cannot_be_written_is_said_in_one_line(started, tmp_path, monkeypatch, closed):
+    from ww import lead, places
+
+    monkeypatch.setenv("HOME", str(tmp_path))
+    places.mkdir(lead._opened(SID).parent.parent)
+    folder = lead._opened(SID).parent
+    folder.mkdir(mode=0o500) if closed else folder.touch()
+    out = started[0](SID, "--run")
+    assert out.exit_code == 1 and isinstance(out.exception, SystemExit) and started[1] == []
+    assert f"{folder} cannot be written" in out.output and len(out.output.splitlines()) == 1
 
 
 def test_of_two_commands_at_once_only_one_opens_the_session(started, monkeypatch):

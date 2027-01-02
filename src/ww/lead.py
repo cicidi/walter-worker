@@ -324,6 +324,15 @@ def _just_opened(sid: str, ide: str) -> bool:
     return (ide != "claude-code" or time.time() - at < OPENED_S) and not (process.exists() and process.stat().st_mtime > at)
 
 
+def opened_by_run(sid: str, ide: str) -> str:
+    """The sentence that says so for a session that cannot be told because of the note of `reopen_in`, else ""."""
+    if not _just_opened(sid, ide):
+        return ""
+    at = datetime.fromtimestamp(_opened(sid).stat().st_mtime).astimezone().strftime("%Y-%m-%d %H:%M %Z")
+    return (f"It was opened by `ww lead reopen --run` at {at}, and has written nothing since. If its window is closed, the owner "
+            "can open it again with the printed command. ")
+
+
 def reopen_command(session: dict, live: list[dict]) -> str:
     """One command that resumes an ended session in a tmux pane of its checkout (DSGN-F). Runs nothing."""
     from .dashboard.resume import argv
@@ -357,15 +366,18 @@ def reopen_in(session: dict, team: str, say: str = "") -> str:
     from .dashboard.resume import argv
 
     note = _opened(session["id"])
-    places.mkdir(note.parent)
-    lock = os.open(note.parent, os.O_RDONLY)
     try:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        if _just_opened(session["id"], session["ide"]):
-            return "another command opened it a moment ago"
-        note.touch()
-    finally:
-        os.close(lock)
+        places.mkdir(note.parent)
+        lock = os.open(note.parent, os.O_RDONLY)
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            if _just_opened(session["id"], session["ide"]):
+                return "another command opened it a moment ago"
+            note.touch()
+        finally:
+            os.close(lock)
+    except OSError as why:
+        return f"{note.parent} cannot be written ({why.strerror}), and without a note there a second one could start beside it"
     # Each word is an argument of its own, which tmux hands to the program without a shell. It ends a command at a ";".
     program = [f"{word[:-1]}\\;" if word.endswith(";") else word for word in argv(session["ide"], session["id"], say)]
     then = ["-c", literal(session["cwd"]), *program]
