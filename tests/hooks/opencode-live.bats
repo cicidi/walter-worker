@@ -206,7 +206,8 @@ SETTLE='["wait",300]'
   PANE=pts/3 _drive "$turn"; _reason "it does not run in a tmux pane"
   for kind in serve web acp; do START=$kind _drive "$turn"; _reason "it runs as a server, which can have many windows"; done
   VERSION=1.20.0 _drive "$turn"; _reason "OpenCode 1.20.0 was not tried"
-  FAST=100 VERSION=none _drive "$turn,$SETTLE,$(_busy ses_1),$(_tool read ses_1 '{}')"; _reason "the version of OpenCode is not known"
+  # Only the 30 seconds for the version pass faster: the limit of the state script stays, which a busy machine can need.
+  FAST=100 FAST_LIMIT=30000 VERSION=none _drive "$turn,$SETTLE,$(_busy ses_1),$(_tool read ses_1 '{}')"; _reason "the version of OpenCode is not known"
   START="run hello" _drive "$turn"; [ ! -e "$WW/opencode" ]
   # A path that is too long: the folder is reached through a home folder with a long name.
   long="$TEST_TMP/$(printf 'h%.0s' {1..80})"; mv "$HOME" "$long"; HOME="$long"; WW="$HOME/.ww"; LIVE="$WW/analytics/live"; PROJ="$HOME/project/demo"
