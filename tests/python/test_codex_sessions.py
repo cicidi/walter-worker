@@ -436,7 +436,7 @@ def test_memory_sql_counts_only_literal_tool_prefixes(home, conn):
 
 @pytest.mark.parametrize("case", [
     "failed", "success", "exit", "output", "time", "overlap", "multiple", "stdout", "missing",
-    "no-child", "wrong-turn", "nested", "duplicate", "header", "literal", "dynamic", "malformed", "bool", "no-duration",
+    "no-child", "wrong-turn", "nested", "duplicate", "duplicate-key", "header", "literal", "dynamic", "malformed", "bool", "no-duration",
 ])
 def test_exec_helper_needs_one_matching_native_result(home, conn, case):
     trace = Rollout(home)
@@ -466,6 +466,8 @@ def test_exec_helper_needs_one_matching_native_result(home, conn, case):
     header = "ordinary stdout" if case == "header" else "Script completed in 0.1s\nOutput:\n"
     parts = [{"type": "input_text", "text": header},
              {"type": "input_text", "text": "{" if case == "malformed" else json.dumps(result)}]
+    if case == "duplicate-key":
+        parts[1]["text"] = '{"exit_code": 0, ' + json.dumps(result)[1:]
     trace.line("response_item", {"type": "custom_tool_call_output", "call_id": "wrapper",
                                  "output": json.dumps(result) if case == "stdout" else parts})
     for _ in range(2):

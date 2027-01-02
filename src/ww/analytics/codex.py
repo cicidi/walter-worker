@@ -205,6 +205,13 @@ def _duration(item: dict) -> int | None:
     return None
 
 
+def _unique_fields(pairs):
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("Duplicate field in Codex helper result")
+    return fields
+
+
 def _helper_matches(parts, child: dict) -> bool:
     """Codex 0.180 emits a script header and a separate execution result. Never scan stdout for JSON."""
     if not isinstance(parts, list) or len(parts) != 2 or not all(
@@ -214,7 +221,7 @@ def _helper_matches(parts, child: dict) -> bool:
     if not re.fullmatch(r"Script completed(?: in [0-9.]+s)?(?:\nWall time: [0-9.]+ seconds)?\nOutput:", parts[0]["text"].strip()):
         return False
     try:
-        result = json.loads(parts[1]["text"])
+        result = json.loads(parts[1]["text"], object_pairs_hook=_unique_fields)
     except (ValueError, RecursionError):
         return False
     if not isinstance(result, dict) or set(result) != {"chunk_id", "wall_time_seconds", "exit_code", "original_token_count", "output"}:
