@@ -32,7 +32,7 @@ walter-worker was built for Claude Code. Codex can install the same plugin and r
 
 | ID | Requirement |
 |---|---|
-| **PRD-AA** | `AGENTS.md` holds the shared rules of a project, and its `CLAUDE.md` only takes them in with the line `@AGENTS.md`. The user's private rules and the feature stay in `CLAUDE.local.md`, and a session of Codex is given that file too ([ARD-S](../decision-history/walter-worker-decision-history.md#ard-s), design [DSGN-M](../design/walter-worker-design-other-agents.md)). |
+| **PRD-AA** | `AGENTS.md` holds the shared rules of a project, and its `CLAUDE.md` only takes them in with the line `@AGENTS.md`. The user's private rules and the feature stay in `CLAUDE.local.md`, and a session of Codex is given that file too ([ARD-S](../decision-history/walter-worker-decision-history.md#ard-s), design [DSGN-M](../design/walter-worker-design-other-agents.md)). [PRD-AE](walter-worker-prd-project-files.md) replaces the two Claude files when it is built. |
 | **PRD-AB** | A session of OpenCode starts with what a session of Codex is given: `CLAUDE.local.md`, the active feature, its last handoff and the open tasks ([ARD-T](../decision-history/walter-worker-decision-history.md#ard-t), design DSGN-N). |
 | **PRD-AC** | Nothing walter-worker does in OpenCode stops OpenCode: when a script is missing, fails or hangs, the work goes on. While support for OpenCode is off, nothing is checked and nothing is added. |
 | **PRD-AD** | A feature counts as finished only when it works in Claude Code and in Codex. Where Codex does not allow a part of it, the feature's spec names that part and the reason, and where the user would look for it, the program says so too ([ARD-U](../decision-history/walter-worker-decision-history.md#ard-u), design [DSGN-O](../design/walter-worker-design-other-agents.md)). |
@@ -66,3 +66,4 @@ The two checks before a change, for a feature and for the pull request mode, hol
 | 0.3.0 | 2026-12-28 | PRD-AD: a feature is finished when it works in both agents, the owner's rule, with its decision and its clause (cicidi/walter-worker#275) |
 | 0.3.1 | 2026-12-28 | Where OpenCode on the Live page is specified |
 | 0.3.2 | 2026-12-28 | It is built |
+| 0.3.3 | 2026-12-28 | PRD-AA: PRD-AE will replace the two Claude files (cicidi/walter-worker#286) |
