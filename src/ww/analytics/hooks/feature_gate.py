@@ -84,7 +84,7 @@ def checkout_of(path):
     folder = path
     while True:
         mark = os.path.join(folder, ".git")
-        if os.path.isdir(mark):
+        if os.path.isdir(mark) and os.path.isfile(os.path.join(mark, "HEAD")):
             return folder
         if os.path.isfile(mark):
             with open(mark, encoding="utf-8", errors="replace") as f:
