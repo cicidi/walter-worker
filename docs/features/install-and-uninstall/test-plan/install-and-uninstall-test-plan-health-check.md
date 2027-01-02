@@ -38,6 +38,7 @@ Three test files hold most automated cases: `tests/python/test_cli_check.py` (ca
 | TST-FQ | PRD-BC | OpenCode was used with the plugin; after its mark; without any mark; with a damaged mark; started for the first time; with a session older than the update; with a clock that was ahead; OpenCode not installed, or its support off; the plugin not installed, or in another checkout; a file, link, pipe or folder in the place of the mark; a damaged `coworker.yaml` | pass; fail; fail; the mark's time counts and its text does not; skipped in the next cases; the install command, or the advice to update that checkout; replaced, and a folder is named; skipped. The mark holds only the version, and nothing stops when it cannot be written | check: the tests whose name begins with `test_opencode_plugin_`; `opencode-rules.bats`: the three tests about a mark; by hand with OpenCode 1.19.5: loaded, a wrong path, a plugin that throws, `--pure`, support off | pass 2026-12-28 |
 | TST-FR | PRD-BD | the clone is older than `ww`, or newer; the plugin is also not loaded; OpenCode was not used since; the parts OpenCode uses are the same; `ww` from a checkout of the user's own; no `build.json` | fail, with the script's `update` in the message; one message for both; quiet in all other cases | check: `test_opencode_of_another_version_*`; by hand: a clone at an older commit, a build from a plugin folder and OpenCode 1.19.5, then the `update` | pass 2026-12-28 |
 | TST-FS | PRD-BD | the commands of the README, on a new machine, with only `~/.coworker`, and after the move | each works, and after `update` the clone and `ww` are at one commit and a new skill is linked | `test_opencode_cursor_script.py` `test_the_commands_of_the_readme_work_with_both_folder_names` | pass 2026-12-28 |
+| TST-GA | PRD-BI | a session of OpenCode that stopped changing more than two hours ago and is missing; changed after what is stored; a session that changed within the two hours; a later session stored while an earlier one is missing; never imported and used for days; a `closed_at` written in local time without an offset; the support for OpenCode off, a damaged `coworker.yaml`, or no `opencode.db` | fail and name the session and `ww analytics once`; fail; pass while it may be in a turn; fail; fail; pass; skipped in the last three cases | check: `test_opencode_data_*` | pass 2027-01-02 |
 
 Not covered: a write that is interrupted (PRD-AH, by reading only), and whether Claude Code displays the line for the user (QUES-G).
 
@@ -68,6 +69,7 @@ Every automated case must pass on the system the work is done on, Linux or macOS
 | PRD-AY | TST-BH |
 | PRD-BC | TST-FQ |
 | PRD-BD | TST-FR, TST-FS |
+| PRD-BI | TST-GA |
 
 ## Change Log
 
@@ -84,3 +86,4 @@ Every automated case must pass on the system the work is done on, Linux or macOS
 | 0.6.2 | 2026-12-28 | TST-FQ: the cases of a review; passes |
 | 0.7.0 | 2026-12-28 | TST-FR and TST-FS added (cicidi/walter-worker#297) |
 | 0.7.1 | 2026-12-28 | TST-AK: a dashboard that is closed (from IMPL-U of cicidi/walter-worker#302) |
+| 0.8.0 | 2027-01-02 | TST-GA added: the check `opencode data` (cicidi/walter-worker#336) |

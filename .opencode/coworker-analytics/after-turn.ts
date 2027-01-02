@@ -22,19 +22,23 @@ let timer: ReturnType<typeof setTimeout> | null = null  // the timer of the curr
 let windowID = 0         // the import that owns the timer; a late timer of an earlier one does nothing
 
 function start(sessionID: string): void {
-  const coworker = coworkerBin()
-  if (!coworker) return
-  since = Date.now()
-  owed = null
-  if (timer) clearTimeout(timer)
-  const mine = ++windowID
-  timer = setTimeout(() => { if (mine === windowID) importWhatIsOwed() }, IMPORT_GAP)
-  timer.unref?.() // the gap holds nobody back from quitting
-  const child = spawn(coworker, ["analytics", "import-session"], { detached: true, stdio: ["pipe", "ignore", "ignore"] })
-  child.on("error", () => {}) // nothing walter-worker lacks stops OpenCode
-  child.stdin.on("error", () => {}) // the importer ended without reading it all
-  child.stdin.end(JSON.stringify({ agent: "opencode", session_id: sessionID }))
-  child.unref()
+  try {
+    const coworker = coworkerBin()
+    if (!coworker) return
+    since = Date.now()
+    owed = null
+    if (timer) clearTimeout(timer)
+    const mine = ++windowID
+    timer = setTimeout(() => { if (mine === windowID) importWhatIsOwed() }, IMPORT_GAP)
+    timer.unref?.() // the gap holds nobody back from quitting
+    const child = spawn(coworker, ["analytics", "import-session"], { detached: true, stdio: ["pipe", "ignore", "ignore"] })
+    child.on("error", () => {}) // nothing walter-worker lacks stops OpenCode
+    child.stdin.on("error", () => {}) // the importer ended without reading it all
+    child.stdin.end(JSON.stringify({ agent: "opencode", session_id: sessionID }))
+    child.unref()
+  } catch {
+    since = 0 // a failure of the import never leaves the plugin; the next turn tries again at once
+  }
 }
 
 // The session the user talks to ended a turn. A subagent's turn is its parent's, and is not named here.

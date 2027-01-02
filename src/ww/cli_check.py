@@ -307,10 +307,10 @@ def check_session_data(home: Path) -> Result:
 
 
 def _epoch_ms(iso: str) -> int:
-    """closed_at as the importer writes it (UTC ISO, naive taken as UTC), in epoch milliseconds."""
-    at = datetime.fromisoformat(iso.replace("Z", "+00:00"))
-    if at.tzinfo is None:
-        at = at.replace(tzinfo=timezone.utc)
+    """closed_at in epoch milliseconds, reading a time without an offset as local time, as the importer wrote it."""
+    from .analytics.normalize import utc_iso
+
+    at = datetime.fromisoformat(utc_iso(iso).replace("Z", "+00:00"))
     return round(at.timestamp() * 1000)
 
 

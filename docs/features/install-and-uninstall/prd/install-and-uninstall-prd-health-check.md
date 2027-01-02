@@ -54,13 +54,14 @@ It is not the dashboard's Data health page, which shows how completely each fiel
 | PRD-AY | A service started from a Claude session uses the system's own `rm`, not the stand-in that guards Claude's commands. |
 | PRD-BC | Where OpenCode is installed and its support is on, the check fails when OpenCode was used on its screen without walter-worker's plugin. The plugin leaves a mark for this, which holds nothing of a session. It neither delays nor stops OpenCode, also when it cannot be written. The message says that the edit gate and the PR mode are off, and what to do. The check opens no conversation. Of OpenCode's settings, which can hold a key, it uses only the place of the plugin. It is skipped when it cannot be sure (cicidi/walter-worker#285). |
 | PRD-BD | The same check fails when OpenCode was used while its plugin, the hook scripts or the skills were of another version than `ww`, whichever of the two is the older one. The message gives the one command that brings them together. The check changes nothing itself. It is quiet when `ww` was built from a checkout of the user's own (cicidi/walter-worker#297). |
+| PRD-BI | Where the support for OpenCode is on, the check fails when a session of OpenCode that stopped changing more than two hours ago is missing from the analytics database, or changed after what is stored of that same session. A session that changed within the two hours may be in a turn, and is not judged; sub-agents count in the session that started them. The message names `ww analytics once` and how to update OpenCode's plugin, for a plugin of another version imports nothing. The check changes nothing itself. It is skipped when the support for OpenCode is off, `coworker.yaml` cannot be read, or there is no `opencode.db` (cicidi/walter-worker#336). |
 
 ## Out of Scope
 
 - Repairing what a check finds.
 - Looking for secrets and import errors in the code. The project's CI does that on every pull request.
 - The bats suites (tests of the shell hooks) in the scheduled test run.
-- Checks of a Cursor installation, and of anything in OpenCode but what PRD-BC and PRD-BD name.
+- Checks of a Cursor installation, and of anything in OpenCode but what PRD-BC, PRD-BD and PRD-BI name.
 
 ## Resources Needed
 
@@ -83,3 +84,4 @@ It is not the dashboard's Data health page, which shows how completely each fiel
 | 0.6.0 | 2026-12-28 | PRD-BC: the plugin in OpenCode; OpenCode is no longer out of scope (cicidi/walter-worker#285) |
 | 0.6.1 | 2026-12-28 | PRD-BC: the check takes the place of the plugin from OpenCode's settings |
 | 0.7.0 | 2026-12-28 | PRD-BD: one version of walter-worker in OpenCode and in `ww` (cicidi/walter-worker#297) |
+| 0.8.0 | 2027-01-02 | PRD-BI: the check `opencode data` for sessions of OpenCode that were not imported (cicidi/walter-worker#336) |
