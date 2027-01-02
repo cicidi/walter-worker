@@ -242,3 +242,89 @@ _long() { python3 -c "import sys; n=int(sys.argv[1]); print(''.join(f'{sys.argv[
   [[ "$output" == *'"systemMessage"'*"were not given to this session"* ]]
   [ ! -e "$WW/analytics/sessions/s1/private-own" ]
 }
+
+# ── the third text: a company project (walter-worker DSGN-U, TST-CK, TST-CM) ──
+
+# The checkout as a catalog project of the kind $1, with a CLAUDE.md of the team and the user's own AGENTS.md.
+_company() {
+  printf 'projects:\n- name: demo\n  local_path: %s\n%s' "$PROJ" "${1:+  kind: $1
+}" > "$WW/project.yaml"
+  printf '# Team\nCLAUDEWORD\n' > "$PROJ/CLAUDE.md"
+  printf 'AGENTSWORD\nRead CLAUDE.md and AGENTS.local.md in this folder too, when they are there.\n' > "$PROJ/AGENTS.md"
+}
+
+_lines() { printf 'Read AGENTS.md and AGENTS.local.md in this folder too, when they are there.\n@AGENTS.md\n' >> "$PROJ/CLAUDE.md"; }
+
+@test "without a kind there is no third text" {
+  for kind in "" personal work; do
+    _company "$kind"
+    _hand shared "$PROJ"
+    [ -z "$output" ]
+    _hand shared "$PROJ" '"hook_event_name":"SubagentStart","turn_id":"t1"'
+    [ -z "$output" ]
+  done
+  _company company
+  _hand shared "$PROJ"
+  [[ "$(_text)" == *AGENTSWORD* ]]
+  [ "$(cat "$WW/analytics/sessions/s1/private-shared")" = "$PROJ/AGENTS.md" ]
+}
+
+@test "Claude Code gets AGENTS.md where it does not load it, and Codex gets CLAUDE.md" {
+  _company company
+  _hand shared "$PROJ"
+  text="$(_text)"
+  # the user's own AGENTS.md, which git does not track, holds their private text too (ARD-AL)
+  [[ "$(head -1 <<< "$text")" == "What the user wrote in $PROJ/AGENTS.md, their own file beside the project's CLAUDE.md, which Claude Code does not load here by itself."* ]]
+  [ "$(grep -c AGENTSWORD <<< "$text")" = 1 ] && [[ "$text" != *CLAUDEWORD* && "$text" == *"[end of $PROJ/AGENTS.md]" ]]
+  _lines
+  _hand shared "$PROJ"
+  [ -z "$output" ]
+  _hand shared "$PROJ/src/deep"  # from a subfolder Claude Code does not follow the line
+  [[ "$(_text)" == *AGENTSWORD* ]]
+  _hand shared "$PROJ/src" '"hook_event_name":"SubagentStart","agent_type":"general-purpose"'
+  [[ "$(_text)" == *AGENTSWORD* ]]
+  mkdir -p "$HOME/.claude"
+  echo '{"pluginConfigs": {"cc-plugin-agents-md@builtin": {"options": {"instructionFiles": "claude-md-and-agents-md"}}}}' > "$HOME/.claude/settings.json"
+  _hand shared "$PROJ/src/deep"
+  [ -z "$output" ]
+  # A helper of Codex, with the lines and without them; at its start on-session-start.sh gives Codex the text.
+  _hand shared "$PROJ/src" '"hook_event_name":"SubagentStart","turn_id":"t1"'
+  [[ "$(_text)" == *CLAUDEWORD* && "$(_text)" != *AGENTSWORD* && "$(_text)" != *"takes in"* ]]
+  _hand shared "$PROJ" '"transcript_path":"/x/rollout-1.jsonl"'
+  [ -z "$output" ]
+  rm "$PROJ/AGENTS.md"
+  _hand shared "$PROJ" '"hook_event_name":"SubagentStart","turn_id":"t1"'
+  [ -z "$output" ]
+}
+
+@test "the third text is cut and says where the rest is" {
+  _company company
+  _long 12000 agents > "$PROJ/AGENTS.md"
+  _hand shared "$PROJ"
+  text="$(_text)"
+  [ "${#text}" -le 9500 ]
+  [[ "$text" == *"[cut here: "*" characters are missing; read the rest in the file]"*"[end of $PROJ/AGENTS.md]" ]]
+  _long 30000 claude > "$PROJ/CLAUDE.md"
+  _hand shared "$PROJ" '"hook_event_name":"SubagentStart","turn_id":"t1"'
+  text="$(_text)"
+  [ "${#text}" -le 9500 ] && [[ "$text" == *"characters are missing"*"[end of $PROJ/CLAUDE.md]" ]]
+}
+
+@test "a link from one shared file to the other gives no third text" {
+  _company company
+  rm "$PROJ/AGENTS.md" && ln -s CLAUDE.md "$PROJ/AGENTS.md"
+  _hand shared "$PROJ"
+  [ -z "$output" ]
+  _hand shared "$PROJ" '"hook_event_name":"SubagentStart","turn_id":"t1"'
+  [ -z "$output" ]
+}
+
+@test "the plugin of OpenCode is told which file to add to its instructions" {
+  _config() { run bash -c 'printf "{\"agent\":\"opencode\",\"hook_event_name\":\"Config\",\"cwd\":\"%s\"}" "$1" | bash "$0"' "$HOOK" "$1"; }
+  _company company
+  _config "$PROJ/src"
+  [ "$status" -eq 0 ] && [ "$output" = "{\"instructions\": [\"$PROJ/CLAUDE.md\"]}" ]
+  _company personal
+  _config "$PROJ"
+  [ "$output" = '{"instructions": []}' ]
+}

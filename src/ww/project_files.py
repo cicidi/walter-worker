@@ -1,7 +1,8 @@
 """The names of a project's two files, and who may read, hide and write them (walter-worker DSGN-S).
 
-AGENTS.md holds the shared rules and AGENTS.local.md the user's private context. The names from before, CLAUDE.md and
-CLAUDE.local.md, are read after them. No other code names the old ones; tests/python/test_project_files.py looks for it.
+AGENTS.md holds the shared rules and AGENTS.local.md the user's private context. Where git has no AGENTS.md, the user's
+own AGENTS.md holds the private context (ARD-AL). The names from before, CLAUDE.md and CLAUDE.local.md, are read after
+them. No other code names the old ones; tests/python/test_project_files.py looks for it.
 
 Standard library only, and it runs on Python 3.9: the hooks load this file by its path, as they do places.py.
 """
@@ -11,19 +12,27 @@ from __future__ import annotations
 import json
 import os
 import re
+import shlex
 import subprocess
 from contextlib import suppress
+from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
+
+try:
+    from . import places
+except ImportError:  # loaded by its path
+    _spec = spec_from_file_location("places", Path(__file__).resolve().with_name("places.py"))
+    places = module_from_spec(_spec)
+    _spec.loader.exec_module(places)
 
 SHARED = "AGENTS.md"
 OLD_SHARED = "CLAUDE.md"
 PRIVATE = "AGENTS.local.md"
 OLD_PRIVATE = "CLAUDE.local.md"
-#: In the order they count.
+#: The names that are always private, in the order they count. The user's own AGENTS.md counts between them (private_files).
 PRIVATE_NAMES = (PRIVATE, OLD_PRIVATE)
-#: What a new private file is called. The old name, as long as sessions may be open whose hooks do not know the new one:
-#: they would find no feature in it and refuse every edit.
-FOR_NEW = OLD_PRIVATE
+#: The local branch that `ww upgrade` makes for a change of the shared file (DSGN-U).
+BRANCH = "chore/agents-md"
 #: A file of one of these names keeps Claude Code from reading AGENTS.md, in its folder and in every one above and below.
 HIDING = (OLD_SHARED, os.path.join(".claude", OLD_SHARED), OLD_PRIVATE)
 
@@ -33,7 +42,8 @@ _MANAGED = (Path("/etc/claude-code/managed-settings.json"), Path("/Library/Appli
 #: The value of its setting that reads it beside the Claude files.
 BOTH = "claude-md-and-agents-md"
 #: What the user can do about a hidden AGENTS.md.
-WAY_OUT = f"To have it read beside the Claude files, set \"Project instructions\" to {BOTH} in /config."
+WAY_OUT = (f"To have it read beside the Claude files, set \"Project instructions\" to {BOTH} in /config. ww upgrade gives your "
+           f"private files the name {PRIVATE}, which hides nothing.")
 
 FEATURE = re.compile(r"<!--\s*(?:WW-FEATURE|FEATURE|INITIATIVE):(\S+)\s+START\s*-->")
 #: `@` and a path, not inside a word.
@@ -46,9 +56,41 @@ _HTML = re.compile(r"(?i) {0,3}</?(?:div|p|pre|table|details|summary|section|cen
 # ── reading ─────────────────────────────────────────────────────────────────
 
 
+def for_new() -> str:
+    """What a new private file is called: the old name until `ww upgrade` has moved the files of this machine.
+
+    Before that sessions may be open whose hooks do not know the new one: they would find no feature in it and refuse every edit.
+    """
+    return PRIVATE if switched().is_file() else OLD_PRIVATE
+
+
+def new_name(folder) -> str:
+    """The name of a new private file in the folder: after the switch AGENTS.local.md where git has an AGENTS.md, else the
+    user's own AGENTS.md (ARD-AL)."""
+    if for_new() == OLD_PRIVATE:
+        return OLD_PRIVATE
+    return PRIVATE if shared_in_git(folder) else SHARED
+
+
+def switched() -> Path:
+    """The file that says that this machine uses the new names."""
+    return Path(places.folder(), "status", "new-names")
+
+
 def private_files(folder) -> list[Path]:
-    """The private files that are in the folder, the new name first."""
-    return [Path(folder, name) for name in PRIVATE_NAMES if Path(folder, name).is_file()]
+    """The private files that are in the folder, in the order they count: AGENTS.local.md, the user's own AGENTS.md,
+    CLAUDE.local.md. An AGENTS.md that git tracks, or about which it says nothing, is the project's (ARD-AL)."""
+    found = [Path(folder, name) for name in PRIVATE_NAMES if Path(folder, name).is_file()]
+    own = Path(folder, SHARED)
+    if own.is_file() and is_ours(own):
+        found.insert(int(bool(found) and found[0].name == PRIVATE), own)
+    return found
+
+
+def is_private(path) -> bool:
+    """Whether the file is one of the user's private files: by its name, or the user's own AGENTS.md."""
+    name = os.path.basename(path)
+    return name in PRIVATE_NAMES or name == SHARED and is_ours(path) is True
 
 
 def private_texts(folder) -> list[tuple[Path, str]]:
@@ -80,7 +122,7 @@ def feature_text(folder) -> str:
 
 def named(folder) -> str:
     """The path to name in a message: of the private file that is there, else of the one that would be made."""
-    return str(next(iter(private_files(folder)), Path(folder, FOR_NEW)))
+    return str(next(iter(private_files(folder)), None) or Path(folder, new_name(folder)))
 
 
 # ── what hides AGENTS.md from Claude Code ───────────────────────────────────
@@ -255,10 +297,10 @@ def safe_env() -> dict:
     return {**os.environ, "GIT_NO_LAZY_FETCH": "1", "LC_ALL": "C"}
 
 
-def _git(folder, *args) -> subprocess.CompletedProcess | None:
+def _git(folder, *args, input=None) -> subprocess.CompletedProcess | None:
     try:
         return subprocess.run(["git", *SAFE, "-C", str(folder), *args], capture_output=True, text=True, errors="surrogateescape",
-                              timeout=10, env=safe_env())
+                              timeout=10, env=safe_env(), input=input)
     except (OSError, subprocess.SubprocessError):
         return None
 
@@ -280,6 +322,37 @@ def tracked(path) -> bool | None:
             if said is None or said.returncode != 1:
                 return True if said and not said.returncode else None
     return False
+
+
+def shared_in_git(folder) -> bool:
+    """Whether git has an AGENTS.md for the folder (ARD-AL, ARD-AM): a checkout of the repository tracks one at that place,
+    or one stands there in HEAD or on any branch, of this machine or of a remote as git last fetched it, the branch that
+    `ww upgrade` makes among them. A merge would bring it over the user's own. When git says nothing, it has one: the
+    private text then goes to the name that git must never take."""
+    if not in_git(folder):
+        return False
+    if tracked(Path(folder, SHARED)) is not False:
+        return True
+    prefix = _git(folder, "rev-parse", "--show-prefix")
+    trees = _git(folder, "worktree", "list", "--porcelain")
+    refs = _git(folder, "for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes")
+    if any(said is None or said.returncode for said in (prefix, trees, refs)):
+        return True
+    at = prefix.stdout.strip() + SHARED
+    if "\n" in at:  # cat-file reads one name on each line: such a folder cannot be asked about, so git has one
+        return True
+    for block in trees.stdout.split("\n\n"):  # one added in another checkout and not committed yet
+        lines = block.splitlines()
+        if not lines or not lines[0].startswith("worktree ") or "bare" in lines or not os.path.isdir(lines[0][9:]):
+            continue  # a bare repository has no index; a checkout that is gone has none either
+        said = _git(lines[0][9:], "ls-files", "--error-unmatch", "--", at)
+        if said is None or said.returncode != 1:
+            return True
+    asked = "".join(f"{ref}:{at}\n" for ref in ("HEAD", *refs.stdout.split()))
+    said = _git(folder, "cat-file", "--batch-check", input=asked)
+    if said is None or said.returncode:
+        return True
+    return any(not line.endswith(" missing") for line in said.stdout.splitlines())
 
 
 def is_ours(path) -> bool | None:
@@ -326,10 +399,13 @@ def in_ignored_folder(path) -> bool:
     levels = [folder, *[up for up in folder.parents if top in up.parents]][::-1]  # from the top down
     folders = [f"{level.relative_to(top)}/" for level in levels]
     probes = [f"{(level.parent / _NO_FOLDER).relative_to(top)}/" for level in levels]
-    said = _git(top, "check-ignore", "--no-index", "--", *folders, *probes)
+    # Git quotes a name that is not ASCII, or that holds a quote, a backslash or a line end, in what it prints, and the
+    # names would then not be found (note G of the review of 9095c5d8): NUL between names, in and out, and no quoting.
+    said = _git(top, "-c", "core.quotePath=false", "check-ignore", "--no-index", "--stdin", "-z",
+                input="".join(f"{name}\0" for name in (*folders, *probes)))
     if not said or said.returncode not in (0, 1):
         return False
-    ignored = set(said.stdout.splitlines())
+    ignored = set(said.stdout.split("\0"))
     return next((probe not in ignored for level, probe in zip(folders, probes) if level in ignored), False)  # the highest one decides
 
 
@@ -343,24 +419,48 @@ class NotWritten(OSError):
         return str(self.args[0])
 
 
-def private_file_for_writing(folder) -> Path:
-    """Where to write the user's private text: the file under FOR_NEW, the name that every open session reads (ARD-AK).
+def written_to(folder) -> Path:
+    """The file that private_file_for_writing picks, without a change and without asking git to ignore it."""
+    new, old, own = Path(folder, PRIVATE), Path(folder, OLD_PRIVATE), Path(folder, SHARED)
+    name = new_name(folder)
+    there = next((path for path in ((old,) if name == OLD_PRIVATE else (new, old)) if path.is_file() or path.is_symlink()), None)
+    if (there is None or there == old and own.is_file()) and name == SHARED:
+        return own
+    return there or Path(folder, name)
 
-    A block written there is taken out of the other name by the writer (`others`), so that it stands once. Nothing is moved.
+
+def private_file_for_writing(folder) -> Path:
+    """Where to write the user's private text. Before the switch it is the file under the old name, the name that every
+    open session reads, also when a file under the new name is there (ARD-AK). After it, the file under the new name when it
+    is there, else the one under the old name, else a new one (new_name); where git has no AGENTS.md, the user's own
+    AGENTS.md comes before the old name (ARD-AL).
+
+    A block written there is taken out of the other names by the writer (`others`), so that it stands once. Nothing is moved.
     Before a new file is made git is told to ignore it. NotWritten when git could take the text, or the file cannot be written.
     """
-    target = Path(folder, FOR_NEW)
+    target = written_to(folder)
+    old = Path(folder, OLD_PRIVATE)
+    if target.name == SHARED:
+        may_be_written(target)
+        make_ignored(target)
+        return target
+    # A link counts as there, also one whose target is missing: the text goes to where it leads.
+    there = target if target.is_file() or target.is_symlink() else None
     may_be_written(target)
     known = tracked(target)
-    if target.is_file() and not target.is_symlink():  # it was written before without a look at git
+    if there == old and not old.is_symlink():  # it was written before without a look at git
         with suppress(OSError):
-            _ignore(target, needed=known is False)
-        return target
+            _ignore(old, needed=known is False)
+        return old
     if known is not False:
         real = Path(os.path.realpath(target))
         raise NotWritten(f"{target} was not written: git tracks {'a file of that name' if real == target else real}, or cannot say. Your "
                          f"private text would become part of the repository. To see it: git -C {real.parent} ls-files {real.name}")
-    _ignore(target)
+    if there == old:
+        with suppress(OSError):
+            _ignore(old)
+        return old
+    make_ignored(target)
     return target
 
 
@@ -386,39 +486,139 @@ def may_be_written(path) -> None:
             raise NotWritten(f"{path} was not written: {'the file' if at == path else at} is read-only for you")
 
 
+def make_ignored(new: Path) -> None:
+    """Make git ignore a new private file, and the old name beside it: an older ww does not see the new file and makes
+    one under the old name. NotWritten when git does not do it."""
+    _ignore(new)
+    with suppress(OSError):
+        ignore(new.parent, OLD_PRIVATE)
+
+
 def _ignore(path: Path, needed: bool = True) -> None:
-    """Make git ignore a private file, and the half of it that a stopped write leaves."""
+    """Make git ignore a private file, and the half of it that a stopped write leaves. The user's own AGENTS.md at its
+    place only, so that one the team puts elsewhere still shows (DSGN-U)."""
     if not needed or not in_git(path.parent):
         return
     try:
-        done = ignore(path.parent, path.name, f".{path.name}.*.tmp")
+        done = ignore(path.parent, path.name, f".{path.name}.*.tmp", anchored=path.name == SHARED)
     except OSError as error:
         raise NotWritten(f"{path} was not written, because git would not ignore it: {error.filename or error}: {error.strerror}") from None
     if not done:
-        raise NotWritten(f"{path} was not written: git does not ignore it, because a rule of the project takes it out again. "
-                         f"To see the rule: git -C {path.parent} check-ignore -v --no-index {path.name}")
+        raise NotWritten(f"{path} was not written: {_taken_out(path)}")
 
 
-def ignore(folder, *names) -> bool:
+def _taken_out(path: Path) -> str:
+    return ("git does not ignore it, because a rule of the project takes it out again. "
+            f"To see the rule: git -C {path.parent} check-ignore -v --no-index {path.name}")
+
+
+def ignored(folder, name) -> bool:
+    """Whether git ignores the name in the folder; a `*` in it stands for any text."""
+    said = _git(folder, "check-ignore", "-q", "--", name.replace("*", "x"))
+    return said is not None and said.returncode == 0
+
+
+def ignore(folder, *names, anchored: bool = False) -> bool:
     """Make git ignore these names in every checkout of the repository around the folder; whether it does now.
 
     By the repository's own list on this machine, so that no file of the project changes. A name with a slash in it
-    counts from the folder.
+    counts from the folder, and so does every name when `anchored`; the others count in every folder.
     """
-    def ignored(name):
-        said = _git(folder, "check-ignore", "-q", "--", name.replace("*", "x"))
-        return said is not None and said.returncode == 0
-    missing = [name for name in names if not ignored(name)]
+    missing = [name for name in names if not ignored(folder, name)]
     if not missing:
         return True
     said = _git(folder, "rev-parse", "--git-path", "info/exclude", "--show-prefix")
     if said is None or said.returncode:
         return False
     listed, prefix = said.stdout.split("\n")[:2]
-    lines = [f"/{prefix}{name}" if "/" in name else name for name in missing]
+    lines = [f"/{prefix}{name}" if anchored or "/" in name else name for name in missing]
     exclude = Path(folder, listed)
     exclude.parent.mkdir(parents=True, exist_ok=True)
     with open(exclude, "ab+") as file:  # at the end, whatever another program added in the meantime
         file.seek(max(0, file.seek(0, os.SEEK_END) - 1))
         file.write((b"" if file.read(1) in (b"", b"\n") else b"\n") + "".join(f"{line}\n" for line in lines).encode())
-    return all(map(ignored, missing))
+    return all(ignored(folder, name) for name in missing)
+
+
+def stays_visible(path: Path) -> str:
+    """Why git would go on showing the file, whatever its own list says; "" when it would not. Changes nothing.
+
+    A rule with `!` in a .gitignore counts before that list; one in the user's file for all repositories comes after it.
+    """
+    said = _git(path.parent, "check-ignore", "-v", "--no-index", "--", path.name) if in_git(path.parent) else None
+    where, _, rule = said.stdout.partition("\t")[0].partition(":") if said and said.returncode == 0 else ("", "", "")
+    return _taken_out(path) if rule.partition(":")[2].startswith("!") and os.path.basename(where) == ".gitignore" else ""
+
+
+# ── the move, which only `ww upgrade` makes (DSGN-T) ────────────────────────
+
+
+def ends_with(there: bytes, text: bytes) -> bool:
+    """Whether `there` ends with `text` from the start of a line: the sign of an append that a stopped run made. "never use
+    tabs" does not end with "use tabs" in this sense."""
+    return there.endswith(text) and (len(there) == len(text) or there[-len(text) - 1:-len(text)] == b"\n")
+
+
+def fate(old, into: str = PRIVATE) -> tuple[str, str]:
+    """What `ww upgrade` does with a private file under its old name, and why. Changes nothing. `into`: AGENTS.local.md,
+    or AGENTS.md where git has none for the folder (ARD-AL); the text is then appended to the user's own AGENTS.md.
+
+    "move", "same" (the text is under the new name too, so the old one goes), "left" or "error".
+    """
+    old = Path(old)
+    new = old.with_name(into)
+    for path in (old, new):
+        if path.is_symlink():
+            return "left", f"{path.name} is a link to {os.path.realpath(path)}"
+    if os.path.lexists(new) and not new.is_file():
+        return "left", f"{new} is there and is no file"
+    try:
+        if old.stat().st_uid != os.getuid() or new.is_file() and new.stat().st_uid != os.getuid():
+            return "left", "it belongs to another user" if old.stat().st_uid != os.getuid() else f"{new} belongs to another user"
+        if tracked(old) is not False:
+            return "left", "git tracks it, or cannot say: then it is not private"
+        if in_ignored_folder(old):
+            return "left", "it lies in a folder that git ignores, as the folder of a package, so it is the package's file"
+        if tracked(new) is not False:
+            return "error", f"git tracks a file named {into} there, or cannot say. Your private text would become part of the repository"
+        text, same = old.read_bytes(), False
+        if into == SHARED and new.is_file():
+            there = new.read_bytes()
+            same = ends_with(there, text)  # a run that stopped after the append; a line somewhere inside is no sign of it
+            try:
+                text.decode("utf-8"), there.decode("utf-8")
+            except UnicodeDecodeError:
+                if not same:
+                    return "left", f"it or {new} is not text in UTF-8, so it is not appended there. Save both as UTF-8 and run ww upgrade again"
+        elif new.is_file() and new.read_bytes() != text:
+            return "left", f"{PRIVATE} beside it has another text, and both are read: diff {shlex.quote(str(old))} {shlex.quote(str(new))}"
+    except OSError as error:
+        return "left", f"it cannot be read: {error.strerror}"
+    if not os.access(old.parent, os.W_OK | os.X_OK):
+        return "left", "its folder cannot be written"
+    if visible := stays_visible(new):
+        return "left", visible
+    return ("same" if new.is_file() and (into == PRIVATE or same) else "move"), ""
+
+
+def move_private(old, into: str = PRIVATE) -> bool:
+    """Give a private file its new name; False when another file has that name by now. The caller has made a copy.
+    An AGENTS.md that is there already is appended to by move_files.py, which can write a file in one step.
+
+    The new name is a second name for the same file, so it never holds half a text and never takes the place of another
+    file. The old name goes last: a run stopped before that leaves the same text twice, and the next one goes on.
+    """
+    old = Path(old)
+    new = old.with_name(into)
+    try:
+        os.link(old, new)
+    except FileExistsError:
+        if new.is_symlink() or new.read_bytes() != old.read_bytes():
+            return False
+    except OSError:  # a disk without hard links
+        if os.path.lexists(new):
+            return False
+        os.rename(old, new)
+        return True
+    os.unlink(old)
+    return True

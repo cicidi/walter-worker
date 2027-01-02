@@ -635,22 +635,26 @@ def _old_claude(home: Path) -> str:
             f"update it to {'.'.join(map(str, READS_AGENTS))} or later")
 
 
-def _no_hand_over(home: Path) -> str:
+def hands_over(root: Path, part: str) -> bool:
+    """Whether the walter-worker in this folder has the hook that hands this part over (private_context.PARTS)."""
+    try:
+        return bool(re.search(rf'on-private-context\.sh[\\"\s]+{part}\b', (root / "hooks" / "hooks.json").read_text(encoding="utf-8")))
+    except OSError:
+        return False
+
+
+def no_hand_over(home: Path, part: str = "own") -> str:
     """Why Claude Code gets no private file under its new name, or ""."""
     from . import migrate
     try:
         doc = json.loads((claude_dir(home) / "settings.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         doc = {}
-    root = next(iter(migrate.installed_paths(home, "walter-worker")), None)
-    off = _hooks_off(doc if isinstance(doc, dict) else {}, root is not None)
-    if off or not root:
+    roots = migrate.installed_paths(home, "walter-worker")
+    off = _hooks_off(doc if isinstance(doc, dict) else {}, bool(roots))
+    if off or not roots:
         return off or "the walter-worker plugin is not installed"
-    try:
-        entries = (root / "hooks" / "hooks.json").read_text(encoding="utf-8")
-    except OSError:
-        entries = ""
-    return "" if "on-private-context.sh" in entries else "the installed walter-worker plugin is older than that: update it"
+    return "" if all(hands_over(root, part) for root in roots) else "the installed walter-worker plugin is older than that: update it"
 
 
 def _of_checkout(checkout: Path, home: Path, hiding: dict[str, set[str]]) -> list[str]:
@@ -674,14 +678,39 @@ def _of_checkout(checkout: Path, home: Path, hiding: dict[str, set[str]]) -> lis
             said.append(f"{_shown(file, home)} is tracked by git, so it is not handed to a session: git rm --cached {file.name}")
         elif git and subprocess.run(["git", *project_files.SAFE, "-C", str(checkout), "check-ignore", "-q", file.name], timeout=30,
                                           env=project_files.safe_env()).returncode == 1:
-            said.append(f"git does not ignore {_shown(file, home)}: add {file.name} to the file .git/info/exclude of the repository")
-    if len(private) == 2 and private[0].read_bytes() != private[1].read_bytes():
-        said.append(f"{_shown(private[0], home)} and {private[1].name} beside it have different texts, and both count: "
-                    f"diff {' '.join(map(shlex.quote, map(str, private)))}")
+            said.append(f"git does not ignore {_shown(file, home)}: add {'/' * (file.name == project_files.SHARED)}{file.name} to the file "
+                        ".git/info/exclude of the repository")
+    named = [file for file in private if file.name in project_files.PRIVATE_NAMES]  # the user's own AGENTS.md has text of its own
+    if len(named) == 2 and named[0].read_bytes() != named[1].read_bytes():
+        said.append(f"{_shown(named[0], home)} and {named[1].name} beside it have different texts, and both count: "
+                    f"diff {' '.join(map(shlex.quote, map(str, named)))}")
     shared = checkout / project_files.SHARED
     if private and private[0].name == project_files.PRIVATE and shared.is_file() \
             and project_files.PRIVATE not in shared.read_text(encoding="utf-8", errors="replace"):
         said.append(f"{_shown(shared, home)} does not name {project_files.PRIVATE}: an agent without walter-worker's hooks does not find it")
+    return said
+
+
+def _of_kind(project, home: Path) -> list[str]:
+    """What the kind of a project asks for (DSGN-U): an answer, and in a company project an AGENTS.md that leads to CLAUDE.md.
+    The company's CLAUDE.md itself gets no lines any more (ARD-AL)."""
+    from . import shared_file
+    from .features.worktree import checkouts
+    folder = Path(project.local_path).expanduser()
+    if project.kind not in shared_file.KINDS:
+        return [shared_file.unknown(project)] if folder.is_dir() and shared_file.needs_kind(folder) else []
+    if project.kind != "company":
+        return []
+    said = []
+    for checkout in checkouts(folder):
+        claude, agents = checkout / project_files.OLD_SHARED, checkout / project_files.SHARED
+        if claude.is_symlink() or agents.is_symlink() or not claude.is_file() or not project_files.tracked(claude):
+            continue
+        if agents.is_file() and not shared_file.names_claude(agents.read_bytes()):
+            how = ("makes a branch with the sentence" if project_files.tracked(agents) is not False else
+                   "adds the sentence at its end, after a copy")
+            said.append(f"{_shown(agents, home)} does not name {project_files.OLD_SHARED}: an agent that reads {project_files.SHARED} "
+                        f"alone misses the company's rules. ww upgrade {how}")
     return said
 
 
@@ -699,6 +728,7 @@ def check_project_files(home: Path) -> Result:
         return None
     hiding: dict[str, set[str]] = {}
     said = [line for folder in folders for line in _of_checkout(folder, home, hiding)]
+    said += [line for p in projects for line in _of_kind(p, home)]
     said += [f"{_shown(Path(cause), home) if os.path.isabs(cause) else cause} keeps Claude Code from reading {', '.join(sorted(shared))}"
              for cause, shared in hiding.items()]
     if hiding:
@@ -706,7 +736,7 @@ def check_project_files(home: Path) -> Result:
     if any((folder / project_files.SHARED).is_file() for folder in folders) and (old := _old_claude(home)):
         said.append(old)
     new = [f for folder in folders for f in project_files.private_files(folder) if f.name == project_files.PRIVATE]
-    missed = _no_hand_over(home) if new else ""
+    missed = no_hand_over(home) if new else ""
     if missed:
         said.insert(0, f"Claude Code does not get {_shown(new[0], home)}" + (f" and {len(new) - 1} more" if len(new) > 1 else "") + f": {missed}")
     if not said:

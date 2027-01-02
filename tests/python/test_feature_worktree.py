@@ -396,3 +396,15 @@ def test_the_notes_keep_the_name_they_have(repo, names):
     assert sorted(p.name for p in path.glob("*.local.md")) == names
     assert all((path / name).read_text() == f"# notes of {name}\n" for name in names)
     assert (path / names[0]).stat().st_mode & 0o777 == 0o600
+
+
+def test_a_new_worktree_gets_the_users_agents_file_without_its_feature(repo):
+    """walter-worker TST-CY (ARD-AL): the user's own AGENTS.md is a private file that git ignores and does not bring."""
+    feature = "<!-- FEATURE:pay START -->\n## Active Feature: pay\n<!-- FEATURE:pay END -->\n"
+    (repo / "AGENTS.md").write_text("# my notes\n" + feature)
+    (repo / "AGENTS.local.md").write_text("# local\n")
+    with open(repo / ".git/info/exclude", "a") as exclude:
+        exclude.write("/AGENTS.md\nAGENTS.local.md\n")
+    path, _ = ensure_worktree(repo, "demo")
+    assert (path / "AGENTS.md").read_text().startswith("# my notes\n") and "FEATURE:pay" not in (path / "AGENTS.md").read_text()
+    assert (path / "AGENTS.local.md").read_text() == "# local\n", "the other private file comes too"

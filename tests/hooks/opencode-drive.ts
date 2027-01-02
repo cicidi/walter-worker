@@ -105,7 +105,7 @@ for (const [name, input, output, ...more] of JSON.parse(steps)) {
   }
   try {
     await hooks[name]?.(input, output)
-    console.log("went on: " + JSON.stringify(output))
+    console.log("went on: " + JSON.stringify(output ?? input)) // config changes what it is given
   } catch (error: any) {
     console.log("stopped: " + error.message)
   }

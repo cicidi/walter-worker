@@ -655,9 +655,9 @@ def rules_blocks(rules: list[Rule]) -> tuple[dict[Path, str], list[str]]:
     for target, content in texts.items():
         if target not in blocks:
             continue
-        # With both names in one folder the rules stand once, in the file that every open session reads (ARD-AK). They leave
+        # With two private files in one folder the rules stand once, in the one the writer picks (ARD-AK, ARD-AL). They leave
         # the other only when that one takes them: it has blocks of walter-worker. Otherwise they stay where they are.
-        beside = target.with_name(project_files.FOR_NEW)
+        beside = project_files.written_to(target.parent)
         try:
             updated, _ = _apply_rules_block(content, [] if beside != target and beside in blocks else rules)
         except OpenBlock:

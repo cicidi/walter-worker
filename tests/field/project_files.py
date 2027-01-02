@@ -1,4 +1,4 @@
-"""The bench for the project's two files: a real Claude Code or Codex against a model that only plays its part (walter-worker TST-AW to TST-BB, TST-BM).
+"""The bench for the project's two files: a real Claude Code or Codex against a model that only plays its part (walter-worker TST-AW to TST-BB, TST-BM, TST-CG, TST-CK).
 
     python tests/field/project_files.py            every case
     python tests/field/project_files.py start long some of them
@@ -59,6 +59,8 @@ class Model:
                     return self.out('{"input_tokens": 10}')
                 if self.path.endswith("/responses"):
                     return self.out(bench.codex(body), "text/event-stream")
+                if self.path.endswith("/chat/completions"):
+                    return self.out(bench.chat(body), "text/event-stream")
                 if "/messages" in self.path:
                     return self.out(bench.claude(body), "text/event-stream" if body.get("stream") else "application/json")
                 self.out("{}")
@@ -105,6 +107,23 @@ class Model:
         events = [{"type": "response.created", "response": {"id": f"r{n}"}}, {"type": "response.output_item.done", "output_index": 0, "item": item},
                   {"type": "response.completed", "response": {"id": f"r{n}", "status": "completed", "output": [item], "usage": usage}}]
         return "".join(f"event: {e['type']}\ndata: {json.dumps(e, ensure_ascii=False)}\n\n" for e in events)
+
+
+    def chat(self, body):
+        """OpenCode, with a provider of the kind openai-compatible."""
+        talk = json.dumps(body.get("messages", []), ensure_ascii=False)
+        self.seen.append(talk)
+        first = next((json.dumps(m, ensure_ascii=False) for m in body.get("messages", []) if m.get("role") == "user"), "")
+        step = self.next_step("CHILDTASK" if "CHILDTASK" in first else "", talk.count('"role": "tool"')) if body.get("tools") else None
+        n = next(self.count)
+        delta = ({"role": "assistant", "tool_calls": [{"index": 0, "id": f"call_{n}", "type": "function",
+                                                       "function": {"name": step[0], "arguments": json.dumps(step[1])}}]} if step else
+                 {"role": "assistant", "content": "ok"})
+        chunks = [{"id": f"c{n}", "object": "chat.completion.chunk", "created": 1, "model": "m", "choices": [{"index": 0, "delta": delta}]},
+                  {"id": f"c{n}", "object": "chat.completion.chunk", "created": 1, "model": "m",
+                   "choices": [{"index": 0, "delta": {}, "finish_reason": "tool_calls" if step else "stop"}],
+                   "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2}}]
+        return "".join(f"data: {json.dumps(c)}\n\n" for c in chunks) + "data: [DONE]\n\n"
 
 
 class Box:
@@ -188,12 +207,36 @@ class Box:
             server.terminate()
         return [(h["key"], h["currentHash"], h["trustStatus"]) for one in said["result"]["data"] for h in one["hooks"]]
 
-    def codex(self, prompt, *more, steps=(), tokens=1):
+    def codex(self, prompt, *more, steps=(), tokens=1, cwd=None):
         self.model.steps, self.model.seen, self.model.tokens = list(steps), [], tokens
-        done = subprocess.run(["codex", "exec", *more, "--skip-git-repo-check", "-s", "workspace-write", prompt], cwd=self.repo, env=self.env(),
+        done = subprocess.run(["codex", "exec", *more, "--skip-git-repo-check", "-s", "workspace-write", prompt], cwd=cwd or self.repo, env=self.env(),
                               stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=180)
         assert self.model.seen, f"no request reached the server: {done.stdout[-500:]} {done.stderr[-500:]}"
         return self.model.seen
+
+
+    def opencode(self, prompt, steps=(), cwd=None):
+        """A run of OpenCode with walter-worker's plugin. Its own downloads and updates are off, and whatever else it would
+        fetch from the network goes to a proxy on this machine that is not there."""
+        if not (self.plugin / ".opencode").is_dir():
+            shutil.copytree(ROOT / ".opencode", self.plugin / ".opencode", ignore=shutil.ignore_patterns("node_modules"))
+            (self.home / ".coworker").symlink_to(".ww")
+            (self.home / ".ww/coworker.yaml").write_text("opencode:\n  enabled: true\n")
+            (self.home / ".config/opencode").mkdir(parents=True)
+            (self.home / ".config/opencode/opencode.json").write_text(json.dumps({
+                "provider": {"standin": {"npm": "@ai-sdk/openai-compatible", "name": "standin",
+                                         "options": {"baseURL": f"{self.model.url}/v1", "apiKey": "x"}, "models": {"m": {"name": "m"}}}},
+                "model": "standin/m", "small_model": "standin/m", "autoupdate": False, "share": "disabled",
+                "plugin": [f"file://{self.plugin}/.opencode/coworker-analytics/index.ts"]}))
+        self.model.steps, self.model.seen = list(steps), []
+        dead = "http://127.0.0.1:9"
+        env = {**self.env(), "OPENCODE_DISABLE_MODELS_FETCH": "1", "OPENCODE_DISABLE_AUTOUPDATE": "1", "OPENCODE_DISABLE_DEFAULT_PLUGINS": "1",
+               "OPENCODE_DISABLE_LSP_DOWNLOAD": "1", "HTTP_PROXY": dead, "HTTPS_PROXY": dead, "http_proxy": dead, "https_proxy": dead,
+               "NO_PROXY": "127.0.0.1,localhost", "no_proxy": "127.0.0.1,localhost", "BUN_CONFIG_REGISTRY": dead, "NPM_CONFIG_REGISTRY": dead}
+        done = subprocess.run(["opencode", "run", "-m", "standin/m", prompt], cwd=cwd or self.repo, env=env, stdin=subprocess.DEVNULL,
+                              capture_output=True, text=True, timeout=180)
+        assert self.model.seen, f"no request reached the server: {done.stdout[-500:]} {done.stderr[-500:]}"
+        return [r for r in self.model.seen if "You are a title generator" not in r[:200]]
 
 
 def times(request):
@@ -448,10 +491,135 @@ def codex_helper(box):
     same(times(of_helper(box.codex("SPAWN", BYPASS, steps=steps))), (1, 1), "a helper of Codex after it")
 
 
+# ── a company project (TST-CG, TST-CK) ──────────────────────────────────────
+
+LINES = "Read AGENTS.md and AGENTS.local.md in this folder too, when they are there.\n@AGENTS.md\n"
+SENTENCE = "Read CLAUDE.md and AGENTS.local.md in this folder too, when they are there.\n"
+
+
+def _company(box, lines=False, agents=True):
+    """The team's CLAUDE.md, committed, and the user's own AGENTS.md, which git ignores, each with a word of its own. ww
+    adds no lines to the team's file any more (ARD-AL); `lines` is the state that an older ww left."""
+    (box.home / ".ww/project.yaml").write_text(f"projects:\n- name: demo\n  local_path: {box.repo}\n  kind: company\n")
+    (box.repo / "CLAUDE.md").write_text("# Team\nCLAUDEWORD\n" + (LINES if lines else ""))
+    box.git("add", "CLAUDE.md")
+    box.git("commit", "-q", "-m", "team")
+    with open(box.repo / ".git/info/exclude", "a") as exclude:
+        exclude.write("/AGENTS.md\n")
+    if agents:
+        (box.repo / "AGENTS.md").write_text("AGENTSWORD\n" + SENTENCE)
+
+
+def words(request, *names):
+    return tuple(request.count(name) for name in names)
+
+
+THREE = ("CLAUDEWORD", "AGENTSWORD", "OWNWORD")
+
+
+def company(box):
+    _company(box)
+    same(words(box.claude("hi")[0], *THREE), (1, 1, 1), "at the top")
+
+
+def company_subagent(box):
+    _company(box)
+    same(words(_helper(box, "general-purpose")[0], *THREE), (1, 1, 1), "in a helper")
+
+
+def company_subfolder(box):
+    _company(box)
+    same(words(box.claude("hi", cwd=box.repo / "sub")[0], *THREE), (1, 1, 1), "from a subfolder")
+
+
+def company_old_private(box):
+    _company(box)
+    (box.repo / "CLAUDE.local.md").write_text("OLDWORD\n")
+    first = box.claude("hi")[0]
+    same(words(first, *THREE, "OLDWORD"), (1, 1, 1, 1), "with an old private file beside them")
+    assert "did not load" not in first, "a notice about a hidden file was given"
+
+
+def _company_own(box):
+    """After ww upgrade (ARD-AL): the private text is in the user's own AGENTS.md, and there is no AGENTS.local.md."""
+    _company(box, agents=False)
+    box.own.unlink()
+    (box.repo / "AGENTS.md").write_text(f"AGENTSWORD\n{SENTENCE}OWNWORD\n{FEATURE}")
+
+
+def company_own(box):
+    _company_own(box)
+    for what, request in (("at the top", box.claude("hi")[0]), ("from a subfolder", box.claude("hi", cwd=box.repo / "sub")[0]),
+                          ("in a helper", _helper(box, "general-purpose")[0])):
+        same(words(request, *THREE), (1, 1, 1), what)
+
+
+def company_own_codex(box):
+    box.codex_hooks()
+    box.codex_config()
+    _company_own(box)
+    same(words(box.codex("hi", BYPASS)[0], *THREE), (1, 1, 1), "Codex at the top")
+    same(words(box.codex("hi", BYPASS, cwd=box.repo / "sub")[0], *THREE), (1, 1, 1), "Codex from a subfolder")
+
+
+TWO = ("CLAUDEWORD", "AGENTSWORD")
+
+
+def both_claude(box):
+    """With the two lines and without them, at the top, from a subfolder and in a helper; then with the setting for both."""
+    _company(box, lines=False)
+    for lines in (False, True):
+        (box.repo / "CLAUDE.md").write_text("# Team\nCLAUDEWORD\n" + (LINES if lines else ""))
+        what = "with the lines" if lines else "without the lines"
+        same(words(box.claude("hi")[0], *TWO), (1, 1), f"at the top, {what}")
+        same(words(box.claude("hi", cwd=box.repo / "sub")[0], *TWO), (1, 1), f"from a subfolder, {what}")
+        same(words(_helper(box, "general-purpose")[0], *TWO), (1, 1), f"in a helper, {what}")
+    (box.home / ".claude/settings.json").write_text(json.dumps(
+        {"pluginConfigs": {"cc-plugin-agents-md@builtin": {"options": {"instructionFiles": "claude-md-and-agents-md"}}}}))
+    same(words(box.claude("hi")[0], *TWO), (1, 1), "at the top, with the setting for both")
+    same(words(box.claude("hi", cwd=box.repo / "sub")[0], *TWO), (1, 1), "from a subfolder, with the setting for both")
+
+
+def both_codex(box):
+    """At the top, from a subfolder and in a helper, with the lines and without them; last without an AGENTS.md."""
+    box.codex_hooks()
+    box.codex_config()
+    _company(box, lines=False)
+    spawn = [("multi_agent_v1/spawn_agent", {"message": "CHILDTASK say ok"}), ("exec_command", {"cmd": "sleep 3"})]
+    for lines in (False, True):
+        (box.repo / "CLAUDE.md").write_text("# Team\nCLAUDEWORD\n" + (LINES if lines else ""))
+        what = "with the lines" if lines else "without the lines"
+        same(words(box.codex("hi", BYPASS)[0], *TWO), (1, 1), f"Codex at the top, {what}")
+        same(words(box.codex("hi", BYPASS, cwd=box.repo / "sub")[0], *TWO), (1, 1), f"Codex from a subfolder, {what}")
+        helper = next(r for r in box.codex("SPAWN", BYPASS, steps=spawn) if "CHILDTASK" in r and "SPAWN" not in r)
+        same(words(helper, *TWO), (1, 1), f"a helper of Codex, {what}")
+    (box.repo / "AGENTS.md").unlink()
+    first = box.codex("hi", BYPASS)[0]
+    assert f"Codex does not load {box.repo}/CLAUDE.md, the rules of this project" in first, "without an AGENTS.md Codex is not told"
+
+
+def both_opencode(box):
+    """At the top, from a subfolder and in a helper, with the lines and without them; last without an AGENTS.md."""
+    _company(box, lines=False)
+    task = [("task", {"description": "d", "prompt": "CHILDTASK say ok", "subagent_type": "general"})]
+    for lines in (False, True):
+        (box.repo / "CLAUDE.md").write_text("# Team\nCLAUDEWORD\n" + (LINES if lines else ""))
+        what = "with the lines" if lines else "without the lines"
+        same(words(box.opencode("hi")[0], *TWO), (1, 1), f"OpenCode at the top, {what}")
+        same(words(box.opencode("hi", cwd=box.repo / "sub")[0], *TWO), (1, 1), f"OpenCode from a subfolder, {what}")
+        helper = [r for r in box.opencode("SPAWN", steps=task) if "CHILDTASK" in r and "SPAWN" not in r]
+        assert helper, "OpenCode started no helper"
+        same(words(helper[0], *TWO), (1, 1), f"a helper of OpenCode, {what}")
+    (box.repo / "AGENTS.md").unlink()
+    same(words(box.opencode("hi")[0], *TWO), (1, 0), "OpenCode without an AGENTS.md")
+
+
 CASES = {f.__name__.replace("_", "-"): f for f in (
     start, compact, resume, clear, subfolder, worktree, subagent, explore, teammate_inside, long, failed_script, new_file, hidden,
     below, twice, emoji, not_loaded,
-    make_claude_file, merged_claude_file, codex_start, codex_compact, codex_gate, codex_helper)}
+    make_claude_file, merged_claude_file, codex_start, codex_compact, codex_gate, codex_helper,
+    company, company_subagent, company_subfolder, company_old_private, company_own, company_own_codex, both_claude, both_codex,
+    both_opencode)}
 
 
 def main(names):
@@ -460,7 +628,7 @@ def main(names):
         sys.exit(f"no such case: {', '.join(unknown)}. There are: {', '.join(CASES)}")
     failed = 0
     for name in names or CASES:
-        program = "codex" if name.startswith("codex") else "claude"
+        program = next((p for p in ("codex", "opencode") if p in name), "claude")
         if not shutil.which(program):
             sys.exit(f"{program} is not installed, so {name} cannot run")
         with tempfile.TemporaryDirectory(prefix="ww-bench-", ignore_cleanup_errors=True) as at:

@@ -94,11 +94,12 @@ export default {
       }
     }
 
-    // Changes when a private file, under its new or its old name, of the session's folder or of one above it does.
+    // Changes when a private file, under its new or its old name, of the session's folder or of one above it does. The
+    // user's own AGENTS.md can be one too (walter-worker ARD-AL); one that git tracks only makes the script run once more.
     function privateFiles(): string {
       const found = []
       for (let at = input.directory; ; at = dirname(at)) {
-        for (const name of ["AGENTS.local.md", "CLAUDE.local.md"]) {
+        for (const name of ["AGENTS.local.md", "AGENTS.md", "CLAUDE.local.md"]) {
           const file = statSync(join(at, name), { throwIfNoEntry: false })
           if (file) found.push(join(at, name), file.mtimeMs, file.size)
         }
@@ -155,6 +156,18 @@ export default {
           await input.client.tui.showToast({ body: { message: said.reason, variant: "info", duration: 10000 } })
         } catch {}
         throw new Error(said.reason)
+      },
+
+      // In a company project OpenCode reads AGENTS.md and then no longer the CLAUDE.md beside it. So that file goes into the
+      // setting `instructions`, in memory only: no settings file is written (walter-worker DSGN-U). The script says which.
+      async config(config: any) {
+        if (!isOn()) return
+        try {
+          const said = await hook("on-private-context.sh", { hook_event_name: "Config", cwd: input.directory })
+          const known: string[] = config.instructions ?? []
+          const more = (said.instructions ?? []).filter((file: string) => !known.includes(file))
+          if (more.length) config.instructions = [...known, ...more]
+        } catch {}
       },
 
       async "experimental.chat.system.transform"({ sessionID }, { system }) {

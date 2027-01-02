@@ -18,6 +18,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from . import project_files
 from .templates.local_claude_md import FEATURE_PLACEHOLDER
 
 _START_HEADING_RE = re.compile(
@@ -43,7 +44,7 @@ def migrate_text(text: str) -> str:
 
 
 def known_files() -> list[Path]:
-    """The CLAUDE.local.md files walter-worker writes feature blocks into.
+    """The private files, under both names, that walter-worker writes feature blocks into.
 
     The home folder's, and the one in every checkout (the original and each
     worktree, so feature worktrees too) of every catalog project.
@@ -58,11 +59,11 @@ def known_files() -> list[Path]:
     seen: set[Path] = set()
     files: list[Path] = []
     for folder in folders:
-        path = folder / "CLAUDE.local.md"
-        key = path.resolve()
-        if key not in seen and path.is_file():
-            seen.add(key)
-            files.append(path)
+        for path in project_files.private_files(folder):
+            key = path.resolve()
+            if key not in seen:
+                seen.add(key)
+                files.append(path)
     return files
 
 
@@ -72,6 +73,7 @@ def migrate_files(paths: list[Path], dry_run: bool = False, failed: list[str] | 
     A file that cannot be written is left out, and named with the reason in `failed`.
     """
     from . import backup
+    from .config import write_whole
 
     pending: list[tuple[Path, str]] = []
     for path in paths:
@@ -87,7 +89,7 @@ def migrate_files(paths: list[Path], dry_run: bool = False, failed: list[str] | 
         written = []
         for path, updated in pending:
             try:
-                path.write_bytes(updated.encode("utf-8"))
+                write_whole(path, updated)
             except OSError as exc:
                 if failed is not None:
                     failed.append(f"{path}: {exc.strerror}")

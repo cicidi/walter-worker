@@ -32,6 +32,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import codex_rule, migrate, places, project_files, service, tmux_block
+from .analytics.hooks import private_context
 from .config import read_project_catalog
 from .installer import NAMES, local_link
 from .features.worktree import _git, checkouts
@@ -340,6 +341,7 @@ def closing_notes(home: Path, platform: str | None = None) -> list[str]:
            "If you installed the Qdrant program by hand (for example ~/.local/bin/qdrant, or the "
            f"Docker container {service.QDRANT_NAMES[0]} or {service.QDRANT_NAMES[1]}), remove it yourself; purge "
            "does not."]
+    out += private_context.left_behind()
     for unit in service.qdrant_units(home):
         out.append(f"The hand-made Qdrant service {unit} is still there. Remove it with: "
                    f"systemctl --user disable --now {unit.stem} && rm {unit}")

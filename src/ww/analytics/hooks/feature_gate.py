@@ -109,14 +109,19 @@ def repo_of(checkout):
     return checkout
 
 
-def registered(path):
-    """The folder of a catalog project that holds `path` and is no git checkout, or ""."""
+def project_folders():
+    """The folders of the catalog projects."""
     try:
         with open(our_path("project.yaml"), encoding="utf-8") as f:
             paths = ["".join(found) for found in PROJECT.findall(f.read())]
     except OSError:
-        return ""
-    tops = [os.path.realpath(os.path.expanduser(p)) for p in paths]
+        return []
+    return [os.path.realpath(os.path.expanduser(p)) for p in paths]
+
+
+def registered(path):
+    """The folder of a catalog project that holds `path` and is no git checkout, or ""."""
+    tops = project_folders()
     return max((t for t in tops if t != HOME and inside(path, t)), key=len, default="")
 
 
@@ -198,7 +203,7 @@ def left_alone(target, root):
 
 
 def exempt(path):
-    if os.path.basename(path) in project_files.PRIVATE_NAMES:
+    if project_files.is_private(path):  # also the user's own AGENTS.md (ARD-AL)
         return True
     if any(inside(path, os.path.join(HOME, d)) for d in (".claude", *places.FOLDERS)):
         return True
@@ -253,7 +258,7 @@ def other_agent(payload):
 def patched(text, folder):
     """The files a patch of Codex changes; a private file needs no feature, also when it is a link."""
     return [os.path.realpath(os.path.join(folder, path)) for path in PATCHED.findall(text)
-            if os.path.basename(path) not in project_files.PRIVATE_NAMES]
+            if not project_files.is_private(os.path.join(folder, path))]
 
 
 def targets_of(payload):
@@ -263,7 +268,7 @@ def targets_of(payload):
     tool = payload.get("tool_name")
     if tool in EDITORS:
         path = args.get("file_path") or args.get("notebook_path") or ""
-        if not path or os.path.basename(path) in project_files.PRIVATE_NAMES:  # also when it is a link
+        if not path or project_files.is_private(os.path.join(cwd, os.path.expanduser(path))):  # also when it is a link
             return []
         return [os.path.realpath(os.path.join(cwd, os.path.expanduser(path)))]
     command = args.get("command") or ""
@@ -359,7 +364,7 @@ def hides_rules(payload):
         if any(taken.samefile(shared) for taken in project_files.taken_in(Path(path), text)):
             continue
         private = os.path.basename(path) == project_files.OLD_PRIVATE
-        if private and project_files.FOR_NEW == project_files.OLD_PRIVATE:
+        if private and project_files.for_new() == project_files.OLD_PRIVATE:
             continue
         return (f"{path} would hide {shared}, the rules of this project, from Claude Code (walter-worker DSGN-W). "
                 f"Write the text into {folder / (project_files.PRIVATE if private else project_files.SHARED)} instead"
@@ -374,9 +379,9 @@ def not_read(payload):
     if not sid or other_agent(payload) == "OpenCode":  # OpenCode has no folder for a mark
         return ""
     folder = private_context.started_in(sid) or payload.get("cwd") or os.getcwd()
-    private = private_context.not_handed_over(sid, folder)
+    private = private_context.not_handed_over(sid, folder, other_agent(payload))
     if private and not private_context.said_before(folder, "private-refused", private):
-        return ("The private files of the user were not handed over at the start of this session: "
+        return ("The private files of the user, or the shared rules of the project, were not handed over at the start of this session: "
                 f"{', '.join(private)}. Read them, follow them, and then repeat this edit. It is refused only once.")
     unanswered = private_context.unanswered(sid)
     if unanswered and not private_context.said_before(folder, "private-unanswered", unanswered):

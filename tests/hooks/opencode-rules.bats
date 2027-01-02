@@ -362,6 +362,32 @@ TS
   [[ "${lines[1]}" == *NEWNAME*"has no feature"* ]]
 }
 
+# walter-worker TST-CK: a company project, where OpenCode reads AGENTS.md and then no longer the CLAUDE.md beside it.
+@test "in a company project the plugin adds CLAUDE.md to the instructions, in memory" {
+  printf 'projects:\n- name: demo\n  local_path: %s\n  kind: company\n' "$PROJ" > "$WW/project.yaml"
+  printf 'TEAMWORD\n' > "$PROJ/CLAUDE.md"
+  printf 'MINE\n' > "$PROJ/AGENTS.md"
+  mkdir -p "$PROJ/sub"
+  DIR="$PROJ/sub" _drive '[["config",{"instructions":["x.md"]}],["config",{}]]'
+  [ "${lines[0]}" = "went on: {\"instructions\":[\"x.md\",\"$PROJ/CLAUDE.md\"]}" ]
+  [ "${lines[1]}" = "went on: {\"instructions\":[\"$PROJ/CLAUDE.md\"]}" ]
+  _drive '[["config",{"instructions":["'"$PROJ"'/CLAUDE.md"]}],'"$(_system ses_1)"']'
+  [ "${lines[0]}" = "went on: {\"instructions\":[\"$PROJ/CLAUDE.md\"]}" ] && [[ "${lines[1]}" != *TEAMWORD* ]]
+  [ -z "$(ls -A "$HOME/.config/opencode" 2>/dev/null)" ] && [ ! -e "$PROJ/opencode.json" ]
+  # Without an AGENTS.md OpenCode reads CLAUDE.md itself; without the kind, and with the support off, nothing is added.
+  rm "$PROJ/AGENTS.md"
+  _drive '[["config",{}]]'
+  [ "${lines[0]}" = "went on: {}" ]
+  printf 'MINE\n' > "$PROJ/AGENTS.md"
+  printf 'projects:\n- name: demo\n  local_path: %s\n' "$PROJ" > "$WW/project.yaml"
+  _drive '[["config",{}]]'
+  [ "${lines[0]}" = "went on: {}" ]
+  printf 'projects:\n- name: demo\n  local_path: %s\n  kind: company\n' "$PROJ" > "$WW/project.yaml"
+  printf 'opencode:\n  enabled: false\n' > "$WW/coworker.yaml"
+  _drive '[["config",{}]]'
+  [ "${lines[0]}" = "went on: {}" ]
+}
+
 @test "the start is asked again when AGENTS.local.md changed" {
   printf 'FIRSTWORD\n' > "$PROJ/AGENTS.local.md"
   printf '%s\n' 'printf "SECONDWORD\n<!-- FEATURE:shop START -->\n<!-- FEATURE:shop END -->\n" > "$1/AGENTS.local.md"' > "$TEST_TMP/activate"

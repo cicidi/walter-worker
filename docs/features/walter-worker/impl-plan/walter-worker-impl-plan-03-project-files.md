@@ -4,7 +4,7 @@ type: impl-plan
 state: draft
 health: active
 owner: cicidi
-last_verified: 2026-12-28
+last_verified: 2027-01-01
 ---
 
 # walter-worker — Implementation Plan, part 03 (the project's two files)
@@ -39,7 +39,7 @@ The owner has answered QUES-N and QUES-O, so no task waits for an answer.
 
 ## Execution order
 
-IMPL-W is first and alone, IMPL-X follows. Then IMPL-AF asks a real model whether the hand-over is good enough. IMPL-Z waits for its answer, and with it everything that gives a private file the new name; IMPL-Y and IMPL-AA do not wait. IMPL-Z needs both, and IMPL-AB comes after IMPL-Z. IMPL-AG gives every agent both files of a company project; it is the task that makes an `AGENTS.md` there, so none is made before Codex and OpenCode get the `CLAUDE.md` beside it. IMPL-AC changes the words, IMPL-AD goes to the owner's machine, and IMPL-AE takes the `CLAUDE.md` out of this repository at the very end. Up to IMPL-Y nothing that a person wrote has been moved anywhere.
+IMPL-W is first and alone, IMPL-X follows. Then IMPL-AF asks a real model whether the hand-over is good enough. IMPL-Z waits for its answer, and with it everything that gives a private file the new name; IMPL-Y and IMPL-AA do not wait. IMPL-Z needs both, and IMPL-AB comes after IMPL-Z. IMPL-AG gives every agent both files of a company project; it is the task that makes an `AGENTS.md` there, so none is made before Codex and OpenCode get the `CLAUDE.md` beside it. IMPL-AH follows the owner's decision of 2027-01-01 (ARD-AL) and changes what IMPL-W, IMPL-X, IMPL-Y, IMPL-Z, IMPL-AA, IMPL-AB and IMPL-AG built; it comes before IMPL-AC. IMPL-AC changes the words, IMPL-AD goes to the owner's machine, and IMPL-AE takes the `CLAUDE.md` out of this repository at the very end. Up to IMPL-Y nothing that a person wrote has been moved anywhere.
 
 ## IMPL-W — Everything reads both names
 
@@ -99,7 +99,7 @@ Verify: after `ww init`, `ww feature activate` and a change of the rules in a ne
 
 ## IMPL-Z — `ww upgrade` moves the private files
 
-Status: todo
+Status: built 2027-01-01 (21f30a2c, fc81d57e), TST-BN to TST-BY pass. Not merged before IMPL-AF has its answer.
 
 `move_private`, all checkouts with their subfolders and the folders above them, the look at older sessions and programs, `--dry-run`, the report, the line at the start of a session, and what the uninstaller says (DSGN-T, DSGN-V). The rewriting of old feature markers, which `ww upgrade` does today, runs first and knows both names.
 
@@ -125,7 +125,7 @@ Verify: each obstacle of DSGN-W in a prepared folder is named with its path, in 
 
 ## IMPL-AB — The shared file, by the kind of the project
 
-Status: todo
+Status: built 2027-01-01 (0720d698), TST-BZ to TST-CF pass. The code is in `src/ww/shared_file.py`, which `ww upgrade` calls after the move of the private files. IMPL-AH takes out the lines in a company's `CLAUDE.md` (ARD-AL).
 
 The field `kind` in the catalog, the question and `ww project edit --kind`, and the commit on a local branch (DSGN-U). The checks that need the kind join IMPL-AA's.
 
@@ -143,12 +143,12 @@ Verify:
 
 ## IMPL-AG — A company project: every agent has both files
 
-Status: todo
+Status: built 2027-01-01 (75cd9330, 182813da, 884ad6fd), TST-CG and TST-CK to TST-CN pass, the bench with Claude Code 2.1.349, Codex 0.180.0 and OpenCode 1.19.5. The third pair of entries in `hooks/hooks.json` came with IMPL-Z and is unchanged; the text is made in `src/ww/analytics/hooks/private_context.py`, the user's own `AGENTS.md` in `src/ww/shared_file.py`.
 
 The user's own `AGENTS.md`, the third text of the hand-over, the entry in OpenCode's list, and the copy against `git pull` (PRD-AS, DSGN-U). First the hand-over and the plugin, then the making of the file. The third text is one more pair of hook entries, which the user approves once in Codex.
 
 **Depends on:** IMPL-AB
-**Blocks:** IMPL-AC
+**Blocks:** IMPL-AH
 
 Files: `src/ww/project_files.py`, `src/ww/features/worktree.py`, `src/ww/analytics/hooks/on-private-context.sh`, `src/ww/analytics/hooks/on-session-start.sh`, `hooks/hooks.json`, `.opencode/coworker-analytics/index.ts`, `src/ww/cli_check.py`
 
@@ -158,13 +158,33 @@ Verify:
 - The file that `ww upgrade` makes holds the sentence alone, `git status` does not show it, and it is in no commit. A second run changes nothing.
 - After a `git pull` that brings the team's `AGENTS.md`, the user's text is in the copy and the user is told once.
 
+## IMPL-AH — `AGENTS.md` is the user's file for every project
+
+Status: built 2027-01-01 (3127bbc7), TST-CO to TST-CY pass, the bench's company cases with Claude Code 2.1.349 and Codex 0.180.0. Not merged before IMPL-AF has its answer, as IMPL-Z.
+
+The owner's decision of 2027-01-01 ([ARD-AL](../decision-history/walter-worker-decision-history-02-project-files.md#ard-al)) with the readings written down there (PRD-AT; design DSGN-P, DSGN-R to DSGN-W). It changes these tasks:
+
+- IMPL-W, the readers: the user's own `AGENTS.md`, which git does not track, is a private file between `AGENTS.local.md` and `CLAUDE.local.md`. The edit gate lets an edit of it through; OpenCode's plugin watches it.
+- IMPL-X, the hand-over: that file comes once, where the agent does not read it itself, and not beside the third text; below the start folder only when something hides `AGENTS.md`.
+- IMPL-Y, the writers: after the switch a new private file is `AGENTS.local.md` where git has an `AGENTS.md`, else the user's own `AGENTS.md`, ignored at its place first.
+- IMPL-Z, the move: where git has no `AGENTS.md` the text is appended to the user's own `AGENTS.md`; where the kind decides and is not answered the file stays. The kind is asked before the move.
+- IMPL-AB and IMPL-AG: a company's `CLAUDE.md` gets no lines and no commit; a tracked `AGENTS.md` gets the sentence that names `CLAUDE.md` and `AGENTS.local.md`, and a personal project's the one that names `AGENTS.local.md`, where a checkout has that file.
+- IMPL-AA, `ww check`: the finding about a company's `CLAUDE.md` without the two lines goes.
+
+**Depends on:** IMPL-AG
+**Blocks:** IMPL-AC
+
+Files: `src/ww/project_files.py`, `src/ww/move_files.py`, `src/ww/shared_file.py`, `src/ww/analytics/hooks/private_context.py`, `src/ww/analytics/hooks/feature_gate.py`, `src/ww/analytics/hooks/on-pre-tool.sh`, `src/ww/cli_check.py`, `src/ww/features/worktree.py`, `.opencode/coworker-analytics/index.ts`
+
+Verify: TST-CO to TST-CY pass, and TST-BN, TST-BO, TST-BQ, TST-BR, TST-CC, TST-CL and the cases of `ww check` pass as changed; on the bench the cases of Claude Code and Codex for a company project.
+
 ## IMPL-AC — The words
 
 Status: todo
 
 Messages, templates, skills, the README and the documents of the current state use the new names (PRD-AQ), and `ww init` no longer prints the command that makes a `CLAUDE.md`. The parts on agents beside Claude Code take over the table of DSGN-P. The release notes say what changes for a user, and what a colleague notices.
 
-**Depends on:** IMPL-Z, IMPL-AB, IMPL-AG
+**Depends on:** IMPL-Z, IMPL-AB, IMPL-AG, IMPL-AH
 **Blocks:** IMPL-AD
 
 Files: the rows of the list that name IMPL-AC, `CHANGELOG.md`
@@ -205,3 +225,8 @@ Verify: before the merge, `ww check` names no old private file in any checkout o
 | 0.4.0 | 2026-12-28 | IMPL-AG; nothing waits for the owner's answers any more (QUES-N, QUES-O); IMPL-AB without the start message |
 | 0.5.0 | 2026-12-28 | IMPL-W, IMPL-X, IMPL-AA and IMPL-Y are built; IMPL-Y waits for IMPL-AF |
 | 0.6.0 | 2026-12-28 | After the review of `c09731f0`: IMPL-Y gives no file the new name, so IMPL-Z and not IMPL-Y waits for IMPL-AF |
+| 0.7.0 | 2027-01-01 | IMPL-Z is built |
+| 0.8.0 | 2027-01-01 | IMPL-AB is built |
+| 0.9.0 | 2027-01-01 | IMPL-AG is built |
+| 0.10.0 | 2027-01-01 | IMPL-AH for the owner's decision ARD-AL; IMPL-AC waits for it |
+| 0.11.0 | 2027-01-01 | IMPL-AH built (3127bbc7) |

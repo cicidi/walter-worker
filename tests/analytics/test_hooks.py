@@ -993,7 +993,7 @@ def test_the_private_context_has_entries_of_its_own():
     assert set(new) == {"SessionStart", "SubagentStart"}
     for groups in new.values():
         hooks = [hook for group in groups for hook in group["hooks"]]
-        assert [hook["command"].rsplit(" ", 1)[1] for hook in hooks] == ["own", "above"] and len(groups) == 2
+        assert [hook["command"].rsplit(" ", 1)[1] for hook in hooks] == ["own", "above", "shared"] and len(groups) == 3
         assert all(hook["additionalContextLimit"] == 12000 for hook in hooks)
         assert not any("matcher" in group for group in groups), "every source of a start gets it"
 

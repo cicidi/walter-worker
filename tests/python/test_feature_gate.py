@@ -415,6 +415,16 @@ def test_an_edit_of_either_private_file_needs_no_feature(box, name):
     assert denied(box.call("Write", file_path=box.repo / "a.py"))
 
 
+def test_an_edit_of_the_users_own_agents_file_needs_no_feature(box):
+    """ARD-AL: an AGENTS.md that git does not track is the user's private file; a tracked one is the project's (TST-CV)."""
+    (box.repo / "AGENTS.md").write_text("# Mine\n")
+    assert box.call("Edit", file_path=box.repo / "AGENTS.md") == {}
+    assert box.call("apply_patch", cwd=box.repo, turn_id="t1", command=PATCH.format("*** Update File: AGENTS.md\n+x")) == {}
+    subprocess.run(["git", "-C", str(box.repo), "add", "AGENTS.md"], check=True)
+    assert denied(box.call("Edit", file_path=box.repo / "AGENTS.md"))
+    assert denied(box.call("apply_patch", cwd=box.repo, turn_id="t2", command=PATCH.format("*** Update File: AGENTS.md\n+x")))
+
+
 @pytest.fixture
 def private(box):
     """A checkout with a feature in the private file under its new name, and the two marks of the hand-over."""
@@ -466,6 +476,26 @@ def test_two_edits_at_once_lock_nobody_out(private):
         first = list(pool.map(lambda n: private.call("Edit", file_path=private.repo / f"{n}.py"), range(2)))
     assert any(map(denied, first))
     assert not any(denied(private.call("Edit", file_path=private.repo / f"{n}.py")) for n in range(2))
+
+
+def test_a_missing_shared_text_is_refused_once(private):
+    """walter-worker TST-CM: in a company project the third text is like a private one. Without a kind there is none."""
+    (private.repo / "CLAUDE.md").write_text("# Team\n")
+    (private.repo / "AGENTS.md").write_text("# Mine\n")
+    private.mark("s1", "own", "above")
+    assert not denied(private.call("Edit", file_path=private.repo / "a.py")), "no kind, no third text"
+    (private.home / ".ww/project.yaml").write_text(f"projects:\n- name: app\n  local_path: {private.repo}\n  kind: company\n")
+    private.mark("s2", "own", "above")
+    reply = private.call("Edit", session="s2", file_path=private.repo / "a.py")
+    assert denied(reply) and str(private.repo / "AGENTS.md") in reply["permissionDecisionReason"]
+    assert "It is refused only once" in reply["permissionDecisionReason"]
+    assert not denied(private.call("Edit", session="s2", file_path=private.repo / "a.py"))
+    private.mark("s3", "own", "above")
+    reply = private.call("apply_patch", session="s3", cwd=private.repo, turn_id="t1", command=PATCH.format("*** Add File: b.py\n+x"))
+    assert denied(reply) and str(private.repo / "CLAUDE.md") in reply["permissionDecisionReason"], "Codex misses the other file"
+    private.mark("s4", "own", "above", "shared")
+    (private.repo / "AGENTS.md").write_text("# Mine, changed\n")
+    assert not denied(private.call("Edit", session="s4", file_path=private.repo / "a.py"))
 
 
 def test_opencode_is_never_refused_for_a_mark(private):
@@ -547,8 +577,14 @@ def with_agents(private):
 
 
 def test_a_private_file_under_the_old_name_may_be_made(with_agents):
-    """As long as new private files get that name (project_files.FOR_NEW)."""
-    assert not denied(with_agents.call("Write", file_path=with_agents.repo / "CLAUDE.local.md"))
+    """As long as new private files get that name (project_files.for_new)."""
+    edit = dict(file_path=with_agents.repo / "CLAUDE.local.md")
+    assert not denied(with_agents.call("Write", **edit))
+    write_mark = with_agents.home / ".ww/status/new-names"
+    write_mark.parent.mkdir(exist_ok=True)
+    write_mark.touch()
+    reply = with_agents.call("Write", **edit)
+    assert denied(reply) and f"into {with_agents.repo}/AGENTS.local.md instead" in reply["permissionDecisionReason"]
 
 
 @pytest.mark.parametrize("name", [n for n in CLAUDE_FILES if n != "CLAUDE.local.md"])

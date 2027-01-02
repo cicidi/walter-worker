@@ -980,6 +980,8 @@ def shop(tmp_path):
     subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "x"], check=True)
     _write(repo / ".git/info/exclude", "AGENTS.local.md\nCLAUDE.local.md\n")
     _write(repo / "AGENTS.md", "# Rules\nThe user's own are in AGENTS.local.md.\n")
+    subprocess.run([*git, "add", "AGENTS.md"], check=True)  # an AGENTS.md that git does not track is the user's own (ARD-AL)
+    subprocess.run([*git, "commit", "-qm", "rules"], check=True)
     _write(tmp_path / ".ww/.walter-worker", "")
     _write(tmp_path / ".ww/project.yaml", f"projects:\n- name: shop\n  local_path: {repo}\n")
     plugin = tmp_path / "plugin"
@@ -1092,6 +1094,45 @@ def test_project_files_fails_when_the_private_file_cannot_be_handed_over(tmp_pat
     _write(shop / "AGENTS.local.md", "mine\n")
     ok, said = looked(tmp_path)
     assert ok is False and "Claude Code does not get ~/project/shop/AGENTS.local.md" in said and why in said
+
+
+def committed(repo, name, text):
+    _write(repo / name, text)
+    subprocess.run(["git", "-C", str(repo), "add", name], check=True)
+    subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", name], check=True)
+
+
+def kind(home, shop, value):
+    _write(home / ".ww/project.yaml", f"projects:\n- name: shop\n  local_path: {shop}\n  kind: {value}\n")
+
+
+@pytest.mark.parametrize("value", [None, "work"])
+def test_project_files_names_a_project_whose_kind_is_not_answered(tmp_path, shop, value):
+    assert "kind" not in looked(tmp_path)[1], "nothing depends on it yet"
+    committed(shop, "CLAUDE.md", "# Team\n@AGENTS.md\n")
+    if value:
+        kind(tmp_path, shop, value)
+    ok, said = looked(tmp_path)
+    assert ok and "shop: " in said and "its kind is not known: ww project edit shop --kind personal, or --kind company" in said
+    kind(tmp_path, shop, "personal")
+    assert "kind is not known" not in looked(tmp_path)[1]
+
+
+def test_project_files_names_a_users_agents_file_that_does_not_name_claude(tmp_path, shop):
+    """A company's CLAUDE.md without lines is no finding any more (ARD-AL); an AGENTS.md that does not lead to it is."""
+    from ww import shared_file
+    kind(tmp_path, shop, "company")
+    subprocess.run(["git", "-C", str(shop), "rm", "-q", "--cached", "AGENTS.md"], check=True)
+    committed(shop, "CLAUDE.md", "# Team\n")
+    said = looked(tmp_path)[1]
+    assert "lacks the lines" not in said and "CLAUDE.md lacks" not in said
+    assert "~/project/shop/AGENTS.md does not name CLAUDE.md" in said
+    assert "ww upgrade adds the sentence at its end, after a copy" in said, "it is the user's own: git does not track it"
+    committed(shop, "AGENTS.md", "# Rules\n")
+    assert "AGENTS.md does not name CLAUDE.md: an agent that reads AGENTS.md alone misses the company's rules. ww upgrade makes a branch " \
+           "with the sentence" in looked(tmp_path)[1]
+    _write(shop / "AGENTS.md", f"# Rules\nThe user's own are in AGENTS.local.md.\n{shared_file.AGENTS_LINE}\n")
+    assert "does not name CLAUDE.md" not in looked(tmp_path)[1]
 
 
 def test_project_files_changes_nothing(tmp_path, shop):

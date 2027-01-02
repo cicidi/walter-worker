@@ -166,7 +166,7 @@ def spec_lines(s: dict, width: int) -> list[Text]:
     """How far the feature's documents, tasks and tests are."""
     p = s["spec"]
     states = s.get("documents") or {}
-    local = b.flowed([_document((s["rules"] or {}).get("name") or project_files.FOR_NEW, "local", (s["rules"] or {}).get("local"))], width)
+    local = b.flowed([_document((s["rules"] or {}).get("name") or project_files.for_new(), "local", (s["rules"] or {}).get("local"))], width)
     if not p:
         return [Text("no feature", style=b.INK2), *local]
     if not p.get("documents"):

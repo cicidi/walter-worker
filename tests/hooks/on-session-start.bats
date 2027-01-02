@@ -236,8 +236,9 @@ json.dump(body, open(sys.argv[1], 'w'))
 " "$WW/status/$1" "$2" "$3" "${AT:-2026-12-05 18:30}"
 }
 
+# Without the reminder of ww upgrade: the home folder of these tests has an old private file. Its own cases read $output.
 _system() {
-  echo "$output" | python3 -c "import sys,json; print(json.load(sys.stdin).get('systemMessage', ''))"
+  echo "$output" | python3 -c "import sys,json; print(json.load(sys.stdin).get('systemMessage', ''))" | sed '/ still named CLAUDE.local.md/d'
 }
 
 @test "says nothing about the harness check when it never ran" {
@@ -1030,6 +1031,141 @@ assert said.count('characters are missing') >= 1"
   mv "$PROJ/away" "$PROJ/AGENTS.md"
   _run_hook "$PROJ"
   [[ "$(_system)" == *"does not read"* ]]
+}
+
+# walter-worker TST-BV: only `ww upgrade` moves a file.
+@test "old private files are counted and ww upgrade is named" {
+  echo mine > "$PROJ/CLAUDE.local.md"
+  printf 'projects:\n- name: demo\n  local_path: %s\n' "$PROJ" > "$WW/project.yaml"
+  git -C "$PROJ" init -q
+  git -C "$PROJ" -c user.name=t -c user.email=t@t commit -q --allow-empty -m x
+  git -C "$PROJ" worktree add -q "$HOME/project/demo-worktrees/one"
+  echo mine > "$HOME/project/demo-worktrees/one/CLAUDE.local.md"
+  _run_hook "$PROJ"
+  [[ "$output" == *"3 private files still named CLAUDE.local.md. ww upgrade names them AGENTS.local.md"* ]]
+  _run_hook "$PROJ"  # a reminder at each start
+  [[ "$output" == *"3 private files"* ]]
+  [ -f "$PROJ/CLAUDE.local.md" ] && [ ! -e "$PROJ/AGENTS.local.md" ]
+}
+
+@test "nothing is said when no old private file is left" {
+  rm "$HOME/CLAUDE.local.md"
+  echo mine > "$PROJ/AGENTS.local.md"
+  _run_hook "$PROJ"
+  [[ "$output" != *"ww upgrade"* ]]
+}
+
+# ── a company project (walter-worker DSGN-U, TST-CK, TST-CM, TST-CN) ───────────
+
+# The checkout as a catalog project of the company, in git, with a CLAUDE.md of the team.
+_company() {
+  rm -f "$HOME/CLAUDE.local.md"
+  git -C "$PROJ" init -q
+  printf 'AGENTS.md\nAGENTS.local.md\n' >> "$PROJ/.git/info/exclude"
+  printf 'projects:\n- name: demo\n  local_path: %s\n  kind: company\n' "$PROJ" > "$WW/project.yaml"
+  printf '# Team\nCLAUDEWORD\n' > "$PROJ/CLAUDE.md"
+  git -C "$PROJ" add CLAUDE.md
+  git -C "$PROJ" -c user.name=t -c user.email=t@t commit -qm team
+}
+
+@test "Codex is told to read CLAUDE.md when there is no AGENTS.md" {
+  _company
+  _as_codex "$PROJ"
+  [[ "$(_context)" == *"Codex does not load $PROJ/CLAUDE.md, the rules of this project: read that file before you change anything."* ]]
+  [ "$(grep -c CLAUDEWORD <<< "$(_context)")" = 0 ]
+  echo AGENTSWORD > "$PROJ/AGENTS.md"
+  _as_codex "$PROJ"
+  ctx="$(_context)"
+  [[ "$ctx" == *"Session sess1"*"The shared rules of this project in $PROJ/CLAUDE.md, which Codex does not load here by itself."*CLAUDEWORD*"[end of $PROJ/CLAUDE.md]" ]]
+  [[ "$ctx" != *"Codex does not load $PROJ/CLAUDE.md, the rules"* && "$ctx" != *AGENTSWORD* ]]
+  [ "$(cat "$WW/analytics/sessions/sess1/private-shared")" = "$PROJ/CLAUDE.md" ]
+  # OpenCode's plugin adds the file to its setting instructions; Claude Code gets AGENTS.md by its own entry.
+  run bash -c "printf '{\"session_id\":\"sess2\",\"cwd\":\"%s\",\"agent\":\"opencode\"}' '$PROJ' | bash '$HOOK'"
+  [[ "$(_context)" != *CLAUDEWORD* ]]
+  _run_hook "$PROJ"
+  [[ "$(_context)" != *CLAUDEWORD* && "$(_context)" != *"did not load"* && "$(_system)" != *"does not read"* ]]
+}
+
+@test "the message for Codex stays under its limit" {
+  _company
+  _stub_coworker '[[ "$1" == handoff ]] && { python3 -c "print(\"h\" * 5400)"; echo HANDOFFEND; }; exit 0'
+  echo AGENTSWORD > "$PROJ/AGENTS.md"
+  # The size, then for each text whether it is whole, cut or missing, and whether CLAUDE.md comes last.
+  _measure() {
+    echo "$output" | python3 -c "
+import sys, json
+said = json.load(sys.stdin)['hookSpecificOutput']['additionalContext']
+def state(head, end):
+    at = said.find(head)
+    return 'missing' if at < 0 else 'cut' if '[cut here' in said[at:said.find(end, at)] else 'whole'
+parts = [state('in $PROJ/AGENTS.local.md.', '[end of $PROJ/AGENTS.local.md]'),
+         state('in $HOME/project/AGENTS.local.md', '[end of $HOME/project/AGENTS.local.md]'),
+         state('$PROJ/CLAUDE.md, which Codex', '[end of $PROJ/CLAUDE.md]')]
+last = said.rfind('Session sess1') < min(said.find('$PROJ/CLAUDE.md, which Codex') % len(said), said.find('no room here for $PROJ/CLAUDE.md') % len(said))
+print(len(said.encode()), *parts, int(last), int('HANDOFFEND' in said))
+assert len(said.encode()) <= 48000"
+  }
+  for letter in a 字; do
+    python3 -c "import sys; print('<!-- FEATURE:pay START -->'); print(sys.argv[1] * 9400)" "$letter" > "$PROJ/AGENTS.local.md"
+    python3 -c "import sys; print(sys.argv[1] * 9000)" "$letter" > "$HOME/project/AGENTS.local.md"
+    python3 -c "import sys; print('# Team'); print((sys.argv[1] * 99 + '\n') * 600)" "$letter" > "$PROJ/CLAUDE.md"
+    _as_codex "$PROJ"
+    [ "$status" -eq 0 ]
+    read -r size own above shared last handoff <<< "$(_measure)"
+    echo "$letter: $size $own $above $shared $last $handoff"
+    [ "$size" -le 48000 ] && [ "$last$handoff" = 11 ]
+    if [ "$letter" = a ]; then
+      # The private texts and the handoff are whole, CLAUDE.md is last and is cut with a line that says where the rest is.
+      [ "$own $above $shared" = "whole whole cut" ] && [ "$size" -gt 45000 ]
+      [[ "$(_context)" == *"[cut here: "*"read the rest in the file]"*"[end of $PROJ/CLAUDE.md]" ]]
+    else
+      # CLAUDE.md is cut first, then the files above; the checkout's own file stays whole.
+      [ "$own $above $shared" = "whole cut missing" ]
+      [[ "$(_context)" == *"There was no room here for $PROJ/CLAUDE.md, the shared rules of this project: read that file"* ]]
+    fi
+  done
+}
+
+_copied() { cat "$WW/backups/own-agents-md/${PROJ#/}/AGENTS.md"; }
+
+@test "the user's own AGENTS.md is copied when it changed" {
+  _company
+  echo mine > "$PROJ/AGENTS.md"
+  _run_hook "$PROJ"
+  [ "$(_copied)" = mine ]
+  [ "$(stat -c %a "$WW/backups/own-agents-md/${PROJ#/}/AGENTS.md" 2>/dev/null || stat -f %Lp "$WW/backups/own-agents-md/${PROJ#/}/AGENTS.md")" = 600 ]
+  echo "mine, changed" > "$PROJ/AGENTS.md"
+  _as_codex "$PROJ"
+  [ "$(_copied)" = "mine, changed" ]
+  # In a project of any kind in git too (ARD-AM), but not one that git tracks.
+  printf 'projects:\n- name: demo\n  local_path: %s\n  kind: personal\n' "$PROJ" > "$WW/project.yaml"
+  echo other > "$PROJ/AGENTS.md"
+  _run_hook "$PROJ"
+  [ "$(_copied)" = other ]
+  git -C "$PROJ" add -f AGENTS.md
+  echo "the team's" > "$PROJ/AGENTS.md"
+  _run_hook "$PROJ"
+  [ "$(_copied)" = other ]
+}
+
+@test "a team's AGENTS.md in its place is told once" {
+  _company
+  team="$TEST_TMP/team"
+  git clone -q "$PROJ" "$team"
+  echo mine > "$PROJ/AGENTS.md"
+  _run_hook "$PROJ"
+  [ -z "$(_system)" ]
+  echo team > "$team/AGENTS.md"
+  git -C "$team" add AGENTS.md
+  git -C "$team" -c user.name=t -c user.email=t@t commit -qm agents
+  git -C "$PROJ" pull -q "$team" HEAD 2>/dev/null
+  [ "$(cat "$PROJ/AGENTS.md")" = team ]
+  _run_hook "$PROJ"
+  [[ "$(_system)" == *"git now tracks $PROJ/AGENTS.md, in the place of your own AGENTS.md. Your text of before is in $WW/backups/own-agents-md/${PROJ#/}/AGENTS.md"* ]]
+  [ "$(_copied)" = mine ]
+  _run_hook "$PROJ"
+  [[ "$(_system)" != *"git now tracks"* ]]
+  [ "$(_copied)" = mine ]
 }
 
 @test "Codex startup skips a missing map and keeps the newest three, tickets and todos" {

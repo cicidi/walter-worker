@@ -778,23 +778,32 @@ def _migrate_legacy_markers(dry_run: bool, auto_confirm: bool) -> None:
 
 
 @main.command()
-@click.option("--dry-run", is_flag=True, help="List the files to rewrite without writing")
+@click.option("--dry-run", is_flag=True, help="List what would happen, and change nothing")
 @click.option("--yes", "-y", "auto_confirm", is_flag=True, help="Skip confirmation prompts")
 def upgrade(dry_run, auto_confirm):
-    """Rewrite pre-rename INITIATIVE markers as FEATURE in CLAUDE.local.md files.
+    """Give the files of your projects the names that every agent reads.
 
-    walter-worker writes no CLAUDE.md (DSGN-F), so this no longer merges the
-    global rules template into ~/.claude/CLAUDE.md. The template stays in the
-    repository as a reference to copy by hand.
+    Your private file becomes AGENTS.local.md in every checkout of every catalog project and in the folders above.
+    There is a copy first, and what is not clearly yours to move is left alone and named. Before that, markers from
+    the time a feature was called an initiative are rewritten. Your own ~/.claude/CLAUDE.md is only read.
+
+    The shared file of a project whose kind you gave (ww project edit NAME --kind personal|company) changes in one commit
+    on the local branch chore/agents-md, which is never pushed. At a terminal the kind is asked; --yes is no answer.
     """
+    from . import move_files
     from .templates import global_claude_md
 
     _migrate_legacy_markers(dry_run, auto_confirm)
+    report = move_files.run(dry_run, auto_confirm)
+    for line in report.lines(dry_run):
+        click.echo(line)
     console.print(
         "~/.claude/CLAUDE.md is yours and is not changed. The rules template "
         f"to copy from by hand is {Path(global_claude_md.__file__)}",
         soft_wrap=True,
     )
+    if report.errors:
+        raise click.exceptions.Exit(1)
 
 
 @main.group()
@@ -1078,10 +1087,12 @@ def project_add(name, local_path, repo, team):
 @click.option("--remove-slack", "not_channels", multiple=True, help="Take a Slack channel away")
 @click.option("--deploy", "deploy", multiple=True,
               help="A fact about where it runs, KEY=VALUE (env=prod); KEY= takes one away. Never a secret")
+@click.option("--kind", type=click.Choice(["personal", "company"]), default=None,
+              help="personal: ww upgrade moves its CLAUDE.md to AGENTS.md; company: CLAUDE.md stays and leads to AGENTS.md")
 @catalog_alone()
 def project_edit(
     name, local_path, repo, add_upstream, add_downstream, kp_url, kp_type, team, owners, not_owners, oncall,
-    channels, not_channels, deploy
+    channels, not_channels, deploy, kind
 ):
     """Edit a project entry."""
     from .redact import redact
@@ -1116,6 +1127,8 @@ def project_edit(
                 p.team = team.strip()
             if oncall is not None:
                 p.oncall = " ".join(oncall.split())
+            if kind:
+                p.kind = kind
             gone = {o.strip() for o in not_owners}
             p.owners = [o for o in p.owners if o not in gone]
             p.owners += [o for o in dict.fromkeys(o.strip() for o in owners) if o and o not in p.owners]

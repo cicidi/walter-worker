@@ -53,6 +53,13 @@ def home(tmp_path, monkeypatch):
     h = tmp_path / "home"
     h.mkdir()
     monkeypatch.setenv("HOME", str(h))
+    from ww import cli, config
+    ours = h / ".ww"
+    for module in (config, cli):  # the paths that config took from the real home at its import
+        for name, value in {"GLOBAL_DIR": ours, "PROJECT_CATALOG_PATH": ours / "project.yaml", "FEATURES_DIR": ours / "features",
+                            "GLOBAL_CONFIG": ours / "coworker.yaml"}.items():
+            if hasattr(module, name):
+                monkeypatch.setattr(module, name, value)
     monkeypatch.setattr(backup, "BACKUP_ROOT", tmp_path / "backups")
     return h
 
@@ -123,6 +130,15 @@ def test_known_files_are_the_local_md_of_home_and_every_catalog_checkout(home, t
         (repo / "CLAUDE.local.md").resolve(),
         (tree / "CLAUDE.local.md").resolve(),
     }
+
+
+def test_the_markers_are_rewritten_under_both_names(home):
+    """TST-BY: before anything is moved."""
+    for name in ("CLAUDE.local.md", "AGENTS.local.md"):
+        (home / name).write_text(OLD, encoding="utf-8")
+    result = CliRunner().invoke(main, ["upgrade", "--yes"])
+    assert result.exit_code == 0 and "Rewrote 2 file(s)" in result.output
+    assert {(home / name).read_text(encoding="utf-8") for name in ("CLAUDE.local.md", "AGENTS.local.md")} == {NEW}
 
 
 def test_upgrade_runs_the_migration(home):
