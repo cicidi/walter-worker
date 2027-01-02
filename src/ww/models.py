@@ -104,6 +104,8 @@ class ProjectEntry(BaseModel):
     downstream: list[ProjectRef] = Field(default_factory=list)
     knowledge_pool: list[KnowledgePoolEntry] = Field(default_factory=list)
     refs: Refs = Field(default_factory=Refs)
+    # personal or company: what ww upgrade does with the shared file (walter-worker DSGN-U). Another value is no answer, and is kept.
+    kind: str = ""
 
 
     # The catalog is also written by hand. An odd value under these keys is read as text where that loses nothing.
@@ -122,6 +124,11 @@ class ProjectEntry(BaseModel):
         if isinstance(value, dict):
             raise ValueError("must be a text")
         return "" if value is None else ", ".join(str(v) for v in value) if isinstance(value, list) else str(value)
+
+    @field_validator("kind", mode="before")
+    @classmethod
+    def _any(cls, value):
+        return "" if value is None else str(value)
 
     @field_validator("deploy", mode="before")
     @classmethod

@@ -16,7 +16,7 @@ from pathlib import Path
 
 import click
 
-from . import backup, cli_check, config, migrate, places, project_files
+from . import backup, cli_check, config, migrate, places, project_files, shared_file
 from .analytics.hooks import private_context
 from .config import load_project_catalog
 from .dashboard import live
@@ -31,6 +31,7 @@ class Report:
     old: list[str] = field(default_factory=list)     # what is older, so nothing is moved
     again: list[str] = field(default_factory=list)   # the sessions that have to be started again
     moved: list[str] = field(default_factory=list)
+    changed: list[str] = field(default_factory=list)  # a shared file outside git
     left: list[str] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
     look: list[str] = field(default_factory=list)
@@ -42,7 +43,8 @@ class Report:
             out += ["Nothing was moved, because an older session or program does not know the new names. Then run ww upgrade again; in a "
                     "terminal it asks whether to move the files although older sessions run:",
                     *(f"  {line}" for line in self.old)]
-        for title, lines in (("Would be moved" if dry_run else "Moved", self.moved), ("Left as it is", self.left), ("Errors", self.errors),
+        for title, lines in (("Would be moved" if dry_run else "Moved", self.moved), ("Would be changed" if dry_run else "Changed", self.changed),
+                             ("Left as it is", self.left), ("Errors", self.errors),
                              ("To look at", self.look), ("To start again, each edit is refused in them until then", self.again), ("Still to do", self.todo)):
             if lines:
                 out += [f"{title}:", *(f"  {line}" for line in dict.fromkeys(lines))]
@@ -261,7 +263,7 @@ def _may_move(home: Path, report: Report, dry_run: bool) -> bool:
     return not report.old
 
 
-def run(dry_run: bool) -> Report:
+def run(dry_run: bool, auto_confirm: bool = False) -> Report:
     home, report = Path.home(), Report()
     projects = load_project_catalog().projects
     folders = {project.name: real_checkouts(project) for project in projects}
@@ -269,9 +271,11 @@ def run(dry_run: bool) -> Report:
     every = list(dict.fromkeys(folder for found in folders.values() for folder in found))
     if every and not _may_move(home, report, dry_run) and not dry_run:
         return report
-    move_private_files(every, report, dry_run)
+    stay = move_private_files(every, report, dry_run)
     if every:
         look_at(every, report)
+    # --yes is no answer about the kind of a project, and neither is a run without a terminal (DSGN-U)
+    shared_file.run(projects, folders, stay, report, dry_run, ask=not dry_run and not auto_confirm and _is_terminal())
     if report.moved and codex_plugin(home):
         report.todo.append("In Codex, approve the new hooks once: start codex and enter /hooks")
     return report

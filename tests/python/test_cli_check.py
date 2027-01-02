@@ -1053,6 +1053,44 @@ def test_project_files_fails_when_the_private_file_cannot_be_handed_over(tmp_pat
     assert ok is False and "Claude Code does not get ~/project/shop/AGENTS.local.md" in said and why in said
 
 
+def committed(repo, name, text):
+    _write(repo / name, text)
+    subprocess.run(["git", "-C", str(repo), "add", name], check=True)
+    subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", name], check=True)
+
+
+def kind(home, shop, value):
+    _write(home / ".ww/project.yaml", f"projects:\n- name: shop\n  local_path: {shop}\n  kind: {value}\n")
+
+
+@pytest.mark.parametrize("value", [None, "work"])
+def test_project_files_names_a_project_whose_kind_is_not_answered(tmp_path, shop, value):
+    assert "kind" not in looked(tmp_path)[1], "nothing depends on it yet"
+    committed(shop, "CLAUDE.md", "# Team\n@AGENTS.md\n")
+    if value:
+        kind(tmp_path, shop, value)
+    ok, said = looked(tmp_path)
+    assert ok and "shop: " in said and "its kind is not known: ww project edit shop --kind personal, or --kind company" in said
+    kind(tmp_path, shop, "personal")
+    assert "kind is not known" not in looked(tmp_path)[1]
+
+
+def test_project_files_names_a_company_file_without_its_lines(tmp_path, shop):
+    from ww import shared_file
+    kind(tmp_path, shop, "company")
+    committed(shop, "CLAUDE.md", "# Team\n")
+    said = looked(tmp_path)[1]
+    assert "~/project/shop/CLAUDE.md lacks the lines that lead to AGENTS.md and AGENTS.local.md: ww upgrade makes a branch with them" in said
+    assert "~/project/shop/AGENTS.md does not name CLAUDE.md" in said
+    _write(shop / "CLAUDE.md", "# Team\n" + "".join(f"{line}\n" for line in shared_file.CLAUDE_LINES))
+    _write(shop / "AGENTS.md", f"# Rules\nThe user's own are in AGENTS.local.md.\n{shared_file.AGENTS_LINE}\n")
+    said = looked(tmp_path)[1]
+    assert "lacks the lines" not in said and "does not name CLAUDE.md" not in said
+    kind(tmp_path, shop, "personal")
+    _write(shop / "CLAUDE.md", "# Team\n")
+    assert "lacks the lines" not in looked(tmp_path)[1], "only a company project"
+
+
 def test_project_files_changes_nothing(tmp_path, shop):
     _write(shop / "AGENTS.local.md", "new\n")
     _write(shop / "CLAUDE.local.md", "old\n")

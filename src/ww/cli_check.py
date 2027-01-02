@@ -662,6 +662,30 @@ def _of_checkout(checkout: Path, home: Path, hiding: dict[str, set[str]]) -> lis
     return said
 
 
+def _of_kind(project, home: Path) -> list[str]:
+    """What the kind of a project asks for (DSGN-U): an answer, and in a company project the lines that lead to the other files."""
+    from . import shared_file
+    from .features.worktree import checkouts
+    folder = Path(project.local_path).expanduser()
+    if project.kind not in shared_file.KINDS:
+        return [shared_file.unknown(project)] if folder.is_dir() and shared_file.needs_kind(folder) else []
+    if project.kind != "company":
+        return []
+    said = []
+    for checkout in checkouts(folder):
+        claude, agents = checkout / project_files.OLD_SHARED, checkout / project_files.SHARED
+        if claude.is_symlink() or agents.is_symlink() or not claude.is_file() or not project_files.tracked(claude):
+            continue
+        lines = {line.strip() for line in claude.read_text(encoding="utf-8-sig", errors="replace").splitlines()}
+        if not set(shared_file.CLAUDE_LINES) <= lines:
+            said.append(f"{_shown(claude, home)} lacks the lines that lead to {project_files.SHARED} and {project_files.PRIVATE}: "
+                        "ww upgrade makes a branch with them")
+        if agents.is_file() and not shared_file.names_claude(agents.read_bytes()):
+            said.append(f"{_shown(agents, home)} does not name {project_files.OLD_SHARED}: an agent that reads {project_files.SHARED} "
+                        f"alone misses the company's rules. ww upgrade adds the sentence where git tracks the file")
+    return said
+
+
 def check_project_files(home: Path) -> Result:
     """Whether each agent gets the two files of each catalog project. Changes nothing.
 
@@ -676,6 +700,7 @@ def check_project_files(home: Path) -> Result:
         return None
     hiding: dict[str, set[str]] = {}
     said = [line for folder in folders for line in _of_checkout(folder, home, hiding)]
+    said += [line for p in projects for line in _of_kind(p, home)]
     said += [f"{_shown(Path(cause), home) if os.path.isabs(cause) else cause} keeps Claude Code from reading {', '.join(sorted(shared))}"
              for cause, shared in hiding.items()]
     if hiding:

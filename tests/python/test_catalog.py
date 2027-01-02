@@ -46,10 +46,23 @@ def with_wrong(field: str) -> str:
     return f"projects:\n- {{name: a, local_path: /tmp/a}}\n- {{{entry}}}\n- {{name: z, local_path: /tmp/z}}\n"
 
 
+#: Fields that take any value. A kind that is neither personal nor company is no answer, and is kept (walter-worker DSGN-U).
+ANY = {"kind"}
+
+
 def test_every_field_of_an_entry_has_a_case():
     from ww.models import ProjectEntry
 
-    assert set(WRONG) == set(ProjectEntry.model_fields)
+    assert set(WRONG) | ANY == set(ProjectEntry.model_fields)
+
+
+@pytest.mark.parametrize("value", ["work", "{a: b}", "[x]", "7"])
+def test_any_kind_is_read_and_kept(value):
+    path = write(f"projects:\n- {{name: a, local_path: /tmp/a, kind: {value}}}\n")
+    catalog = config.load_project_catalog()
+    assert [p.name for p in catalog.projects] == ["a"] and catalog.projects[0].kind not in ("personal", "company")
+    assert CliRunner().invoke(main, ["project", "edit", "a", "--team", "store"]).exit_code == 0
+    assert yaml.safe_load(path.read_text())["projects"][0]["kind"] == str(yaml.safe_load(value))
 
 
 @pytest.mark.parametrize("field", WRONG)
