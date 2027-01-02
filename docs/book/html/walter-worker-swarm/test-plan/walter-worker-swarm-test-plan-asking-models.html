@@ -597,7 +597,7 @@
 </ul>
 <h4 id="the-rule-for-codex-prd-bc">The rule for Codex (<a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a>)</h4>
 <p><a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a> is built last, in a pull request of its own (<a href="../decision-history/walter-worker-swarm-decision-history.html#ard-ax">ARD-AX</a>). Its cases stand here and run with that pull request. No case above needs one of them, and until they run they stay <code>not run</code> without holding up the rest.</p>
-<p>The <strong>allowed form</strong> is <code>ww ask --from-codex SEAT... --input FILE</code>, called by the full path of <code>ww</code>: the one command that the rule lets a session of Codex run outside its sandbox without a question. Unless a case says otherwise, a case of this section starts like this: the user has said yes in <code>ww setup</code>, so the file with the rule is in place; the calling folder is project A of the catalog; and <code>q.md</code> lies in it.</p>
+<p>The <strong>allowed form</strong> is <code>ww ask --from-codex SEAT... --input FILE</code>, called by the full path of the launcher <code>bin/ww-codex</code> (<a class="id-ref" href="../design/walter-worker-swarm-design-asking-models.html#DSGN-AB">DSGN-AB</a>): the one command that the rule lets a session of Codex run outside its sandbox without a question. Unless a case says otherwise, a case of this section starts like this: the user has said yes in <code>ww setup</code>, so the file with the rule is in place; the calling folder is project A of the catalog; and <code>q.md</code> lies in it.</p>
 <a id="tst-cv--the-limits-of-the-allowed-form"></a><h5 id="TST-CV"><a id="tst-cv"></a><a class="id-ref" href="#TST-CV">TST-CV</a> — The limits of the allowed form</h5>
 <ul>
 <li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a></li>
@@ -914,6 +914,11 @@
 <td>0.6.0</td>
 <td>2026-12-28</td>
 <td>After the safety review of the rule: <a class="id-ref" href="#TST-CY">TST-CY</a>, <a class="id-ref" href="#TST-CZ">TST-CZ</a> and <a class="id-ref" href="#TST-DA">TST-DA</a> ask for more, and <a class="id-ref" href="#TST-DC">TST-DC</a> was repeated with variables that lead into the project</td>
+</tr>
+<tr>
+<td>0.6.1</td>
+<td>2027-01-01</td>
+<td>The allowed form is called by the path of the launcher <code>bin/ww-codex</code> (<a class="id-ref" href="../design/walter-worker-swarm-design-asking-models.html#DSGN-AB">DSGN-AB</a> 0.11.0)</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -98,7 +98,7 @@
 </tr>
 <tr>
 <td><code>~/.ww/bin/ww</code>, <code>~/.ww/bin/coworker</code> (the older name), <code>~/.ww/bin/python</code></td>
-<td>links to the program and the Python of the current build; the Python link points to a two-line wrapper in the build that runs the build&#x27;s Python, because a link straight to a virtual environment&#x27;s Python starts it outside that environment. The program <code>ww</code> itself begins with <code>-I</code>, so Python follows neither <code>PYTHONPATH</code> nor the current folder (<a href="../../walter-worker-swarm/design/walter-worker-swarm-design-asking-models.html#dsgn-ab">walter-worker-swarm DSGN-AB</a>)</td>
+<td>links to the program and the Python of the current build; the Python link points to a two-line wrapper in the build that runs the build&#x27;s Python, because a link straight to a virtual environment&#x27;s Python starts it outside that environment. The program <code>ww</code> itself begins with <code>-I</code>, so Python follows neither <code>PYTHONPATH</code> nor the current folder. Beside it the installer writes <code>ww-codex</code>, the launcher that the rule for Codex names, for the same build, and both before it links <code>ww</code> to a new build (<a href="../../walter-worker-swarm/design/walter-worker-swarm-design-asking-models.html#dsgn-ab">walter-worker-swarm DSGN-AB</a>)</td>
 </tr>
 <tr>
 <td><code>~/.ww/python/</code>, <code>~/.ww/cache/uv/</code></td>
@@ -1051,6 +1051,11 @@
 <td>0.50.3</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#DSGN-B">DSGN-B</a>: <code>ww</code> begins with <code>-I</code></td>
+</tr>
+<tr>
+<td>0.50.4</td>
+<td>2027-01-01</td>
+<td><a class="id-ref" href="#DSGN-B">DSGN-B</a>: the launcher <code>ww-codex</code>, written with <code>-I</code> before the link</td>
 </tr>
 </tbody></table></div>
       </div>
