@@ -1,6 +1,7 @@
 """The model of the session, and its comparison with the table (walter-worker-swarm PRD-BN; TST-JF to TST-JL, TST-JV, TST-JW)."""
 from __future__ import annotations
 
+import functools
 import json
 import os
 import sqlite3
@@ -11,6 +12,7 @@ import time
 
 import pytest
 
+from ww.analytics.model_now import LATEST, SOONEST
 from team_world import ASTRA, FABLE, IDS, NO_CLAUDE, OPUS, OWN, RESULT, Session, answer, marks, user
 
 TOOLS = ("claude", "codex", "opencode")
@@ -20,6 +22,12 @@ DATABASE = ".ww/analytics/analytics.db"
 
 def session_of(team, run="run"):
     return team.table(run)["session"]
+
+
+def waits(team):
+    """The wait for the running answer, five times as short as it is."""
+    team.patch.setattr("ww.analytics.model_now.SOONEST", SOONEST / 5)
+    team.patch.setattr("ww.analytics.model_now.LATEST", LATEST / 5)
 
 
 def give_up_at_once(team):
@@ -82,11 +90,11 @@ NO_ANSWER = {"synthetic": answer("<synthetic>"), "a subagent": answer(FABLE, isS
 
 @pytest.mark.parametrize("line", NO_ANSWER.values(), ids=NO_ANSWER)
 def test_what_is_no_answer_in_claudes_file(team, line):
-    team.patch.setattr("ww.analytics.model_now.SOONEST", 1)
+    waits(team)
     team.opus.add(line)
     began = time.monotonic()
     team.begin()
-    assert session_of(team)["model"] == OPUS and time.monotonic() - began < 2.5
+    assert session_of(team)["model"] == OPUS and time.monotonic() - began < 1.5
 
 
 def test_a_synthetic_line_alone_is_no_answer(team):
@@ -96,6 +104,10 @@ def test_a_synthetic_line_alone_is_no_answer(team):
 
 
 # ── TST-JH, the start ───────────────────────────────────────────────────────
+
+
+def test_how_long_it_waits():
+    assert (SOONEST, LATEST) == (1, 10)
 
 
 def late(team, *when):
@@ -112,27 +124,27 @@ def late(team, *when):
 
 
 @pytest.mark.parametrize("before, after", [(OPUS, FABLE), (FABLE, OPUS)])
-def test_a_line_after_half_a_second(team, before, after):
-    team.patch.setattr("ww.analytics.model_now.SOONEST", 1)
+def test_a_line_that_comes_a_little_late(team, before, after):
+    waits(team)
     team.opus.says(before)
-    said, took = late(team, (0.5, [answer(after)]))
-    assert (said.code == 0) == (after == OPUS) and after in said.out + said.err and took >= 1
+    said, took = late(team, (0.1, [answer(after)]))
+    assert (said.code == 0) == (after == OPUS) and after in said.out + said.err and took >= 0.2
 
 
 @pytest.mark.parametrize("before, after", [(OPUS, FABLE), (FABLE, OPUS)])
-def test_a_line_after_three_seconds_behind_a_new_message(team, before, after):
-    team.patch.setattr("ww.analytics.model_now.SOONEST", 1)
+def test_a_line_that_comes_very_late_behind_a_new_message(team, before, after):
+    waits(team)
     team.opus.says(before)
-    said, took = late(team, (0.5, [user()]), (3, [answer(after)]))
-    assert (said.code == 0) == (after == OPUS) and after in said.out + said.err and 3 <= took < 5
+    said, took = late(team, (0.1, [user()]), (0.6, [answer(after)]))
+    assert (said.code == 0) == (after == OPUS) and after in said.out + said.err and 0.6 <= took < 1.8
 
 
-def test_it_gives_up_after_ten_seconds(team):
-    team.patch.setattr("ww.analytics.model_now.SOONEST", 1)
+def test_it_gives_up_in_the_end(team):
+    waits(team)
     team.opus.add(user())
-    said, took = late(team, (12.5, [answer(OPUS)]))
+    said, took = late(team, (2.5, [answer(OPUS)]))
     team.refused(said, "not known", "--session-model")
-    assert 10 <= took <= 12
+    assert 2 <= took <= 2.5
 
 
 # ── TST-JI ──────────────────────────────────────────────────────────────────
@@ -216,11 +228,12 @@ def test_a_locked_database_of_opencode_is_unknown(team):
     team.own("opencode")
     session = Session(team, "opencode", OWN["opencode"][0])
     held = sqlite3.connect(session.file, isolation_level=None)
+    team.patch.setattr("ww.analytics.model_now.sqlite3.connect", functools.partial(sqlite3.connect, timeout=0.3))  # and not five seconds
     held.execute("BEGIN EXCLUSIVE")
     try:
         began = time.monotonic()
         team.refused(team.begin(good=False, env=session.env), "not known", "locked")
-        assert time.monotonic() - began < 12
+        assert time.monotonic() - began < 2
     finally:
         held.close()
 
@@ -309,12 +322,12 @@ def test_a_step_keeps_what_was_compared(team, tool):
     assert of_step(team, "01-critic") == {"tool": tool, "model": OWN[tool][0], "model_from": "found"}
 
 
-@pytest.mark.parametrize("before, after, seconds", [(OPUS, FABLE, 0.5), (FABLE, OPUS, 0.5), (OPUS, FABLE, 3)])
+@pytest.mark.parametrize("before, after, seconds", [(OPUS, FABLE, 0.1), (FABLE, OPUS, 0.1), (OPUS, FABLE, 0.6)])
 def test_a_line_that_comes_late_at_a_step(team, before, after, seconds):
     team.begin()
-    team.patch.setattr("ww.analytics.model_now.SOONEST", 1)
+    waits(team)
     team.opus.says(before)
-    if seconds > 1:
+    if seconds > 0.2:
         team.opus.add(user())
     timer = threading.Timer(seconds, team.opus.add, [answer(after)])
     timer.start()
@@ -373,9 +386,9 @@ def test_the_critics_model_cannot_go_on_with_a_run(begun, state):
         give_up_at_once(begun)
     for role in ("critic", "test-plan"):
         if state == "a late line":
-            begun.patch.setattr("ww.analytics.model_now.SOONEST", 1)
+            waits(begun)
             fable.says(OPUS)
-            threading.Timer(0.5, fable.add, [answer(FABLE)]).start()
+            threading.Timer(0.1, fable.add, [answer(FABLE)]).start()
         said = begun.step(role, *args, env=env)
         assert said.code == 2 and "No such command" not in said.err
         if state in ("no file", "no id"):

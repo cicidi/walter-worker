@@ -102,9 +102,14 @@ def caller() -> tuple[str | None, str | None]:
 # ── the file of a call ──────────────────────────────────────────────────────
 
 
-def _clean(text: str) -> str:
+def plain(text: str) -> str:
     """The text without line ends, control characters and what cannot be written."""
     return "".join(c if c.isprintable() else " " for c in text)
+
+
+def label(text: str, longest: int | None = None) -> str:
+    """A name that somebody gave, for one line of a text: without keys, and cut to its length."""
+    return plain(redact_for_review(text)[0]).strip()[:longest].strip()
 
 
 def _known(value: object) -> object:
@@ -115,8 +120,8 @@ def _seat(facts: dict, phrase: str | None, ended: str | None) -> dict:
     """A seat of facts.json as the record has it."""
     state = {None: "running", True: "done", False: "failed"}[facts["ok"]]
     answered = _known(facts["model_answered"])
-    return {"seat": _clean(facts["seat"]), "tool": facts["tool"], "provider": _clean(facts["provider"]), "model_asked": _clean(facts["model_asked"]),
-            "model_answered": _clean(answered.split()[0]) if answered else None, "level": facts["level_asked"] or None,
+    return {"seat": plain(facts["seat"]), "tool": facts["tool"], "provider": plain(facts["provider"]), "model_asked": plain(facts["model_asked"]),
+            "model_answered": plain(answered.split()[0]) if answered else None, "level": facts["level_asked"] or None,
             "state": state, "reason": phrase if state == "failed" else None, "ended": None if state == "running" else ended, "found": None,
             "seconds": facts["seconds"], "tokens_in": _known(facts["tokens_in"]), "tokens_out": _known(facts["tokens_out"])}
 
@@ -175,7 +180,7 @@ class Record:
             pass
         if self._thread and not self._done.is_set():
             self._trouble = "it was still being written at the end of the call"
-        for line in [*self._cut, *([f"this call is not recorded: {_clean(self._trouble)}"] if self._trouble else [])]:
+        for line in [*self._cut, *([f"this call is not recorded: {plain(self._trouble)}"] if self._trouble else [])]:
             say(line)
         return not self._trouble
 
@@ -214,7 +219,7 @@ class Record:
         labels: dict[str, str | None] = {}
         cut = []
         for name, longest in LABELS.items():
-            text = _clean(redact_for_review(self.labels.get(name) or "")[0]).strip()
+            text = label(self.labels.get(name) or "")
             if len(text) > longest:
                 cut.append(f"--{name} was cut to {longest} characters")
             labels[name] = text[:longest] or None
@@ -284,7 +289,7 @@ def _checked(part: dict, needed: tuple[str, ...]) -> dict:
             raise ValueError(name)
         elif name in _TIMES:
             _seconds(value)
-    return {name: _clean(value) if isinstance(value, str) else value for name, value in part.items()}
+    return {name: plain(value) if isinstance(value, str) else value for name, value in part.items()}
 
 
 def _read(file: Path) -> dict | None:

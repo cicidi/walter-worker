@@ -7,10 +7,12 @@ import time
 
 import pytest
 
+from team_world import at_once
 from test_ask_run import wait_until
 from test_team_twice import end
 
 WRITERS = ("astra", "glm", "deepseek")
+NUMBERS = (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)
 #: The stand-in starts a program of its own, and waits.
 HELD = {"do": "import subprocess\nsubprocess.Popen(['sleep', '61.279'])\ntime.sleep(60)"}
 
@@ -28,7 +30,7 @@ def three(team):
 # ── TST-KE ──────────────────────────────────────────────────────────────────
 
 
-@pytest.mark.parametrize("number", [signal.SIGINT, signal.SIGTERM, signal.SIGHUP])
+@pytest.mark.parametrize("number", NUMBERS)
 def test_a_stopped_step(three, number):
     three.answers(glm=HELD, deepseek=HELD, astra={"pieces": ["finished"]})
     call = three.begin_step("test-plan")
@@ -44,19 +46,20 @@ def test_a_stopped_step(three, number):
     assert "none is left" in three.step("critic", file=three.write("t.md", "more")).err
 
 
-@pytest.mark.parametrize("when", ["waiting", "checking"])
-@pytest.mark.parametrize("number", [signal.SIGINT, signal.SIGTERM, signal.SIGHUP])
-def test_stopped_before_the_step(three, when, number):
-    patches = {}
-    if when == "waiting":
-        patches = {"ww.analytics.model_now.SOONEST": 30}
-    else:
-        three.plan("claude", hang="auth", hang_do="open(sys.argv[0] + '.asked', 'w')")
-    call = three.begin_step("critic", patches=patches)
-    if when == "waiting":
-        time.sleep(1.5)
-    else:
-        wait_until((three.bin / "claude.asked").exists)
+def test_stopped_while_it_waits_for_the_model(three):
+    calls = [three.begin_step("critic", patches={"ww.analytics.model_now.SOONEST": 30}) for _ in NUMBERS]
+    time.sleep(1.5)
+    for call, number in zip(calls, NUMBERS):
+        end(call, number)
+    assert [call.returncode for call in calls] == [130] * 3 and three.steps() == [] and three.record() == []
+    assert three.step("critic").code == 0
+
+
+@pytest.mark.parametrize("number", NUMBERS)
+def test_stopped_while_it_checks(three, number):
+    three.plan("claude", hang="auth", hang_do="open(sys.argv[0] + '.asked', 'w')")
+    call = three.begin_step("critic")
+    wait_until((three.bin / "claude.asked").exists)
     end(call, number)
     assert call.returncode == 130 and three.steps() == [] and three.record() == []
     three.world.plans["claude"].pop("hang", None)
@@ -75,17 +78,18 @@ def after_a_kill(team, run):
     sent = (folder / "sent.txt").exists()
     ended = folder.exists() and (folder / "facts.json").exists() and team.facts(f"{run}/01-test-plan")["ended"]
     known = not sent or (team.asks / f"{team.facts(f'{run}/01-test-plan')['call']}.json").exists()
-    said = team.step("test-plan", run=run)
+    again = lambda role, file="q.md": team.run_of("team", "ask", role, "--run", run, "--input", file)  # noqa: E731
+    said = again("test-plan")
+    assert "Traceback" not in said.err
     if done:
         assert said.code == 2 and any(f"01-test-plan/{seat}.md" in said.err for seat in done), said.err
     elif known:
         assert said.code == 0, said.err
     else:
         assert said.code == 2 and "cannot be known" in said.err
-    again = said.code == 0
-    assert team.step("test-plan", run=run, file="t.md").code == 0
-    said = team.step("critic", run=run)  # the limit is 9, and what was sent counts
-    assert said.code == 2 if sent and again else said.code == 0
+    both = sent and said.code == 0
+    assert again("test-plan", "t.md").code == 0
+    assert again("critic").code == (2 if both else 0)  # the limit is 9, and what was sent counts
     return "ended" if ended else len(done) if sent else "nothing sent"
 
 
@@ -95,7 +99,7 @@ def killed(team):
     team.write("t.md", "Another text")
 
     def kill(run, wait):
-        team.begin("--team", "three", "--texts", "9", run=run)
+        assert team.run_of("team", "start", run, "--team", "three", "--texts", "9").code == 0
         call = team.begin_step("test-plan", run=run)
         wait()
         end(call, signal.SIGKILL)
@@ -112,17 +116,20 @@ def test_a_step_killed_after_each_file(team, killed):
                 time.sleep(0.0005)
         return wait
 
-    for n, name in enumerate(("", "facts.json", "session.json", "sent.txt", "astra.md", "glm.md", "deepseek.md")):
-        killed(f"r{n}", appears(f"r{n}", name))
+    names = ("", "facts.json", "session.json", "sent.txt", "astra.md", "glm.md", "deepseek.md")
+    at_once(lambda n: killed(f"r{n}", appears(f"r{n}", names[n])), range(len(names)))
 
 
 def test_a_step_killed_at_any_time(team, killed):
     team.begin("--team", "three", run="timed")
-    for _ in range(2):
+
+    def timed(n):
         began = time.monotonic()
-        team.begin_step("test-plan", run="timed", file=team.write("u.md", str(began))).communicate(timeout=60)
-        whole = time.monotonic() - began
-    seen = [killed(f"r{n}", lambda n=n: time.sleep(whole * n / 48)) for n in range(50)]
+        assert team.run_of("team", "ask", "test-plan", "--run", "timed", "--input", team.write(f"u{n}.md", f"text {n}")).code in (0, 2)
+        return time.monotonic() - began
+
+    whole = max(at_once(timed, range(8)))  # as many at once as below, because that takes longer than one alone
+    seen = at_once(lambda n: killed(f"r{n}", lambda: time.sleep(whole * n / 48)), range(50))
     assert "nothing sent" in seen and len(set(seen)) > 2
 
 
@@ -133,9 +140,9 @@ def test_two_steps_at_the_same_moment(team):
     team.answers(**{seat: {"pieces": [f"From {seat}"]} for seat in (*WRITERS, "fable")})
     team.write("t.md", "Another text")
 
-    for n in range(30):
+    def pair(n):
         run = f"r{n}"
-        team.begin("--team", "three", run=run)
+        assert team.run_of("team", "start", run, "--team", "three").code == 0
         other = ("critic", "q.md") if n % 2 else ("test-plan", "t.md")
         calls = [team.begin_step(role, run=run, file=file) for role, file in (("test-plan", "q.md"), other)]
         ended = [(call.communicate(timeout=60), call.returncode) for call in calls]
@@ -148,3 +155,4 @@ def test_two_steps_at_the_same_moment(team):
             seats = {"fable"} if step.endswith("critic") else set(WRITERS)
             assert files == {f"{seat}.md" for seat in seats} | {"facts.json", "sent.txt", "session.json"}
 
+    at_once(pair, range(30))

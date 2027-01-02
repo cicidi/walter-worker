@@ -4,11 +4,13 @@ from __future__ import annotations
 import json
 import os
 import sqlite3
+from collections.abc import Callable, Iterable
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
 
-from ask_world import ASKED, World
+from ask_world import ASKED, Said, World
 
 OPUS, FABLE, ASTRA, GLM = "claude-opus-5-6", "claude-fable-5-2", "gpt-6.3-astra", "glm-5.4"
 HERE = str(os.getpid())
@@ -40,6 +42,12 @@ def user(text: object = "Go on.", **more) -> dict:
 
 def answer(model: object, **more) -> dict:
     return {"type": "assistant", "message": {"role": "assistant", "model": model, "content": [{"type": "text", "text": "x"}]}, **more}
+
+
+def at_once(work: Callable, over: Iterable, many: int = 8) -> list:
+    """The results of `work` for each of these, some at a time. For programs of their own: in this one `ww` can run once at a time."""
+    with ThreadPoolExecutor(many) as pool:
+        return list(pool.map(work, over))
 
 
 RESULT = user([{"type": "tool_result", "tool_use_id": "t", "content": "x"}])
@@ -97,11 +105,14 @@ class TeamWorld:
         return getattr(self.world, name)
 
     def start(self, *args: str, env: dict | None = None, patches: dict | None = None, **how):
-        """The command as a program of its own; a variable that is None is taken away."""
-        with self.world.patch.context() as patch:
-            for name, value in (env or {}).items():
-                patch.delenv(name, raising=False) if value is None else patch.setenv(name, value)
-            return self.world.start(*args, patches={**AT_ONCE, **(patches or {})}, **how)
+        """The command as a program of its own."""
+        return self.world.start(*args, env=env, patches={**AT_ONCE, **(patches or {})}, **how)
+
+    def run_of(self, *args: str, **more) -> Said:
+        """The same, to its end. Several threads can do this at once, which `ww` cannot."""
+        call = self.start(*args, **more)
+        out, err = call.communicate(timeout=60)
+        return Said(call.returncode, out, err)
 
     def begin(self, *args: str, run: str = "run", good: bool = True, **more):
         said = self.world.ww("team", "start", run, *args, **more)
@@ -114,6 +125,19 @@ class TeamWorld:
     def begin_step(self, role: str, *args: str, run: str = "run", file: str = "q.md", **more):
         """A step as a program of its own."""
         return self.start("team", "ask", role, "--run", run, "--input", file, *args, **more)
+
+    def blind(self, *steps: str, run: str = "run", good: bool = True, **more) -> Said:
+        said = self.world.ww("team", "blind", *(f"{run}/{step}" for step in steps), **more)
+        assert not good or said.code == 0, said.err
+        return said
+
+    def reveal(self, chosen: str, blind: str = "blind-1", *args: str, run: str = "run", good: bool = True, **more) -> Said:
+        said = self.world.ww("team", "reveal", f"{run}/{blind}", "--chosen", chosen, *args, **more)
+        assert not good or said.code == 0, said.err
+        return said
+
+    def key(self, blind: str = "blind-1", run: str = "run") -> dict:
+        return json.loads((self.world.work / run / f"{blind}.json").read_text())
 
     def write(self, name: str, text: str) -> str:
         (self.world.work / name).write_text(text, encoding="utf-8")

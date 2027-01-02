@@ -159,7 +159,7 @@ class Call:
     def say_places(self, places: list[dict], say: Say) -> None:
         if places:
             say(f"{len(places)} place{'s' * (len(places) != 1)} of the text replaced, because of a key or a password: "
-                + "; ".join(f"line {p['line']} ({p['kind']})" for p in places))
+                + "; ".join((f"{p['part']}, " if "part" in p else "") + f"line {p['line']} ({p['kind']})" for p in places))
 
     def only_check(self, text: str | None, as_json: bool) -> tuple[int, list[dict]]:
         """`ww ask --check`: writes nothing and sends nothing."""

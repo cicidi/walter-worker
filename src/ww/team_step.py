@@ -6,10 +6,9 @@ import re
 from collections.abc import Iterable, Iterator
 from pathlib import Path
 
-from . import asks, seats, team_session, teams
+from . import asks, seats, team_material, team_session, teams
 from .ask import FACTS, Call, Say, answer_file, file_name, save_answer
 from .ask_tool import as_text
-from .redact import redact_for_review
 from .settings import Refused
 from .team_run import as_json, read_table
 
@@ -84,15 +83,17 @@ def _seats(table: dict, role: str, only: Iterable[str]) -> list[str]:
     return [name for name in names if name in only] if only else names
 
 
-def ask_role(run: Path, role: str, text: str, only: tuple[str, ...], about: str, named: str | None, began: float, out: Say, err: Say) -> tuple[int, Call]:
-    """Send the text to the seats of the role. The exit code and the call. Raises Refused, and then nothing was sent."""
+def ask_role(run: Path, role: str, file: str, given: tuple[str, ...], only: tuple[str, ...], about: str, named: str | None, began: float,
+             out: Say, err: Say) -> tuple[int, Call]:
+    """Send the text and the materials to the seats of the role. The exit code and the call. Raises Refused, and then nothing was sent."""
     table = read_table(run)
     names = _seats(table, role, only)
+    parts = team_material.read(run, file, given)
     session = team_session.session_now(began, named)
     team_session.compare(session, table["roles"], team_session.LATER)
     run = run.resolve()
     _check_limit(run, table, len(names))
-    text, replaced = redact_for_review(text)
+    text, replaced = team_material.put_together(parts)
     if not only:
         _check_new(run, names, as_text(text).encode())
     step = run / f"{max((number for number, _ in _numbered(run)), default=0) + 1:02}-{file_name(role)}"
@@ -105,6 +106,8 @@ def ask_role(run: Path, role: str, text: str, only: tuple[str, ...], about: str,
                 save_answer(step, name, data)
             except OSError as exc:
                 raise OSError(f"{name} could not be saved, so nothing was sent: {exc.strerror or exc}") from exc
+        for line in team_material.said(text, parts, [seat["provider"] for seat in call.facts["seats"] if seat["ok"] is None]):
+            err(line)
 
     call = Call(names, out, err)
     code = call.ask(text, step, table["minutes"], role, table["team"], about, replaced, begin)

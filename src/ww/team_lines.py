@@ -7,9 +7,8 @@ from pathlib import Path
 from . import ask_places, seats, team_run
 from .ask_check import TOOLS
 from .ask_models import price
+from .team_material import LONGEST
 
-#: The most bytes that one text can have.
-LONGEST = 500_000
 #: Providers that pass a text on to a company that they do not name here.
 PASSING_ON = ("openrouter", "opencode")
 

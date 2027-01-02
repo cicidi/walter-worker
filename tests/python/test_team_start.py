@@ -9,7 +9,7 @@ import time
 
 import pytest
 
-from team_world import ASTRA, FABLE, NO_CLAUDE, OPUS, THREE, Session
+from team_world import ASTRA, FABLE, NO_CLAUDE, OPUS, THREE, Session, at_once
 
 
 def names(table):
@@ -247,24 +247,24 @@ def test_ctrl_c_leaves_no_run(team, when):
 
 
 def test_a_killed_start_leaves_no_half_run(team):
-    team.start("team", "start", "whole").communicate(timeout=60)
-    began = time.monotonic()
-    assert team.start("team", "start", "timed").communicate(timeout=60) and (team.work / "timed/team.json").exists()
-    whole = time.monotonic() - began
-    kept = 0
-    for n in range(50):
-        call = team.start("team", "start", f"r{n}")
-        after(call, whole * n / 48, signal.SIGKILL)
-        run = team.work / f"r{n}"
-        step = team.step("critic", run=f"r{n}")
-        assert step.code == 0 if (run / "team.json").exists() else step.code == 2 and "is no run" in step.err
-        if (run / "team.json").exists():
-            kept += 1
-            assert team.table(f"r{n}")["roles"]["main"]
-            assert "goes on with `ww team ask" in team.begin(run=f"r{n}", good=False).err
-        else:
-            team.begin(run=f"r{n}")
-    assert 0 < kept < 50
+    def timed(n):
+        began = time.monotonic()
+        assert team.run_of("team", "start", f"timed{n}").code == 0
+        return time.monotonic() - began
+
+    def killed(n):
+        """Whether a start that got KILL after so long had made the run."""
+        name = f"r{n}"
+        after(team.start("team", "start", name), whole * n / 48, signal.SIGKILL)
+        made = (team.work / name / "team.json").exists()
+        step = team.run_of("team", "ask", "critic", "--run", name, "--input", "q.md")
+        assert step.code == 0 if made else step.code == 2 and "is no run" in step.err
+        again = team.run_of("team", "start", name)
+        assert team.table(name)["roles"]["main"] and ("goes on with `ww team ask" in again.err if made else again.code == 0)
+        return made
+
+    whole = max(at_once(timed, range(8)))  # as many at once as below, because that takes longer than one alone
+    assert set(at_once(killed, range(50))) == {True, False}
 
 
 @pytest.mark.parametrize("left", [[], [".gitignore"], [".gitignore", ".team.json.4242"], ["..gitignore.4242"]], ids=["nothing", "gitignore", "a draft", "the first draft"])
