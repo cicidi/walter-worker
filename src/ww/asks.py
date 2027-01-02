@@ -301,7 +301,7 @@ def _lives(file: Path) -> bool:
     if _no_lock_file(file.with_suffix(".lock")):
         return False
     try:
-        held = os.open(file.with_suffix(".lock"), os.O_RDONLY | os.O_NONBLOCK)  # it does not wait for a pipe
+        held = os.open(file.with_suffix(".lock"), os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)  # it does not wait for a pipe
         try:
             fcntl.flock(held, fcntl.LOCK_SH | fcntl.LOCK_NB)
         finally:

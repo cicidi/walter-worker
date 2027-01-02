@@ -100,6 +100,16 @@ def test_a_lock_that_is_no_file_costs_only_itself(world, cards, conn, bad, hours
     assert "running" not in {seat["state"] for seat in data}
 
 
+def test_a_link_that_comes_after_the_look_is_not_followed(world, monkeypatch):
+    call = world.keep(1, ("running",), session=ONE)["call"]
+    (world.home / "elsewhere").touch()
+    (world.asks / f"{call}.lock").symlink_to(world.home / "elsewhere")
+    monkeypatch.setattr(asks, "_no_lock_file", lambda lock: False)  # it was a plain file a moment before
+    followed = []
+    monkeypatch.setattr(asks.fcntl, "flock", lambda *args: followed.append(args))
+    assert asks._lives(world.asks / f"{call}.json") and not followed
+
+
 def test_no_text_of_a_record_steers_the_terminal(world):
     world.keep(1, role="a\x1b[31mb", about="c\x9b2Jd\ne")
     for more in ([], ["--json"]):

@@ -92,6 +92,6 @@ PRD-AD is a rule for documents and is checked in the review of each feature. TST
 | 0.2.2 | 2026-12-28 | DSGN-N: a call that the user stops is not made; what 60 seconds do not cover |
 | 0.2.3 | 2026-12-28 | DSGN-N: the mark for `ww check` (cicidi/walter-worker#285) |
 | 0.3.0 | 2026-12-28 | DSGN-O (cicidi/walter-worker#275) |
-| 0.3.1 | 2027-01-02 | DSGN-N: `shell.env` gives a command the session at the top (cicidi/walter-worker#277) |
 | 0.3.1 | 2026-12-28 | DSGN-N: the state and the process of a session are kept for the Live page (cicidi/walter-worker#273) |
 | 0.3.2 | 2026-12-28 | DSGN-M: DSGN-P will replace the table (cicidi/walter-worker#286) |
+| 0.3.4 | 2027-01-02 | DSGN-N: `shell.env` gives a command the session at the top (cicidi/walter-worker#277) |
