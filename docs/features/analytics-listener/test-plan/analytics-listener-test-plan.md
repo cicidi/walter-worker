@@ -52,9 +52,11 @@ completion recorded before the only or final poll and output delivered in
 multiple chunks. An interleaved wrapper can match its own completion by
 literal command or helper result while the running command's completion
 stays reserved for the poll. Ambiguous,
-conflicting or out-of-scope evidence leaves the rows unchanged. The case is
-`test_exec_polling_attributes_the_native_completion_once` in
-`tests/python/test_codex_sessions.py`.
+conflicting or out-of-scope evidence leaves the rows unchanged. `test_exec_polling_attributes_the_native_completion_once` and
+`test_yielded_exec_polling_uses_the_matching_wait` in
+`tests/python/test_codex_sessions.py` cover direct and yielded results,
+including repeated waits, a yielded intermediate or terminal poll, and
+conflicting records appended after the first import.
 
 TST-Z also checks that an explicit exec wrapper failure without a shell
 completion has unknown duration, and a successful retry can print the same
@@ -137,3 +139,4 @@ Every case with a passing test must pass; the threshold is 100%. TST-G has no te
 | 1.10.3 | 2027-01-02 | TST-Q: unnamed folders, session family calls, empty call ids, empty arguments, stored root holding calls (cicidi/walter-worker#420) |
 | 1.10.4 | 2027-01-02 | TST-Z: check exec wrapper failure and its successful retry (#509) |
 | 1.10.5 | 2027-01-02 | TST-AB added: the OpenCode import gap timer (#520) |
+| 1.10.6 | 2027-01-02 | TST-Z: check yielded launches and polls, as well as ambiguous cell and shell identities (#527). |

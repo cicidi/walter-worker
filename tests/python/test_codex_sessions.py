@@ -230,6 +230,95 @@ def test_exec_script_failure_is_counted_without_a_shell_completion(home, conn, t
 
 
 @pytest.mark.parametrize("case,code", [
+    ("launch", 1), ("launch", 0), ("intermediate", 1), ("terminal", 1), ("all", 1),
+    ("wrong-cell", 1), ("reused-cell", 1), ("reused-handle", 1), ("duplicate-native-id", 1),
+    ("duplicate-wait-output", 1), ("wrong-wait-namespace", 1), ("wrong-turn", 1),
+    ("wrong-output", 1), ("overlapping-waits", 1), ("late-reuse", 1), ("late-duplicate-output", 1),
+])
+def test_yielded_exec_polling_uses_the_matching_wait(home, conn, case, code):
+    trace = Rollout(home)
+    trace.said("Run the fixture")
+    handle = 73125
+    command = f"sleep 3; exit {code}"
+    header = "Script completed\nWall time 0.1 seconds\nOutput:\n"
+
+    def running(cell):
+        return f"Script running with cell ID {cell}\nWall time 0.0 seconds\nOutput:\n"
+
+    def reply(key, output, kind="custom_tool_call_output"):
+        trace.line("response_item", {"type": kind, "call_id": key, "output": output})
+
+    def wait(key, cell):
+        trace.line("response_item", {"type": "function_call", "name": "wait", "call_id": key,
+                                    "namespace": "other" if case == "wrong-wait-namespace" else "functions",
+                                    "arguments": json.dumps({"cell_id": cell, "yield_time_ms": 20})})
+
+    def exec_call(key, script, cell, result):
+        yielded = case in {key, "all"} or key == "launch" and case in {
+            "wrong-cell", "reused-cell", "reused-handle", "duplicate-native-id",
+            "duplicate-wait-output", "wrong-wait-namespace", "wrong-turn", "wrong-output",
+            "overlapping-waits", "late-reuse", "late-duplicate-output",
+        }
+        if yielded:
+            script = '// @exec: {"yield_time_ms": 20}\n' + script
+        trace.line("response_item", {"type": "custom_tool_call", "name": "exec", "call_id": key, "input": script})
+        if key == "terminal":
+            for child_handle in (handle, handle + 1) if case == "duplicate-native-id" else (handle,):
+                trace.item("CommandExecution", id="native", source="unified_exec_startup", process_id=str(child_handle),
+                            command=["/bin/sh", "-lc", command], status="failed" if code else "completed",
+                            exit_code=code, duration={"secs": 3}, aggregated_output="first middle last\n")
+        response = [
+            {"type": "input_text", "text": header},
+            {"type": "input_text", "text": json.dumps({"chunk_id": "fixture", "wall_time_seconds": 0.4, **result})},
+        ]
+        if not yielded:
+            reply(key, response)
+            return
+        reply(key, running(cell))
+        if case == "wrong-turn":
+            trace.line("turn_context", {"turn_id": "t2"})
+        if case == "reused-cell":
+            trace.line("response_item", {"type": "custom_tool_call", "name": "exec", "call_id": "other", "input": script})
+            reply("other", running(cell))
+        wait(key + "-first", cell)
+        if case == "overlapping-waits":
+            wait("overlap", cell)
+        reply(key + "-first", running(cell), "function_call_output")
+        if case == "overlapping-waits":
+            reply("overlap", running(cell), "function_call_output")
+        wait(key + "-wait", "99" if case == "wrong-cell" else cell)
+        reply(key + "-wait", response, "function_call_output")
+        if case == "duplicate-wait-output":
+            reply(key + "-wait", response, "function_call_output")
+
+    launch = f"const result = await tools.exec_command({{cmd: {json.dumps(command)}}}); text(result);"
+    poll = f'text(await tools.write_stdin({{session_id: {handle}, chars: ""}}));'
+    exec_call("launch", launch, "1", {"session_id": handle, "output": "first "})
+    if case == "reused-handle":
+        exec_call("second", launch, "9", {"session_id": handle, "output": ""})
+    exec_call("intermediate", poll, "2", {"session_id": handle, "output": "middle "})
+    exec_call("terminal", poll, "3", {"exit_code": code, "output": "bad" if case == "wrong-output" else "last\n"})
+
+    sql = "SELECT call_id, is_error, duration_ms FROM tool_calls ORDER BY seq_before"
+    matches = case in {"launch", "intermediate", "terminal", "all", "late-reuse", "late-duplicate-output"}
+    assert codex.import_file(trace.path, conn)
+    first = rows(conn, sql)
+    assert first[0] == ("launch", code if matches else 0, 3000 if matches else None)
+    assert all((error, ms) == (0, None) for _, error, ms in first[1:])
+    assert codex.import_file(trace.path, conn)
+    assert rows(conn, sql) == first
+    if case == "late-reuse":
+        trace.line("response_item", {"type": "custom_tool_call", "name": "exec", "call_id": "other", "input": launch})
+        reply("other", running("1"))
+        assert codex.import_file(trace.path, conn)
+        assert rows(conn, sql) == [(call, 0, None) for call, _, _ in first] + [("other", 0, None)]
+    if case == "late-duplicate-output":
+        reply("launch", running("1"))
+        assert codex.import_file(trace.path, conn)
+        assert rows(conn, sql) == [(call, 0, None) for call, _, _ in first]
+
+
+@pytest.mark.parametrize("case,code", [
     ("match", 0), ("match", 1), ("colon-header", 1), ("between-polls", 1), ("single-poll", 1), ("chunked", 1),
     ("bound-launch", 1), ("bound-polls", 1), ("bound-both", 1), ("wrong-launch-binding", 1),
     ("wrong-poll-binding", 1), ("multiple-bound-launch", 1), ("dynamic-bound-command", 1),

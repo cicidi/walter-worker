@@ -224,6 +224,34 @@ _BOUND_POLL_CALL = re.compile(
 _POLL_ARG = re.compile(r"""\s*(["']?)(session_id|chars|yield_time_ms|max_output_tokens)\1\s*:\s*([0-9]{1,10}|""|'')\s*""")
 _POLL_HEADER = re.compile(r"Script completed\nWall time:? [0-9.]+ seconds\nOutput:")
 
+_CELL_HEADER = re.compile(r"Script running with cell ID ([a-zA-Z0-9_-]+)\nWall time:? [0-9.]+ seconds\nOutput:")
+_EXEC_PRAGMA = re.compile(r"\A[ \t]*//[ \t]*@exec:[^\r\n]*\r?\n")
+
+
+def _is_exec(payload):
+    return payload.get("type") == "custom_tool_call" and payload.get("name") == "exec"
+
+
+def _is_wait(payload):
+    return (payload.get("type") == "function_call" and payload.get("name") == "wait"
+            and payload.get("namespace") == "functions")
+
+
+def _running_cell(output):
+    if isinstance(output, str) and (match := _CELL_HEADER.fullmatch(output.strip())):
+        return match[1]
+    return None
+
+
+def _wait_cell(payload):
+    try:
+        args = json.loads(payload.get("arguments", ""), object_pairs_hook=_unique_fields)
+    except (TypeError, ValueError, RecursionError):
+        return None
+    if isinstance(args, dict) and isinstance(cell := args.get("cell_id"), str):
+        return cell
+    return None
+
 
 def _script_failed(parts) -> bool:
     if not isinstance(parts, list) or not parts:
@@ -266,28 +294,82 @@ def _poll_handle(arguments):
     return None
 
 
-def _polled_commands(calls, outputs, unmatched, results, wrapper_outputs) -> set[int]:
+def _cell_responses(calls, outputs, wrapper_outputs, duplicate_outputs):
+    """Follow one exec and its ordered waits, scoped to a turn in this rollout."""
+    yielded, waits = defaultdict(list), defaultdict(list)
+    for call, (payload, turn, start) in calls.items():
+        if not turn:
+            continue
+        raw = wrapper_outputs.get(call)
+        if _is_exec(payload) and (cell := _running_cell(raw)):
+            yielded[turn, cell].append(call)
+        elif _is_wait(payload) and (cell := _wait_cell(payload)):
+            end = None if call in duplicate_outputs else outputs.get(call)
+            waits[turn, cell].append((start, end, raw))
+
+    resolved, ambiguous_handles = {}, set()
+    for key, origins in yielded.items():
+        chain = waits.get(key)
+        if not chain:
+            continue
+        turn, cell = key
+        if len(origins) == 1 and origins[0] not in duplicate_outputs:
+            origin, = origins
+            previous = outputs[origin]
+            for start, end, raw in chain[:-1]:
+                if end is None or not previous < start < end or _running_cell(raw) != cell:
+                    break
+                previous = end
+            else:
+                start, end, raw = chain[-1]
+                if end is not None and previous < start < end and (response := _poll_output(raw)):
+                    resolved[origin] = end, response
+                    continue
+        # An observed handle on an ambiguous cell cannot corroborate another launch.
+        for _, _, raw in chain:
+            if (response := _poll_output(raw)) and (handle := _running_handle(response)):
+                ambiguous_handles.add((turn, handle))
+    return resolved, ambiguous_handles
+
+
+def _running_handle(response):
+    handle = response.get("session_id")
+    if "exit_code" not in response and type(handle) is int and 0 < handle <= 2_147_483_647:
+        return str(handle)
+    return None
+
+
+def _polled_commands(calls, outputs, unmatched, results, wrapper_outputs, duplicate_outputs, completions_by_id) -> set[int]:
     """Attribute confirmed polls and reserve completions for recorded running handles."""
     launches, polls, children = defaultdict(list), defaultdict(list), defaultdict(list)
+    resolved, ambiguous_handles = _cell_responses(calls, outputs, wrapper_outputs, duplicate_outputs)
     for call, (payload, turn, start) in calls.items():
-        if not turn or payload.get("type") != "custom_tool_call" or payload.get("name") != "exec":
+        if not turn or not _is_exec(payload):
             continue
         script = payload.get("input")
         if not isinstance(script, str):
             continue
-        response = _poll_output(wrapper_outputs.get(call))
+        script = _EXEC_PRAGMA.sub("", script, count=1)
+        raw = wrapper_outputs.get(call)
+        end, response = resolved.get(call, (outputs.get(call), _poll_output(raw)))
+        if call in duplicate_outputs:
+            if response and (handle := _running_handle(response)):
+                ambiguous_handles.add((turn, handle))
+                results[call]["clear_ms"] = True
+            end, response = None, None
         bound = _BOUND_POLL_CALL.fullmatch(script)
         poll = _STDIN_POLL.fullmatch(script)
         if poll or (bound and bound["tool"] == "write_stdin"):
             if handle := _poll_handle(poll[1] if poll else bound["args"]):
-                polls[turn, handle].append((start, outputs.get(call), response))
-        elif response and "exit_code" not in response and (
-            bound or (_EXEC_CALL.fullmatch(script) and script.count("tools.") == 1)
-        ):
-            handle = response.get("session_id")
-            if type(handle) is int and 0 < handle <= 2_147_483_647:
+                polls[turn, handle].append((start, end, response))
+        elif bound or (_EXEC_CALL.fullmatch(script) and script.count("tools.") == 1):
+            handle = _running_handle(response) if response else None
+            if handle or _running_cell(raw):
+                # On replay, later evidence can invalidate a previous attribution.
+                results[call]["clear_ms"] = True
+            if handle:
                 command = _literal_command(script)
-                launches[turn, str(handle)].append((call, start, outputs[call], command, response["output"]))
+                launches[turn, handle].append((call, start, end, command, response["output"]))
 
     for turn, completions in unmatched.items():
         for line, item in completions:
@@ -296,15 +378,19 @@ def _polled_commands(calls, outputs, unmatched, results, wrapper_outputs) -> set
                 children[turn, handle].append((line, item))
 
     reserved = set()
+    for key in ambiguous_handles:
+        reserved.update(line for line, _ in children[key])
     for key, driving_calls in launches.items():
         continuations, completed_here = polls.get(key), children.get(key, ())
         first_launch = min(call[1] for call in driving_calls)
         reserved.update(line for line, _ in completed_here if line > first_launch)
-        if len(driving_calls) != 1 or not continuations or len(completed_here) != 1:
+        if key in ambiguous_handles or len(driving_calls) != 1 or not continuations or len(completed_here) != 1:
             continue
         (launch, launched_at, previous, command, initial_output), = driving_calls
         (when, child), = completed_here
-        if command is None or "ms" in results[launch]:
+        child_ids = _completion_ids(child)
+        if (command is None or "ms" in results[launch] or not child_ids
+                or any(completions_by_id[key] != 1 for key in child_ids)):
             continue
         chunks = [initial_output]
         for start, end, response in continuations[:-1]:
@@ -365,7 +451,11 @@ def _helper_matches(parts, child: dict) -> bool:
             and seconds - 0.00005 <= wall <= seconds + 0.00005)
 
 
-def _command_results(calls, outputs, completed, results, wrapper_outputs):
+def _completion_ids(item):
+    return {key for key in (item.get("call_id"), item.get("id")) if isinstance(key, str) and key}
+
+
+def _command_results(calls, outputs, completed, results, wrapper_outputs, duplicate_outputs):
     """Resolve native completion IDs within one rollout; skip ambiguous child executions."""
     aliases: dict[str, set[str]] = defaultdict(set)
     for key, (payload, _, _) in calls.items():
@@ -374,6 +464,7 @@ def _command_results(calls, outputs, completed, results, wrapper_outputs):
             aliases[alias].add(key)
 
     inferred: dict[str, list] = defaultdict(list)
+    completions_by_id = Counter(key for _, _, item in completed for key in _completion_ids(item))
     for line, turn, item in completed:
         key = item.get("call_id") or item.get("id")
         matched = aliases.get(key, set()) if isinstance(key, str) else set()
@@ -383,19 +474,20 @@ def _command_results(calls, outputs, completed, results, wrapper_outputs):
         elif not matched and item.get("source") == "unified_exec_startup":
             inferred[turn].append((line, item))
 
-    reserved = _polled_commands(calls, outputs, inferred, results, wrapper_outputs)
+    reserved = _polled_commands(calls, outputs, inferred, results, wrapper_outputs, duplicate_outputs, completions_by_id)
     wrappers: dict[str, list] = defaultdict(list)
     for key, (payload, turn, start) in calls.items():
-        if turn and payload.get("type") == "custom_tool_call" and payload.get("name") == "exec":
+        if turn and _is_exec(payload):
             wrappers[turn].append((key, payload, start))
     for call, (payload, turn, start) in calls.items():
-        if call not in outputs or not turn or payload.get("type") != "custom_tool_call" or payload.get("name") != "exec":
+        if (call not in wrapper_outputs or call in duplicate_outputs or not turn
+                or not _is_exec(payload) or _running_cell(wrapper_outputs[call])):
             continue
         children = [(line, item) for line, item in inferred[turn] if line not in reserved and start < line < outputs[call]]
         if len(children) != 1:
             continue
         (when, child), = children
-        if "ms" in results.get(call, {}):
+        if "ms" in results[call] or results[call].get("clear_ms"):
             continue
         overlapping = sum(began < when < outputs.get(other, float("inf")) for other, _, began in wrappers[turn])
         command = child.get("command")
@@ -419,7 +511,7 @@ def _command_results(calls, outputs, completed, results, wrapper_outputs):
     # Only an attributed shell completion supplies duration. The wrapper's
     # own failure still counts when the shell succeeded or never ran.
     for call, parts in wrapper_outputs.items():
-        if _script_failed(parts):
+        if call not in duplicate_outputs and _is_exec(calls[call][0]) and _script_failed(parts):
             results[call]["error"] = 1
 
 
@@ -439,7 +531,7 @@ def import_session(sid: str, found: list[Path], conn) -> bool:
         agent = None if file == own else metas[file]["id"]
         models: dict[str, str] = {}  # of each turn
         native_calls, outputs, completed, results = {}, {}, [], {}
-        wrapper_outputs = {}
+        wrapper_outputs, duplicate_outputs = {}, set()
         turn = None
         for line_no, line in enumerate(file.read_text(encoding="utf-8", errors="replace").splitlines()):
             entry = _entry(line)
@@ -488,15 +580,17 @@ def import_session(sid: str, found: list[Path], conn) -> bool:
                 text = _output(payload.get("output"))
                 key = payload.get("call_id")
                 if key in outputs:
-                    wrapper_outputs.pop(key, None)
-                elif (sort == "custom_tool_call_output" and key in native_calls and native_calls[key][1] == turn
-                      and native_calls[key][0].get("type") == "custom_tool_call" and native_calls[key][0].get("name") == "exec"):
-                    wrapper_outputs[key] = payload.get("output")
+                    duplicate_outputs.add(key)
+                elif key in native_calls:
+                    call_payload, call_turn, _ = native_calls[key]
+                    if call_turn == turn and ((sort == "custom_tool_call_output" and _is_exec(call_payload))
+                                              or (sort == "function_call_output" and _is_wait(call_payload))):
+                        wrapper_outputs[key] = payload.get("output")
                 outputs[key] = line_no
                 known = results.setdefault(key, {})
                 known.setdefault("error", int(bool(_FAILED.search(text))))
                 known["text"] = text[:RESULT_LIMIT]
-        _command_results(native_calls, outputs, completed, results, wrapper_outputs)
+        _command_results(native_calls, outputs, completed, results, wrapper_outputs, duplicate_outputs)
         result_groups.append(results)
     counts = Counter(call[1] for call in calls)
     results = {key: value for group in result_groups for key, value in group.items() if counts[key] == 1}
@@ -514,8 +608,12 @@ def import_session(sid: str, found: list[Path], conn) -> bool:
     conn.executemany("INSERT OR IGNORE INTO messages (session_id, seq, type, content, ts) VALUES (?, ?, ?, ?, ?)", messages)
     conn.executemany("""INSERT OR IGNORE INTO tool_calls (session_id, call_id, tool, tool_type, server_name, parent_call_id, args,
                         seq_before, seq_after, ts) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""", calls)
-    conn.executemany("UPDATE tool_calls SET is_error = ?, result = COALESCE(?, result), duration_ms = COALESCE(?, duration_ms) "
-                     "WHERE session_id = ? AND call_id = ?", [(r.get("error"), r.get("text"), r.get("ms"), sid, call) for call, r in results.items()])
+    conn.executemany(
+        "UPDATE tool_calls SET is_error = ?, result = COALESCE(?, result), "
+        "duration_ms = CASE WHEN ? THEN NULL ELSE COALESCE(?, duration_ms) END WHERE session_id = ? AND call_id = ?",
+        [(r.get("error"), r.get("text"), r.get("clear_ms", False) and r.get("ms") is None, r.get("ms"), sid, call)
+         for call, r in results.items()],
+    )
     conn.executemany("""INSERT OR IGNORE INTO file_ops (session_id, call_id, op, path, file_type, project, seq, ts)
                         VALUES (?, ?, ?, ?, ?, ?, ?, ?)""", changes)
     _write_replies(conn, sid, replies)

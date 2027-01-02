@@ -181,6 +181,13 @@ failure and native duration. The poll's timing measures the poll itself and
 does not supply the shell duration. Ambiguous or reused handles remain
 unattributed (#464).
 
+An exec launch or poll can yield a cell before returning its shell result.
+A sequence of `functions.wait` calls in the same turn follows that cell
+until one returns the structured shell result. Each wait starts after the
+preceding reply. A cell that is reused or has conflicting wait records
+provides no shell result. The original launch still owns the confirmed
+failure and duration (#527).
+
 The first line of an exec wrapper's native output header can report
 `Script failed` even when no shell command completed. This marks the wrapper
 call as failed. Shell duration comes only from an attributed shell completion
@@ -350,3 +357,4 @@ Removing the hook entries from `~/.claude/settings.json`, or running the uninsta
 | 0.29.0 | 2027-01-01 | DSGN-C: the OpenCode plugin imports after each turn, and `ww check` says when sessions of OpenCode do not reach the database |
 | 0.29.1 | 2027-01-02 | DSGN-G: count explicit exec wrapper failures (#509) |
 | 0.29.2 | 2027-01-02 | DSGN-C: each import replaces its gap timer; a late timer does nothing (cicidi/walter-worker#520) |
+| 0.29.3 | 2027-01-02 | DSGN-G: follow yielded exec cells through wait to preserve shell results (#527). |
