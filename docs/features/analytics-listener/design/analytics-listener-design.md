@@ -184,7 +184,7 @@ unattributed (#464).
 An exec launch or poll can yield a cell before returning its shell result.
 A sequence of `functions.wait` calls in the same turn follows that cell
 until one returns the structured shell result. Each wait starts after the
-preceding reply. A cell that is reused or has conflicting wait records
+preceding reply. Cell IDs can contain a colon, and a wait can omit its namespace. A cell that is reused or has conflicting wait records
 provides no shell result. The original launch still owns the confirmed
 failure and duration (#527).
 

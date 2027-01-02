@@ -224,7 +224,7 @@ _BOUND_POLL_CALL = re.compile(
 _POLL_ARG = re.compile(r"""\s*(["']?)(session_id|chars|yield_time_ms|max_output_tokens)\1\s*:\s*([0-9]{1,10}|""|'')\s*""")
 _POLL_HEADER = re.compile(r"Script completed\nWall time:? [0-9.]+ seconds\nOutput:")
 
-_CELL_HEADER = re.compile(r"Script running with cell ID ([a-zA-Z0-9_-]+)\nWall time:? [0-9.]+ seconds\nOutput:")
+_CELL_HEADER = re.compile(r"Script running with cell ID ([a-zA-Z0-9_:-]+)\nWall time:? [0-9.]+ seconds\nOutput:")
 _EXEC_PRAGMA = re.compile(r"\A[ \t]*//[ \t]*@exec:[^\r\n]*\r?\n")
 
 
@@ -234,7 +234,7 @@ def _is_exec(payload):
 
 def _is_wait(payload):
     return (payload.get("type") == "function_call" and payload.get("name") == "wait"
-            and payload.get("namespace") == "functions")
+            and payload.get("namespace") in (None, "functions"))
 
 
 def _running_cell(output):

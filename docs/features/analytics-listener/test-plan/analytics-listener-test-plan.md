@@ -55,7 +55,7 @@ stays reserved for the poll. Ambiguous,
 conflicting or out-of-scope evidence leaves the rows unchanged. `test_exec_polling_attributes_the_native_completion_once` and
 `test_yielded_exec_polling_uses_the_matching_wait` in
 `tests/python/test_codex_sessions.py` cover direct and yielded results,
-including repeated waits, a yielded intermediate or terminal poll, and
+including repeated waits, cell IDs with colons, waits without a namespace, a yielded intermediate or terminal poll, and
 conflicting records appended after the first import.
 
 TST-Z also checks that an explicit exec wrapper failure without a shell

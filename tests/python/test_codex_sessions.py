@@ -231,6 +231,7 @@ def test_exec_script_failure_is_counted_without_a_shell_completion(home, conn, t
 
 @pytest.mark.parametrize("case,code", [
     ("launch", 1), ("launch", 0), ("intermediate", 1), ("terminal", 1), ("all", 1),
+    ("explicit-namespace", 1), ("colon-cell", 1),
     ("wrong-cell", 1), ("reused-cell", 1), ("reused-handle", 1), ("duplicate-native-id", 1),
     ("duplicate-wait-output", 1), ("wrong-wait-namespace", 1), ("wrong-turn", 1),
     ("wrong-output", 1), ("overlapping-waits", 1), ("late-reuse", 1), ("late-duplicate-output", 1),
@@ -249,12 +250,14 @@ def test_yielded_exec_polling_uses_the_matching_wait(home, conn, case, code):
         trace.line("response_item", {"type": kind, "call_id": key, "output": output})
 
     def wait(key, cell):
-        trace.line("response_item", {"type": "function_call", "name": "wait", "call_id": key,
-                                    "namespace": "other" if case == "wrong-wait-namespace" else "functions",
-                                    "arguments": json.dumps({"cell_id": cell, "yield_time_ms": 20})})
+        payload = {"type": "function_call", "name": "wait", "call_id": key, "status": "completed",
+                   "arguments": json.dumps({"cell_id": cell, "yield_time_ms": 20})}
+        if case in {"explicit-namespace", "wrong-wait-namespace"}:
+            payload["namespace"] = "functions" if case == "explicit-namespace" else "other"
+        trace.line("response_item", payload)
 
     def exec_call(key, script, cell, result):
-        yielded = case in {key, "all"} or key == "launch" and case in {
+        yielded = case in {key, "all", "colon-cell", "explicit-namespace"} or key == "launch" and case in {
             "wrong-cell", "reused-cell", "reused-handle", "duplicate-native-id",
             "duplicate-wait-output", "wrong-wait-namespace", "wrong-turn", "wrong-output",
             "overlapping-waits", "late-reuse", "late-duplicate-output",
@@ -293,14 +296,16 @@ def test_yielded_exec_polling_uses_the_matching_wait(home, conn, case, code):
 
     launch = f"const result = await tools.exec_command({{cmd: {json.dumps(command)}}}); text(result);"
     poll = f'text(await tools.write_stdin({{session_id: {handle}, chars: ""}}));'
-    exec_call("launch", launch, "1", {"session_id": handle, "output": "first "})
+    cells = ("g2:91", "g2:98", "g4:33") if case == "colon-cell" else ("1", "2", "3")
+    exec_call("launch", launch, cells[0], {"session_id": handle, "output": "first "})
     if case == "reused-handle":
         exec_call("second", launch, "9", {"session_id": handle, "output": ""})
-    exec_call("intermediate", poll, "2", {"session_id": handle, "output": "middle "})
-    exec_call("terminal", poll, "3", {"exit_code": code, "output": "bad" if case == "wrong-output" else "last\n"})
+    exec_call("intermediate", poll, cells[1], {"session_id": handle, "output": "middle "})
+    exec_call("terminal", poll, cells[2], {"exit_code": code, "output": "bad" if case == "wrong-output" else "last\n"})
 
     sql = "SELECT call_id, is_error, duration_ms FROM tool_calls ORDER BY seq_before"
-    matches = case in {"launch", "intermediate", "terminal", "all", "late-reuse", "late-duplicate-output"}
+    matches = case in {"launch", "intermediate", "terminal", "all", "late-reuse", "late-duplicate-output",
+                       "explicit-namespace", "colon-cell"}
     assert codex.import_file(trace.path, conn)
     first = rows(conn, sql)
     assert first[0] == ("launch", code if matches else 0, 3000 if matches else None)
