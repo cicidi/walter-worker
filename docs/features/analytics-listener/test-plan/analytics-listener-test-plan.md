@@ -33,7 +33,7 @@ A result of pass 2026-12-25 means that every test the row names passed on that d
 | **TST-N** | PRD-D | Hook records: each skill call counts once, even after a second import | `tests/python/test_import_data.py` `test_import_session_counts_every_skill_call`, `test_import_session_again_adds_only_new_skill_calls` | pass 2026-12-25 |
 | **TST-O** | PRD-I | The state follows the events | `tests/analytics/test_hooks.py` `test_the_live_state_follows_the_events` | pass 2026-12-26 |
 | **TST-P** | PRD-J | The project of a folder | `test_analytics_normalize.py` `test_project_from_cwd` | pass 2026-12-26 |
-| **TST-Q** | PRD-M | A repair keeps what it cannot import again | `test_analytics_normalize.py` `test_repair_removes_seed_and_duplicates_and_keeps_orphans` | pass 2026-12-26 |
+| **TST-Q** | PRD-M | A repair keeps what it cannot import again. Two repairs in the same second report distinct backups with their respective pre-repair Codex data. A failed backup is removed, the connection is closed, and repair leaves the source rows unchanged. | `test_analytics_normalize.py` `test_repair_removes_seed_and_duplicates_and_keeps_orphans`, `test_repairs_in_the_same_second_preserve_both_codex_backups`, `test_failed_repair_backup_leaves_codex_data_unchanged` | orphan retention passed 2026-12-26. Both backup cases passed 2027-01-02. |
 | **TST-R** | PRD-P | The cost comes from the status line | `test_status_line.py` `test_the_cost_of_a_session_comes_from_the_status_line` | pass 2026-12-26 |
 | **TST-S** | PRD-I | The state file holds no text of a command or of its output, at the prompt, before, during and after a call that waits for permission; for a call with a description it holds that description | `tests/analytics/test_hooks.py` `test_the_live_state_holds_no_text_of_a_command` | pass 2026-12-26 |
 | **TST-T** | PRD-R | The alert names folder and message, comes once in 30 seconds, and each switch stops it | `tests/analytics/test_notification_hook.py`, all tests | pass 2026-12-26 |
@@ -116,3 +116,4 @@ Every case with a passing test must pass; the threshold is 100%. TST-G has no te
 | 1.9.0 | 2026-12-28 | TST-Z added: sessions of Codex |
 | 1.10.0 | 2026-12-28 | TST-AA added: a running and an ended session of Codex |
 | 1.10.1 | 2026-12-28 | TST-E: several processes that open a new database at once |
+| 1.10.2 | 2027-01-02 | TST-Q: check same-second backup paths and contents (#490) |

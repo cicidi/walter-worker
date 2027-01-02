@@ -262,10 +262,10 @@ def find_session(conn: sqlite3.Connection, wanted: str, here: str | Path = "") -
     With `here`, those of the checkout that folder is in come before the others (DSGN-O); a whole id comes first of all.
     """
     rows = conn.execute(
-        "SELECT id, name, cwd, ide FROM sessions WHERE id = ? OR LOWER(SUBSTR(id, 1, LENGTH(?))) = LOWER(?) OR name = ? OR agent_name = ? "
+        "SELECT id, name, cwd, ide, agent_name FROM sessions WHERE id = ? OR LOWER(SUBSTR(id, 1, LENGTH(?))) = LOWER(?) OR name = ? OR agent_name = ? "
         "ORDER BY COALESCE(NULLIF(closed_at, ''), created_at) DESC",
         (wanted,) * 5).fetchall() if wanted else []  # "" is the start of every id
-    found = [dict(zip(("id", "name", "cwd", "ide"), row)) for row in rows]
+    found = [dict(zip(("id", "name", "cwd", "ide", "agent_name"), row)) for row in rows]
     if here:
         found.sort(key=lambda s: (s["id"] != wanted, not s["cwd"] or _checkout(s["cwd"]) != _checkout(here)))
     return found
@@ -285,6 +285,25 @@ def reopen_command(session: dict, live: list[dict]) -> str:
     # A tmux session of that name is there already, more often than not, and takes the session as a new window.
     return (f"tmux new-session -d -s {shlex.quote(literal(name))} {then} 2>/dev/null || "
             f"tmux new-window -t {shlex.quote(' =' + name + ':').replace(' ', '', 1)} {then}")
+
+
+def _tmux(*args: str, data: bytes | None = None) -> subprocess.CompletedProcess | None:
+    from .dashboard import answers
+    return answers._tmux(*args, data=data)
+
+
+def reopen_in(session: dict, team: str) -> str:
+    """Resume an ended session in a new window of the tmux session `team`, made when there is none (ARD-BD).
+
+    It types into no pane: the window is new, and the owner's current window stays. Returns why it did not start, or "".
+    """
+    then = ["-c", literal(session["cwd"]), shlex.join(["claude", "--resume", session["id"]])]
+    there = _tmux("has-session", "-t", f"={team}")
+    done = (_tmux("new-window", "-d", "-t", f"={team}:", *then) if there and there.returncode == 0
+            else _tmux("new-session", "-d", "-s", literal(team), *then))
+    if done is None:
+        return "tmux could not be started"
+    return "" if done.returncode == 0 else (done.stderr or b"").decode(errors="replace").strip() or f"tmux ended with {done.returncode}"
 
 
 def _named(s: dict) -> str:

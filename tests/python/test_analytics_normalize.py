@@ -2,7 +2,10 @@
 from __future__ import annotations
 
 import sqlite3
+from contextlib import closing
+from datetime import datetime, timezone
 from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
 
@@ -137,6 +140,65 @@ def test_repair_derives_missing_codex_duration_without_overwriting_zero(monkeypa
         with sqlite3.connect(db) as conn:
             durations = dict(conn.execute("SELECT session_id, duration_min FROM session_stats"))
         assert durations == {"missing": 15, "null": 15, "zero": 0}
+
+
+def test_repairs_in_the_same_second_preserve_both_codex_backups(monkeypatch, tmp_path):
+    from ww.analytics import auto_import, repair
+    from ww.analytics.db import init_db
+
+    class FixedDatetime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2027, 1, 2, tzinfo=timezone.utc).astimezone(tz)
+
+    monkeypatch.setattr(repair, "datetime", FixedDatetime)
+    monkeypatch.setattr(auto_import, "OPCODE_DB", tmp_path / "absent.db")
+    monkeypatch.setattr(auto_import, "run_once", lambda **_: {})
+    db = tmp_path / "analytics.db"
+
+    with closing(init_db(db)) as conn:
+        conn.execute("INSERT INTO sessions (id, ide, created_at) VALUES ('codex-a', 'codex', '2027-01-02')")
+        conn.execute("INSERT INTO messages (session_id, seq, type, content, ts) "
+                     "VALUES ('codex-a', 1, 'user', 'first', '2027-01-02')")
+        conn.commit()
+        first = Path(repair.repair(db, verbose=False)["backup"])
+        conn.execute("UPDATE messages SET content = 'second' WHERE session_id = 'codex-a'")
+        conn.commit()
+        second = Path(repair.repair(db, verbose=False)["backup"])
+
+    for backup, expected in ((first, "first"), (second, "second")):
+        with closing(sqlite3.connect(f"{backup.as_uri()}?mode=ro", uri=True)) as conn:
+            assert conn.execute("SELECT content FROM messages WHERE session_id = 'codex-a'").fetchall() == [(expected,)]
+    assert first != second
+
+
+def test_failed_repair_backup_leaves_codex_data_unchanged(monkeypatch, tmp_path):
+    from ww.analytics import auto_import, repair
+    from ww.analytics.db import init_db
+
+    db = tmp_path / "analytics.db"
+    with closing(init_db(db)) as conn:
+        conn.execute("INSERT INTO sessions (id, ide, created_at) VALUES ('codex-a', 'codex', '2027-01-02')")
+        conn.execute("INSERT INTO messages (session_id, seq, type, content, ts) "
+                     "VALUES ('codex-a', 1, 'user', 'original', '2027-01-02')")
+        conn.commit()
+        source = Mock(wraps=conn)
+        source.backup.side_effect = sqlite3.OperationalError("backup failed")
+        monkeypatch.setattr(repair, "get_db", lambda path: source)
+        reimport = Mock()
+        monkeypatch.setattr(auto_import, "run_once", reimport)
+
+        with pytest.raises(sqlite3.OperationalError, match="backup failed"):
+            repair.repair(db, verbose=False)
+
+        source.close.assert_called_once_with()
+        source.execute.assert_not_called()
+        reimport.assert_not_called()
+
+    assert not list(tmp_path.glob("analytics.db.bak-*"))
+    with closing(sqlite3.connect(db)) as conn:
+        assert conn.execute("SELECT id, ide FROM sessions").fetchall() == [("codex-a", "codex")]
+        assert conn.execute("SELECT content FROM messages").fetchall() == [("original",)]
 
 
 def test_project_from_slug():

@@ -46,18 +46,20 @@ class Codex(Tool):
         """Raises Refused when settings are in force that no option of the call keeps out."""
         if there := self.first_of(MANAGED, ("config.toml", "managed_config.toml", "requirements.toml", _PLIST, f"{getpass.getuser()}/{_PLIST}")):
             raise Refused(f"Codex takes settings of your organization from {there}, and they could give the model tools or lead the text to another service")
+        home = self.home
+        source = home / ".env"
         try:
-            own = self.home / ".env"
-            if own.is_file() and any(line.strip() and not line.lstrip().startswith("#") for line in own.read_text(errors="replace").splitlines()):
-                raise Refused(f"Codex sets the variables of {own} above ours, and they could lead the text to another service")
-            for file in [self.home / "cloud-config-bundle-cache.json", *sorted(self.home.glob("managed-config-*.json"))]:
-                if file.exists() and any(part["enterprise_managed"] for part in json.loads(file.read_text())["signed_payload"]["bundle"].values()):
-                    raise Refused(f"Codex has settings of your organization from its login ({file}), and they could give the model tools "
+            if source.is_file() and any(line.strip() and not line.lstrip().startswith("#") for line in source.read_text(errors="replace").splitlines()):
+                raise Refused(f"Codex sets the variables of {source} above ours, and they could lead the text to another service")
+            source = home  # Directory listing errors belong to the configuration directory.
+            for source in [home / "cloud-config-bundle-cache.json", *sorted(home.glob("managed-config-*.json"))]:
+                if source.exists() and any(part["enterprise_managed"] for part in json.loads(source.read_text())["signed_payload"]["bundle"].values()):
+                    raise Refused(f"Codex has settings of your organization from its login ({source}), and they could give the model tools "
                                   "or lead the text to another service")
         except Refused:
-            raise  # a ValueError too, and already says why
+            raise
         except (OSError, ValueError, LookupError, TypeError, AttributeError) as exc:
-            raise Refused(f"whether Codex has settings of your organization cannot be read from {self.home}/cloud-config-bundle-cache.json: {exc}") from exc
+            raise Refused(f"Codex settings could not be read from {source}: {exc}") from exc
 
     def login(self, provider: str) -> None:
         self._refuse_other_settings()
