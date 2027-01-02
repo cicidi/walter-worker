@@ -90,6 +90,54 @@ def test_answer_creation_keeps_existing_drafts_and_answers(tmp_path, monkeypatch
     assert not draft.exists()
 
 
+@pytest.mark.parametrize("publish", ["answer", "facts", "answer-fallback"])
+def test_final_writable_close_error_prevents_publication(tmp_path, monkeypatch, publish):
+    folder = tmp_path / "answers"
+    folder.mkdir()
+    facts = folder / ask.FACTS
+    facts.write_bytes(b'{"ended": null}')
+    writable = set()
+    real_open, real_dup, real_close = os.open, os.dup, os.close
+    error = OSError(errno.EIO, "final writable close failed")
+
+    def track_open(file, flags, *args):
+        fd = real_open(file, flags, *args)
+        if flags & os.O_ACCMODE == os.O_WRONLY and (publish != "answer-fallback" or file == folder / "astra.md"):
+            writable.add(fd)
+        return fd
+
+    def track_dup(fd):
+        duplicate = real_dup(fd)
+        if fd in writable:
+            writable.add(duplicate)
+        return duplicate
+
+    def fail_last_writable_close(fd):
+        real_close(fd)
+        if fd in writable:
+            writable.remove(fd)
+            if not writable:
+                raise error
+
+    def no_link(*_, **__):
+        raise OSError(errno.EOPNOTSUPP, "hard links unavailable")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(ask.os, "open", track_open)
+        patch.setattr(ask.os, "dup", track_dup)
+        patch.setattr(ask.os, "close", fail_last_writable_close)
+        if publish == "answer-fallback":
+            patch.setattr(ask.os, "link", no_link)
+        with pytest.raises(OSError) as caught:
+            if publish == "facts":
+                ask.replace_facts(folder, {"ended": "now"})
+            else:
+                ask.save_answer(folder, "astra.md", "some text")
+    assert caught.value is error
+    assert list(folder.iterdir()) == [facts]
+    assert facts.read_bytes() == b'{"ended": null}'
+
+
 @pytest.mark.parametrize("case", ["close", "write and close", "replacement at close"])
 def test_descriptor_close_error_cleans_up_and_preserves_the_first_error(tmp_path, monkeypatch, case):
     folder = tmp_path / "answers"
@@ -97,7 +145,7 @@ def test_descriptor_close_error_cleans_up_and_preserves_the_first_error(tmp_path
     write_error = OSError(errno.ENOSPC, "write failed")
     close_error = OSError(errno.EIO, "close failed")
     real_close = os.close
-    real_dup = os.dup
+    real_open = os.open
     descriptor = pin = None
     draft = folder / ".astra.md.fixed"
 
@@ -118,10 +166,12 @@ def test_descriptor_close_error_cleans_up_and_preserves_the_first_error(tmp_path
         def __exit__(self, *_):
             self.held.close()
 
-    def pin_file(fd):
+    def pin_file(file, flags, *args):
         nonlocal pin
-        pin = real_dup(fd)
-        return pin
+        fd = real_open(file, flags, *args)
+        if file == draft and not flags & os.O_CREAT:
+            pin = fd
+        return fd
 
     def fail_close(fd):
         real_close(fd)
@@ -136,7 +186,7 @@ def test_descriptor_close_error_cleans_up_and_preserves_the_first_error(tmp_path
     with monkeypatch.context() as patch:
         patch.setattr(ask, "open", File, raising=False)
         patch.setattr(ask.os, "close", fail_close)
-        patch.setattr(ask.os, "dup", pin_file)
+        patch.setattr(ask.os, "open", pin_file)
         patch.setattr(ask, "_draft", lambda *_: draft)
         with pytest.raises(OSError) as caught:
             ask.save_answer(folder, "astra.md", "some text")

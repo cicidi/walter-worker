@@ -79,8 +79,11 @@ def _make(file: Path, data: bytes) -> None:
         identity = os.fstat(fd)
         with open(fd, "wb", closefd=False) as held:
             held.write(data)
-        # A close that reports an error may already have released its descriptor.
-        pin = os.dup(fd)
+        # Keep the inode alive without sharing the writable file description.
+        metadata_only = getattr(os, "O_PATH", getattr(os, "O_EVTONLY", os.O_RDONLY))
+        pin = os.open(file, metadata_only | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK)
+        if not os.path.samestat(identity, os.fstat(pin)):
+            raise OSError(errno.ESTALE, "file changed while it was written", file)
         closing = True
         os.close(fd)
     except BaseException:
