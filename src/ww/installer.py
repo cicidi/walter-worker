@@ -20,8 +20,8 @@ Calls
 
 Rules: build when ~/.ww/bin/coworker is missing or its build lost a part; otherwise rebuild when the
 build key (hash of pyproject.toml and src/) differs from build.json's, except over an
-editable install, and except when the new commit is an ancestor of the built one
-(an older version never replaces a newer build). `editable` and `install` build unless
+editable install. Plugin startup requires proof of a strict upgrade. Script updates
+reject known downgrades. `editable` and `install` build unless
 the current build is already the one asked for.
 
 Output contract (hooks and the opencode/cursor script read this)
@@ -46,6 +46,7 @@ import fcntl
 import hashlib
 import json
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -157,6 +158,8 @@ def installed_plugin(home: Path) -> tuple[Path | None, str | None]:
 
 
 def git_head(source: Path) -> str | None:
+    if not (source / ".git").exists():
+        return None
     try:
         r = subprocess.run(["git", "-C", str(source), "rev-parse", "HEAD"],
                            capture_output=True, text=True)
@@ -165,9 +168,10 @@ def git_head(source: Path) -> str | None:
     return r.stdout.strip() if r.returncode == 0 else None
 
 
-def is_older(new: str | None, old: str | None, repos: list[Path]) -> bool:
+def is_older(new: str | None, old: str | None, repos: list[Path | None]) -> bool:
     """True when commit `new` is a strict ancestor of `old` in one of the repos."""
-    if not new or not old or new == old:
+    if not all(isinstance(sha, str) and re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", sha)
+               for sha in (new, old)) or new == old:
         return False
     for repo in repos:
         if not repo or not (repo / ".git").exists():
@@ -177,17 +181,29 @@ def is_older(new: str | None, old: str | None, repos: list[Path]) -> bool:
                                capture_output=True)
         except OSError:
             return False
-        if r.returncode in (0, 1):
-            return r.returncode == 0
+        if r.returncode == 0:
+            return True
     return False
 
 
-def read_build(home: Path) -> dict:
+# Legacy startup hooks only honor a truthy "editable" as a veto on replacement.
+# Distinguish managed builds from true editable installs when reading either format.
+_MANAGED = "managed"
+
+
+def _raw_build() -> dict:
     try:
         data = json.loads((places.folder() / "build.json").read_text())
         return data if isinstance(data, dict) else {}
     except (OSError, ValueError):
         return {}
+
+
+def read_build(home: Path) -> dict:
+    data = _raw_build()
+    if data.get("editable") == _MANAGED:
+        data["editable"] = False
+    return data
 
 
 def works(home: Path) -> bool:
@@ -205,6 +221,10 @@ def needs_build(mode: str, home: Path, build: dict, key: str,
     if build.get("editable") or build.get("build_key") == key:
         return False
     old_source = Path(build["source"]) if build.get("source") else None
+    if mode == "plugin":
+        if _current_build(home) == key[:16]:
+            return True  # Finish recording an interrupted switch to this exact build.
+        return is_older(build.get("commit"), commit, [source, old_source])
     return not is_older(commit, build.get("commit"), [source, old_source])
 
 
@@ -250,10 +270,13 @@ def build(home: Path, uv: str, source: Path, key: str,
     # An editable build runs the files of its checkout, so two checkouts with the same content are two builds.
     name = hashlib.sha256(f"{key}\0{source}".encode()).hexdigest()[:16] + "-e" if editable else key[:16]
     current = _current_build(home)
-    record = {"build_key": key, "build": name, "source": str(source), "commit": commit, "editable": editable,
+    record = {"build_key": key, "build": name, "source": str(source), "commit": commit, "editable": editable or _MANAGED,
               "built_at": datetime.now(timezone.utc).isoformat()}
     if name == current and works(home):
-        if read_build(home).get("build") == name:
+        previous = _raw_build()
+        if previous.get("build") == name:
+            if not editable and previous.get("editable") != _MANAGED:
+                _write_json(root / "build.json", {**previous, "editable": _MANAGED})
             return Result("unchanged")
         _write_json(root / "build.json", record)  # an earlier run was stopped before this line
         return Result("built")
