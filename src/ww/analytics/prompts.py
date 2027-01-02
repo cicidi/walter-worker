@@ -31,7 +31,7 @@ PROMPT_SQL = f"""(m.type = 'user' AND {_TEXT} != ''
     AND NOT {_STOPPED}
     AND {_TEXT} NOT LIKE 'Another Claude session sent a message:\n%'
     AND {_TEXT} NOT LIKE 'This session is being continued from a previous conversation%'
-    AND ({_TEXT} NOT LIKE '<%' OR {_TEXT} LIKE '<pasted_content%'
+    AND ({_TEXT} NOT LIKE '<%' OR {_TEXT} LIKE '<pasted!_content%' ESCAPE '!'
          OR ({_TEXT} LIKE '<command-message>%' AND m.content LIKE '%<command-args>_%'
              AND m.content NOT LIKE '%<command-args></command-args>%')))"""
 
