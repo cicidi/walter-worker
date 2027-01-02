@@ -148,6 +148,14 @@ def test_a_project_stands_beside_the_machine(home):
     assert found["memory.qdrant_url"]["overrides"][0]["says"] == "set, not shown" and MARK not in json.dumps(answer)
 
 
+def test_the_tracker_line_of_a_project_is_read_under_either_name(home):
+    """walter-worker IMPL-W: the new name counts, the old one for what the new one does not say."""
+    folder = project(home)
+    write(folder / "AGENTS.local.md", "tracker: local\n")
+    write(folder / "CLAUDE.local.md", "tracker: github:me/old\n")
+    assert rows()["tracker.type"]["overrides"] == [{"where": str(folder / "AGENTS.local.md"), "says": "local"}]
+
+
 def test_the_line_of_the_machine_names_the_tracker_before_the_option(home):
     """install-and-uninstall DSGN-E: the user's file, the line in ~/.claude/CLAUDE.md, the option."""
     (home / ".ww" / "coworker.yaml").write_text("options:\n  tracker_repo: me/tickets\n")

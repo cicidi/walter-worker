@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 import tomlkit
 from tomlkit.exceptions import ParseError
 
-from .. import backup, migrate, places
+from .. import backup, migrate, places, project_files
 from ..models import CoworkerConfig
 from ..tmux_block import write_atomic
 from .claude import _load_managed_mcp, _save_managed_mcp
@@ -143,7 +143,7 @@ def bootstrap_dependencies(home: Path, checkout: Path) -> list[str]:
         root = Path(checkout_of(str(checkout)) or checkout)
     except OSError:
         return []
-    for context in (root / "CLAUDE.local.md", migrate.claude_dir(home) / "CLAUDE.md"):
+    for context in (*project_files.private_files(root), migrate.claude_dir(home) / "CLAUDE.md"):
         try:
             offline = re.search(r"^offline:[ \t]*([^\r\n]*)", context.read_text(encoding="utf-8"), re.M | re.I)
         except FileNotFoundError:
