@@ -117,6 +117,11 @@ def register_lead(main_group: click.Group) -> None:
         folder, why = resume.place(found[0]["id"], found[0]["cwd"] or "")
         if folder is None:
             raise click.ClickException(f"{found[0]['id']}, of {found[0]['cwd'] or 'an unknown folder'}: {why}")
+        if run_it and found[0]["id"] != session and lead._checkout(folder) != lead._checkout(Path.cwd()):
+            # The transcript can have moved: what counts is the folder it is really started in (review of #435).
+            raise click.ClickException(
+                f"{session!r} would start in {folder}, of another checkout than this one, {lead._checkout(Path.cwd())}. "
+                f"By a name --run starts only a session of this checkout: give its whole id, {found[0]['id']}.")
         if not run_it:
             click.echo(lead.reopen_command({**found[0], "cwd": folder}, live))
             return

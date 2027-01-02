@@ -291,3 +291,24 @@ def test_run_starts_no_session_of_another_checkout_by_name(started, tmp_path, mo
     monkeypatch.setattr(cli_lead, "_catalog", lambda: [{"name": "app", "local_path": str(tmp_path)}])
     out = run("sid-9-2", "--run")
     assert out.exit_code == 0 and "'issue-9'" in out.stdout, out.output
+
+
+def test_run_checks_the_folder_the_session_really_starts_in(started, tmp_path, monkeypatch):
+    """The recorded folder is of this checkout, but the transcript moved to another: by a name that is refused (review of #435)."""
+    from ww import cli_lead
+    from ww.analytics.db import get_db
+    from ww.dashboard import resume
+
+    run, calls, _ = started
+    for folder in ("here", "there"):
+        (tmp_path / folder / ".git").mkdir(parents=True)
+    monkeypatch.chdir(tmp_path / "here")
+    monkeypatch.setattr(cli_lead, "_catalog", lambda: [{"name": "app", "local_path": str(tmp_path)}])
+    monkeypatch.setattr(resume, "place", lambda sid, cwd: (str(tmp_path / "there"), ""))
+    get_db().execute("INSERT INTO sessions (id, ide, cwd, created_at, agent_name) VALUES ('sid-mv', 'claude-code', ?, "
+                     "'2026-12-27T10:00:00Z', 'issue-mv')", (str(tmp_path / "here"),))
+    out = run("issue-mv", "--run")
+    assert out.exit_code != 0 and "another checkout" in out.output and str(tmp_path / "there") in out.output, out.output
+    assert calls == [], "tmux starts nothing"
+    out = run("sid-mv", "--run")
+    assert out.exit_code == 0 and str(tmp_path / "there") in out.stdout, out.output
