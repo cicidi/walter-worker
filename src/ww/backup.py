@@ -310,7 +310,7 @@ def _settings_back(copy: Path, now: Path) -> None:
         text = json.dumps(back, indent=2, ensure_ascii=False) + "\n"
     config.write_whole(now, text, new_mode=0o600)
     for name in kept:
-        print(f"restore: {name} stays as {now} holds it now: no copy holds its key")
+        print(f"restore: {name} stays as {now} holds it now: a copy holds no key")
 
 
 def _put_back(bd: Path, own: Path) -> list[Path]:

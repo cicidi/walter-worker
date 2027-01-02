@@ -13,8 +13,9 @@ A value is looked for in this order, and the first place that has it wins:
 
 `ww config show` prints each value and which of these it came from.
 
-A secret is never written in the file. It is a reference, {"env": "NAME"} or
-{"command": "..."}, read when it is needed; a secret written as plain text is
+A secret is a reference, {"env": "NAME"} or {"command": "..."}, read when it is
+needed. Only the key of the stand-in, llm.auth, may also be {"text": "<key>"} or
+{"path": "<file>"} in the user's file (core-cli ARD-AC, DSGN-Z); any other text is
 refused.
 
 Only the standard library is imported here, so a hook can ask for a value
@@ -762,26 +763,35 @@ def without_keys(data: dict) -> dict:
 def keeping_keys(copy: dict, now: dict) -> tuple[dict, list[str]]:
     """What going back to `copy` writes, and the secrets whose value is the one there now in place of the copy's.
 
-    A secret that the copy had removed is the one the file holds now, or none. One that only the file holds now, and
-    that is no reference, stays too: it is in no copy, and going back would lose it.
+    A secret that the copy had removed is the one the file holds now, or none. One that the file holds now and that
+    is no reference stays too, in place of the copy's: it is in no copy, and going back would lose it. It stands
+    where the copy had the secret, under the flat name or in sections.
     """
     copy, kept = json.loads(json.dumps(copy)), []
     for key in (k for k in KEYS if k.secret):
         spots = _spots(copy, key.name)
-        removed = [(at, name) for at, name in spots if at[name] == REMOVED]
         held = [at[name] for at, name in _spots(now, key.name)]
-        alone = bool(held) and not _a_reference(held[0]) and not removed
-        for at, name in removed + (spots if alone else []):
+        removed = any(at[name] == REMOVED for at, name in spots)
+        keep = bool(held) and (removed or not _a_reference(held[0]))
+        gone = [(at, name) for at, name in spots if keep or at[name] == REMOVED]
+        for at, name in gone:
             del at[name]
-        if held and (removed or alone):
-            at = copy
-            *sections, last = key.name.split(".")
-            for section in sections:
-                at = at.setdefault(section, {}) if isinstance(at.get(section, {}), dict) else {}
-            at[last] = held[0]
-        if alone and [at[name] for at, name in spots] != held[:1]:
+        if keep:
+            at, name = gone[0] if gone else _place(copy, key.name)
+            at[name] = held[0]
             kept.append(key.name)
     return copy, kept
+
+
+def _place(data: dict, name: str) -> tuple[dict, str]:
+    """Where a new value of the setting goes in `data`: in its sections, or under the flat name when one is no section."""
+    at = data
+    *sections, last = name.split(".")
+    for section in sections:
+        if not isinstance(at.setdefault(section, {}), dict):
+            return data, name
+        at = at[section]
+    return at, last
 
 
 #: Seconds a page waits for another program that holds the file. A command waits config.LOCK_PATIENCE and says so.

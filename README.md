@@ -203,7 +203,8 @@ A secret is `{"env": "NAME"}` or `{"command": "..."}`. The key of the stand-in m
 `{"text": "<key>"}` in the file itself, or `{"path": "<file>"}` for a file that holds the key alone (a relative path
 counts from the folder of the settings file). Write these two by hand; `ww config set` refuses them. A key as text is
 used only while the settings file is mode 600 and in no git checkout; a key file only when it is a plain file of mode
-600, in no git checkout, of at most 4096 bytes. A key is one word of at least 16 characters; spaces and line ends
+600, in no git checkout, of at most 4096 bytes. The git check looks only at the folders above the file: a copy or hard link of it inside a checkout is not seen.
+A key is one word of at least 16 characters; spaces and line ends
 around it are left out. Neither the page nor `ww config show` shows a key or the path. Every session on this machine
 can still read the file if it tries: walter-worker leaves the key out of its own record of tool calls, not out of what
 a model sees.

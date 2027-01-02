@@ -9,7 +9,7 @@ last_verified: 2026-12-28
 
 # Core CLI — Design: secrets in the settings
 
-This is a part of the [core CLI design](core-cli-design.md). It meets PRD-AU and PRD-AV of the [PRD part on one settings file and its page](../prd/core-cli-prd-settings-page.md). The file and the page themselves are in [another part](core-cli-design-settings-page.md). Of it, IMPL-AH built the text and path forms of `llm.auth`; the rest is not built. Today's rule is in [DSGN-K](core-cli-design-settings.md): a secret is the name of a variable or a command, and text is refused.
+This is a part of the [core CLI design](core-cli-design.md). It meets PRD-AU and PRD-AV of the [PRD part on one settings file and its page](../prd/core-cli-prd-settings-page.md). The file and the page themselves are in [another part](core-cli-design-settings-page.md). Of it, IMPL-AH built the text and path forms of `llm.auth`; the rest is not built. Today's rule is in [DSGN-K](core-cli-design-settings.md): a secret is the name of a variable or a command; only `llm.auth` may also be text or a path.
 
 A *secret* here is one of the two settings that hold one: `llm.auth`, the key of the stand-in model in the cloud, and `dashboard.password`. A *session* is a conversation in Claude Code, Codex or OpenCode whose model can run commands.
 
@@ -42,6 +42,8 @@ A key as text or in a file is one word of at least 16 characters; spaces around 
 A copy of the file before a change holds `[secret removed]` in place of such a key, and going back to it keeps the key there now (DSGN-AB).
 
 A relative path counts from the folder of `ww-config.json`. The file holds the value alone. A file that others can read, or one in a git checkout, is refused, with the command that corrects it or the checkout it is in.
+
+The git check looks only at the folders above the file's real path. A copy or hard link in a checkout, or a work tree that git keeps elsewhere, is not seen.
 
 The key file is a plain file of at most 4096 bytes; a folder or a pipe is refused. Its path is named only once a file is there.
 
@@ -148,3 +150,4 @@ The feature has one table, in the [entry file](core-cli-design.md#open-questions
 | 0.2.0 | 2026-12-28 | After a review with 22 points: five forms and one line that allows them, a new form only one release later, `maxmem` (DSGN-Z); the rule on the folder tried, and before the cleaning (DSGN-AA); `tools.jsonl` and `@path` (DSGN-AB) |
 | 0.3.0 | 2027-01-01 | DSGN-Z: the key of the stand-in may be text (ARD-AC), only from a file of mode 600 outside git; copies remove it; IMPL-AH built text and path |
 | 0.4.0 | 2027-01-01 | After a review of IMPL-AH: limits of a key and its file, no variable for an unused form, copies of any shape, the record of tool calls |
+| 0.4.1 | 2027-01-02 | The git check is by path only; the rule of DSGN-K as it is now |

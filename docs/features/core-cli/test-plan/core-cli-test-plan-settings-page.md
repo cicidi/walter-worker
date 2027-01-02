@@ -79,7 +79,7 @@ Every automated test has a home folder of its own, with no variable of `ww` set.
 | TST-CI | PRD-AU | the word as text or in a file; a tool call and its result hold it | `tools.jsonl` holds `[secret removed]`, mode 600 | `tests/python/test_secret_text.py` | pass 2027-01-01 |
 | TST-CJ | PRD-AU | refused forms; the word as the path; `[secret removed]` as the key | no variable instead; nowhere shown; not used | `tests/python/test_secret_text.py` | pass 2027-01-01 |
 | TST-CK | PRD-AU | a folder, a pipe, a big file, a short key, spaces around | refused without hanging or chmod advice; spaces left out | `tests/python/test_secret_text.py` | pass 2027-01-01 |
-| TST-CL | PRD-AU | the word in six shapes; a restore with a key that no copy has | no copy holds it, mode 600 from the start; kept and said | `tests/python/test_secret_text.py` | pass 2027-01-01 |
+| TST-CL | PRD-AU | the word in six shapes; a restore with a key that no copy has, also under the flat name | no copy holds it, mode 600 from the start; kept and said | `tests/python/test_secret_text.py` | pass 2027-01-01 |
 
 ## Test Execution Order
 
@@ -119,3 +119,4 @@ A requirement with something in the last column is not met by these three tasks 
 | 0.3.0 | 2026-12-28 | TST-BS to TST-CA and TST-CC have run; TST-BG, TST-BH and TST-BO after the review of the page that shows |
 | 0.4.0 | 2027-01-01 | TST-CD to TST-CH for IMPL-AH |
 | 0.5.0 | 2027-01-01 | TST-CI to TST-CL after a review of IMPL-AH |
+| 0.5.1 | 2027-01-02 | TST-CL: going back with a reference in the copy, and under the flat name |

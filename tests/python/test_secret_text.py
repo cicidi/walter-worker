@@ -381,3 +381,30 @@ def test_going_back_keeps_the_file_closed_and_a_key_that_no_copy_has(home, capfd
     assert settings.target().stat().st_mode & 0o777 == 0o600
     printed = "".join(capfd.readouterr())
     assert "llm.auth" in printed and MARK not in printed
+
+
+@pytest.mark.parametrize("flat", [True, False], ids=["flat name", "in sections"])
+def test_going_back_to_a_copy_with_a_reference_keeps_todays_key_in_its_place_and_says_so(home, capfd, flat):
+    """TST-CL: the copy names a variable, the file holds a key as text now; the flat name "llm.auth" stays flat."""
+    def shaped(value):
+        return {"llm.auth": value} if flat else {"llm": {"auth": value}}
+    own(shaped({"env": "A_VARIABLE"}) | {"hooks": {"peers": True}})
+    settings.set_user("hooks.peers", False)
+    held = json.loads(settings.user_file().read_text())
+    own({**held, **shaped({"text": MARK})})
+    backup.restore(settings.COPIES)
+    back = json.loads(settings.user_file().read_text())
+    assert back["hooks"]["peers"] is True and (back["llm.auth"] if flat else back["llm"]["auth"]) == {"text": MARK}
+    printed = "".join(capfd.readouterr())
+    assert "llm.auth stays" in printed and MARK not in printed
+
+
+def test_going_back_to_a_copy_that_had_a_key_says_that_todays_stays(home, capfd):
+    """TST-CL: the copy's key was removed; the one there now, another, stays, and the restore says so."""
+    own({"llm": {"auth": {"text": MARK}}, "hooks": {"peers": True}})
+    settings.set_user("hooks.peers", False)
+    own({"llm": {"auth": {"text": MARK + "-new"}}, "hooks": {"peers": False}})
+    backup.restore(settings.COPIES)
+    assert json.loads(settings.user_file().read_text())["llm"]["auth"] == {"text": MARK + "-new"}
+    printed = "".join(capfd.readouterr())
+    assert "llm.auth stays" in printed and MARK not in printed
