@@ -125,7 +125,7 @@ Verify: each obstacle of DSGN-W in a prepared folder is named with its path, in 
 
 ## IMPL-AB — The shared file, by the kind of the project
 
-Status: todo
+Status: built 2027-01-01 (0720d698), TST-BZ to TST-CF pass. The code is in `src/ww/shared_file.py`, which `ww upgrade` calls after the move of the private files.
 
 The field `kind` in the catalog, the question and `ww project edit --kind`, and the commit on a local branch (DSGN-U). The checks that need the kind join IMPL-AA's.
 
@@ -206,3 +206,4 @@ Verify: before the merge, `ww check` names no old private file in any checkout o
 | 0.5.0 | 2026-12-28 | IMPL-W, IMPL-X, IMPL-AA and IMPL-Y are built; IMPL-Y waits for IMPL-AF |
 | 0.6.0 | 2026-12-28 | After the review of `c09731f0`: IMPL-Y gives no file the new name, so IMPL-Z and not IMPL-Y waits for IMPL-AF |
 | 0.7.0 | 2027-01-01 | IMPL-Z is built |
+| 0.8.0 | 2027-01-01 | IMPL-AB is built |

@@ -109,7 +109,7 @@
 <p>Files: <a href="../../../../../src/ww/analytics/hooks/on-session-start.sh"><code>src/ww/analytics/hooks/on-session-start.sh</code></a>, <a href="../../../../../src/ww/analytics/hooks/feature_gate.py"><code>src/ww/analytics/hooks/feature_gate.py</code></a>, <a href="../../../../../src/ww/cli_check.py"><code>src/ww/cli_check.py</code></a>, <a href="../../../../../src/ww/project_files.py"><code>src/ww/project_files.py</code></a></p>
 <p>Verify: each obstacle of <a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-W">DSGN-W</a> in a prepared folder is named with its path, in all three places where it can be; the first edit is refused once and the second goes through; the next session is neither told nor refused, until another file hides <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>; with the setting <code>claude-md-and-agents-md</code> nothing is told; making a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> is refused in a project with only an <a href="../../../../../AGENTS.md"><code>AGENTS.md</code></a>, and allowed with the line <code>@AGENTS.md</code>; a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> with that line gives no notice anywhere; <code>~/.claude/CLAUDE.md</code> is no finding; nothing is written.</p>
 <a id="impl-ab--the-shared-file-by-the-kind-of-the-project"></a><h3 id="IMPL-AB"><a id="impl-ab"></a><a class="id-ref" href="#IMPL-AB">IMPL-AB</a> — The shared file, by the kind of the project</h3>
-<p>Status: todo</p>
+<p>Status: built 2027-01-01 (0720d698), <a class="id-ref" href="../test-plan/walter-worker-test-plan-project-files.html#TST-BZ">TST-BZ</a> to <a class="id-ref" href="../test-plan/walter-worker-test-plan-project-files.html#TST-CF">TST-CF</a> pass. The code is in <a href="../../../../../src/ww/shared_file.py"><code>src/ww/shared_file.py</code></a>, which <code>ww upgrade</code> calls after the move of the private files.</p>
 <p>The field <code>kind</code> in the catalog, the question and <code>ww project edit --kind</code>, and the commit on a local branch (<a class="id-ref" href="../design/walter-worker-design-project-files.html#DSGN-U">DSGN-U</a>). The checks that need the kind join <a class="id-ref" href="#IMPL-AA">IMPL-AA</a>&#x27;s.</p>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#IMPL-Z">IMPL-Z</a>, <a class="id-ref" href="#IMPL-AA">IMPL-AA</a> <strong>Blocks:</strong> <a class="id-ref" href="#IMPL-AC">IMPL-AC</a>, <a class="id-ref" href="#IMPL-AG">IMPL-AG</a></p>
 <p>Files: <a href="../../../../../src/ww/models.py"><code>src/ww/models.py</code></a>, <a href="../../../../../src/ww/cli.py"><code>src/ww/cli.py</code></a>, <a href="../../../../../src/ww/cli_check.py"><code>src/ww/cli_check.py</code></a>, <a href="../../../../../src/ww/project_files.py"><code>src/ww/project_files.py</code></a></p>
@@ -188,6 +188,11 @@
 <td>0.7.0</td>
 <td>2027-01-01</td>
 <td><a class="id-ref" href="#IMPL-Z">IMPL-Z</a> is built</td>
+</tr>
+<tr>
+<td>0.8.0</td>
+<td>2027-01-01</td>
+<td><a class="id-ref" href="#IMPL-AB">IMPL-AB</a> is built</td>
 </tr>
 </tbody></table></div>
       </div>
