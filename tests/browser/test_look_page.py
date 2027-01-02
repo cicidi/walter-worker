@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import re
 
+import pytest
 from playwright.sync_api import expect
 
 from ww import look
@@ -57,7 +58,18 @@ def test_the_samples_with_asked_models(page, board):
     expect(page.locator(".live-item", has_text="which colors").locator(".live-asks > div")).to_have_text(["asked models: 2 running, 1 failed, 1 done"])
 
 
-def test_agent_logos_on_team_and_solo_cards(page, board):
+@pytest.mark.parametrize("ended_agent", ["claude-code", "codex", "opencode"])
+def test_agent_logos_on_team_and_solo_cards(page, board, monkeypatch, ended_agent):
+    from ww.dashboard import look_sample
+
+    ended = next(session for session in look_sample.SESSIONS if session["id"] == "sample-letters")
+    monkeypatch.setitem(ended, "agent", ended_agent)
+    identities = {"claude-code": ("Claude Code", "claude"), "codex": ("Codex", "openai"), "opencode": ("OpenCode", "opencode")}
+    agents = {
+        "invoices-lead": "claude-code", "export": "codex", "printer": "opencode",
+        "which-colors": "claude-code", "profile-page": "claude-code", "reading": "codex",
+        "numbering": "opencode", "lost": "claude-code", "letters": ended_agent,
+    }
     requests = []
     page.on("request", lambda r: requests.append(r.url))
     page.goto(f"{board.url}/dashboard/look")
@@ -65,11 +77,15 @@ def test_agent_logos_on_team_and_solo_cards(page, board):
         page.get_by_role("button", name=view).click()
         cards = page.locator(".live-item")
         expect(cards).to_have_count(9 if view == "By project" else 8)
-        for card in cards.all():
+        for sid, agent in agents.items():
+            card = page.locator(f'.live-item[data-sid="sample-{sid}"]')
+            if sid == "letters" and view == "By state":
+                expect(card).to_have_count(0)
+                continue
             logo = card.get_by_role("img")
             expect(logo).to_be_visible()
-            name = logo.get_attribute("aria-label")
-            file = {"Claude Code": "claude", "Codex": "openai", "OpenCode": "opencode"}[name]
+            name, file = identities[agent]
+            expect(logo).to_have_attribute("aria-label", name)
             expect(logo).to_have_attribute("title", name)
             assert f"/agents/{file}.svg" in logo.evaluate("(el) => getComputedStyle(el).maskImage")
             toggle = card.locator(".live-toggle")

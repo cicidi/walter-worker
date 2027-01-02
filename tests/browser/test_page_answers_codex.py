@@ -47,7 +47,9 @@ def tmux(board, monkeypatch):
 
 def ask_box(page, board):
     go(page, board, "live")
-    return page.locator(".live-item", has_text="Codex").locator(".live-ask")
+    card = page.locator('.live-item[data-sid="cx-1"]')
+    expect(card.get_by_role("img", name="Codex", exact=True)).to_be_visible()
+    return card.locator(".live-ask")
 
 
 def test_an_approval_is_shown_with_its_command_and_allowed(page, board, tmux):
