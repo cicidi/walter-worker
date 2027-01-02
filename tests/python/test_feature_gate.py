@@ -399,3 +399,20 @@ def test_a_handoff_that_cannot_be_read_costs_only_the_handoff(box):
     assert box.log("s2")
     reply = box.call("Edit", file_path=box.repo / "a.py", session="s3", env={"CW": "/no/such/program"})
     assert "belongs to the feature pay" in reply["additionalContext"]
+
+
+def test_an_empty_folder_git_is_no_checkout(tmp_path):
+    """A sandbox of Codex leaves empty .git folders as mount points, also in /tmp; git takes them for no repository."""
+    from ww import handoff
+    from ww.analytics.hooks import feature_gate
+    from ww.dashboard import spec_progress
+
+    inside = tmp_path / "scratch" / "deep"
+    inside.mkdir(parents=True)
+    (tmp_path / ".git").mkdir()
+    assert feature_gate.checkout_of(str(inside)) == ""
+    assert spec_progress.checkout_of(inside) == inside
+    assert handoff.diary_path(str(inside)) is None
+    (tmp_path / ".git" / "HEAD").write_text("ref: refs/heads/main\n")
+    assert feature_gate.checkout_of(str(inside)) == str(tmp_path) and spec_progress.checkout_of(inside) == tmp_path
+    assert handoff.diary_path(str(inside)) == tmp_path / handoff.DIARY

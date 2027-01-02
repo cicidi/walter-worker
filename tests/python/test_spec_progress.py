@@ -67,6 +67,7 @@ Result: pass 2026-12-13
 
 def _spec(checkout: Path, feature="login", **kinds) -> Path:
     (checkout / ".git").mkdir(parents=True, exist_ok=True)
+    (checkout / ".git" / "HEAD").write_text("ref: refs/heads/main\n")
     folder = checkout / "docs" / "features" / "shop" / "features" / feature
     for kind, text in kinds.items():
         kind = kind.replace("_", "-")
@@ -188,6 +189,7 @@ def test_a_single_spec_document_is_shown_and_stands_for_the_design(tmp_path):
 def test_the_rule_file_is_that_of_the_checkout(tmp_path):
     here, other = tmp_path / "here", tmp_path / "other"
     (here / ".git").mkdir(parents=True)
+    (here / ".git" / "HEAD").write_text("ref: refs/heads/main\n")
     (here / "CLAUDE.md").write_text("a\nb\n", encoding="utf-8")
     spec = _spec(other, prd="# PRD\n")
     (other / "CLAUDE.local.md").write_text("a\nb\nc\n", encoding="utf-8")

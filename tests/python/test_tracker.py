@@ -353,6 +353,7 @@ def test_resolve_takes_a_folder_inside_the_checkout_for_the_checkout(home, monke
     deep = home.root / "src" / "deep"
     deep.mkdir(parents=True)
     (home.root / ".git").mkdir()
+    (home.root / ".git" / "HEAD").write_text("ref: refs/heads/main\n")
     (home.root / "CLAUDE.local.md").write_text("tracker: github:me/proj\n")
     monkeypatch.chdir(deep)
     for args in ([], ["--project", str(deep)], ["--project", ""]):

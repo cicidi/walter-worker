@@ -132,6 +132,7 @@ enabled = false
 def test_codex_bootstrap_runs_once_per_recent_startup(profile, tmp_path, monkeypatch):
     profile.write_text('[plugins."walter-worker@walter-worker"]\nenabled = true\n')
     (tmp_path / ".git").mkdir()
+    (tmp_path / ".git" / "HEAD").write_text("ref: refs/heads/main\n")
     subdirectory = tmp_path / "src"
     subdirectory.mkdir()
     offline = tmp_path / "CLAUDE.local.md"
