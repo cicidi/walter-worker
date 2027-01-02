@@ -186,7 +186,7 @@ def test_a_session_with_the_skill_of_a_lead_is_the_lead_and_a_reviewer_says_so(h
     ([reply("big", WHOAMI)], [reply("small", WHOAMI)], NOBODY),
     ([reply("big")], [reply("small", "./claim.sh")], NOBODY),
     ([reply("big")], [reply("small")], NOBODY),
-    ([reply("big", WHOAMI)], [reply("small", "grep x src/ww/tasks.py; cat ~/.coworker/project.yaml")], f"session {SID} · model big"),
+    ([reply("big", WHOAMI)], [reply("small", "grep x src/ww/tasks.py; cat coworker/project.yaml")], f"session {SID} · model big"),
     ([reply("big", "grep x src/ww/tasks.py")], [reply("small", "cd /shop && ~/.local/bin/ww  task claim 5")], f"subagent of {SID} · model small"),
 ], ids=["the helper", "the lead", "a helper whose call ended", "a helper that went on", "a script of the lead", "both", "a script of the helper",
         "nobody is seen to run it", "a helper that reads files of ours", "a lead that reads files of ours"])
