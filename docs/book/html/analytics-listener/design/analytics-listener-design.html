@@ -187,6 +187,7 @@
 <p>The literal command first tries to match a unique completion before the first yield. A wait that returns the final shell result directly can then match a later completion by literal command, status, exit code and output. An exec that runs a different literal command can still match its own completion. Overlapping calls that could own the same completion leave it unattributed.</p>
 <p>The first line of an exec wrapper&#x27;s native output header can report <code>Script failed</code> even when no shell command completed. This marks the wrapper call as failed. Shell duration comes only from an attributed shell completion (#509).</p>
 <p>A completion for a recorded running handle stays with that handle while terminal evidence is pending. An overlapping wrapper running the same command cannot take that completion on the strength of timing alone. The overlapping wrapper can still match its own single unreserved completion using the literal command or the corroborated helper result above.</p>
+<p>A <code>write_stdin</code> poll can share a <code>Promise.allSettled</code> group with one <code>exec_command</code>. The importer reads the two settled results from separate output blocks in array order. It recognizes two indexed <code>text</code> calls or one <code>for…of</code> loop that prints each entry. The poll must still corroborate the native completion for its handle. A readable running result contributes its output before the terminal poll. If the group result is unreadable, a later standalone poll can still confirm the launch when the available chunks match the complete native output. Duplicate group replies leave the chain ambiguous. The neighboring command can match a single unreserved native completion by literal command even when the group output is unusable. When several unreserved completions are present, the neighbor's structured result must identify one of them before the literal command is checked (#546).</p>
 <p>A sub-agent has a file of its own, whose first line names the session it works for. Its calls and tokens count there, as <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-O">PRD-O</a> asks. A file of a review or another task that Codex starts for itself names no session and is left out.</p>
 <p>The Stop hook and <code>once</code> import a Codex session as they do a transcript: again when a file changed, and only new lines are added. A session has no price, because Codex writes none. The files are read without a switch, as those of Claude Code are.</p>
 <p>Three limits are known. Codex once wrote prompts and replies in another form, which is read too, but the importer was tried on no real file of that kind. A session that goes on from another one under a new id may bring its old calls along, and they are not told apart. The name a user gave a session is not stored.</p>
@@ -694,6 +695,11 @@
 <td>0.30.1</td>
 <td>2027-01-02</td>
 <td><a class="id-ref" href="#DSGN-G">DSGN-G</a>: follow yielded exec cells through wait to preserve shell results (#527).</td>
+</tr>
+<tr>
+<td>0.30.2</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#DSGN-G">DSGN-G</a>: attribute grouped polls and preserve later standalone polling and independent helper results (#546).</td>
 </tr>
 </tbody></table></div>
       </div>

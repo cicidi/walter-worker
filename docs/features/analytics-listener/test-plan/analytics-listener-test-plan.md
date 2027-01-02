@@ -66,6 +66,17 @@ wait result. `test_a_terminal_wait_preserves_an_interleaved_exec_result`
 checks that another command keeps its own failure and duration on first
 import and replay, with the yielded shell finishing before or after its yield.
 
+`test_exec_grouped_poll_keeps_shell_results_with_their_own_calls` checks that
+a terminal poll in a `Promise.allSettled` group attributes only the confirmed
+shell result to its launch, including a launch that yielded. It covers both
+helper positions, indexed and loop printing, duplicate and conflicting
+results, and replay. The neighboring command keeps its own failure and
+duration when its literal command matches the single unreserved completion,
+including when the group output cannot confirm the poll. A later standalone
+terminal poll still attributes the launch after a readable running result or
+an unreadable silent group. Missing chunks or duplicate group replies keep
+the launch unattributed (#546).
+
 TST-Z also checks that an explicit exec wrapper failure without a shell
 completion has unknown duration, and a successful retry can print the same
 failure text. Two imports keep one row for each call. See
@@ -150,3 +161,4 @@ Every case with a passing test must pass; the threshold is 100%. TST-G has no te
 | 1.10.5 | 2027-01-02 | TST-AB added: the OpenCode import gap timer (#520) |
 | 1.11.0 | 2027-01-02 | TST-AC added: the import after an OpenCode turn (cicidi/walter-worker#336) |
 | 1.11.1 | 2027-01-02 | TST-Z: check yielded launches and polls, as well as ambiguous cell and shell identities (#527). |
+| 1.11.2 | 2027-01-02 | TST-Z: check grouped polls, standalone continuation and independent helper attribution on replay (#546). |

@@ -205,6 +205,20 @@ command cannot take that completion on the strength of timing alone.
 The overlapping wrapper can still match its own single unreserved completion
 using the literal command or the corroborated helper result above.
 
+A `write_stdin` poll can share a `Promise.allSettled` group with one
+`exec_command`. The importer reads the two settled results from separate
+output blocks in array order. It recognizes two indexed `text` calls or one
+`for…of` loop that prints each entry. The poll must still corroborate the
+native completion for its handle. A readable running result contributes its
+output before the terminal poll. If the group result is unreadable, a later
+standalone poll can still confirm the launch when the available chunks match
+the complete native output. Duplicate group replies leave the chain
+ambiguous. The neighboring command can match a single
+unreserved native completion by literal command even when the group output is
+unusable. When several unreserved completions are present, the neighbor's
+structured result must identify one of them before the literal command is
+checked (#546).
+
 A sub-agent has a file of its own, whose first line names the session it works for. Its calls and tokens count there, as PRD-O asks. A file of a review or another task that Codex starts for itself names no session and is left out.
 
 The Stop hook and `once` import a Codex session as they do a transcript: again when a file changed, and only new lines are added. A session has no price, because Codex writes none. The files are read without a switch, as those of Claude Code are.
@@ -365,3 +379,4 @@ Removing the hook entries from `~/.claude/settings.json`, or running the uninsta
 | 0.29.2 | 2027-01-02 | DSGN-C: each import replaces its gap timer; a late timer does nothing (cicidi/walter-worker#520) |
 | 0.30.0 | 2027-01-02 | DSGN-C: the import after a turn states PRD-V, a failure to start it never leaves the plugin and the next turn tries again at once (cicidi/walter-worker#518) |
 | 0.30.1 | 2027-01-02 | DSGN-G: follow yielded exec cells through wait to preserve shell results (#527). |
+| 0.30.2 | 2027-01-02 | DSGN-G: attribute grouped polls and preserve later standalone polling and independent helper results (#546). |

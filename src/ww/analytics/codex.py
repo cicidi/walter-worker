@@ -223,6 +223,13 @@ _BOUND_POLL_CALL = re.compile(
 )
 _POLL_ARG = re.compile(r"""\s*(["']?)(session_id|chars|yield_time_ms|max_output_tokens)\1\s*:\s*([0-9]{1,10}|""|'')\s*""")
 _POLL_HEADER = re.compile(r"Script completed\nWall time:? [0-9.]+ seconds\nOutput:")
+_GROUP_ARGS = rf"\{{\s*(?:{_BOUND_ARG}\s*,\s*)*{_BOUND_ARG}\s*,?\s*\}}"
+_GROUP_CALL = rf"tools\.(write_stdin|exec_command)\(\s*({_GROUP_ARGS})\s*\)"
+_POLL_GROUP = re.compile(
+    rf"\s*const\s+(?P<binding>{_JS_IDENTIFIER})\s*=\s*await\s+Promise\.allSettled"
+    rf"\(\s*\[\s*{_GROUP_CALL}\s*,\s*{_GROUP_CALL}\s*,?\s*\]\s*\)"
+    r"(?:\s*;|[ \t]*[\r\n])(?P<prints>.*)", re.S | re.X,
+)
 
 _CELL_HEADER = re.compile(r"Script running with cell ID ([a-zA-Z0-9_:-]+)\nWall time:? [0-9.]+ seconds\nOutput:")
 _EXEC_PRAGMA = re.compile(r"\A[ \t]*//[ \t]*@exec:[^\r\n]*\r?\n")
@@ -262,17 +269,24 @@ def _script_failed(parts) -> bool:
 
 
 def _poll_output(parts):
-    if not isinstance(parts, list) or len(parts) != 2 or not all(
+    blocks = _poll_blocks(parts, 2)
+    return _poll_result(blocks[0]) if blocks else None
+
+
+def _poll_blocks(parts, size):
+    if not isinstance(parts, list) or len(parts) != size or not all(
         isinstance(part, dict) and part.get("type") == "input_text" and isinstance(part.get("text"), str) for part in parts
     ):
         return None
     if not _POLL_HEADER.fullmatch(parts[0]["text"].strip()):
         return None
-
     try:
-        result = json.loads(parts[1]["text"], object_pairs_hook=_unique_fields)
+        return [json.loads(part["text"], object_pairs_hook=_unique_fields) for part in parts[1:]]
     except (ValueError, RecursionError):
         return None
+
+
+def _poll_result(result):
     if not isinstance(result, dict) or result.keys() - {"chunk_id", "wall_time_seconds", "exit_code", "session_id", "original_token_count", "output"}:
         return None
     wall = result.get("wall_time_seconds")
@@ -292,6 +306,41 @@ def _poll_handle(arguments):
     if fields.get("chars", '""') in ('""', "''") and re.fullmatch(r"[1-9][0-9]{0,9}", handle):
         return handle
     return None
+
+
+def _grouped_poll(script, parts):
+    """Recognize one poll and one shell helper with ordered, unmodified result prints."""
+    group = _POLL_GROUP.fullmatch(script)
+    if not group:
+        return None
+    _, first, first_args, second, second_args, _ = group.groups()
+    if first == second:
+        return None
+    poll_index = int(first != "write_stdin")
+    arguments = (first_args, second_args)[poll_index]
+    handle = _poll_handle(arguments[1:-1])
+    binding = re.escape(group["binding"])
+    indexed = rf"text\(\s*{binding}\[0\]\s*\)\s*(?:;\s*|\n\s*)text\(\s*{binding}\[1\]\s*\)"
+    print_entry = r"text\(\s*(?P=entry)\s*\)"
+    loop = (rf"for\s*\(\s*const\s+(?P<entry>{_JS_IDENTIFIER})\s+of\s+{binding}\s*\)\s*"
+            rf"(?:{print_entry}|\{{\s*{print_entry}\s*;?\s*\}})")
+    if not re.fullmatch(rf"\s*(?:{indexed}|{loop})\s*;?\s*", group["prints"]):
+        return handle, None, None
+    envelopes = _poll_blocks(parts, 3)
+    if envelopes is None:
+        return handle, None, None
+
+    values = []
+    for settled in envelopes:
+        if not isinstance(settled, dict):
+            return handle, None, None
+        if settled.get("status") == "fulfilled" and settled.keys() == {"status", "value"}:
+            values.append(_poll_result(settled["value"]))
+        elif settled.get("status") == "rejected" and settled.keys() == {"status", "reason"}:
+            values.append(None)
+        else:
+            return handle, None, None
+    return handle, values[poll_index], values[1 - poll_index]
 
 
 def _cell_responses(calls, outputs, wrapper_outputs, duplicate_outputs):
@@ -340,7 +389,7 @@ def _running_handle(response):
 
 
 def _polled_commands(calls, outputs, unmatched, results, wrapper_outputs, duplicate_outputs,
-                     completions_by_id, resolved, ambiguous_handles) -> set[int]:
+                     completions_by_id, resolved, ambiguous_handles, grouped) -> set[int]:
     """Attribute confirmed polls and reserve completions for recorded running handles."""
     launches, polls, children = defaultdict(list), defaultdict(list), defaultdict(list)
     for call, (payload, turn, start) in calls.items():
@@ -359,7 +408,13 @@ def _polled_commands(calls, outputs, unmatched, results, wrapper_outputs, duplic
             end, response = None, None
         bound = _BOUND_POLL_CALL.fullmatch(script)
         poll = _STDIN_POLL.fullmatch(script)
-        if poll or (bound and bound["tool"] == "write_stdin"):
+        if call in grouped:
+            handle, polled, _ = grouped[call]
+            # An unreadable group contributes no chunks. A later poll can still
+            # match the full native output, but duplicate replies are ambiguous.
+            if handle and (polled is not None or call in duplicate_outputs):
+                polls[turn, handle].append((start, end, None if end is None else polled))
+        elif poll or (bound and bound["tool"] == "write_stdin"):
             if handle := _poll_handle(poll[1] if poll else bound["args"]):
                 polls[turn, handle].append((start, end, response))
         elif bound or (_EXEC_CALL.fullmatch(script) and script.count("tools.") == 1):
@@ -435,6 +490,10 @@ def _helper_matches(parts, child: dict) -> bool:
         result = json.loads(parts[1]["text"], object_pairs_hook=_unique_fields)
     except (ValueError, RecursionError):
         return False
+    return _helper_result_matches(result, child)
+
+
+def _helper_result_matches(result, child: dict) -> bool:
     if not isinstance(result, dict) or set(result) != {"chunk_id", "wall_time_seconds", "exit_code", "original_token_count", "output"}:
         return False
     code, wall = result["exit_code"], result["wall_time_seconds"]
@@ -445,7 +504,7 @@ def _helper_matches(parts, child: dict) -> bool:
     return (isinstance(result["chunk_id"], str) and bool(result["chunk_id"])
             and type(result["original_token_count"]) is int and result["original_token_count"] >= 0
             and type(code) is int and type(child.get("exit_code")) is int and code == child["exit_code"]
-            and child["status"] == ("failed" if code else "completed")
+            and child.get("status") == ("failed" if code else "completed")
             and isinstance(result["output"], str) and result["output"] == child.get("aggregated_output")
             and type(wall) in (float, int) and wall >= 0 and (wall > 0 or seconds == 0)
             and seconds - 0.00005 <= wall <= seconds + 0.00005)
@@ -496,9 +555,15 @@ def _command_results(calls, outputs, completed, results, wrapper_outputs, duplic
         elif not matched and item.get("source") == "unified_exec_startup":
             inferred[turn].append((line, item))
 
+    grouped = {}
+    for call, (payload, _, _) in calls.items():
+        if _is_exec(payload) and isinstance(script := payload.get("input"), str):
+            script = _EXEC_PRAGMA.sub("", script, count=1)
+            if (group := _grouped_poll(script, wrapper_outputs.get(call))) is not None:
+                grouped[call] = group
     resolved, ambiguous_handles = _cell_responses(calls, outputs, wrapper_outputs, duplicate_outputs)
     reserved = _polled_commands(calls, outputs, inferred, results, wrapper_outputs, duplicate_outputs,
-                                completions_by_id, resolved, ambiguous_handles)
+                                completions_by_id, resolved, ambiguous_handles, grouped)
     terminal_cells = {
         call: (end, response) for call, (end, response) in resolved.items()
         if type(response.get("exit_code")) is int and "session_id" not in response
@@ -521,6 +586,10 @@ def _command_results(calls, outputs, completed, results, wrapper_outputs, duplic
             results[call]["clear_ms"] = True
         children = [(line, item) for line, item in inferred[turn]
                     if line not in reserved and start < line < outputs[call]]
+        if call in grouped and len(children) > 1:
+            _, _, helper = grouped[call]
+            children = [(line, item) for line, item in children if _duration(item) is not None
+                        and _helper_result_matches(helper, item)]
         if len(children) != 1:
             continue
         (when, child), = children
