@@ -58,14 +58,16 @@ def _opencode_hook_duplicates(conn) -> list[str]:
     native = []
     for nid, directory, created in oc.execute("SELECT id, directory, time_created FROM session"):
         calls = set()
-        for pid, data in oc.execute(
-                "SELECT id, data FROM part WHERE session_id = ?", (nid,)):
+        for (data,) in oc.execute(
+                "SELECT data FROM part WHERE session_id = ?", (nid,)):
             try:
                 d = json.loads(data) if data else {}
             except (TypeError, ValueError):
                 continue
             if isinstance(d, dict) and d.get("type") == "tool":
-                calls.add(d.get("callID") or pid)
+                call_id = d.get("callID")
+                if isinstance(call_id, str) and call_id:
+                    calls.add(call_id)
         native.append({
             "id": nid,
             "project": project_from_cwd(directory or ""),

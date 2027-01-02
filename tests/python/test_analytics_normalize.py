@@ -614,3 +614,51 @@ def test_repair_keeps_rows_when_native_role_is_unknown(monkeypatch, tmp_path, na
     assert c.execute("SELECT seq, type, content FROM messages WHERE session_id = 'hook-other' "
                      "ORDER BY seq").fetchall() == [(seq, typ, text) for _, seq, typ, text in rows]
     c.close()
+
+
+def test_opencode_hook_duplicates_do_not_use_part_row_id_as_call(monkeypatch, tmp_path):
+    from ww.analytics import auto_import, repair as rep
+    from ww.analytics.db import init_db
+
+    base_ms = 1783027804208
+    _opencode_native_db(tmp_path / "opencode.db", base_ms)
+    oc = sqlite3.connect(tmp_path / "opencode.db")
+    oc.execute("UPDATE part SET data = '{\"type\":\"tool\"}' WHERE id = 'p1'")
+    oc.commit()
+    oc.close()
+    monkeypatch.setattr(auto_import, "OPCODE_DB", tmp_path / "opencode.db")
+    conn = init_db(tmp_path / "analytics.db")
+    created = utc_iso(base_ms + 30000)
+    conn.execute("INSERT INTO sessions (id, ide, project, cwd, created_at) VALUES "
+                 "('hook-other', 'opencode', 'repo', '/work/proj/repo', ?)", (created,))
+    conn.execute("INSERT INTO tool_calls (session_id, call_id, tool, args, ts) VALUES "
+                 "('hook-other', 'p1', 'Bash', '{}', ?)", (created,))
+    conn.commit()
+
+    assert rep._opencode_hook_duplicates(conn) == []
+    conn.close()
+
+
+@pytest.mark.parametrize("call_id", ['["call-native"]', '{"id":"call-native"}', "123", '""'])
+def test_opencode_hook_duplicates_ignore_invalid_call_id(monkeypatch, tmp_path, call_id):
+    from ww.analytics import auto_import, repair as rep
+    from ww.analytics.db import init_db
+
+    base_ms = 1783027804208
+    _opencode_native_db(tmp_path / "opencode.db", base_ms)
+    oc = sqlite3.connect(tmp_path / "opencode.db")
+    oc.execute("UPDATE part SET data = ? WHERE id = 'p1'",
+               ('{"type":"tool","callID":%s}' % call_id,))
+    oc.commit()
+    oc.close()
+    monkeypatch.setattr(auto_import, "OPCODE_DB", tmp_path / "opencode.db")
+    conn = init_db(tmp_path / "analytics.db")
+    created = utc_iso(base_ms + 30000)
+    conn.execute("INSERT INTO sessions (id, ide, project, cwd, created_at) VALUES "
+                 "('hook-other', 'opencode', 'repo', '/work/proj/repo', ?)", (created,))
+    conn.execute("INSERT INTO tool_calls (session_id, call_id, tool, args, ts) VALUES "
+                 "('hook-other', 'call-native', 'Bash', '{}', ?)", (created,))
+    conn.commit()
+
+    assert rep._opencode_hook_duplicates(conn) == []
+    conn.close()
