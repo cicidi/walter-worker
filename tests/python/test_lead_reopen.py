@@ -279,14 +279,40 @@ def test_run_quotes_what_comes_from_the_database(started):
     assert made[made.index("-c") + 1:] == ["/home/u/it's; rm -rf $HOME", "claude", "--resume", "sid-h"]
 
 
-@pytest.mark.parametrize("alive, said", [({SID: {}}, "still runs, though"), (None, "cannot be told")])
+@pytest.mark.parametrize("alive, said", [({SID: {}}, "runs now (not on the Live page"), (None, "cannot be told")])
 def test_a_session_that_the_live_page_does_not_show_is_asked_for(started, monkeypatch, alive, said):
     """The page leaves out a session without an event for 48 hours: no second one starts beside it (ARD-BJ)."""
     run, calls, _ = started
     monkeypatch.setattr("ww.dashboard.live.running", lambda now: (alive, False))
     out = run(SID, "--run")
     assert out.exit_code != 0 and said in out.output and calls == []
-    assert (run(SID).exit_code == 0) is (alive is None), "the owner can open it by hand when nobody can tell"
+    assert (f"claude --resume {SID}" in out.output) is (alive is None), "the owner gets the command when nobody can tell"
+    printed = run(SID)
+    assert (printed.exit_code == 0) is (alive is None) and (alive is not None or "cannot be told" in printed.stderr)
+
+
+def test_a_session_that_may_run_and_cannot_be_opened_is_called_both(started, monkeypatch):
+    """A new session takes its work only after it has ended, so the reason alone would mislead (ARD-BJ)."""
+    monkeypatch.setattr("ww.dashboard.live.running", lambda now: (None, False))
+    monkeypatch.setattr(resume_module, "place", lambda sid, cwd: (None, "Its transcript is gone."))
+    for args in ((SID,), (SID, "--run")):
+        out = started[0](*args)
+        assert out.exit_code != 0 and "cannot be told" in out.output and "Its transcript is gone." in out.output
+
+
+@pytest.mark.parametrize("text", ["/exit", "/clear", "!ls", "# note", "exit", " ", "two\nlines", "ends\\"])
+def test_a_text_that_is_no_message_starts_nothing(started, text):
+    """The same check as for `ww lead tell`."""
+    out = started[0](SID, "--run", "--say", text)
+    assert out.exit_code != 0 and "Nothing was started" in out.output and started[1] == []
+
+
+def test_what_tmux_did_not_start_can_be_tried_again_at_once(started):
+    run, calls, there = started
+    there.append("fail")
+    assert "no server" in run(SID, "--run").output
+    there.clear()
+    assert run(SID, "--run").exit_code == 0 and len(calls) == 4
 
 
 def test_run_starts_no_session_of_another_checkout_by_name(started, tmp_path, monkeypatch):
@@ -400,7 +426,7 @@ def three(tmp_path, tmux_folder, monkeypatch):
 
 @pytest.mark.parametrize("ide", IDS)
 @pytest.mark.parametrize("text", ["", "Point 3 of the review's \"list\": $HOME `id`; fix it", "-x is no option", "--yolo", "ends;", "ends\\;", ";",
-                                  "two\nlines #{pid} %1"])
+                                  "in #{pid} %1"])
 def test_each_tools_session_opens_in_a_real_tmux(three, ide, text):
     run, shop, _ = three
     out, opened = run(IDS[ide], "--run", *(["--say", text] if text else []))
@@ -451,7 +477,39 @@ def test_no_second_one_starts_beside_a_process_that_may_hold_the_session(three, 
             process(IDS[ide], os.getpid()).unlink()
         out, opened = run(IDS[ide], "--run", "--say", "Go on.")
         assert out.exit_code != 0 and "cannot be told" in out.output and not opened
-        assert run(IDS[ide])[0].exit_code == 0, "the owner can open it by hand"
+        assert shlex.join(OPENED[ide]) in out.output and run(IDS[ide])[0].exit_code == 0, "the owner can open it by hand"
+
+
+@pytest.mark.parametrize("ide", IDS)
+def test_a_session_that_was_just_opened_is_not_opened_again(three, ide, monkeypatch):
+    """Its start hook writes the new process down only later: until then the old one, which has gone, would say that it ended."""
+    from ww import lead
+
+    run, _, _ = three
+    assert run(IDS[ide], "--run")[1]
+    out, opened = run(IDS[ide], "--run")
+    assert out.exit_code != 0 and "cannot be told" in out.output and not opened
+    gone = subprocess.Popen(["true"])
+    gone.wait()
+    file = process(IDS[ide], gone.pid)
+    os.utime(file, (time.time() + 1,) * 2)
+    assert run(IDS[ide], "--run")[1], "the hook wrote, and that process has gone: it ended again"
+    monkeypatch.setattr(lead, "OPENED_S", 0)
+    file.unlink() if ide == "claude-code" else os.utime(file, (1, 1))
+    assert run(IDS[ide], "--run")[1], "the note counts for a short time only"
+
+
+def test_a_window_of_codex_shows_that_the_session_runs(three):
+    """Its process had gone, and the session was opened by hand: no hook has written yet, but the title has its id."""
+    run, shop, _ = three
+    (shop.parent / "bin/codex").write_text(f"#!/bin/bash\nprintf '\\033]2;{IDS['codex']}\\007'\nexec -a codex sleep 60\n")
+    subprocess.run(["tmux", "-f", "/dev/null", "new-session", "-d", "-s", "x", str(shop.parent / "bin/codex"), "resume"], check=True)
+    until = time.monotonic() + 10
+    while IDS["codex"] not in subprocess.run(["tmux", "list-panes", "-a", "-F", "#{pane_title}"], capture_output=True, text=True).stdout:
+        assert time.monotonic() < until
+        time.sleep(0.02)
+    out, opened = run(IDS["codex"], "--run")
+    assert out.exit_code != 0 and "runs now" in out.output and not opened
 
 
 def test_a_text_is_given_only_to_a_session_that_is_started(three):

@@ -25,6 +25,7 @@ from .cli_tmux import literal, session_name
 DAYS = 10  # the window of the brief (ARD-J)
 TODO_LINES = 3  # unticked lines of a checkout's todo shown in the brief
 TABLE_ROWS = 40  # sessions listed in the Markdown brief; --json has them all
+OPENED_S = 300  # so long a session that was opened counts as one that may run, when its start hook has written nothing
 CONTAINER = "-worktrees"  # <repo>-worktrees holds the checkouts of <repo>
 FEATURE_MARK = re.compile(r"<!--\s*FEATURE:(\S+)\s+START\s*-->")
 OWN_MARK = re.compile(r"<!--\s*WW-FEATURE:(\S+)\s+START\s*-->")  # not written any more; counts first
@@ -272,21 +273,48 @@ def find_session(conn: sqlite3.Connection, wanted: str, here: str | Path = "") -
 
 
 def still_runs(session: dict, live: list[dict]) -> bool | None:
-    """Whether a stored session runs now, None when that cannot be told: a second one must not start beside it (ARD-BJ).
+    """Whether a session runs now, None when that cannot be told: a second one must not start beside it (ARD-BJ).
 
-    The Live records leave out a session without an event for 48 hours, so its process is asked for too. A process of
-    Codex or OpenCode can serve other sessions, so only one that has gone says something.
+    The Live records leave out a session without an event for 48 hours, and keep an idle one whose window is closed.
+    So Claude Code is asked for its sessions. A process of Codex or OpenCode can serve other sessions: one that has
+    gone shows the end, and only a window of Codex with the session's id as its title shows that it runs.
     """
-    from . import places
     from .dashboard import live as page
 
-    shown = next((s.get("state") for s in live if s["id"] == session["id"]), None)
-    if shown:
-        return None if shown == "unknown" else shown != "ended"
-    if session["ide"] != "claude-code":
-        return False if page.process_runs(places.folder() / "analytics" / "sessions" / session["id"]) is False else None
-    alive = page.running(time.time())[0]
-    return None if alive is None else session["id"] in alive
+    sid, state = session["id"], next((s.get("state") for s in live if s["id"] == session["id"]), None)
+    if session["ide"] == "claude-code":
+        alive = page.running(time.time())[0]
+        entry = (alive or {}).get(sid)
+        if entry is not None:
+            return None if entry.get("unsure") else True
+        if alive is not None and state not in (None, "ended", "unknown"):
+            return True  # so new that the list may not hold it
+        ended = state == "ended" or alive is not None and state is None
+    else:
+        if session["ide"] == "codex" and page._codex_panes([sid]):
+            return True
+        ended = state == "ended" or page.process_runs(_opened(sid).parent) is False
+    return False if ended and not _just_opened(sid) else None
+
+
+def where(sid: str, live: list[dict]) -> str:
+    now = next((s for s in live if s["id"] == sid), {})
+    return f"({now.get('state') or 'not on the Live page'}, tmux {now.get('tmux') or 'unknown'})"
+
+
+def _opened(sid: str) -> Path:
+    """Touched when `reopen_in` opens the session: its start hook writes down the new process only later."""
+    from . import places
+    return places.folder() / "analytics" / "sessions" / sid / "opened"
+
+
+def _just_opened(sid: str) -> bool:
+    try:
+        at = _opened(sid).stat().st_mtime
+    except OSError:
+        return False
+    process = _opened(sid).with_name("process")
+    return time.time() - at < OPENED_S and not (process.exists() and process.stat().st_mtime > at)
 
 
 def reopen_command(session: dict, live: list[dict]) -> str:
@@ -318,14 +346,20 @@ def reopen_in(session: dict, team: str, say: str = "") -> str:
     It types into no pane: the window is new, and the owner's current window stays. `say` is the session's first message.
     Returns why it did not start, or "".
     """
+    from . import places
     from .dashboard.resume import argv
 
+    note = _opened(session["id"])
+    places.mkdir(note.parent)
+    note.touch()
     # Each word is an argument of its own, which tmux hands to the program without a shell. It ends a command at a ";".
     program = [f"{word[:-1]}\\;" if word.endswith(";") else word for word in argv(session["ide"], session["id"], say)]
     then = ["-c", literal(session["cwd"]), *program]
     there = _tmux("has-session", "-t", f"={team}")
     done = (_tmux("new-window", "-d", "-t", f"={team}:", *then) if there and there.returncode == 0
             else _tmux("new-session", "-d", "-s", literal(team), *then))
+    if done is None or done.returncode:
+        note.unlink(missing_ok=True)
     if done is None:
         return "tmux could not be started"
     return "" if done.returncode == 0 else (done.stderr or b"").decode(errors="replace").strip() or f"tmux ended with {done.returncode}"

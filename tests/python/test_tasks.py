@@ -6,6 +6,7 @@ import os
 import re
 import subprocess
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
@@ -373,100 +374,145 @@ def test_an_unknown_worker_does_not_replace_a_known_one(hub):
 
 @pytest.fixture
 def known(hub, shop, tmp_path, monkeypatch):
-    """Notes a session that this machine knows, and one that runs."""
+    """Notes a session that this machine knows. `told` is what the sources say: the Live page, Claude Code's list, processes, windows."""
     from ww import cli_lead
     from ww.analytics.db import get_db
 
-    live = []
-    monkeypatch.setattr(cli_lead, "_live", lambda: live)
-    monkeypatch.setattr("ww.dashboard.live.running", lambda now: ({}, False))
-    monkeypatch.setattr("ww.dashboard.live.process_runs", lambda folder: {"s-3": True, "s-4": False}.get(folder.name))
+    told = {"live": [], "claude": {}, "process": {}, "panes": {}}
+    monkeypatch.setattr(cli_lead, "_live", lambda: told["live"])
+    monkeypatch.setattr("ww.dashboard.live.running", lambda now: (told["claude"], False))
+    monkeypatch.setattr("ww.dashboard.live.process_runs", lambda folder: told["process"].get(folder.name))
+    monkeypatch.setattr("ww.dashboard.live._codex_panes", lambda sids: {s: {} for s in sids if s in told["panes"]})
+    monkeypatch.setattr("ww.dashboard.resume.opens_in", lambda ide, sid, cwd: (
+        (None, "Its transcript is gone.") if sid == "s-lost" else (cwd, "") if cwd and Path(cwd).is_dir() else (None, "Its folder is gone.")))
 
-    def add(sid, cwd=shop, ide="claude-code", name="issue-1", runs=""):
+    def add(sid, cwd=shop, ide="claude-code", name="issue-1"):
         with get_db() as conn:
             conn.execute("INSERT INTO sessions (id, ide, cwd, created_at, agent_name) VALUES (?, ?, ?, ?, ?)", (sid, ide, str(cwd), _stamp(30), name))
-        if runs:
-            live.append({"id": sid, "state": runs, "tmux": "app:1.2"})
+    add.told = told
     return add
 
 
 def _named(hub, who, **more):
     hub.issues.clear()
-    hub.add(1)
-    hub.comment(1, f"claimed-by: a @ b {_stamp(30)}\nIssue lead · claude · session the-lead · model m", hours_ago=30)
-    hub.comment(1, f"Issue worker · {who} · model m", hours_ago=29, **more)
+    hub.add(1, labels=("claimed",))
+    hub.comment(1, f"claimed-by: a @ b {_stamp(30)}\nIssue lead · claude · session the-lead · model m", hours_ago=23)
+    if who:
+        hub.comment(1, f"Issue worker · {who} · model m", hours_ago=22, **more)
 
 
-def test_an_ended_worker_is_opened_again_and_a_running_one_gets_a_message(hub, shop, known):
-    known("s-1"), known("s-2", runs="idle"), known("s-3", ide="codex", runs="working"), known("s-4", ide="codex"), known("s-5", runs="ended")
-    _named(hub, "claude · session s-1")
-    code, out = _ww(shop, "worker", "1")
-    assert code == 0 and out.startswith("Issue worker · claude · session s-1 · model m\n") and "has ended" in out
-    assert "ww lead reopen s-1 --run" in out and "--say" not in out
-    _named(hub, "claude · session s-2")
-    assert "runs now (idle, tmux app:1.2)" in (out := _ww(shop, "worker", "1")[1]) and "message" in out and "'issue-1'" in out and "reopen" not in out
-    _named(hub, "codex · session s-3")
-    assert "runs now" in (out := _ww(shop, "worker", "1")[1]) and "No message reaches" in out and "owner" in out and "reopen" not in out
-    _named(hub, "codex · session s-4")
-    assert "ww lead reopen s-4 --run --say" in _ww(shop, "worker", "1")[1]
-    _named(hub, "claude · session s-5")
-    assert "ww lead reopen s-5 --run" in _ww(shop, "worker", "1")[1], "Live keeps an ended session for a while"
+CLAUDE, CODEX_1 = "claude · session s-1", "codex · session s-1"
+ROWS = {  # DSGN-Q, "The decision": who is named, what this machine noted of s-1 (None: nothing), what the sources say, the answer
+    "nobody, no claim": (None, None, {}, "new"),
+    "nobody, another claim": ("claim", None, {}, "owner"),
+    "a claim after the worker": (CLAUDE, {}, {"claim": 1}, "owner"),
+    "unknown session": ("claude · session unknown", {}, {}, "owner"),
+    "unknown after a known one": ("opencode · session unknown", {}, {"before": CLAUDE}, "owner"),
+    "claude runs": (CLAUDE, {}, {"claude": {"s-1": {}}}, "message"),
+    "claude runs, in its first turn": (CLAUDE, None, {"claude": {"s-1": {}}}, "message"),
+    "claude runs, its folder is gone": (CLAUDE, {"cwd": "gone"}, {"claude": {"s-1": {}}}, "message"),
+    "claude runs in another clone": (CLAUDE, {"cwd": "other"}, {"claude": {"s-1": {}}}, "message"),
+    "claude has just started": (CLAUDE, None, {"state": "working"}, "message"),
+    "claude cannot be asked": (CLAUDE, {}, {"claude": None}, "owner"),
+    "claude cannot be asked, an idle record": (CLAUDE, {}, {"claude": None, "state": "idle"}, "owner"),
+    "claude is not sure": (CLAUDE, {}, {"claude": {"s-1": {"unsure": True}}, "state": "idle"}, "owner"),
+    "a silent record": (CLAUDE, {}, {"state": "unknown"}, "owner"),
+    "codex in a window": (CODEX_1, {"ide": "codex"}, {"panes": {"s-1"}, "process": {"s-1": True}}, "window"),
+    "codex, its window closed": (CODEX_1, {"ide": "codex"}, {"process": {"s-1": True}, "state": "idle"}, "owner"),
+    "codex without a process": (CODEX_1, {"ide": "codex"}, {}, "owner"),
+    "opencode, its process lives": ("opencode · session s-1", {"ide": "opencode"}, {"process": {"s-1": True}, "state": "working"}, "owner"),
+    "not known here": (CLAUDE, None, {}, "owner"),
+    "not known here, its record has ended": (CODEX_1, None, {"process": {"s-1": False}, "state": "ended"}, "owner"),
+    "subagent of one that runs": ("claude · subagent of s-1", {}, {"claude": {"s-1": {}}}, "owner"),
+    "subagent of one that may run": ("claude · subagent of s-1", {}, {"claude": None}, "owner"),
+    "subagent of one not known here": ("claude · subagent of s-1", None, {}, "owner"),
+    "subagent of one that ended": ("claude · subagent of s-1", {}, {}, "new"),
+    "ended": (CLAUDE, {}, {}, "open"),
+    "ended, the page still shows it": (CLAUDE, {}, {"claude": None, "state": "ended"}, "open"),
+    "ended, in a checkout beside": (CLAUDE, {"cwd": "beside"}, {}, "open"),
+    "codex ended": (CODEX_1, {"ide": "codex"}, {"process": {"s-1": False}}, "open"),
+    "ended, in another repository": (CLAUDE, {"cwd": "other"}, {}, "owner"),
+    "ended, its folder is gone": (CLAUDE, {"cwd": "gone"}, {}, "new"),
+    "ended, no folder noted": (CLAUDE, {"cwd": ""}, {}, "new"),
+    "ended, its transcript is gone": ("claude · session s-lost", {"sid": "s-lost"}, {}, "new"),
+    "ended, of a tool that opens none": ("cursor · session s-1", {"ide": "cursor"}, {"state": "ended"}, "new"),
+}
+ANSWERS = {"new": "A new session takes the issue", "owner": "It cannot be told who works on it", "message": "Send it a message by its name",
+           "window": "No message reaches a session", "open": "Open it again: ww lead reopen s-1 --run"}
 
 
-@pytest.mark.parametrize("sid, ide, state, alive", [
-    ("s-1", "claude-code", "unknown", {}), ("s-1", "claude-code", "", None), ("s-3", "codex", "", {}), ("s-9", "opencode", "", {}), ("s-4", "codex", "unknown", {}),
-], ids=["the page does not know", "Claude Code cannot be asked", "the process is there", "no process was noted", "a silent record"])
-def test_when_nobody_can_tell_whether_it_ended_no_second_one_is_offered(hub, shop, known, monkeypatch, sid, ide, state, alive):
-    monkeypatch.setattr("ww.dashboard.live.running", lambda now: (alive, False))
-    known(sid, ide=ide, runs=state)
-    _named(hub, f"{ide.split('-')[0]} · session {sid}")
-    out = _ww(shop, "worker", "1")[1]
-    assert "cannot be told" in out and "Tell the owner" in out and "ended" not in out and "reopen" not in out and "A new session takes" not in out
-
-
-def test_a_session_without_an_event_for_two_days_still_runs(hub, shop, known, monkeypatch):
-    monkeypatch.setattr("ww.dashboard.live.running", lambda now: ({"s-1": {}}, False))
-    known("s-1")
-    _named(hub, "claude · session s-1")
-    out = _ww(shop, "worker", "1")[1]
-    assert "runs now (not on the Live page" in out and "'issue-1'" in out and "reopen" not in out
-
-
-def test_a_session_without_a_folder_is_not_taken_for_one_of_this_repository(hub, shop, known, monkeypatch):
-    known("s-e", cwd="")
+@pytest.mark.parametrize("row", ROWS)
+def test_the_decision_on_the_last_worker(hub, shop, known, monkeypatch, row):
+    """A new session starts only when nobody works on the issue, or the last worker ended and cannot be opened (ARD-BJ)."""
+    who, noted, told, answer = ROWS[row]
     monkeypatch.chdir(shop)
-    _named(hub, "claude · session s-e")
-    assert "(unknown) is gone" in (out := _ww(shop, "worker", "1")[1]) and "reopen" not in out
-
-
-def test_only_a_session_of_this_repository_is_named_to_be_opened(hub, shop, known, tmp_path):
-    other, beside = tmp_path / "other", tmp_path / "beside"
-    subprocess.run(["git", "init", "-q", str(other)], check=True)
-    subprocess.run(["git", "-C", str(shop), "worktree", "add", "-q", str(beside)], check=True)
-    known("s-o", cwd=other), known("s-b", cwd=beside), known("s-g", cwd=tmp_path / "gone")
-    _named(hub, "claude · session s-o")
-    assert "another repository" in (out := _ww(shop, "worker", "1")[1]) and "reopen" not in out and "new session" in out
-    _named(hub, "claude · session s-b")
-    assert "ww lead reopen s-b --run" in _ww(shop, "worker", "1")[1], "another checkout of the repository"
-    _named(hub, "claude · session s-g")
-    assert str(tmp_path / "gone") in (out := _ww(shop, "worker", "1")[1]) and "is gone" in out and "reopen" not in out
-
-
-@pytest.mark.parametrize("who, why", [
-    ("claude · session unknown", "is unknown"), ("claude · subagent of s-1", "subagent"), ("codex · session s-9", "This machine knows no session"),
-])
-def test_a_worker_that_cannot_be_opened_says_why(hub, shop, known, who, why):
-    known("s-1")
-    _named(hub, who)
+    subprocess.run(["git", "init", "-q", str(shop.parent / "other")], check=True)
+    subprocess.run(["git", "-C", str(shop), "worktree", "add", "-q", str(shop.parent / "beside")], check=True)
+    if noted is not None:
+        known(**{"sid": "s-1", **noted, **({"cwd": shop.parent / noted["cwd"]} if noted.get("cwd") else {})})
+    known.told.update({source: what for source, what in told.items() if source in known.told})
+    if "state" in told:
+        known.told["live"].append({"id": "s-1", "state": told["state"], "tmux": "app:1.2"})
+    _named(hub, None if who == "claim" else told.get("before", who))
+    if not who:
+        hub.issues[1]["comments"]["nodes"].clear()
+    if "before" in told:
+        hub.comment(1, f"Issue worker · {who} · model unknown\nreplaces: s-1, no answer", hours_ago=21)
+    if "claim" in told:
+        hub.comment(1, f"claimed-by: a @ elsewhere {_stamp(1)} (codex 1)", hours_ago=1)
     code, out = _ww(shop, "worker", "1")
-    assert code == 0 and why in out and "new session" in out and "reopen" not in out
+    assert code == 0 and [name for name, words in ANSWERS.items() if words in out] == [answer], out
+    assert ("no second session" in out) is (answer in ("owner", "window")) and ("lead reopen s-1 --run" in out) is (answer == "open")
 
 
-def test_without_a_worker_a_new_session_takes_the_issue(hub, shop, known):
+def test_the_table_in_the_design_has_the_same_answers():
+    design = Path(__file__).parents[2] / "docs/features/walter-worker-swarm/design/walter-worker-swarm-design.md"
+    part = design.read_text(encoding="utf-8").split("**The decision")[1].split("\n**")[0]
+    assert set(re.findall(r"^\| .+? \| \*\*(\w+)\*\*", part, re.M)) == set(ANSWERS)
+
+
+def test_what_the_answers_say(hub, shop, known):
+    known("s-1"), known("s-4", ide="codex")
+    _named(hub, CLAUDE)
+    out = _ww(shop, "worker", "1")[1]
+    assert out.startswith("Issue worker · claude · session s-1 · model m\n") and "--say" not in out and "Start no new session" in out
+    hub.comment(1, "Issue worker · opencode · session unknown · model unknown", hours_ago=21)
+    assert (out := _ww(shop, "worker", "1")[1]).startswith("Issue worker · opencode · session unknown") and "s-1 was there before" in out
+    known.told["claude"] = {"s-1": {}}
+    _named(hub, CLAUDE)
+    assert "runs now (not on the Live page, tmux unknown)" in (out := _ww(shop, "worker", "1")[1]) and "'issue-1'" in out
+    known.told["process"]["s-4"] = False
+    _named(hub, "codex · session s-4")
+    assert 'ww lead reopen s-4 --run --say "<what to do>"' in _ww(shop, "worker", "1")[1]
+    _named(hub, None)
+    assert "a session, a @ b since" in (out := _ww(shop, "worker", "1")[1]) and "--checkout" in out
+    subprocess.run(["git", "-C", str(shop), "worktree", "add", "-q", str(shop.parent / "b")], check=True)
+    assert ANSWERS["new"] in _ww(shop.parent / "b", "worker", "1")[1], "the claim is of this checkout"
+    hub.comment(1, "claimed-by: a @ b x (codex 1)", login="bob", role="COLLABORATOR")
+    assert ANSWERS["owner"] in (out := _ww(shop.parent / "b", "worker", "1")[1]) and "of bob" in out, "a colleague's folder can have the same name"
+
+
+@pytest.mark.parametrize("other", ["s-12", "S-1"])
+def test_only_the_very_id_is_the_worker(hub, shop, known, other):
+    """A session whose id begins alike, or whose name is the id, is another one."""
+    known(other), known("s-77", name="s-1")
+    _named(hub, CLAUDE)
+    assert ANSWERS["owner"] in (out := _ww(shop, "worker", "1")[1]) and "knows no session s-1" in out
+
+
+def test_outside_any_repository_no_session_is_offered(hub, tmp_path, known):
+    for name in ("one", "two"):
+        (tmp_path / name).mkdir()
+    known("s-1", cwd=tmp_path / "one")
+    _named(hub, CLAUDE)
+    assert ANSWERS["owner"] in (out := _ww(tmp_path / "two", "worker", "1")[1]) and "no checkout of this repository" in out
+
+
+def test_a_stranger_names_no_worker_and_nothing_is_written(hub, shop, known):
     known("s-1")
-    _named(hub, "claude · session s-1", login="ann")
-    assert "names no worker" in (out := _ww(shop, "worker", "1")[1]) and "s-1" not in out, "a stranger names nobody"
-    assert _ww(shop, "worker", "1", env=CODEX)[0] == 0 and len(hub.said(1)) == 2, "it writes nothing"
+    _named(hub, CLAUDE, login="ann")
+    assert "no worker was named" in (out := _ww(shop, "worker", "1")[1]) and "s-1" not in out
+    assert _ww(shop, "worker", "1", env=CODEX)[0] == 0 and len(hub.said(1)) == 2
 
 
 @pytest.mark.parametrize("env, short", [

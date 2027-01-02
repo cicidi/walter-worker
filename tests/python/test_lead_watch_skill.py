@@ -99,10 +99,13 @@ RULES = {
     "one role": ["one role", "never signs as its reviewer"],
     "the worker is named": ["`ww task whoami --as worker`", "reports", "comment of its own"],
     "the next worker is named": ["`replaces: <old session id>, <why>`", "never change", "earlier comment"],
-    "the last worker first": ["Before you give out", "ran out", "`ww task worker <number>`"],
-    "the last worker: message, reopen, new": ["runs now", "message", "`ww lead reopen <session> --run`", "Only when", "new", "same checkout"],
+    "the last worker first": ["Before you give out an issue, also one whose claim ran out or was given back, run `ww task worker <number>`, "
+                              "with `--repo <owner/name>` when"],
+    "the last worker: message, reopen, new": ["It runs now: send it a message. It has ended: open it with `ww lead reopen <session> --run`",
+                                              "Only when `ww task worker` says that a new session takes the issue does one", "same checkout"],
+    "no new teammate beside one that may run": ["has ended and cannot be resumed", '"runs now" or "cannot be told" is no such case: then no new teammate'],
     "codex and opencode": ["Codex", "OpenCode", "No message reaches", '`--say "<text>"`', "owner's to answer", "still runs, tell the owner", "start no second one"],
-    "nobody can tell": ["cannot be told", "tell the owner", "start no second one"],
+    "nobody can tell": ["says that it cannot be told, give the owner the reason and start no second one"],
 }
 
 
@@ -248,6 +251,7 @@ def test_the_command_and_its_options_exist():
     assert set(re.findall(r"ww lead watch[^`]*?(--\w+)", TEXT)) <= known and "--label" in known
     reopen = {opt for p in main.commands["lead"].commands["reopen"].params for opt in p.opts}
     assert set(re.findall(r"ww lead reopen[^`]*?(--\w+)", TEXT)) == {"--run"} <= reopen and "--say" in reopen
+    assert "--repo" in {opt for p in main.commands["task"].commands["worker"].params for opt in p.opts}
 
 
 @pytest.mark.parametrize("file", [SKILLS / "lead-watch/SKILL.md", SKILLS / "worktree-lead/SKILL.md", SKILLS.parent / "AGENTS.md"],

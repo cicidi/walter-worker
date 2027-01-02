@@ -110,11 +110,11 @@ def claims(issue: dict, now: datetime | None = None) -> list[dict]:
     return held if "claimed" in _labels(issue) else []
 
 
-def last_worker(issue: dict) -> identity.Who | None:
-    """The worker that was named last, in one of the first two lines of a comment that counts.
+def workers(issue: dict) -> list[tuple[str, identity.Who]]:
+    """When each worker was named, in one of the first two lines of a comment that counts, and who it is. The oldest first.
 
     Who gives the issue back or closes it need not have worked on it, and a claim that lost a race began nothing:
-    `ww task` takes it back with `released:`. A worker whose session is unknown counts only when no other is known.
+    `ww task` takes it back with `released:`.
     """
     said = []
     for comment in filter(counts, issue["comments"]["nodes"]):
@@ -125,48 +125,70 @@ def last_worker(issue: dict) -> identity.Who | None:
             if last is not None:
                 del said[last]
         elif claim or not watch.WORD.match(comment["body"]):
-            said += [(who, found) for text in comment["body"].splitlines()[:2] if (found := WORKER.fullmatch(text.strip()))]
-    if not said:
-        return None
-    known = [found for _, found in said if found[3] != identity.UNKNOWN]
-    agent, kind, session, model = (known or [said[-1][1]])[-1].groups()
-    return identity.Who(agent, *("" if v == identity.UNKNOWN else v for v in (session, model)), kind != "session")
+            said += [(who, comment["createdAt"], found) for text in comment["body"].splitlines()[:2]
+                     if (found := WORKER.fullmatch(text.strip()))]
+    return [(named, identity.Who(found[1], *("" if v == identity.UNKNOWN else v for v in found.group(3, 4)), found[2] != "session"))
+            for _, named, found in said]
 
 
-def go_back(who: identity.Who, checkout: Path, live: list[dict]) -> str:
-    """How the work goes back to the session of the last worker, or why a new session has to take it (ARD-BJ).
+def last_worker(issue: dict) -> identity.Who | None:
+    """The last worker whose session is known, else the last one. For `replaces:`, where an id says more than none."""
+    said = [who for _, who in workers(issue)]
+    return next((who for who in reversed(said) if who.session), said[-1] if said else None)
 
-    Who may write on the repository can name any session, so only one that ran in a checkout of it counts.
+
+def go_back(issue: dict, checkout: Path, live: list[dict]) -> str:
+    """How the work goes back to the session of the last worker. The table in DSGN-Q has every case (ARD-BJ).
+
+    A new session may start only when nobody works on the issue, or when the last worker is shown to have ended and
+    cannot be opened. In every other case it cannot be told, and the owner decides. Who may write on the repository
+    can name any session, so only one that ran in a checkout of it is offered to be opened.
     """
     from .analytics.db import get_db
+    from .dashboard import resume
     from . import lead
 
-    new = "A new session takes the issue, in the same checkout when that still exists."
-    if not who.session:
-        return f"Its session is unknown. {new}"
-    if who.helper:
-        return f"It was a subagent, which ends with its session's call and cannot be opened again. {new}"
+    def unclear(why: str) -> str:
+        return f"It cannot be told who works on it: {why}. Tell the owner, and start no second session until that is clear."
+
+    new, said = "A new session takes the issue, in the same checkout when that still exists.", workers(issue)
+    for claim in claims(issue):
+        if (claim["account"] or claim["checkout"] != checkout.name) and (not said or claim["at"] > said[-1][0]):
+            return unclear(f"{holder(claim)} claims it, and no worker was named after that. When the claim is yours, ask again with "
+                           "--checkout and its folder")
+    if not said:
+        return f"It names no worker, and no other claim holds. {new}"
+    who = said[-1][1]
+    if not (sid := who.session):
+        before = last_worker(issue).session
+        return unclear("the session of its last worker is unknown" + (f", and {before} was there before it" if before else ""))
     with closing(get_db()) as conn:
-        known = next((s for s in lead.find_session(conn, who.session) if s["id"] == who.session), None)
-    if not known:
-        return f"This machine knows no session with that id. {new}"
-    folder = known["cwd"] or ""
-    if not folder or not Path(folder).is_dir():
-        return f"Its folder {folder or '(unknown)'} is gone. Make that checkout again and ask once more; when that cannot be done: {new}"
-    if _repository(folder) != (_repository(checkout) or None):
-        return f"That is a session of another repository, in {folder}: leave it alone. {new}"
-    claude = known["ide"] == "claude-code"
-    now = next((s for s in live if s["id"] == who.session), {})
-    where = f"({now.get('state') or 'not on the Live page'}, tmux {now.get('tmux') or 'unknown'})"
-    runs = lead.still_runs(known, live)
+        known = next((s for s in lead.find_session(conn, sid) if s["id"] == sid), None)
+    shown = next((s for s in live if s["id"] == sid), {})
+    ide = (known or {}).get("ide") or shown.get("agent") or {"claude": "claude-code"}.get(who.agent, who.agent)
+    runs, where = lead.still_runs({"id": sid, "ide": ide}, live), lead.where(sid, live)
+    if not known and not runs:  # it gets its row with its first reply, and the list of another machine is not asked
+        return unclear(f"this machine knows no session {sid}. It can be one of another machine, or have ended before its first reply")
     if runs is None:
-        return f"It cannot be told whether it still runs {where}. Tell the owner, and start no second session until that is clear."
+        return unclear(f"it may still run {where}. `ww lead reopen {sid}` prints the command that opens it, for the owner")
+    if who.helper:
+        if runs:
+            return unclear(f"it is a subagent of {sid}, which runs now {where}. When that is you, look whether your subagent has ended")
+        return f"It was a subagent of a session that has ended, and cannot be opened again. {new}"
     if runs:
+        name = next((n for s in (known or {}, shown) for n in (s.get("agent_name"), s.get("name")) if n), sid)
         return f"It runs now {where}. " + (
-            f"Send it a message by its name, {known['agent_name'] or known['name'] or who.session!r}." if claude else
+            f"Send it a message by its name, {name!r}." if ide == "claude-code" else
             "No message reaches a session of Codex or OpenCode: tell the owner, and start no second session.")
-    return (f"It has ended. Open it again: ww lead reopen {who.session} --run{'' if claude else ' --say ' + chr(34) + '<what to do>' + chr(34)}\n"
-            f"Only when that fails: {new}")
+    cwd = known["cwd"] or ""
+    folder, why = resume.opens_in(ide, sid, cwd) if ide in resume.OPENS else (None, f"No command opens a session of {ide}.")
+    if folder is None:
+        again = "" if os.path.isdir(cwd) else f"When {cwd or 'its folder'} can be made again, do that and ask once more. Otherwise: "
+        return f"It has ended and cannot be opened. {why} {again}{new}"
+    if _repository(folder) != (_repository(checkout) or None):
+        return unclear(f"{sid} has ended, but it ran in {folder}, which is no checkout of this repository")
+    return (f"It has ended. Open it again: ww lead reopen {sid} --run{'' if ide == 'claude-code' else ' --say ' + chr(34) + '<what to do>' + chr(34)}\n"
+            "When that fails, ask here once more. Start no new session by yourself.")
 
 
 def _repository(folder: str | Path) -> str:

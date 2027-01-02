@@ -94,9 +94,9 @@ it allows; when it ends, start it again. In a tracker of several projects, add
    `ww task worker <number>`, with `--repo <owner/name>` when it is not in your feature's
    tracker. One issue has one working session, and this names the last one. It runs now: send it
    a message. It has ended: open it with `ww lead reopen <session> --run`, as in Who fixes, 3.
-   Only when that fails, or the command says that it cannot be opened, does a new session take the
-   issue, in the same checkout when that still exists. When either command says that it cannot be told
-   whether the session still runs, tell the owner and start no second one: both would change the same files.
+   Only when `ww task worker` says that a new session takes the issue does one, in the same checkout
+   when that still exists. When either command says that it cannot be told, give the owner the
+   reason and start no second one: both would change the same files.
 5. A session of Codex or OpenCode is opened the same way. No message reaches it, so give it the
    text as it opens, with `--say "<text>"`, and see in its window what it does. A question there is the
    owner's to answer. When such a session still runs, tell the owner what it should do, and start no second one.
@@ -176,8 +176,9 @@ merged, and a merge conflict, go to the issue's teammate again. Look at its chec
    owner. Then go on with 4 in the same checkout, but first make sure that the old session does
    not work on: it has ended, or it waits at an empty prompt. Otherwise the owner closes it, or
    two sessions would change the same files.
-4. It cannot be resumed, and the command says why: a new teammate `issue-<number>-2` in the
-   same checkout. Its brief: the issue, the pull request, every review point, the old session's
+4. It has ended and cannot be resumed, and the command says why: a new teammate `issue-<number>-2` in the
+   same checkout. A command that says "runs now" or "cannot be told" is no such case: then no new
+   teammate, and Take, 4 and 5 say what to do. Its brief: the issue, the pull request, every review point, the old session's
    id, its handoff and the feature's spec documents. Name it on the issue (Take, 6).
 
 ### Pull request

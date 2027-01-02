@@ -100,10 +100,10 @@ def register_task(main_group: click.Group) -> None:
         """Who worked on an issue last, and how the work goes back to that session. Reads only."""
         from .cli_lead import _live
 
-        who = tasks.last_worker(tasks.one(repo, number))
-        if who:
-            click.echo(identity.line(identity.ROLES["worker"], who))
-        click.echo(tasks.go_back(who, checkout, _live()) if who else f"{repo}#{number} names no worker. A new session can take it.")
+        issue = tasks.one(repo, number)
+        if said := tasks.workers(issue):
+            click.echo(identity.line(identity.ROLES["worker"], said[-1][1]))
+        click.echo(tasks.go_back(issue, checkout, _live()))
 
     @task_group.command("whoami")
     @click.option("--as", "role", type=click.Choice(sorted(identity.ROLES)), help="The role (default: lead in a session with a lead's skill, else worker)")
