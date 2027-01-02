@@ -94,7 +94,7 @@ On the Live page one timer drives the signs and the figures, and it stops when n
 |---|---|---|
 | 1 | The name of the terminal's tab, then the state and the time in it | `src/ww/dashboard/tabs.py` |
 | 2 | The project on its ground (DSGN-D). When the folder of the worktree has the project's name in it, such as `shop-checkout`, that folder's name is shown there, without its path | `place` in `live.py` |
-| 3 | The session's name; the mark of a lead or a teammate | Claude Code's list |
+| 3 | The session's name, agent and any lead or teammate mark. The web shows a local logo with the agent name on hover and for screen readers. A missing logo and the terminal use text | Live record and team roster |
 | 4 | What the user and what Claude said last, the user's at the right and Claude's at the left, with a thin line between them (PRD-K). Whoever spoke last stands below | web-dashboard DSGN-CF, DSGN-DC; terminal-dashboard DSGN-EC |
 | 5 | The task of a teammate, the question with its answers, what it does now, the models it asked, and the status block | web-dashboard DSGN-DB, DSGN-DG; walter-worker-swarm DSGN-AG |
 
