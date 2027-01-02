@@ -119,8 +119,9 @@ def _json(record: dict) -> bytes:
 def _put(file: Path, data: bytes) -> None:
     """Write a file in one step, so that nobody sees half of it. Its draft has a name with a dot."""
     draft = file.with_name(f".{file.name}.{secrets.token_hex(3)}")
+    fd = os.open(draft, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
     try:
-        with open(os.open(draft, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600), "wb") as held:
+        with open(fd, "wb") as held:
             held.write(data)
         os.replace(draft, file)
     finally:
