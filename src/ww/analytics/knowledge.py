@@ -15,13 +15,20 @@ def _semantic_key(card: dict) -> str:
     title = card.get("title") or ""
     summary = card.get("summary") or ""
     kind = card.get("type") or ""
-    words = {word for word in f"{title} {summary}".lower().split() if len(word) > 3}
+    title_words = title.lower().split()
+    summary_words = summary.lower().split()
+    words = {word for word in title_words + summary_words if len(word) > 3}
     if not words:
         # A shared card type gives no evidence that two short insights match.
         key = json.dumps([title, summary, kind])
     else:
         words.update(word for word in kind.lower().split() if len(word) > 3)
-        key = " ".join(sorted(words)[:20])
+        # Counts and measurements must survive the length filter and word limit.
+        numeric_words = [
+            [word for word in field if any(char.isdecimal() for char in word)]
+            for field in (title_words, summary_words)
+        ]
+        key = json.dumps([sorted(words)[:20], numeric_words])
     return hashlib.md5(key.encode()).hexdigest()[:12]
 
 

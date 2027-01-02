@@ -443,6 +443,37 @@ def test_codex_knowledge_keeps_distinct_short_cards(knowledge_db, monkeypatch, k
     assert [tuple(row) for row in rows] == [first, second]
 
 
+@pytest.mark.parametrize(("first", "second"), [
+    ("Retry 3 times", "Retry 9 times"),
+    ("Retry 0 times", "Retry 1 times"),
+    ("Wait 2ms before retrying", "Wait 5ms before retrying"),
+    ("Retry 2 times after 5 failures", "Retry 5 times after 2 failures"),
+    (
+        " ".join(f"common{letter}" for letter in "abcdefghijklmnopqrst") + " wait z200ms",
+        " ".join(f"common{letter}" for letter in "abcdefghijklmnopqrst") + " wait z300ms",
+    ),
+], ids=["short-count", "zero", "measurement", "swapped-counts", "beyond-word-limit"])
+def test_codex_knowledge_keeps_distinct_numeric_facts(knowledge_db, monkeypatch, first, second):
+    from ww.analytics import knowledge
+
+    monkeypatch.setattr(knowledge, "_ask_llm_is_duplicate", lambda *_: False)
+    knowledge_db.execute(
+        "INSERT INTO sessions (id, ide, created_at) VALUES ('codex-numeric', 'codex', '2027-01-02')"
+    )
+    knowledge_db.commit()
+    cards = [
+        {"session_id": "codex-numeric", "type": "rule", "title": "Retry policy", "summary": summary}
+        for summary in (first, second)
+    ]
+
+    assert knowledge.write_knowledge(cards) == 2
+    assert knowledge.write_knowledge(cards) == 0
+    rows = knowledge_db.execute(
+        "SELECT summary FROM knowledge WHERE session_id = 'codex-numeric' ORDER BY id"
+    )
+    assert [row["summary"] for row in rows] == [first, second]
+
+
 def test_write_knowledge_empty_list(knowledge_db):
     from ww.analytics.knowledge import write_knowledge
     write_knowledge([])  # should not error
