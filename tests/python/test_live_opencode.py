@@ -58,6 +58,7 @@ class Door:
     def __init__(self, machine: Machine, name: str | None = None):
         self.name = name or f"{os.getpid()}-0123456789ab.sock"
         self.open, self.heard, self.says, self.late = [], [], {}, 0
+        self.late_reply = 0  # more, for an answer only: the desk is slow, the door is not
         self.folder = machine.home / ".ww" / "opencode"
         self.folder.mkdir(mode=0o700, exist_ok=True)
         self.server = socket.socket(socket.AF_UNIX)
@@ -77,7 +78,7 @@ class Door:
                 if not line:
                     continue  # it only looked who listens
                 self.heard.append(line)
-                time.sleep(self.late)
+                time.sleep(self.late + (self.late_reply if "reply" in line else 0))
                 said = {"form": 1, **(self.says or self.answer(line))}
                 try:
                     guest.sendall(json.dumps(said).encode() + b"\n")
@@ -106,7 +107,7 @@ def tmp_path():
 @pytest.fixture
 def door(machine, monkeypatch):
     door = Door(machine)
-    machine.panes = {os.getpid(): ("oc", "%5", "pts/5")}
+    machine.panes = {os.getpid(): live.TmuxPane("oc", "%5", "pts/5")}
     monkeypatch.setattr(live, "_panes", lambda: machine.panes)
     machine.session(door=door.name)
     yield door
@@ -130,6 +131,13 @@ def machine(tmp_path, monkeypatch):
 
 def shown(sid: str = SID) -> dict:
     return next(s for s in live.live_sessions()["sessions"] if s["id"] == sid)
+
+
+def test_live_card_keeps_the_open_code_tmux_position(machine, monkeypatch):
+    machine.session()
+    monkeypatch.setattr(live, "_panes", lambda: {os.getpid(): live.TmuxPane("oc:1.2", "%5", "pts/5", (1, 2, False))})
+    card = shown()
+    assert (card["tmux"], card["tmux_position"]) == ("oc:1.2", (1, 2, False))
 
 
 # ---- the card (IMPL-EL) --------------------------------------------------------------------------
@@ -218,7 +226,7 @@ def test_another_process_behind_the_socket_is_not_asked(machine, door, monkeypat
     started = subprocess.run(["ps", "-o", "lstart=", "-p", str(os.getppid())], capture_output=True, text=True,
                              env={**os.environ, "LC_ALL": "C"}).stdout.strip()
     planted = Door(machine, f"{os.getppid()}-0123456789ab.sock")
-    machine.panes[os.getppid()] = ("oc", "%6", "pts/6")
+    machine.panes[os.getppid()] = live.TmuxPane("oc", "%6", "pts/6")
     machine.session(door=planted.name, process=f"{os.getppid()} {started}")
     assert shown()["ask"]["flag"] == asks.NO_DOOR and planted.heard == []
 
@@ -395,6 +403,36 @@ def test_a_door_that_is_silent_or_gone_holds_the_page_up_for_a_second_at_most(ma
     assert shown()["ask"]["flag"] == asks.SILENT and time.monotonic() - began < 2.5
     (door.folder / door.name).unlink()
     assert shown()["ask"]["flag"] == asks.SILENT
+
+
+def test_an_answer_the_desk_takes_longer_than_two_seconds_for_is_still_confirmed(machine, door):
+    """#354: the door waits 2 s for the line and then WORK for the desk; the dashboard waits as long (REPLY_S)."""
+    door.open = [recorded("bash")]
+    mark = shown()["ask"]["mark"]
+    door.late_reply = 2.6
+    said = post({"mark": mark, "key": "1"})
+    assert said.status_code == 200, said.text
+    assert door.replies() == [("per_1", "once")]
+
+
+def test_an_answer_the_door_does_not_confirm_in_time_is_not_known(machine, door, monkeypatch):
+    door.open = [recorded("bash")]
+    mark = shown()["ask"]["mark"]
+    monkeypatch.setattr(asks, "REPLY_S", 0.5)
+    door.late_reply = 2
+    began = time.monotonic()
+    said = post({"mark": mark, "key": "1"})
+    assert "It is not known whether the answer was taken" in said.text
+    assert time.monotonic() - began < 2
+
+
+def test_the_dashboard_waits_for_the_desk_as_long_as_the_door_does():
+    """REPLY_S and WORK in door.ts are one time: a shorter REPLY_S gives up on an answer the desk still gives."""
+    import re
+
+    door_ts = (Path(__file__).parents[2] / ".opencode" / "coworker-analytics" / "door.ts").read_text(encoding="utf-8")
+    ms = {name: int(value.replace("_", "")) for name, value in re.findall(r"^const (IDLE|WORK) = ([\d_]+)$", door_ts, re.M)}
+    assert ms["IDLE"] < ms["WORK"] == asks.REPLY_S * 1000
 
 
 @pytest.mark.parametrize(("key", "reply"), [("1", "once"), ("2", "reject")])

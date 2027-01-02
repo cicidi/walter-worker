@@ -723,5 +723,5 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 | 0.23.0 | 2026-12-28 | ARD-AZ and ARD-BA: the record of asked models (cicidi/walter-worker#277) |
 | 0.24.0 | 2026-12-28 | ARD-BB: what the review by Fable changed in the record; a line in ARD-BA |
 | 0.25.0 | 2026-12-28 | ARD-BC: small points of the record that the test plan had left open |
-| 0.27.0 | 2027-01-02 | ARD-BD point 7: whole lists, sent times, whole marks, names in one checkout |
 | 0.26.0 | 2027-01-01 | ARD-BD: a review before every merge, and the same session fixes |
+| 0.27.0 | 2027-01-02 | ARD-BD point 7: whole lists, sent times, whole marks, names in one checkout |

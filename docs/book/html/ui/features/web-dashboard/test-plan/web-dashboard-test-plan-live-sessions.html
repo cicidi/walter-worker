@@ -220,10 +220,10 @@
 </tr>
 <tr>
 <td><strong id="TST-DO"><a id="tst-do"></a><a class="id-ref" href="#TST-DO">TST-DO</a></strong></td>
-<td><a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-CF">PRD-CF</a></td>
-<td>The tmux place is said as a screen counted from 1, with the window only when it is not the first</td>
-<td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_tmux_place_is_said_in_words</code></td>
-<td>pass 2026-12-14</td>
+<td><a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-CF">PRD-CF</a>, <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-EM">PRD-EM</a></td>
+<td>The default tmux indices are displayed from 1. With nonzero base settings the card uses the indices tmux reports, including for Codex sessions. The window is only named when it is not the first</td>
+<td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_tmux_place_is_said_in_words</code>; <a href="../../../../../../../tests/browser/test_page_answers_codex.py"><code>tests/browser/test_page_answers_codex.py</code></a> <code>test_codex_tmux_position_uses_the_servers_indices</code>; <a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> and <a href="../../../../../../../tests/python/test_live_opencode.py"><code>tests/python/test_live_opencode.py</code></a> check the live response</td>
+<td>pass 2027-01-02</td>
 </tr>
 <tr>
 <td><strong id="TST-DP"><a id="tst-dp"></a><a class="id-ref" href="#TST-DP">TST-DP</a></strong></td>
@@ -619,6 +619,11 @@
 <td>0.34.0</td>
 <td>2026-12-27</td>
 <td><a class="id-ref" href="#TST-CP">TST-CP</a> was run</td>
+</tr>
+<tr>
+<td>0.34.1</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#TST-DO">TST-DO</a> covers Codex cards with configured tmux indices (cicidi/walter-worker#332)</td>
 </tr>
 </tbody></table></div>
       </div>

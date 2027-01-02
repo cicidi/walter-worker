@@ -162,7 +162,7 @@ def captured_feature(sid: str) -> str | None:
 
 
 # Codex 0.180's exec wrapper can emit a child CommandExecution with its own id.
-# Only literal commands from a tool call can establish identity for that child.
+# Match a literal command, or corroborate a helper result against the native child.
 _COMMAND_KEY = re.compile(r"""(?<![\w$])(?:cmd|"cmd"|'cmd')\s*:\s*""")
 _COMMAND_LITERAL = re.compile(r"""("(?:[^"\\]|\\.)*"|'[^'\\]*'|`(?:[^`\\]|\\.)*`)\s*(?=[,}])""")
 _TEMPLATE_ESCAPES = {"\\": "\\", "`": "`", "$": "$", "'": "'", '"': '"',
@@ -205,7 +205,42 @@ def _duration(item: dict) -> int | None:
     return None
 
 
-def _command_results(calls, outputs, completed, results):
+def _unique_fields(pairs):
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("Duplicate field in Codex helper result")
+    return fields
+
+
+def _helper_matches(parts, child: dict) -> bool:
+    """Codex 0.180 emits a script header and a separate execution result. Never scan stdout for JSON."""
+    if not isinstance(parts, list) or len(parts) != 2 or not all(
+        isinstance(p, dict) and p.get("type") == "input_text" and isinstance(p.get("text"), str) for p in parts
+    ):
+        return False
+    if not re.fullmatch(r"Script completed(?: in [0-9.]+s)?(?:\nWall time:? [0-9.]+ seconds)?\nOutput:", parts[0]["text"].strip()):
+        return False
+    try:
+        result = json.loads(parts[1]["text"], object_pairs_hook=_unique_fields)
+    except (ValueError, RecursionError):
+        return False
+    if not isinstance(result, dict) or set(result) != {"chunk_id", "wall_time_seconds", "exit_code", "original_token_count", "output"}:
+        return False
+    code, wall = result["exit_code"], result["wall_time_seconds"]
+    # Compare the two clocks before rounding to milliseconds. Codex 0.180 records
+    # differences of tens of microseconds even when the output and exit code agree.
+    took = child["duration"]
+    seconds = took.get("secs", 0) + took.get("nanos", 0) / 1e9
+    return (isinstance(result["chunk_id"], str) and bool(result["chunk_id"])
+            and type(result["original_token_count"]) is int and result["original_token_count"] >= 0
+            and type(code) is int and type(child.get("exit_code")) is int and code == child["exit_code"]
+            and child["status"] == ("failed" if code else "completed")
+            and isinstance(result["output"], str) and result["output"] == child.get("aggregated_output")
+            and type(wall) in (float, int) and wall >= 0 and (wall > 0 or seconds == 0)
+            and seconds - 0.00005 <= wall <= seconds + 0.00005)
+
+
+def _command_results(calls, outputs, completed, results, helper_outputs):
     """Resolve native completion IDs within one rollout; skip ambiguous child executions."""
     aliases: dict[str, set[str]] = defaultdict(set)
     for key, (payload, _, _) in calls.items():
@@ -239,10 +274,19 @@ def _command_results(calls, outputs, completed, results):
         if (overlapping != 1 or child.get("status") not in {"completed", "failed"}
                 or not isinstance(command, list) or len(command) != 3 or command[1] not in {"-c", "-lc"}
                 or not isinstance(command[2], str) or not isinstance(script := payload.get("input"), str)
-                or _literal_command(script) != command[2]):
+                or (duration := _duration(child)) is None or "ms" in results.get(call, {})):
             continue
-        if (duration := _duration(child)) is not None:
-            results.setdefault(call, {}).update(error=int(bool(child.get("exit_code"))), ms=duration)
+        if _COMMAND_KEY.search(script):
+            if _literal_command(script) != command[2]:
+                continue
+        else:
+            # Even a second wrapper that ended before the child makes the interval ambiguous.
+            if any(other != call and began < outputs[call] and start < outputs.get(other, float("inf"))
+                   for other, _, began in wrappers[turn]):
+                continue
+            if not _helper_matches(helper_outputs.get(call), child):
+                continue
+        results.setdefault(call, {}).update(error=int(bool(child.get("exit_code"))), ms=duration)
 
 
 def import_session(sid: str, found: list[Path], conn) -> bool:
@@ -261,6 +305,7 @@ def import_session(sid: str, found: list[Path], conn) -> bool:
         agent = None if file == own else metas[file]["id"]
         models: dict[str, str] = {}  # of each turn
         native_calls, outputs, completed, results = {}, {}, [], {}
+        helper_outputs = {}
         turn = None
         for line_no, line in enumerate(file.read_text(encoding="utf-8", errors="replace").splitlines()):
             entry = _entry(line)
@@ -308,11 +353,16 @@ def import_session(sid: str, found: list[Path], conn) -> bool:
             elif kind == "response_item" and sort.endswith("_call_output"):
                 text = _output(payload.get("output"))
                 key = payload.get("call_id")
+                if key in outputs:
+                    helper_outputs.pop(key, None)
+                elif (sort == "custom_tool_call_output" and key in native_calls and native_calls[key][1] == turn
+                      and native_calls[key][0].get("name") == "exec"):
+                    helper_outputs[key] = payload.get("output")
                 outputs[key] = line_no
                 known = results.setdefault(key, {})
                 known.setdefault("error", int(bool(_FAILED.search(text))))
                 known["text"] = text[:RESULT_LIMIT]
-        _command_results(native_calls, outputs, completed, results)
+        _command_results(native_calls, outputs, completed, results, helper_outputs)
         result_groups.append(results)
     counts = Counter(call[1] for call in calls)
     results = {key: value for group in result_groups for key, value in group.items() if counts[key] == 1}
