@@ -494,6 +494,10 @@ def test_codex_knowledge_keeps_distinct_numeric_facts(knowledge_db, monkeypatch,
     ("1E3mW", "1E3MW"),
     ("1-2 mW", "1-2 MW"),
     ("10 MB/s", "10 Mb/s"),
+    ("<1mW", "<1MW"),
+    (">10MB/s", ">10Mb/s"),
+    ("limit=10MB", "limit=10Mb"),
+    ("1kB", "1kb"),
 ])
 def test_codex_knowledge_keeps_case_sensitive_measurement_units(knowledge_db, first, second):
     from ww.analytics import knowledge
@@ -509,6 +513,24 @@ def test_codex_knowledge_keeps_case_sensitive_measurement_units(knowledge_db, fi
     assert knowledge.write_knowledge([card, other]) == 2
     assert knowledge.write_knowledge([card, other]) == 0
     assert knowledge.write_knowledge([{**card, "summary": first.replace("1E3", "1e3")}]) == 0
+
+
+@pytest.mark.parametrize(("field", "first", "second"), [
+    ("title", "Keep 3 Backups", "Keep 3 backups"),
+    ("title", "3-Step Plan", "3-step Plan"),
+    ("summary", "Allow 3 Retries", "Allow 3 retries"),
+])
+def test_codex_knowledge_deduplicates_count_word_case(knowledge_db, field, first, second):
+    from ww.analytics import knowledge
+
+    knowledge_db.execute(
+        "INSERT INTO sessions (id, ide, created_at) VALUES ('codex-count', 'codex', '2027-01-02')"
+    )
+    knowledge_db.commit()
+    card = {"session_id": "codex-count", "type": "rule", "title": "Retry policy", field: first}
+
+    assert knowledge.write_knowledge([card]) == 1
+    assert knowledge.write_knowledge([{**card, field: second}]) == 0
 
 
 @pytest.mark.parametrize("value", ["3", "-3", "1200"])

@@ -15,6 +15,11 @@ from .normalize import utc_iso
 _NUMBER_PART = r"[+−-]?(?:\d+(?:[.,]\d+)*|[.,]\d+)(?:[eE][+-]?\d+)?"
 _NUMBER = re.compile(rf"[~≈]?{_NUMBER_PART}(?:[-–—]{_NUMBER_PART})?")
 _UNIT_SYMBOLS = {"°", "%", "‰", "‱"}
+# Match complete symbols so that ordinary count words still fold to lowercase.
+_UNIT_COMPONENT = r"(?:da|[qryzafpnµμumcdhkMGTPEZYRQ])?(?:mol|kat|Hz|Pa|Wb|Bq|Gy|Sv|eV|[msgAKNMJWCVFTSHLlBb])"
+_MEASUREMENT_UNIT = re.compile(
+    rf"(?:{_UNIT_COMPONENT}|[KMGTPEZY]i[Bb]|[kKMGTPEZY]?bps|°[CFK]|[°%‰‱]|min|h|dB)"
+)
 
 
 def _key_words(text: str) -> list[str]:
@@ -24,18 +29,25 @@ def _key_words(text: str) -> list[str]:
     ]
 
 
+def _measurement_case(unit: str) -> str:
+    return unit if all(_MEASUREMENT_UNIT.fullmatch(part) for part in unit.split("/")) else unit.lower()
+
+
 def _numeric_words(words: list[str]) -> list[tuple[str, str]]:
     facts = []
     for i, word in enumerate(words):
-        if any(char.isdecimal() for char in word):
-            number = _NUMBER.match(word)
-            unit = words[i + 1].strip("'\"()[]{}.,:;!?") if i + 1 < len(words) else ""
-            is_unit = number and number.end() == len(word) and all(
-                part in _UNIT_SYMBOLS or part.removeprefix("°").isalpha() for part in unit.split("/")
-            )
-            # Fold the exponent marker with the number, while keeping the original unit case.
-            value = number[0].lower() + word[number.end():] if number else word.lower()
-            facts.append((value, unit if is_unit else ""))
+        if not any(char.isdecimal() for char in word):
+            continue
+        number = _NUMBER.search(word)
+        if not number:
+            facts.append((word.lower(), ""))
+            continue
+        value = word[:number.end()].lower() + _measurement_case(word[number.end():])
+        following = words[i + 1].strip("'\"()[]{}.,:;!?") if i + 1 < len(words) else ""
+        is_separate = number.span() == (0, len(word)) and all(
+            part in _UNIT_SYMBOLS or part.removeprefix("°").isalpha() for part in following.split("/")
+        )
+        facts.append((value, _measurement_case(following) if is_separate else ""))
     return facts
 
 
