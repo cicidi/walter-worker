@@ -107,6 +107,11 @@
 <td>never: it fails while files of the older install wait for <code>ww migrate</code> (<a href="install-and-uninstall-design-old-data.html">DSGN-Y</a>)</td>
 <td>there are none</td>
 </tr>
+<tr>
+<td><code>codex rule</code></td>
+<td>the rule that lets sessions of Codex run <code>ww ask --from-codex</code> is as <code>ww setup</code> wrote it, and every condition for it still holds (<a href="../../walter-worker-swarm/design/walter-worker-swarm-design-asking-models.html#dsgn-ab">walter-worker-swarm DSGN-AB</a>)</td>
+<td>there is no such rule</td>
+</tr>
 </tbody></table></div>
 <p><strong>Dashboard.</strong> The port is taken from the first of these that exists: the macOS service file <code>com.walter-worker.dashboard.plist</code>, <code>walter-worker-dashboard.service</code>, or the hand-made <code>coworker-dashboard.service</code> of the old install. For the last two, the override files in the folder <code>&lt;service file&gt;.d/</code> count too, and the last <code>--port</code> wins. Without a port it is 8099. The check sends one request to <code>http://127.0.0.1:&lt;port&gt;/</code> and waits at most 15 seconds, longer than the dashboard waits for the command of its password. The request never goes through a proxy named in the environment, because the proxy&#x27;s own error page would count as a reply (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-AL">ARD-AL</a>). Any HTTP reply passes, including 401, which asks for a password, but not 503: the dashboard is closed then, because its password cannot be read, and the check repeats its reason. The service file alone decides whether a dashboard is expected, so a service that the user stopped on purpose fails.</p>
 <p><strong>Hooks.</strong> Two lists are read: the plugin&#x27;s (<a class="id-ref" href="install-and-uninstall-design.html#DSGN-H">DSGN-H</a> says how it is found) and the hooks in <code>~/.claude/settings.json</code> whose command contains <code>/.coworker/analytics/hooks/</code>, which the old install wrote. The check fails when a listed file is missing, when <code>settings.json</code> cannot be read as JSON, when the machine has the plugin or the old manifest and no hook is listed, or when <code>settings.json</code> has <code>disableAllHooks: true</code> or turns the plugin off in <code>enabledPlugins</code> (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-AL">ARD-AL</a>). The settings of a single project are not looked at. An empty list is what a wiped <code>settings.json</code> looks like (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-AC">ARD-AC</a>).</p>
@@ -286,6 +291,11 @@
 <td>0.9.1</td>
 <td>2026-12-28</td>
 <td>Dashboard: a closed one fails, with its reason (from IMPL-U of cicidi/walter-worker#302)</td>
+</tr>
+<tr>
+<td>0.10.0</td>
+<td>2027-01-01</td>
+<td><a class="id-ref" href="#DSGN-O">DSGN-O</a>: the quick check <code>codex rule</code> (cicidi/walter-worker#272)</td>
 </tr>
 </tbody></table></div>
       </div>

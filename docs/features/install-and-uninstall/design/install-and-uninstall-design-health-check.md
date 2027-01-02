@@ -52,6 +52,7 @@ This implements PRD-AC, PRD-AD, PRD-AE, PRD-AF, PRD-BC and PRD-BD. Each check is
 | `tmux` | the version, the plugins and the block are in place, and the sessions are saved ([DSGN-U](install-and-uninstall-design-setup.md#dsgn-u)) | `ww setup` never ran |
 | `opencode plugin` | walter-worker's plugin was loaded when OpenCode was last used on its screen, and is of the version of `ww` | no `opencode` is on the search path, its support is off, it was never used, or it is not certain |
 | `old data` | never: it fails while files of the older install wait for `ww migrate` ([DSGN-Y](install-and-uninstall-design-old-data.md)) | there are none |
+| `codex rule` | the rule that lets sessions of Codex run `ww ask --from-codex` is as `ww setup` wrote it, and every condition for it still holds ([walter-worker-swarm DSGN-AB](../../walter-worker-swarm/design/walter-worker-swarm-design-asking-models.md#dsgn-ab)) | there is no such rule |
 
 **Dashboard.** The port is taken from the first of these that exists: the macOS service file `com.walter-worker.dashboard.plist`, `walter-worker-dashboard.service`, or the hand-made `coworker-dashboard.service` of the old install. For the last two, the override files in the folder `<service file>.d/` count too, and the last `--port` wins. Without a port it is 8099. The check sends one request to `http://127.0.0.1:<port>/` and waits at most 15 seconds, longer than the dashboard waits for the command of its password. The request never goes through a proxy named in the environment, because the proxy's own error page would count as a reply (ARD-AL). Any HTTP reply passes, including 401, which asks for a password, but not 503: the dashboard is closed then, because its password cannot be read, and the check repeats its reason. The service file alone decides whether a dashboard is expected, so a service that the user stopped on purpose fails.
 
@@ -156,3 +157,4 @@ The feature has one table of open questions, in the [entry file](install-and-uni
 | 0.8.0 | 2026-12-28 | DSGN-O, DSGN-R: the check compares the clone of OpenCode with `ww` (cicidi/walter-worker#297) |
 | 0.9.0 | 2026-12-28 | DSGN-O: the quick check `old data` (cicidi/walter-worker#300) |
 | 0.9.1 | 2026-12-28 | Dashboard: a closed one fails, with its reason (from IMPL-U of cicidi/walter-worker#302) |
+| 0.10.0 | 2027-01-01 | DSGN-O: the quick check `codex rule` (cicidi/walter-worker#272) |

@@ -6,6 +6,7 @@ The plan is <name>.json and the record <name>.log, both beside this file. The re
 import base64
 import json
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -53,6 +54,16 @@ if args[:2] == ["auth", "status"]:
     end(json.dumps({"loggedIn": plan["login"], "authMethod": "claude.ai"}, indent=2), 0 if plan["login"] else 1)
 if args[:2] == ["login", "status"]:
     end("Logged in using ChatGPT" if plan["login"] else "Not logged in", 0 if plan["login"] else 1, sys.stderr)
+if args[:2] == ["plugin", "list"]:
+    end(json.dumps({"installed": [{"pluginId": "walter-worker@walter-worker", "installed": True, "enabled": plan["plugin"]}]
+                    if "plugin" in plan else [], "available": []}, indent=2))
+if args[:2] == ["execpolicy", "check"]:
+    if plan.get("refuses_rules"):
+        end(f"Error: failed to parse policy at {args[3]}", 1, sys.stderr)
+    begins = json.loads(re.search(r"pattern = (\[.*?\])", Path(args[3]).read_text())[1])
+    asked = args[args.index("--") + 1:]
+    allowed = asked[:len(begins)] == begins or "allows" in plan and plan["allows"] in " ".join(asked)
+    end(json.dumps({"matchedRules": [], **({"decision": "allow"} if allowed else {})}))
 if args[:2] == ["debug", "models"]:
     end(json.dumps({"models": [{"slug": name, "supported_reasoning_levels": [{"effort": x, "description": ""} for x in levels],
                                 "shell_type": "unified_exec", "base_instructions": "long", "experimental_supported_tools": ["clock"]}

@@ -166,13 +166,13 @@
 <p>Files: <a href="../../../../../README.md"><code>README.md</code></a>, <a href="../../../../../scripts/feature_pictures.py"><code>scripts/feature_pictures.py</code></a>, <code>pic/features/</code>, and the documents of <a href="../../walter-worker/prd/walter-worker-prd-feature-list.html">walter-worker</a>, <a href="../../core-cli/design/core-cli-design.html">core-cli</a> and <a href="../../memory-platform/design/memory-platform-design.html">memory-platform</a>.</p>
 <p>Verify: the test that compares the list of features with the README and the pictures passes; <code>run_spec_checks.py</code> has no new finding.</p>
 <a id="impl-an--the-rule-for-codex"></a><h3 id="IMPL-AN"><a id="impl-an"></a><a class="id-ref" href="#IMPL-AN">IMPL-AN</a> — The rule for Codex</h3>
-<p>Status: todo</p>
+<p>Status: in progress: built in <code>a78dbca3</code>, repaired in <code>2f64e365</code> after the safety review. Its third part, the real session of <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan-asking-models.html#TST-DD">TST-DD</a>, needs the owner, who first says yes in <code>ww setup</code></p>
 <p>The allowed form also takes <code>--role</code>, <code>--team</code> and <code>--about</code> when <a class="id-ref" href="walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AP">IMPL-AP</a> is built before this task (<a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BD">PRD-BD</a>). Otherwise <a class="id-ref" href="walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AP">IMPL-AP</a> adds them to it.</p>
 <p>A pull request of its own, after the one of the other tasks. It builds the allowed form <code>--from-codex</code> with its limits, the conditions and the record; the step of <code>ww setup</code> and of <code>ww setup --remove</code> with its question and the proof by Codex&#x27;s own checker; and what <code>ww purge</code>, <code>ww self-install --editable</code> and <code>ww check</code> do while the file is there (<a class="id-ref" href="../design/walter-worker-swarm-design-asking-models.html#DSGN-AB">DSGN-AB</a>). The README then says how <code>ww setup</code> brings the rule, what a session can send with it, and that <code>ww setup --remove</code> comes before the plugin is removed. The message of <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-AV">PRD-AV</a> and the text for Codex then name the allowed form where the rule is in place.</p>
 <p>This is a large task for what it saves: one question of Codex at each call, and <code>ww ask</code> in runs of Codex without a person. The owner&#x27;s decision stands (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AX">ARD-AX</a>), so it is built. The smallest alternative is to leave it out and let Codex ask; nothing else changes then, and the owner can choose that until the task begins.</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-AL">IMPL-AL</a></p>
 <p>Blocks: none</p>
-<p>Files: <a href="../../../../../src/ww/ask.py"><code>src/ww/ask.py</code></a>, <a href="../../../../../src/ww/cli_ask.py"><code>src/ww/cli_ask.py</code></a>, a new <code>src/ww/codex_rule.py</code>, <a href="../../../../../src/ww/setup_steps.py"><code>src/ww/setup_steps.py</code></a>, <a href="../../../../../src/ww/purge.py"><code>src/ww/purge.py</code></a>, <a href="../../../../../src/ww/installer.py"><code>src/ww/installer.py</code></a>, <a href="../../../../../src/ww/cli_self_install.py"><code>src/ww/cli_self_install.py</code></a>, <a href="../../../../../src/ww/cli_check.py"><code>src/ww/cli_check.py</code></a>, <a href="../../../../../README.md"><code>README.md</code></a>, tests, and the <a href="../../install-and-uninstall/design/install-and-uninstall-design-setup.html">install-and-uninstall documents</a> that list the steps of setup.</p>
+<p>Files: <a href="../../../../../src/ww/ask.py"><code>src/ww/ask.py</code></a>, <a href="../../../../../src/ww/cli_ask.py"><code>src/ww/cli_ask.py</code></a>, a new <a href="../../../../../src/ww/codex_rule.py"><code>src/ww/codex_rule.py</code></a>, <a href="../../../../../src/ww/setup_steps.py"><code>src/ww/setup_steps.py</code></a>, <a href="../../../../../src/ww/purge.py"><code>src/ww/purge.py</code></a>, <a href="../../../../../src/ww/ask_check.py"><code>src/ww/ask_check.py</code></a>, <a href="../../../../../src/ww/ask_places.py"><code>src/ww/ask_places.py</code></a>, <a href="../../../../../src/ww/ask_tool.py"><code>src/ww/ask_tool.py</code></a>, <a href="../../../../../src/ww/cli_self_install.py"><code>src/ww/cli_self_install.py</code></a>, <a href="../../../../../src/ww/cli_check.py"><code>src/ww/cli_check.py</code></a>, <a href="../../../../../README.md"><code>README.md</code></a>, tests, and the <a href="../../install-and-uninstall/design/install-and-uninstall-design-setup.html">install-and-uninstall documents</a> that list the steps of setup.</p>
 <p>Verify: <a class="id-ref" href="../prd/walter-worker-swarm-prd-asking-models.html#PRD-BC">PRD-BC</a> is met in its three parts. The second part repeats all rows of the table in <a class="id-ref" href="../design/walter-worker-swarm-design-asking-models.html#DSGN-AB">DSGN-AB</a> with the final rule, and tries what stands there as not tried, as far as that is possible without a person. The third part is one short order to a session of Codex and one text to a seat, both paid, and comes on top of the eight calls of <a class="id-ref" href="#IMPL-AK">IMPL-AK</a>. The owner puts the rule in place with <code>ww setup</code> before it. The tests of <code>ww setup</code>, <code>ww purge</code> and <code>ww check</code> pass unchanged.</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -224,6 +224,16 @@
 <td>0.7.1</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#IMPL-AI">IMPL-AI</a> blocks <a class="id-ref" href="walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AP">IMPL-AP</a>, the first task of the record; <a class="id-ref" href="#IMPL-AN">IMPL-AN</a>: the labels of the record in the allowed form</td>
+</tr>
+<tr>
+<td>0.8.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#IMPL-AN">IMPL-AN</a> is built, except the real session of its third part</td>
+</tr>
+<tr>
+<td>0.9.0</td>
+<td>2026-12-28</td>
+<td><a class="id-ref" href="#IMPL-AN">IMPL-AN</a>: the repairs after the safety review; it now also changes the installer and adds <a href="../../../../../src/ww/start.py"><code>src/ww/start.py</code></a></td>
 </tr>
 </tbody></table></div>
       </div>
