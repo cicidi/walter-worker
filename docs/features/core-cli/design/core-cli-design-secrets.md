@@ -9,7 +9,7 @@ last_verified: 2026-12-28
 
 # Core CLI — Design: secrets in the settings
 
-This is a part of the [core CLI design](core-cli-design.md). It meets PRD-AU and PRD-AV of the [PRD part on one settings file and its page](../prd/core-cli-prd-settings-page.md). The file and the page themselves are in [another part](core-cli-design-settings-page.md). Nothing of it is built. Today's rule is in [DSGN-K](core-cli-design-settings.md): a secret is the name of a variable or a command, and text is refused.
+This is a part of the [core CLI design](core-cli-design.md). It meets PRD-AU and PRD-AV of the [PRD part on one settings file and its page](../prd/core-cli-prd-settings-page.md). The file and the page themselves are in [another part](core-cli-design-settings-page.md). Of it, IMPL-AH built the text and path forms of `llm.auth`; the rest is not built. Today's rule is in [DSGN-K](core-cli-design-settings.md): a secret is the name of a variable or a command, and text is refused.
 
 A *secret* here is one of the two settings that hold one: `llm.auth`, the key of the stand-in model in the cloud, and `dashboard.password`. A *session* is a conversation in Claude Code, Codex or OpenCode whose model can run commands.
 
@@ -31,11 +31,15 @@ A *secret* here is one of the two settings that hold one: `llm.auth`, the key of
 | `{"hash": "scrypt:<n>:<r>:<p>:<salt>:<hash>"}` | nowhere | `dashboard.password` |
 | `{"env": "NAME"}` | in a variable, as today | both |
 | `{"command": "..."}` | where the command gets it, for example a key store, as today | both |
-| `{"text": "<value>"}` | in `ww-config.json` itself | nothing, until the owner has answered [QUES-AK](core-cli-design.md#open-questions) |
+| `{"text": "<value>"}` | in the user's settings file itself | `llm.auth` ([ARD-AC](../decision-history/core-cli-decision-history-02-settings-page.md#ard-ac)) |
 
 The owner's order allows the last form ("or config in the json") and in the same breath wants that no model can read the value. These two exclude each other, more than a path does: every session may open the settings file, and no rule can forbid it without also ending the help that a model gives with the settings. So the question is the owner's, and the design holds for both answers. Which forms a secret may have is one line in its declaration in `settings.py`. A yes adds `text` to the line of `llm.auth`. Everything else in this document, what is shown, copied, cleaned and entered, is written for all five forms. A bare text without an object stays refused, as today.
 
-A relative path counts from the folder of `ww-config.json`. The file holds the value alone; a line end after it is left out. A file that others can read is refused, with the command that corrects it.
+The owner said yes on 2027-01-01. A key as text is used only while the user's file is mode 600 and in no git checkout; else the reason says why.
+
+A copy of the file before a change holds `[secret removed]` in place of such a key, and going back to it keeps the key there now (DSGN-AB).
+
+A relative path counts from the folder of `ww-config.json`. The file holds the value alone; a line end after it is left out. A file that others can read, or one in a git checkout, is refused, with the command that corrects it or the checkout it is in.
 
 **A secret that is set and leads to no value** is not replaced by another one. For the password, `settings.secret_or_why` gives the reason and the dashboard answers 503 (IMPL-U, [web-dashboard DSGN-A](../../ui/features/web-dashboard/design/web-dashboard-design.md)). For `llm.auth` the stand-in is not asked. Today the program then takes the key from the variable of the shell and sends it to `llm.base_url`, which may be another company's address (`memory/llm.py`, `cloud_key`).
 
@@ -138,3 +142,4 @@ The feature has one table, in the [entry file](core-cli-design.md#open-questions
 |---|---|---|
 | 0.1.0 | 2026-12-28 | First draft: DSGN-Z to DSGN-AB (cicidi/walter-worker#302) |
 | 0.2.0 | 2026-12-28 | After a review with 22 points: five forms and one line that allows them, a new form only one release later, `maxmem` (DSGN-Z); the rule on the folder tried, and before the cleaning (DSGN-AA); `tools.jsonl` and `@path` (DSGN-AB) |
+| 0.3.0 | 2027-01-01 | DSGN-Z: the key of the stand-in may be text (ARD-AC), only from a file of mode 600 outside git; copies remove it; IMPL-AH built text and path |

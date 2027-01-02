@@ -97,21 +97,28 @@ def _command(key: settings.Key, kind: str) -> str:
 
 
 def _secret(key: settings.Key, row: dict) -> dict:
-    """How a secret is kept and, of a variable, whether it leads to a value; in place of the value."""
+    """How a secret is kept and whether it leads to a value; in place of the value. No command runs for it."""
     held = settings.layers((key.name,), Path.home())[0][key.name]
     usable = settings.find(key.name, Path.home())
     if usable.layer == "environment":
         kept = "variable"
     elif usable.value:
-        kept = "command" if "command" in usable.value else "variable"
-    else:  # text is refused; `problems` says so
+        kept = next(form for form in ("command", "text", "path", "env") if form in usable.value)
+        kept = "variable" if kept == "env" else kept
+    else:  # a bare text, or a form this secret may not have; `problems` says so
         kept = "text" if any(isinstance(raw, str) and raw for raw, _ in held) else "none"
-    there = None if kept == "command" else kept == "variable" and bool(settings.secret(key.name))
-    ways = {"variable": "set, in a variable", "command": "set, a command prints it", "text": "not set: it stands in the file as text, which is not used",
+    value, why = ("", "") if kept == "command" else settings.secret_or_why(key.name) if kept != "none" else ("", "")
+    there = None if kept == "command" else bool(value)
+    ways = {"variable": "set, in a variable", "command": "set, a command prints it",
+            "text": "set, as text in the file" if usable.value else "not set: it stands in the file as text, which is not used",
+            "path": f"set, in the file {usable.value.get('path') if isinstance(usable.value, dict) else ''}",
             "none": f"not set: {key.empty}" if key.empty != "none" else "not set"}
     says = ways[kept] + (", but it leads to no value" if kept == "variable" and not there else "")
+    if kept in ("text", "path") and usable.value and not there:
+        says += f", but {why.removeprefix('its key is not used: ')}" if why else ", but it leads to no value"
+    note = "Every session on this machine that opens the settings file can read a key written there." if kept == "text" and usable.value else row["note"]
     return {k: v for k, v in row.items() if k != "value"} | {
-        "kept": kept, "there": there, "says": says, "default": None, "default_says": "not set", "differs": kept != "none"}
+        "kept": kept, "there": there, "says": says, "default": None, "default_says": "not set", "differs": kept != "none", "note": note}
 
 
 def _tracker(rows: dict[str, dict], values: dict[str, settings.Value], elsewhere: list) -> None:

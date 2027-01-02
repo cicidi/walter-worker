@@ -116,6 +116,8 @@ class Key:
     #: The smallest and the largest number the setting takes.
     between: tuple[int, int] | None = None
     secret: bool = False
+    #: The forms a secret may have in the file (core-cli DSGN-Z): one line decides it.
+    forms: tuple[str, ...] = ("env", "command")
     #: The project's file may not set it: it decides where data goes, or is this machine's alone.
     user_only: bool = False
     old: Callable[[], tuple[Any, str] | None] | None = None
@@ -200,7 +202,7 @@ KEYS: tuple[Key, ...] = (
         title="Address of the stand-in", group="Models", who=TERMINAL, empty="the service's own",
         asks="Content is sent to this address, and the key too."),
     Key("llm.auth", None, "The fallback model's key. Default: DEEPSEEK_API_KEY or GEMINI_API_KEY.",
-        secret=True, user_only=True,
+        secret=True, user_only=True, forms=("env", "command", "text", "path"),
         title="Key of the stand-in", group="Models", who=TERMINAL, empty="the service's own variable"),
     Key("ask.seats", SEATS, "The models `ww ask` can ask, by a short name: {\"astra\": \"codex:gpt-6.3-astra@high\"}. "
         "Those that come with walter-worker stay beside yours.", user_only=True, merged=True, inside=_seats_inside,
@@ -375,8 +377,10 @@ def _checked(key: Key, raw: Any, env: bool = False) -> Any:
             return {"env": places.env_name(key.env)}
         kind, held = next(iter(raw.items())) if isinstance(raw, dict) and len(raw) == 1 else ("", None)
         # What cannot be the name of a variable may be the secret itself, and a name is printed.
-        if isinstance(held, str) and (kind == "command" or kind == "env" and re.fullmatch(r"\w+", held)):
+        if kind in key.forms and isinstance(held, str) and (kind != "env" or re.fullmatch(r"\w+", held)) and (held or kind == "command"):
             return raw
+        if "text" in key.forms:
+            raise Refused('a secret is written as {"env": "NAME"}, {"command": "..."}, {"path": "<file>"} or {"text": "<key>"}')
         raise Refused('a secret is written as a reference, {"env": "NAME"} or {"command": "..."}, never as text')
     kind = type(key.default)
     if kind is bool:
@@ -600,6 +604,8 @@ def chosen_path(name: str) -> Path | None:
 
 #: How long the command of a secret may take.
 SECRET_SECONDS = 10
+#: Forms of a secret that only the user writes, by hand, until a later release writes them (DSGN-Z).
+HAND_WRITTEN = {"text", "path"}
 
 
 def secret(name: str) -> str:
@@ -619,6 +625,11 @@ def secret_or_why(name: str) -> tuple[str, str]:
     if "env" in ref:
         found = os.environ.get(ref["env"], "")
         return found, "" if found else f"the environment variable {ref['env']} is not set"
+    if "text" in ref:
+        why = _exposed(target())
+        return ("", f"its key is not used: {why}") if why else (ref["text"], "")
+    if "path" in ref:
+        return _key_file(Path(os.path.expanduser(ref["path"])))
     try:
         done = subprocess.run(shlex.split(ref["command"]), stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=SECRET_SECONDS)
     except subprocess.TimeoutExpired:
@@ -629,6 +640,45 @@ def secret_or_why(name: str) -> tuple[str, str]:
         return "", f"its command ended with exit code {done.returncode}"
     found = done.stdout.strip()
     return found, "" if found else "its command printed nothing"
+
+
+def _exposed(path: Path) -> str:
+    """Why a key in this file can get to others, or "": a mode other than 600, or a git checkout around it."""
+    try:
+        mode = path.stat().st_mode
+    except OSError as exc:
+        return f"{path} cannot be read: {os.strerror(exc.errno) if exc.errno else exc}"
+    if mode & 0o077:
+        return f"{path} can be read by others; chmod 600 {path}"
+    found = next((above for above in path.parents if _is_checkout(above)), None)
+    return f"{path} is in the git checkout {found}, where a key can be committed" if found else ""
+
+
+def _is_checkout(folder: Path) -> bool:
+    """Whether git takes the folder for the top of a checkout: a .git folder with HEAD, or a .git file that names one."""
+    marker = folder / ".git"
+    try:
+        return (marker / "HEAD").is_file() or marker.is_file() and marker.read_text(errors="replace").startswith("gitdir:")
+    except OSError:
+        return False
+
+
+def _key_file(path: Path) -> tuple[str, str]:
+    """The key alone in its own file, one line end left out; a relative path counts from the settings file's folder."""
+    if not path.is_absolute():
+        path = user_file().parent / path
+    try:
+        path = path.resolve(strict=True)
+    except (OSError, RuntimeError):
+        return "", f"its file {path} is not there"
+    if why := _exposed(path):
+        return "", f"its key is not used: {why}"
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, ValueError):
+        return "", f"its file {path} cannot be read as text"
+    found = text[:-2] if text.endswith("\r\n") else text[:-1] if text.endswith("\n") else text
+    return found, "" if found else f"its file {path} is empty"
 
 
 def _why_unusable(name: str, problems: list[str]) -> str:
@@ -653,6 +703,57 @@ def _drop(data: dict, name: str) -> None:
             del data[part]
         elif isinstance(data[part], dict):
             _drop(data[part], name[len(part) + 1:])
+
+
+def _spots(data: dict, name: str) -> list[tuple[dict, str]]:
+    """Where the setting stands in `data`: each section that holds it, with the name there."""
+    found = []
+    for part in [p for p in data if name == p or name.startswith(p + ".")]:
+        if part == name:
+            found.append((data, part))
+        elif isinstance(data[part], dict):
+            found += _spots(data[part], name[len(part) + 1:])
+    return found
+
+
+#: What a copy of the file holds in place of a key written as text (core-cli DSGN-AB).
+REMOVED = "[secret removed]"
+
+
+def _removed(raw: Any) -> Any:
+    """`raw` with the text of a secret replaced, or None when it holds none."""
+    if isinstance(raw, str):
+        return REMOVED
+    if isinstance(raw, dict) and isinstance(raw.get("text"), str):
+        return {**raw, "text": REMOVED}
+    return None
+
+
+def without_keys(data: dict) -> dict:
+    """The file's data for a copy: every secret that stands as text, allowed or not, is replaced."""
+    data = json.loads(json.dumps(data))
+    for key in (k for k in KEYS if k.secret):
+        for at, name in _spots(data, key.name):
+            if (gone := _removed(at[name])) is not None:
+                at[name] = gone
+    return data
+
+
+def keeping_keys(copy: dict, now: dict) -> dict:
+    """What going back to `copy` writes: a secret that the copy had removed is the one the file holds now, or none."""
+    copy = json.loads(json.dumps(copy))
+    for key in (k for k in KEYS if k.secret):
+        removed = [(at, name) for at, name in _spots(copy, key.name) if at[name] in (REMOVED, {"text": REMOVED})]
+        for at, name in removed:
+            del at[name]
+        held = [at[name] for at, name in _spots(now, key.name)]
+        if removed and held:
+            at = copy
+            *sections, last = key.name.split(".")
+            for section in sections:
+                at = at.setdefault(section, {}) if isinstance(at.get(section, {}), dict) else {}
+            at[last] = held[0]
+    return copy
 
 
 #: Seconds a page waits for another program that holds the file. A command waits config.LOCK_PATIENCE and says so.
@@ -794,6 +895,9 @@ def set_user(name: str, raw: Any, *, was: Any = _NOT_SAID, patience: float | Non
     something, until the caller has the user's yes and says `confirmed`.
     """
     value = _checked(BY_NAME[name], raw)
+    if BY_NAME[name].secret and isinstance(value, dict) and value.keys() & HAND_WRITTEN:
+        raise Refused(f"a key as text or in a file is written into {user_file()} by hand for now: "
+                      "on the command line it would stand in the shell's history")
     if _deeper(value, DEEP) or not _can_be_written(json.dumps(value, ensure_ascii=False)):
         raise Refused("the value holds half a character, or objects in objects without end")
     if BY_NAME[name].inside:
@@ -828,6 +932,10 @@ def shown(value: Value) -> Any:
     if "env" in value.value:
         name = value.value["env"]
         return f"env {name} ({'set' if os.environ.get(name) else 'not set'})"
+    if "text" in value.value:
+        return f"text in the file ({'used' if secret(value.key) else 'not used'})"
+    if "path" in value.value:
+        return f"file {value.value['path']} ({'used' if secret(value.key) else 'not used'})"
     return "command (not run)"
 
 

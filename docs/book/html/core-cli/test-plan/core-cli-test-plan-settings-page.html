@@ -33,7 +33,7 @@
       <div class="doc-body">
         <h2 id="core-cli--test-plan-the-settings-page">Core CLI — Test Plan: the settings page</h2>
 <p>This is a part of the <a href="core-cli-test-plan.html">test plan</a>. It tests three tasks of the <a href="../impl-plan/core-cli-impl-plan-04-settings-page.html">plan for the settings page</a> (cicidi/walter-worker#302): core-cli <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-V">IMPL-V</a>, the page that shows every setting; <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-W">IMPL-W</a>, changes that do not get lost; and <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-X">IMPL-X</a>, the page that changes settings on the machine itself. The requirements are in the <a href="../prd/core-cli-prd-settings-page.html">PRD part</a>, the behavior in the <a href="../design/core-cli-design-settings-page.html">design part</a>. <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-V">IMPL-V</a> and <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-W">IMPL-W</a> are built and their cases have run; <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-X">IMPL-X</a> is not built. Two test files of one name cannot be run together, so those of the browser and the terminal are called <code>test_settings_in_browser.py</code> and <code>test_settings_in_terminal.py</code>.</p>
-<p>The later tasks have no cases here. What they owe stands in the <a href="#traceability">traceability table</a>. Theirs are written when cicidi/walter-worker#286 is merged and the owner has answered <a class="id-ref" href="../design/core-cli-design.html#QUES-AK">QUES-AK</a> and <a class="id-ref" href="../design/core-cli-design.html#QUES-AL">QUES-AL</a> in the <a href="../design/core-cli-design.html#open-questions">table of open questions</a>.</p>
+<p><a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-AH">IMPL-AH</a> has <a class="id-ref" href="#TST-CD">TST-CD</a> to <a class="id-ref" href="#TST-CH">TST-CH</a>. The other later tasks have no cases here. What they owe stands in the <a href="#traceability">traceability table</a>. Theirs are written when cicidi/walter-worker#286 is merged and the owner has answered <a class="id-ref" href="../design/core-cli-design.html#QUES-AK">QUES-AK</a> and <a class="id-ref" href="../design/core-cli-design.html#QUES-AL">QUES-AL</a> in the <a href="../design/core-cli-design.html#open-questions">table of open questions</a>.</p>
 <p>These words come back in the cases:</p>
 <ul>
 <li>The *file* is the user&#x27;s settings file. Until <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-Y">IMPL-Y</a> it is still called <code>walter-worker.json</code>.</li>
@@ -290,6 +290,56 @@
 <td>pass 2026-12-28</td>
 </tr>
 </tbody></table></div>
+<a id="impl-ah-a-key-of-the-stand-in-as-text-or-in-a-file"></a><h4 id="IMPL-AH"><a id="impl-ah"></a><a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-AH">IMPL-AH</a>: a key of the stand-in as text or in a file</h4>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Covers</th>
+<th>Given</th>
+<th>Expect</th>
+<th>How it runs</th>
+<th>Result</th>
+</tr></thead><tbody>
+<tr>
+<td id="TST-CD"><a id="tst-cd"></a><a class="id-ref" href="#TST-CD">TST-CD</a></td>
+<td><a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AU">PRD-AU</a></td>
+<td>the marked word as <code>{&quot;text&quot;: ...}</code> in a file of mode 600</td>
+<td>the stand-in gets it; page, <code>config show</code> and <code>get</code> say &quot;text&quot; only</td>
+<td><a href="../../../../../tests/python/test_secret_text.py"><code>tests/python/test_secret_text.py</code></a></td>
+<td>pass 2027-01-01</td>
+</tr>
+<tr>
+<td id="TST-CE"><a id="tst-ce"></a><a class="id-ref" href="#TST-CE">TST-CE</a></td>
+<td><a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AU">PRD-AU</a></td>
+<td>that text at mode 644, in a git checkout, behind a link into one</td>
+<td>not used; a reason without the word; no variable instead</td>
+<td><a href="../../../../../tests/python/test_secret_text.py"><code>tests/python/test_secret_text.py</code></a></td>
+<td>pass 2027-01-01</td>
+</tr>
+<tr>
+<td id="TST-CF"><a id="tst-cf"></a><a class="id-ref" href="#TST-CF">TST-CF</a></td>
+<td><a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AU">PRD-AU</a></td>
+<td>that text in a project&#x27;s file, as the password; <code>ww config set</code> of text or path</td>
+<td>not used or refused; no word in the reason</td>
+<td><a href="../../../../../tests/python/test_secret_text.py"><code>tests/python/test_secret_text.py</code></a></td>
+<td>pass 2027-01-01</td>
+</tr>
+<tr>
+<td id="TST-CG"><a id="tst-cg"></a><a class="id-ref" href="#TST-CG">TST-CG</a></td>
+<td><a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AU">PRD-AU</a></td>
+<td><code>{&quot;path&quot;: ...}</code>, relative and absolute; at mode 644, missing, in git</td>
+<td>the key alone is read, else a reason</td>
+<td><a href="../../../../../tests/python/test_secret_text.py"><code>tests/python/test_secret_text.py</code></a></td>
+<td>pass 2027-01-01</td>
+</tr>
+<tr>
+<td id="TST-CH"><a id="tst-ch"></a><a class="id-ref" href="#TST-CH">TST-CH</a></td>
+<td><a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AU">PRD-AU</a></td>
+<td>the word as text; another setting changed; <code>ww restore config</code></td>
+<td>the copy says <code>[secret removed]</code>; the restore keeps today&#x27;s key</td>
+<td><a href="../../../../../tests/python/test_secret_text.py"><code>tests/python/test_secret_text.py</code></a></td>
+<td>pass 2027-01-01</td>
+</tr>
+</tbody></table></div>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p>The order of the tasks. <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-V">IMPL-V</a> and <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-W">IMPL-W</a> do not need each other, so <a class="id-ref" href="#TST-BC">TST-BC</a> to <a class="id-ref" href="#TST-BI">TST-BI</a> and <a class="id-ref" href="#TST-BK">TST-BK</a> to <a class="id-ref" href="#TST-BR">TST-BR</a> can run in either order. <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-X">IMPL-X</a> comes after both: first <a class="id-ref" href="#TST-BV">TST-BV</a>, <a class="id-ref" href="#TST-BW">TST-BW</a> and <a class="id-ref" href="#TST-CC">TST-CC</a>, because a mistake there opens something, then the others. The cases by hand come last: <a class="id-ref" href="#TST-BJ">TST-BJ</a> after <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-V">IMPL-V</a>, <a class="id-ref" href="#TST-CB">TST-CB</a> after <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-X">IMPL-X</a>. Every pull request runs the whole suite as well, because the page takes over switches that other tests use.</p>
 <h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
@@ -349,7 +399,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/core-cli-prd-settings-page.html#PRD-AU">PRD-AU</a></td>
-<td><a class="id-ref" href="#TST-BG">TST-BG</a>, <a class="id-ref" href="#TST-CC">TST-CC</a></td>
+<td><a class="id-ref" href="#TST-BG">TST-BG</a>, <a class="id-ref" href="#TST-CC">TST-CC</a>, <a class="id-ref" href="#TST-CD">TST-CD</a> to <a class="id-ref" href="#TST-CH">TST-CH</a></td>
 <td><a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-AF">IMPL-AF</a>: the new forms and <code>ww config secret</code>. <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-AB">IMPL-AB</a>: records, import, database, the variables of agents. <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-AC">IMPL-AC</a>: a file that a text names as <code>@path</code></td>
 </tr>
 <tr>
@@ -383,6 +433,11 @@
 <td>0.3.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#TST-BS">TST-BS</a> to <a class="id-ref" href="#TST-CA">TST-CA</a> and <a class="id-ref" href="#TST-CC">TST-CC</a> have run; <a class="id-ref" href="#TST-BG">TST-BG</a>, <a class="id-ref" href="#TST-BH">TST-BH</a> and <a class="id-ref" href="#TST-BO">TST-BO</a> after the review of the page that shows</td>
+</tr>
+<tr>
+<td>0.4.0</td>
+<td>2027-01-01</td>
+<td><a class="id-ref" href="#TST-CD">TST-CD</a> to <a class="id-ref" href="#TST-CH">TST-CH</a> for <a class="id-ref" href="../impl-plan/core-cli-impl-plan-04-settings-page.html#IMPL-AH">IMPL-AH</a></td>
 </tr>
 </tbody></table></div>
       </div>

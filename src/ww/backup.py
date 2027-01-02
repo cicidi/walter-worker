@@ -85,6 +85,9 @@ def snapshot(paths, label: str, *, trim: bool = True, quiet: bool = False) -> Pa
         if not _runs(left.name.split(".")[1]):
             shutil.rmtree(left, ignore_errors=True)
     making = BACKUP_ROOT / f".{os.getpid()}.{uuid.uuid4().hex[:8]}.tmp"
+    from . import settings
+
+    own = settings.target()
     try:
         for p in found:
             target = making / _mirror(p)
@@ -93,6 +96,8 @@ def snapshot(paths, label: str, *, trim: bool = True, quiet: bool = False) -> Pa
                 shutil.copytree(p, target, dirs_exist_ok=True)
             else:
                 shutil.copy2(p, target)
+                if p.resolve() == own:
+                    _remove_keys(target)
         places.mkdir(dest)
         for made in sorted(making.rglob("*")):
             target = dest / made.relative_to(making)
@@ -120,6 +125,18 @@ def snapshot(paths, label: str, *, trim: bool = True, quiet: bool = False) -> Pa
         print(f"  pruned {len(dropped)} older backup(s)")
 
     return dest
+
+
+def _remove_keys(copy: Path) -> None:
+    """A key that stands as text in the settings file is not copied (core-cli DSGN-AB). A file that is no JSON stays as it is."""
+    from . import settings
+
+    try:
+        data = json.loads(copy.read_text(encoding="utf-8"))
+    except (OSError, ValueError, RecursionError):
+        return
+    if isinstance(data, dict) and (clean := settings.without_keys(data)) != data:
+        copy.write_text(json.dumps(clean, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 #: Timestamped backups kept per label. Only labels that exceed this are
@@ -275,6 +292,20 @@ def _is_settings(file: Path) -> bool:
         return False
 
 
+def _keep_keys(whole: Path, now: Path) -> None:
+    """A key that the copy had removed is the one the file holds now (core-cli DSGN-AB)."""
+    from . import settings
+
+    copy = json.loads(whole.read_text(encoding="utf-8"))  # _put_back checked that it is a whole settings file
+    try:
+        held = json.loads(now.read_text(encoding="utf-8"))
+    except (OSError, ValueError, RecursionError):
+        held = {}
+    back = settings.keeping_keys(copy, held if isinstance(held, dict) else {})
+    if back != copy:
+        whole.write_text(json.dumps(back, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
 def _put_back(bd: Path, own: Path) -> list[Path]:
     # mirror back: prepend '/' to the path relative to the backup dir
     pairs = [(f, Path("/") / f.relative_to(bd)) for f in bd.rglob("*") if not f.is_dir()]
@@ -294,6 +325,7 @@ def _put_back(bd: Path, own: Path) -> list[Path]:
             whole = orig.with_name(f".{orig.name}.{uuid.uuid4().hex[:8]}.tmp")
             try:
                 shutil.copy2(f, whole)
+                _keep_keys(whole, orig)
                 os.replace(whole, orig)
             finally:
                 whole.unlink(missing_ok=True)
