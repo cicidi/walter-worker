@@ -28,7 +28,7 @@ CASES = {
     "terminal": ["tests/tui"],
     "history": ["tests/memory"] + python_tests("session_search handoff lead_watch team_show live_teams memory_answers"),
     "skills": python_tests("skill_factory_integration skill_import skill_flow skill_versions opencode_adapter codex_sync"),
-    "concurrency": ["tests/compatibility/test_concurrency.py"],
+    "concurrency": ["tests/compatibility/test_concurrency.py", "tests/compatibility/test_clients_together.py"],
 }
 
 

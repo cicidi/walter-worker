@@ -8,6 +8,7 @@
 //
 // START says how OpenCode was started: "window", or the words behind `opencode`. Without it the plugin sees the driver's
 // own command, which is none of them. VERSION is the version it gives; "none" gives no answer. GETUID is who runs it.
+// TIMES=1 prints behind each hook that is waited for how many milliseconds OpenCode would have waited, and when it ended.
 import { execSync, spawnSync } from "child_process"
 import { readFileSync } from "fs"
 import { join } from "path"
@@ -92,12 +93,14 @@ for (const [name, input, output, ...more] of JSON.parse(steps)) {
     hooks[name.slice(1)](input, output).then(ended("went on late: "), ended("stopped late: "))
     continue
   }
+  const began = performance.now()
   try {
     await hooks[name]?.(input, output)
     console.log("went on: " + JSON.stringify(output))
   } catch (error: any) {
     console.log("stopped: " + error.message)
   }
+  if (process.env.TIMES) console.log(`took: ${name} ${performance.now() - began} ${Date.now()}`)
 }
 // The scripts that write the state run on for a moment. A door that was knocked at can hold bun after them.
 if (start) {
