@@ -108,7 +108,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-G"><a id="prd-g"></a><a class="id-ref" href="#PRD-G">PRD-G</a></strong></td>
-<td>A session started in a project&#x27;s folder of checkouts, the folder <code>&lt;project&gt;-worktrees</code>, leads nothing. It is told that the folder only holds checkouts and that a lead is started in one of them. A feature named in an instruction file of that folder is not taken as the session&#x27;s own (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AF">ARD-AF</a>).</td>
+<td>A session started in a folder of checkouts, such as <code>&lt;project&gt;-worktrees</code>, leads nothing. It is told that the folder only holds checkouts and that a lead is started in one of them. A folder with child checkouts can be a container under any name. A directly registered non-Git project with an active feature and a single child checkout keeps that feature unless the folder is named <code>*-worktrees</code>. A feature named in an instruction file of a checkout container is not taken as the session&#x27;s own (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AF">ARD-AF</a>).</td>
 </tr>
 <tr>
 <td><strong id="PRD-S"><a id="prd-s"></a><a class="id-ref" href="#PRD-S">PRD-S</a></strong></td>
@@ -423,6 +423,11 @@
 <td>0.20.0</td>
 <td>2026-12-28</td>
 <td>The part on the record of asked models, <a class="id-ref" href="walter-worker-swarm-prd-call-record.html#PRD-BD">PRD-BD</a> to <a class="id-ref" href="walter-worker-swarm-prd-call-record.html#PRD-BL">PRD-BL</a> (cicidi/walter-worker#277)</td>
+</tr>
+<tr>
+<td>0.20.1</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#PRD-G">PRD-G</a>: detect checkout containers by their contents, with an exception for a registered project with an active feature and one child checkout (cicidi/walter-worker#478)</td>
 </tr>
 </tbody></table></div>
       </div>
