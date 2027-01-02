@@ -219,20 +219,21 @@ The owner alone switches the mode. When it becomes `auto`, go on with the pull r
 
 Delete the branch, here and on GitHub, and its checkout, only with this command. `<main>` is the
 repository's main checkout. It deletes nothing when the pull request is not merged, the checkout
-holds a change or a commit that is not in it, a program runs in the checkout or `lsof` cannot tell,
+holds a change or a commit that is not in it, a program runs in the checkout or `lsof` fails,
 or another open pull request has the branch as its base. Files that git ignores would go with the
-checkout without a word, so all but caches are copied first to `<kept>`, the folder
-`docs/state/removed-checkouts/<name of the checkout>` in your own checkout, as an absolute path:
+checkout without a word, so all but caches are copied first to a new folder in `<kept>`, the
+absolute path of `docs/state/removed-checkouts` in your own checkout:
 
 ```bash
 (cd <main> && sha=$(gh pr view <number> --json state,headRefOid --jq 'select(.state == "MERGED") | .headRefOid') && [ "$sha" ] &&
   [ "$(gh pr list --base <branch> --json number --jq length)" = 0 ] &&
   [ "$(git -C <checkout> status --porcelain | wc -l)" -eq 0 ] && git -C <checkout> merge-base --is-ancestor HEAD "$sha" &&
-  at=$(lsof -a -d cwd -Fn 2> /dev/null | sed -n 's|^n\(.*\)|^\1/|p') && [ "$at" ] && ! printf '%s\n' "$at" | grep -qF '^<checkout>/' &&
-  (set -o pipefail; mkdir -p <kept> && cd <checkout> && git ls-files -oiz --exclude-standard -- . ':(exclude,glob)**/__pycache__/**' \
+  top=$(cd <checkout> && pwd -P) && open=$(lsof -a -d cwd -Fn 2> /dev/null) && [ "$open" ] &&
+  ! printf '%s\n' "$open" | sed -n 's|^n\(.*\)|^\1/|p' | grep -qF "^$top/" &&
+  mkdir -p <kept> && kept=$(mktemp -d "<kept>/${top##*/}.XXXXXX") && (set -o pipefail; cd "$top" && git ls-files -oiz --exclude-standard -- . ':(exclude,glob)**/__pycache__/**' \
     ':(exclude,glob)**/.*_cache/**' ':(exclude,glob)**/node_modules/**' ':(exclude,glob)**/.venv/**' ':(exclude,glob)**/*.egg-info/**' |
-    tar --null -T - -cf - | tar -xf - -C <kept>) &&
-  git worktree remove <checkout> && git branch -d <branch> &&
+    tar --null -T - -cf - | tar -xf - -C "$kept") &&
+  { rmdir "$kept" 2> /dev/null; git worktree remove <checkout>; } && git branch -d <branch> &&
   git push --force-with-lease=<branch>:"$sha" origin :<branch>) || { echo "not cleaned up"; false; }
 ```
 
@@ -331,11 +332,12 @@ git -C <main> fetch -q origin <base> && git -C <main> fetch -q origin pull/<numb
 | Normal | `claude-opus-5-6`, `medium` | `gpt-6.3-astra`, `medium` |
 | Complex: more than 500 lines, or it deletes or moves data, or concerns security, permissions, concurrency or a public interface | `claude-opus-5-6`, `high` | `gpt-6.3-astra`, `high` |
 
-Run it in the background, in the checkout. Neither can write a file or reach GitHub:
+Run it in the background, in the checkout. Neither can write a file or reach GitHub, and their hooks
+are off, because a hook at the start of a session may write into the checkout:
 
 ```bash
-cd <checkout> && claude -p --model <model> --effort <level> --no-session-persistence --permission-mode dontAsk --strict-mcp-config --tools "Read,Grep,Glob" --add-dir <dir> < <dir>/brief.md > <dir>/review.md
-codex -a never exec --ephemeral -m <model> -c model_reasoning_effort=<level> --sandbox read-only -C <checkout> -o <dir>/review.md - < <dir>/brief.md
+cd <checkout> && claude -p --model <model> --effort <level> --no-session-persistence --permission-mode dontAsk --strict-mcp-config --settings '{"disableAllHooks":true}' --tools "Read,Grep,Glob" --add-dir <dir> < <dir>/brief.md > <dir>/review.md
+codex -a never --disable hooks exec --ephemeral -m <model> -c model_reasoning_effort=<level> --sandbox read-only -C <checkout> -o <dir>/review.md - < <dir>/brief.md
 ```
 
 When one fails, try once more. When it fails again or its limit is used up, leave `ready to review`

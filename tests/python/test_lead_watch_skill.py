@@ -307,14 +307,16 @@ def test_the_reviewers_cannot_write():
     claude, codex = _commands("cd <checkout>").splitlines()
     assert '--tools "Read,Grep,Glob"' in claude and "--strict-mcp-config" in claude and "--permission-mode dontAsk" in claude
     assert "--sandbox read-only" in codex and "-a never" in codex
+    assert '"disableAllHooks":true' in claude and "--disable hooks" in codex, "a hook may write into the checkout"
     for one in (claude, codex):
         assert "<model>" in one and "<level>" in one and "<dir>/brief.md" in one and "<dir>/review.md" in one
 
 
 @pytest.mark.parametrize("shell", ["bash", "zsh"])
 @pytest.mark.parametrize("case, checkout_stays, github_stays", [
-    ("merged", False, False), ("the checkout is behind", False, False), ("lsof fails", True, True), ("not merged", True, True), ("gh fails", True, True),
+    ("merged", False, False), ("the checkout is behind", False, False), ("lsof fails", True, True), ("lsof fails half way", True, True), ("not merged", True, True), ("gh fails", True, True),
     ("a file is not committed", True, True), ("a commit is not pushed", True, True),
+    ("the path is relative", False, False), ("the path is relative, and a program runs there", True, True),
     ("a program runs in the checkout", True, True), ("a program runs in a folder of it", True, True),
     ("a program runs beside it", False, False), ("another pull request builds on it", True, True),
     ("the branch on GitHub moved on", False, True),
@@ -353,23 +355,33 @@ def test_the_clean_up(case, checkout_stays, github_stays, shell, tmp_path):
     (tools / "lsof").write_text('#!/bin/sh\nprintf "p1\\nn/\\np2\\nn%s\\n" "$CWD"\n')
     if case == "lsof fails":
         (tools / "lsof").write_text("#!/bin/sh\nexit 1\n")
+    if case == "lsof fails half way":
+        (tools / "lsof").write_text("#!/bin/sh\necho p1; echo n/; exit 1\n")
     for tool in tools.iterdir():
         tool.chmod(0o755)
-    cwd = {"a program runs in the checkout": piece, "a program runs in a folder of it": piece / "src",
+    cwd = {"the path is relative, and a program runs there": piece, "a program runs in the checkout": piece, "a program runs in a folder of it": piece / "src",
            "a program runs beside it": tmp_path / "piece-2"}.get(case, main_)
     env = {**os.environ, "PATH": f"{tools}{os.pathsep}{os.environ['PATH']}", "CWD": str(cwd), "FAILS": "1" if case == "gh fails" else "",
            "SHA": "" if case == "not merged" else head, "BUILDS": "1" if case == "another pull request builds on it" else "0"}
     command = _commands("(cd <main>")
-    for name, value in {"<main>": main_, "<checkout>": piece, "<kept>": tmp_path / "kept", "<branch>": "fix/12-x", "<number>": 12}.items():
+    for name, value in {"<main>": main_, "<checkout>": "../piece" if "relative" in case else piece, "<kept>": tmp_path / "kept", "<branch>": "fix/12-x", "<number>": 12}.items():
         command = command.replace(name, str(value))
     assert not re.search(r"<[a-z]+>", command)
     ran = subprocess.run([shell, "-c", command], env=env, capture_output=True, text=True)
     assert piece.exists() is checkout_stays, ran.stderr
     if not checkout_stays:
-        assert [str(f.relative_to(tmp_path / "kept")) for f in (tmp_path / "kept").rglob("*") if f.is_file()] == ["docs/raw/my note.md"]
+        (kept,) = (tmp_path / "kept").iterdir()
+        assert [str(f.relative_to(kept)) for f in kept.rglob("*") if f.is_file()] == ["docs/raw/my note.md"]
     assert bool(git(main_, "branch", "--list", "fix/12-x")) is checkout_stays
     assert bool(git(hub, "branch", "--list", "fix/12-x")) is github_stays
     assert ("not cleaned up" in ran.stdout) is github_stays and (ran.returncode != 0) is github_stays
+    if case == "merged":  # the same place and the same branch once more: the first notes stay as they were
+        git(main_, "worktree", "add", "-q", "-b", "fix/12-x", str(piece), head)
+        git(piece, "push", "-q", "-u", "origin", "fix/12-x")
+        (piece / "docs/raw").mkdir(parents=True)
+        (piece / "docs/raw/my note.md").write_text("second")
+        subprocess.run([shell, "-c", command], env=env, check=True, capture_output=True)
+        assert sorted(f.read_text() for f in (tmp_path / "kept").glob("piece.*/docs/raw/my note.md")) == ["", "second"]
 
 
 @pytest.mark.parametrize("shell", ["bash", "zsh"])
