@@ -102,7 +102,7 @@
 <p><strong>Changes.</strong> <a class="id-ref" href="#ARD-W">ARD-W</a>, this sentence: &quot;Whether a key may be text in the file is one line, which waits for the owner.&quot;</p>
 <p><strong>Reason.</strong> The owner&#x27;s answer to <a class="id-ref" href="../design/core-cli-design.html#QUES-AK">QUES-AK</a> on 2027-01-01, as the lead passed it on: &quot;can be ww-config.json. this one support both api key and file path.&quot; A path stays what is offered first. The lead added on the same day: the file that holds a key as text is readable only by its user (mode 600), a key as text is never taken from a file that can be in git, and no page, log, error or copy that others can read holds it.</p>
 <p><strong>Rejected.</strong> Text refused for another release.</p>
-<p><strong>Not covered.</strong> The lead decided that walter-worker&#x27;s record of tool calls leaves the key out and is mode 600. Still open: a session can read the file, its model sees what a tool read, and the tools&#x27; own session files keep it.</p>
+<p><strong>Not covered.</strong> The lead decided that walter-worker&#x27;s record of tool calls leaves the key out and is mode 600. Still open: a session can read the file, its model sees what a tool read, and the tools&#x27; own session files keep it. The not-in-git check is by path only: it finds a checkout above the file, not a copy or link of it in one.</p>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-Q">ARD-Q</a></p>
 <h4 id="ARD-AB"><a id="ard-ab"></a><a class="id-ref" href="#ARD-AB">ARD-AB</a></h4>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#ARD-W">ARD-W</a>, <a class="id-ref" href="#ARD-T">ARD-T</a></p>
@@ -166,6 +166,11 @@
 <td>0.3.1</td>
 <td>2027-01-01</td>
 <td><a class="id-ref" href="#ARD-AC">ARD-AC</a> says what is not covered</td>
+</tr>
+<tr>
+<td>0.3.2</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#ARD-AC">ARD-AC</a>: the git check is by path only</td>
 </tr>
 </tbody></table></div>
       </div>
