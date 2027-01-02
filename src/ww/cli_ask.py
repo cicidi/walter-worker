@@ -113,9 +113,9 @@ def register_ask(main_group: click.Group) -> None:
                 if not check and not (file and (out or from_codex)):
                     raise Refused(f"{'--input' if not file else '--out'} is missing")
                 if from_codex:
-                    agreed, tops = codex_rule.allow(seats)
+                    agreed, tops, compared = codex_rule.allow(seats)
                     text = ask.text_of(codex_rule.text_of_input(file, tops), file) if file else None
-                    call = ask.Call(list(seats), _say, _say_aside, agreed.programs)
+                    call = ask.Call(list(seats), _say, _say_aside, agreed.programs, compared)
                 else:
                     call = ask.Call(list(seats), _say, _say_aside)
                     text = _read(file) if file else None
