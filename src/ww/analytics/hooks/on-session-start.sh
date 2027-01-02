@@ -210,8 +210,12 @@ if not in_repo:
         entries = []
     held = [e.path for e in entries
             if e.is_dir() and os.path.exists(os.path.join(e.path, ".git"))]
-# A catalog entry for the folder itself may be a non-Git project with nested repos.
-of_checkouts = bool(held) and registered(os.path.realpath(project)) != os.path.realpath(project)
+# A non-Git project may contain one vendored checkout. Require both an exact
+# catalog entry and an active feature, and keep the established worktrees folders.
+root = os.path.realpath(project)
+nested_checkout = (len(held) == 1 and name is not None and not root.endswith("-worktrees")
+                   and registered(root) == root)
+of_checkouts = bool(held) and not nested_checkout
 if of_checkouts:
     name = None
 if name:

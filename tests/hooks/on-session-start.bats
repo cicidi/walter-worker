@@ -457,6 +457,32 @@ _booted_ago() {  # a fake sysctl that prints kern.boottime as macOS does
   [ "$(cat "$WW/analytics/sessions/catalog-root/feature-at-start")" = demo-feature ]
 }
 
+@test "Codex keeps registered checkout containers separate from registered projects" {
+  for case in named-with-feature named-without-feature unnamed-without-feature unnamed-multiple; do
+    box="$HOME/project/$case"
+    case "$case" in named-*) box="$box-worktrees";; esac
+    mkdir -p "$box/app"
+    git -C "$box/app" init -q
+    printf 'projects:\n- name: container\n  local_path: %s\n' "$box" > "$WW/project.yaml"
+    case "$case" in
+      named-with-feature|unnamed-multiple)
+        printf '<!-- FEATURE:container-feature START -->\n' > "$box/AGENTS.local.md";;
+    esac
+    if [ "$case" = unnamed-multiple ]; then
+      mkdir -p "$box/lib"
+      git -C "$box/lib" init -q
+    fi
+
+    run bash "$HOOK" <<< "{\"session_id\":\"$case\",\"cwd\":\"$box\",\"source\":\"startup\",\"transcript_path\":\"rollout-demo.jsonl\"}"
+    [ "$status" -eq 0 ]
+    ctx="$(_context)"
+    [[ "$ctx" == *"is not a project"* && "$ctx" == *"leads no feature"* && "$ctx" == *"$box/app"* ]]
+    [[ "$ctx" != *"Feature: container-feature"* && "$ctx" != *"ww feature start"* ]]
+    [ -f "$WW/analytics/sessions/$case/feature-at-start" ]
+    [ ! -s "$WW/analytics/sessions/$case/feature-at-start" ]
+  done
+}
+
 # Claude Code loads the CLAUDE.local.md of every folder above the session's.
 @test "a folder with no CLAUDE.local.md is told which parent folder's file was loaded" {
   _run_hook "$PROJ"
