@@ -1,5 +1,6 @@
 from __future__ import annotations
 import copy
+import fcntl
 import json
 import os
 import shutil
@@ -190,6 +191,13 @@ def _save_managed_mcp(mcp_path: Path, entries: dict) -> None:
     if path.is_symlink():
         path = path.resolve()
     places.mkdir(path.parent)
+    # The registry inode changes on replace. Keep a stable lock across all targets.
+    with path.with_name(f".{path.name}.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        _update_managed_mcp(path, mcp_path, entries)
+
+
+def _update_managed_mcp(path: Path, mcp_path: Path, entries: dict) -> None:
     try:
         doc = json.loads(path.read_text(encoding="utf-8"))
         if not isinstance(doc, dict):
