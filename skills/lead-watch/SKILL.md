@@ -95,10 +95,11 @@ it allows; when it ends, start it again. In a tracker of several projects, add
    tracker. One issue has one working session, and this names the last one. It runs now: send it
    a message. It has ended: open it with `ww lead reopen <session> --run`, as in Who fixes, 3.
    Only when that fails, or the command says that it cannot be opened, does a new session take the
-   issue, in the same checkout when that still exists.
+   issue, in the same checkout when that still exists. When either command says that it cannot be told
+   whether the session still runs, tell the owner and start no second one: both would change the same files.
 5. A session of Codex or OpenCode is opened the same way. No message reaches it, so give it the
    text as it opens, with `--say "<text>"`, and see in its window what it does. A question there is the
-   owner's to answer.
+   owner's to answer. When such a session still runs, tell the owner what it should do, and start no second one.
 6. Have each worker run `ww task whoami --as worker` before anything else. It reports the line to
    you, and you write it on the issue at once, in a comment of its own. When another session had
    the issue before, the second line is `replaces: <old session id>, <why>`; never change an

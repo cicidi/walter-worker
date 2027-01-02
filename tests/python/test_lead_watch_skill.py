@@ -101,7 +101,8 @@ RULES = {
     "the next worker is named": ["`replaces: <old session id>, <why>`", "never change", "earlier comment"],
     "the last worker first": ["Before you give out", "ran out", "`ww task worker <number>`"],
     "the last worker: message, reopen, new": ["runs now", "message", "`ww lead reopen <session> --run`", "Only when", "new", "same checkout"],
-    "codex and opencode": ["Codex", "OpenCode", "No message reaches", '`--say "<text>"`', "owner's to answer"],
+    "codex and opencode": ["Codex", "OpenCode", "No message reaches", '`--say "<text>"`', "owner's to answer", "still runs, tell the owner", "start no second one"],
+    "nobody can tell": ["cannot be told", "tell the owner", "start no second one"],
 }
 
 

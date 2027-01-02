@@ -1,6 +1,7 @@
 """Reopening an ended session (walter-worker-swarm TST-J)."""
 from __future__ import annotations
 
+import os
 import shlex
 import sqlite3
 import subprocess
@@ -37,6 +38,7 @@ def reopen(monkeypatch):
     monkeypatch.setattr("ww.analytics.db.get_db", lambda *a, **k: type("Kept", (), {
         "execute": conn.execute, "close": lambda self: None})())
     monkeypatch.setattr(cli_lead, "_live", lambda: live)
+    monkeypatch.setattr("ww.dashboard.live.running", lambda now: ({}, False))
     monkeypatch.setattr(resume, "place", lambda sid, cwd: (cwd, ""))  # these folders are names only; `real` has others
     monkeypatch.setattr("subprocess.run", lambda *a, **k: ran.append(a))
     monkeypatch.setattr("subprocess.Popen", lambda *a, **k: ran.append(a))
@@ -229,7 +231,7 @@ def test_run_makes_the_teammates_tmux_session_and_prints_the_name(started):
     out = run(SID, "--run")
     assert out.exit_code == 0, out.output
     assert calls == [["has-session", "-t", "=app-search-swarm"],
-                     ["new-session", "-d", "-s", "app-search-swarm", "-c", CWD, f"claude --resume {SID}"]]
+                     ["new-session", "-d", "-s", "app-search-swarm", "-c", CWD, "claude", "--resume", SID]]
     # Claude Code lists a teammate under its name in the team, not under its title (tried 2027-01-02).
     assert "'impl-1'" in out.stdout and "Ranking" not in out.stdout and "app-search-swarm" in out.stdout and SID in out.stdout
 
@@ -243,7 +245,7 @@ def test_run_takes_a_new_window_in_a_tmux_session_that_is_there(started):
     run, calls, there = started
     there.append("yes")
     assert run(SID, "--run").exit_code == 0
-    assert calls[1] == ["new-window", "-d", "-t", "=app-search-swarm:", "-c", CWD, f"claude --resume {SID}"]
+    assert calls[1] == ["new-window", "-d", "-t", "=app-search-swarm:", "-c", CWD, "claude", "--resume", SID]
 
 
 def test_run_types_into_no_pane(started):
@@ -272,7 +274,17 @@ def test_run_quotes_what_comes_from_the_database(started):
     run, calls, _ = started
     assert run("sid-h", "--run").exit_code == 0
     made = calls[-1]
-    assert made[made.index("-c") + 1] == "/home/u/it's; rm -rf $HOME" and made[-1] == "claude --resume sid-h"
+    assert made[made.index("-c") + 1:] == ["/home/u/it's; rm -rf $HOME", "claude", "--resume", "sid-h"]
+
+
+@pytest.mark.parametrize("alive, said", [({SID: {}}, "still runs, though"), (None, "cannot be told")])
+def test_a_session_that_the_live_page_does_not_show_is_asked_for(started, monkeypatch, alive, said):
+    """The page leaves out a session without an event for 48 hours: no second one starts beside it (ARD-BJ)."""
+    run, calls, _ = started
+    monkeypatch.setattr("ww.dashboard.live.running", lambda now: (alive, False))
+    out = run(SID, "--run")
+    assert out.exit_code != 0 and said in out.output and calls == []
+    assert (run(SID).exit_code == 0) is (alive is None), "the owner can open it by hand when nobody can tell"
 
 
 def test_run_starts_no_session_of_another_checkout_by_name(started, tmp_path, monkeypatch):
@@ -327,6 +339,17 @@ exec sleep 60
 """
 
 
+def process(sid, pid):
+    """What the start hook writes down of a session: its process, and when that began."""
+    from ww import places
+
+    began = subprocess.run(["ps", "-o", "lstart=", "-p", str(pid)], capture_output=True, text=True, env={**os.environ, "LC_ALL": "C"}).stdout
+    file = places.folder() / "analytics/sessions" / sid / "process"
+    places.mkdir(file.parent)
+    file.write_text(f"{pid} {began.strip() or 'Fri Jan  1 10:00:00 2027'}\n")
+    return file
+
+
 @pytest.fixture
 def three(tmp_path, tmux_folder, monkeypatch):
     """A checkout `app` with an ended session of each tool, and a tmux server of the test's own."""
@@ -357,6 +380,11 @@ def three(tmp_path, tmux_folder, monkeypatch):
                          [(sid, ide, str(shop), "issue-7" if ide == "claude-code" else None) for ide, sid in IDS.items()])
     monkeypatch.setattr(cli_lead, "_live", lambda: [])
     monkeypatch.setattr(cli_lead, "_catalog", lambda: [])
+    monkeypatch.setattr("ww.dashboard.live.running", lambda now: ({}, False))
+    gone = subprocess.Popen(["true"])
+    gone.wait()
+    for ide in ("codex", "opencode"):
+        process(IDS[ide], gone.pid)
 
     def run(*args):
         (home / "opened").unlink(missing_ok=True)
@@ -369,13 +397,14 @@ def three(tmp_path, tmux_folder, monkeypatch):
 
 
 @pytest.mark.parametrize("ide", IDS)
-@pytest.mark.parametrize("text", ["", "Point 3 of the review's \"list\": $HOME `id`; fix it", "-x is no option"])
+@pytest.mark.parametrize("text", ["", "Point 3 of the review's \"list\": $HOME `id`; fix it", "-x is no option", "--yolo", "ends;", "ends\\;", ";",
+                                  "two\nlines #{pid} %1"])
 def test_each_tools_session_opens_in_a_real_tmux(three, ide, text):
     run, shop, _ = three
     out, opened = run(IDS[ide], "--run", *(["--say", text] if text else []))
     assert out.exit_code == 0, out.output
     command = OPENED[ide] + ([] if not text else [f"--prompt={text}"] if ide == "opencode" else ["--", text])
-    assert opened == [command[0], str(shop), str(len(command) - 1), *command[1:]]
+    assert opened == "\n".join([command[0], str(shop), str(len(command) - 1), *command[1:]]).splitlines()
     windows = subprocess.run(["tmux", "list-panes", "-a", "-F", "#{session_name} #{pane_current_path}"], capture_output=True, text=True).stdout
     assert windows == f"it's an app-swarm {shop}\n"
     told = "was given your text" if text else "--say" if ide != "claude-code" else "by that name"
@@ -410,6 +439,17 @@ def test_what_codex_and_opencode_cannot_open_is_refused(three, ide, name):
         store.rename(store.with_name("gone"))
     out, opened = run(IDS[ide], "--run")
     assert out.exit_code != 0 and f"{name} no longer holds this session" in out.output and not opened
+
+
+@pytest.mark.parametrize("ide", ["codex", "opencode"])
+def test_no_second_one_starts_beside_a_process_that_may_hold_the_session(three, ide):
+    run, _, _ = three
+    for file in (process(IDS[ide], os.getpid()), None):
+        if not file:
+            process(IDS[ide], os.getpid()).unlink()
+        out, opened = run(IDS[ide], "--run", "--say", "Go on.")
+        assert out.exit_code != 0 and "cannot be told" in out.output and not opened
+        assert run(IDS[ide])[0].exit_code == 0, "the owner can open it by hand"
 
 
 def test_a_text_is_given_only_to_a_session_that_is_started(three):

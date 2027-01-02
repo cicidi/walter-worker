@@ -379,6 +379,8 @@ def known(hub, shop, tmp_path, monkeypatch):
 
     live = []
     monkeypatch.setattr(cli_lead, "_live", lambda: live)
+    monkeypatch.setattr("ww.dashboard.live.running", lambda now: ({}, False))
+    monkeypatch.setattr("ww.dashboard.live.process_runs", lambda folder: {"s-3": True, "s-4": False}.get(folder.name))
 
     def add(sid, cwd=shop, ide="claude-code", name="issue-1", runs=""):
         with get_db() as conn:
@@ -409,6 +411,25 @@ def test_an_ended_worker_is_opened_again_and_a_running_one_gets_a_message(hub, s
     assert "ww lead reopen s-4 --run --say" in _ww(shop, "worker", "1")[1]
     _named(hub, "claude · session s-5")
     assert "ww lead reopen s-5 --run" in _ww(shop, "worker", "1")[1], "Live keeps an ended session for a while"
+
+
+@pytest.mark.parametrize("sid, ide, state, alive", [
+    ("s-1", "claude-code", "unknown", {}), ("s-1", "claude-code", "", None), ("s-3", "codex", "", {}), ("s-9", "opencode", "", {}), ("s-4", "codex", "unknown", {}),
+], ids=["the page does not know", "Claude Code cannot be asked", "the process is there", "no process was noted", "a silent record"])
+def test_when_nobody_can_tell_whether_it_ended_no_second_one_is_offered(hub, shop, known, monkeypatch, sid, ide, state, alive):
+    monkeypatch.setattr("ww.dashboard.live.running", lambda now: (alive, False))
+    known(sid, ide=ide, runs=state)
+    _named(hub, f"{ide.split('-')[0]} · session {sid}")
+    out = _ww(shop, "worker", "1")[1]
+    assert "cannot be told" in out and "Tell the owner" in out and "ended" not in out and "reopen" not in out and "A new session takes" not in out
+
+
+def test_a_session_without_an_event_for_two_days_still_runs(hub, shop, known, monkeypatch):
+    monkeypatch.setattr("ww.dashboard.live.running", lambda now: ({"s-1": {}}, False))
+    known("s-1")
+    _named(hub, "claude · session s-1")
+    out = _ww(shop, "worker", "1")[1]
+    assert "runs now (not on the Live page" in out and "'issue-1'" in out and "reopen" not in out
 
 
 def test_a_session_without_a_folder_is_not_taken_for_one_of_this_repository(hub, shop, known, monkeypatch):

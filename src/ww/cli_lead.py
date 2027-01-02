@@ -114,6 +114,11 @@ def register_lead(main_group: click.Group) -> None:
                 "Send it a message, or look at its window, instead of opening it a second time.")
         if found[0]["ide"] not in resume.OPENS:
             raise click.ClickException(f"{found[0]['id']} is a session of {found[0]['ide']}, which this command cannot reopen.")
+        if (runs := lead.still_runs(found[0], live)) or run_it and runs is None:
+            raise click.ClickException(
+                f"{found[0]['id']} still runs, though the Live page does not show it." if runs else
+                f"It cannot be told whether {found[0]['id']} still runs, and two would change the same files. When its window is "
+                f"closed, the owner opens it with the command that `ww lead reopen {found[0]['id']}` prints.")
         if len({s["id"] for s in found}) > 1 and found[0]["id"] != session:
             click.echo(f"{len(found)} sessions match; this is the newest, those of this checkout first. The others:", err=True)
             for other in found[1:6]:

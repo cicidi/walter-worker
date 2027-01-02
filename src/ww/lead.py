@@ -271,6 +271,24 @@ def find_session(conn: sqlite3.Connection, wanted: str, here: str | Path = "") -
     return found
 
 
+def still_runs(session: dict, live: list[dict]) -> bool | None:
+    """Whether a stored session runs now, None when that cannot be told: a second one must not start beside it (ARD-BJ).
+
+    The Live records leave out a session without an event for 48 hours, so its process is asked for too. A process of
+    Codex or OpenCode can serve other sessions, so only one that has gone says something.
+    """
+    from . import places
+    from .dashboard import live as page
+
+    shown = next((s.get("state") for s in live if s["id"] == session["id"]), None)
+    if shown:
+        return None if shown == "unknown" else shown != "ended"
+    if session["ide"] != "claude-code":
+        return False if page.process_runs(places.folder() / "analytics" / "sessions" / session["id"]) is False else None
+    alive = page.running(time.time())[0]
+    return None if alive is None else session["id"] in alive
+
+
 def reopen_command(session: dict, live: list[dict]) -> str:
     """One command that resumes an ended session in a tmux pane of its checkout (DSGN-F). Runs nothing."""
     from .dashboard.resume import argv
@@ -302,7 +320,9 @@ def reopen_in(session: dict, team: str, say: str = "") -> str:
     """
     from .dashboard.resume import argv
 
-    then = ["-c", literal(session["cwd"]), shlex.join(argv(session["ide"], session["id"], say))]
+    # Each word is an argument of its own, which tmux hands to the program without a shell. It ends a command at a ";".
+    program = [f"{word[:-1]}\\;" if word.endswith(";") else word for word in argv(session["ide"], session["id"], say)]
+    then = ["-c", literal(session["cwd"]), *program]
     there = _tmux("has-session", "-t", f"={team}")
     done = (_tmux("new-window", "-d", "-t", f"={team}:", *then) if there and there.returncode == 0
             else _tmux("new-session", "-d", "-s", literal(team), *then))

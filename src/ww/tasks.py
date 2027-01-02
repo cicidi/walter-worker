@@ -139,7 +139,7 @@ def go_back(who: identity.Who, checkout: Path, live: list[dict]) -> str:
     Who may write on the repository can name any session, so only one that ran in a checkout of it counts.
     """
     from .analytics.db import get_db
-    from .lead import find_session
+    from . import lead
 
     new = "A new session takes the issue, in the same checkout when that still exists."
     if not who.session:
@@ -147,7 +147,7 @@ def go_back(who: identity.Who, checkout: Path, live: list[dict]) -> str:
     if who.helper:
         return f"It was a subagent, which ends with its session's call and cannot be opened again. {new}"
     with closing(get_db()) as conn:
-        known = next((s for s in find_session(conn, who.session) if s["id"] == who.session), None)
+        known = next((s for s in lead.find_session(conn, who.session) if s["id"] == who.session), None)
     if not known:
         return f"This machine knows no session with that id. {new}"
     folder = known["cwd"] or ""
@@ -156,11 +156,15 @@ def go_back(who: identity.Who, checkout: Path, live: list[dict]) -> str:
     if _repository(folder) != (_repository(checkout) or None):
         return f"That is a session of another repository, in {folder}: leave it alone. {new}"
     claude = known["ide"] == "claude-code"
-    now = next((s for s in live if s["id"] == who.session and s.get("state") != "ended"), None)
-    if now:
-        runs = f"It runs now ({now.get('state')}, tmux {now.get('tmux') or 'unknown'}). "
-        return runs + (f"Send it a message by its name, {known['agent_name'] or known['name'] or who.session!r}." if claude else
-                       "No message reaches a session of Codex or OpenCode: name its window to the owner, and start no second one.")
+    now = next((s for s in live if s["id"] == who.session), {})
+    where = f"({now.get('state') or 'not on the Live page'}, tmux {now.get('tmux') or 'unknown'})"
+    runs = lead.still_runs(known, live)
+    if runs is None:
+        return f"It cannot be told whether it still runs {where}. Tell the owner, and start no second session until that is clear."
+    if runs:
+        return f"It runs now {where}. " + (
+            f"Send it a message by its name, {known['agent_name'] or known['name'] or who.session!r}." if claude else
+            "No message reaches a session of Codex or OpenCode: tell the owner, and start no second session.")
     return (f"It has ended. Open it again: ww lead reopen {who.session} --run{'' if claude else ' --say ' + chr(34) + '<what to do>' + chr(34)}\n"
             f"Only when that fails: {new}")
 
