@@ -67,19 +67,21 @@ def _same_call(candidate: dict, native_call: dict) -> bool:
     """Whether two tool calls are the same one, not merely the same id.
 
     DSGN-CO: a call id alone identifies nothing, since models number their calls
-    anew in each session. The time of the call and, where both sides hold them,
-    its tool name and arguments must agree too.
+    anew in each session. Both sides must hold the time of the call, its tool
+    name and its arguments, and all three must agree. A call with a missing
+    field is not evidence enough to delete a session.
     """
     if candidate["ts"] is None or native_call["ts"] is None:
         return False
     if abs(candidate["ts"] - native_call["ts"]) > _CALL_TOLERANCE_S:
         return False
-    if candidate["tool"] and native_call["tool"] and (
-            canonical_tool(candidate["tool"]) != canonical_tool(native_call["tool"])):
+    if not candidate["tool"] or not native_call["tool"]:
         return False
-    if candidate["args"] is not None and native_call["args"] is not None and candidate["args"] != native_call["args"]:
+    if canonical_tool(candidate["tool"]) != canonical_tool(native_call["tool"]):
         return False
-    return True
+    if candidate["args"] is None or native_call["args"] is None:
+        return False
+    return candidate["args"] == native_call["args"]
 
 
 def _opencode_hook_duplicates(conn) -> list[str]:
@@ -88,12 +90,13 @@ def _opencode_hook_duplicates(conn) -> list[str]:
     A start within two minutes only makes a candidate for a session with an
     agent. It is removed only when one native session stored in the analytics
     database can be imported again in its place and identity evidence confirms
-    the same session: the same project and working folder (an empty folder is
+    the     same session: the same project and working folder (an empty folder is
     unknown, not a contradiction), and every tool call of the candidate is a
     call of that one native session with the same id, a time within a few
-    seconds and, where both sides hold them, the same tool and arguments. One
-    equal id, or calls split across two native sessions, identify nothing;
-    messages, even identical ones in the same roles and order, do not either.
+    seconds, and the same tool and arguments, all held by both sides. One
+    equal id, a call with a missing tool or arguments, or calls split across
+    two native sessions identify nothing; messages, even identical ones in the
+    same roles and order, do not either.
     Also removes those of an unnamed agent whose calls all agree with one
     native session of opencode.db, for the hooks once wrote neither the agent
     nor a start. Only real callIDs from opencode.db count: the importer's

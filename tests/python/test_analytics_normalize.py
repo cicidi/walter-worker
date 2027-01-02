@@ -82,10 +82,10 @@ def test_repair_removes_seed_and_duplicates_and_keeps_orphans(monkeypatch, tmp_p
       INSERT INTO tool_calls (session_id, call_id, tool, args, ts) VALUES
         ('orphan', 'c1', 'Skill', '{"skill":"commit"}', ''), ('orphan', 'c2', 'bash', '{}', ''),
         ('ses_a', 'c3', 'bash', '{}', '2026-07-02T21:31:00.000Z'), ('ses_a', 'c4', 'bash', '{}', '2026-07-02T21:32:00.000Z'),
-        ('2026-07-02-T143004-ii176n', 'c3', 'bash', '{}', '2026-07-02T21:31:00.500Z'),
+        ('2026-07-02-T143004-ii176n', 'c3', 'bash', '{"command":"ls"}', '2026-07-02T21:31:00.500Z'),
         ('2026-07-02-T143004-indep', 'c9', 'bash', '{}', '2026-07-02T21:31:00.000Z'),
         -- The hooks once wrote neither the agent nor a start. All calls of the first stand in ses_a, not those of the second.
-        ('2026-07-03-T090000-hooked', 'c3', 'bash', '{}', '2026-07-02T21:31:01.000Z'),
+        ('2026-07-03-T090000-hooked', 'c3', 'bash', '{"command":"ls"}', '2026-07-02T21:31:01.000Z'),
         ('2026-07-04-T090000-other', 'c4', 'bash', '{}', '2026-07-02T21:32:01.000Z'),
         ('2026-07-04-T090000-other', 'c5', 'bash', '{}', '2026-07-02T21:33:01.000Z');
       INSERT INTO skills (name, total_calls) VALUES ('seeded', 25);
@@ -100,7 +100,7 @@ def test_repair_removes_seed_and_duplicates_and_keeps_orphans(monkeypatch, tmp_p
         CREATE TABLE message (id TEXT, session_id TEXT, time_created INT, data TEXT);
         CREATE TABLE part (id TEXT, message_id TEXT, session_id TEXT, time_created INT, data TEXT);
         INSERT INTO session VALUES ('ses_a', NULL, '/tmp', NULL, 0, 0, 0, 0, 0, 0, 1783027804208, 1783027864208, 'A name');
-        INSERT INTO part VALUES ('p1', 'm1', 'ses_a', 1783027860300, '{"type":"tool","callID":"c3"}');""")
+        INSERT INTO part VALUES ('p1', 'm1', 'ses_a', 1783027860300, '{"type":"tool","callID":"c3","tool":"bash","state":{"input":{"command":"ls"}}}');""")
     oc.commit()
     oc.close()
     monkeypatch.setattr(auto_import, "OPCODE_DB", tmp_path / "opencode.db")
@@ -138,7 +138,8 @@ def _opencode_native_db(path, created_ms):
     oc.execute("INSERT INTO message VALUES ('m1', 'ses_native', ?, '{\"role\":\"assistant\"}')", (created_ms,))
     oc.execute("INSERT INTO message VALUES ('m2', 'ses_native', ?, '{\"role\":\"user\"}')", (created_ms + 1,))
     oc.execute("INSERT INTO part VALUES ('p1', 'm1', 'ses_native', ?, ?)",
-               (created_ms, '{"type":"tool","callID":"call-native"}'))
+               (created_ms, '{"type":"tool","callID":"call-native","tool":"Bash",'
+                            '"state":{"input":{"command":"ls"}}}'))
     oc.execute("INSERT INTO part VALUES ('p2', 'm2', 'ses_native', ?, ?)",
                (created_ms + 1, '{"type":"text","text":"the native prompt"}'))
     oc.commit()
@@ -186,7 +187,7 @@ def test_opencode_hook_duplicates_need_corroborating_identity(monkeypatch, tmp_p
     conn.execute("INSERT INTO sessions (id, ide, project, cwd, created_at) VALUES "
                  "('hook-dup', 'opencode', 'repo', '/work/proj/repo', ?)", (created,))
     conn.execute("INSERT INTO tool_calls (session_id, call_id, tool, args, ts) VALUES "
-                 "('hook-dup', 'call-native', 'Bash', '{}', ?)", (created,))
+                 "('hook-dup', 'call-native', 'Bash', '{\"command\":\"ls\"}', ?)", (created,))
     conn.commit()
 
     assert rep._opencode_hook_duplicates(conn) == (["hook-dup"] if duplicate else [])
@@ -713,7 +714,7 @@ def test_opencode_hook_duplicates_ignore_invalid_call_id(monkeypatch, tmp_path, 
     conn.execute("INSERT INTO sessions (id, ide, project, cwd, created_at) VALUES "
                  "('hook-other', 'opencode', 'repo', '/work/proj/repo', ?)", (created,))
     conn.execute("INSERT INTO tool_calls (session_id, call_id, tool, args, ts) VALUES "
-                 "('hook-other', 'call-native', 'Bash', '{}', ?)", (created,))
+                 "('hook-other', 'call-native', 'Bash', '{\"command\":\"ls\"}', ?)", (created,))
     conn.commit()
 
     assert rep._opencode_hook_duplicates(conn) == []
@@ -734,7 +735,7 @@ def test_opencode_hook_duplicates_keep_same_call_id_at_different_time(monkeypatc
     conn.execute("INSERT INTO sessions (id, ide, project, cwd, created_at) VALUES "
                  "('hook-other', 'opencode', 'repo', '/work/proj/repo', ?)", (created,))
     conn.execute("INSERT INTO tool_calls (session_id, call_id, tool, args, ts) VALUES "
-                 "('hook-other', 'call-native', 'Bash', '{}', ?)", (created,))
+                 "('hook-other', 'call-native', 'Bash', '{\"command\":\"ls\"}', ?)", (created,))
     conn.commit()
 
     assert rep._opencode_hook_duplicates(conn) == []
@@ -759,8 +760,8 @@ def test_repair_keeps_independent_session_with_same_call_id_at_different_time(mo
     conn.execute("INSERT INTO sessions (id, ide, project, cwd, created_at) VALUES "
                  "('hook-other', 'opencode', 'repo', '/work/proj/repo', ?)", (created,))
     conn.execute("INSERT INTO tool_calls (session_id, call_id, tool, args, ts) VALUES "
-                 "('hook-other', 'call-native', 'Bash', '{}', ?), "
-                 "('hook-other', 'call-own', 'Bash', '{}', ?)", (created, created))
+                 "('hook-other', 'call-native', 'Bash', '{\"command\":\"ls\"}', ?), "
+                 "('hook-other', 'call-own', 'Bash', '{\"command\":\"ls\"}', ?)", (created, created))
     conn.execute("INSERT INTO messages (session_id, seq, type, content, ts) VALUES "
                  "('hook-other', 0, 'user', 'own task', ?), "
                  "('hook-other', 1, 'assistant', 'own reply', ?)", (created, created))
@@ -800,8 +801,8 @@ def test_repair_keeps_session_with_extra_call_the_native_one_lacks(monkeypatch, 
     conn.execute("INSERT INTO sessions (id, ide, project, cwd, created_at) VALUES "
                  "('hook-other', 'opencode', 'repo', '/work/proj/repo', ?)", (created,))
     conn.execute("INSERT INTO tool_calls (session_id, call_id, tool, args, ts) VALUES "
-                 "('hook-other', 'call-native', 'Bash', '{}', ?), "
-                 "('hook-other', 'call-own', 'Bash', '{}', ?)", (created, created))
+                 "('hook-other', 'call-native', 'Bash', '{\"command\":\"ls\"}', ?), "
+                 "('hook-other', 'call-own', 'Bash', '{\"command\":\"ls\"}', ?)", (created, created))
     conn.execute("INSERT INTO messages (session_id, seq, type, content, ts) VALUES "
                  "('hook-other', 0, 'user', 'own task', ?)", (created,))
     conn.commit()
@@ -911,7 +912,7 @@ def test_opencode_hook_duplicates_treat_empty_cwd_as_unknown(monkeypatch, tmp_pa
     conn.execute("INSERT INTO sessions (id, ide, project, cwd, created_at) VALUES "
                  "('hook-dup', 'opencode', '', '', ?)", (created,))
     conn.execute("INSERT INTO tool_calls (session_id, call_id, tool, args, ts) VALUES "
-                 "('hook-dup', 'call-native', 'Bash', '{}', ?)", (created,))
+                 "('hook-dup', 'call-native', 'Bash', '{\"command\":\"ls\"}', ?)", (created,))
     conn.commit()
 
     assert rep._opencode_hook_duplicates(conn) == ["hook-dup"]
@@ -936,7 +937,7 @@ def test_opencode_hook_duplicates_keep_copy_when_native_not_stored(monkeypatch, 
                  "('hook-dup', ?, ?, ?, ?)",
                  (ide, "repo" if ide else "", "/work/proj/repo" if ide else "", created))
     conn.execute("INSERT INTO tool_calls (session_id, call_id, tool, args, ts) VALUES "
-                 "('hook-dup', 'call-native', 'Bash', '{}', ?)", (created,))
+                 "('hook-dup', 'call-native', 'Bash', '{\"command\":\"ls\"}', ?)", (created,))
     conn.commit()
 
     assert rep._opencode_hook_duplicates(conn) == []
@@ -963,7 +964,7 @@ def test_repair_keeps_session_when_opencode_support_is_off(monkeypatch, tmp_path
     conn.execute("INSERT INTO sessions (id, ide, project, cwd, created_at) VALUES "
                  "('hook-dup', 'opencode', 'repo', '/work/proj/repo', ?)", (created,))
     conn.execute("INSERT INTO tool_calls (session_id, call_id, tool, args, ts) VALUES "
-                 "('hook-dup', 'call-native', 'Bash', '{}', ?)", (created,))
+                 "('hook-dup', 'call-native', 'Bash', '{\"command\":\"ls\"}', ?)", (created,))
     conn.execute("INSERT INTO messages (session_id, seq, type, content, ts) VALUES "
                  "('hook-dup', 0, 'user', 'own task', ?)", (created,))
     conn.commit()
@@ -992,7 +993,8 @@ def test_opencode_hook_duplicates_accept_native_session_whose_root_is_stored(mon
                (base_ms, base_ms))
     oc.execute("INSERT INTO message VALUES ('mc1', 'ses_child', ?, '{\"role\":\"assistant\"}')", (base_ms,))
     oc.execute("INSERT INTO part VALUES ('pc1', 'mc1', 'ses_child', ?, ?)",
-               (base_ms + 30000, '{"type":"tool","callID":"call-sub"}'))
+               (base_ms + 30000, '{"type":"tool","callID":"call-sub","tool":"Bash",'
+                                 '"state":{"input":{"command":"ls"}}}'))
     oc.commit()
     oc.close()
     monkeypatch.setattr(auto_import, "OPCODE_DB", tmp_path / "opencode.db")
@@ -1004,7 +1006,7 @@ def test_opencode_hook_duplicates_accept_native_session_whose_root_is_stored(mon
     conn.execute("INSERT INTO sessions (id, ide, project, cwd, created_at) VALUES "
                  "('hook-dup', 'opencode', 'repo', '/work/proj/repo', ?)", (created,))
     conn.execute("INSERT INTO tool_calls (session_id, call_id, tool, args, ts) VALUES "
-                 "('hook-dup', 'call-sub', 'Bash', '{}', ?)", (created,))
+                 "('hook-dup', 'call-sub', 'Bash', '{\"command\":\"ls\"}', ?)", (created,))
     conn.commit()
 
     assert rep._opencode_hook_duplicates(conn) == (["hook-dup"] if stored_root else [])
@@ -1041,3 +1043,76 @@ def test_opencode_hook_duplicates_compare_tool_and_args_of_shared_call(monkeypat
 
     assert rep._opencode_hook_duplicates(conn) == (["hook-dup"] if duplicate else [])
     conn.close()
+
+
+@pytest.mark.parametrize("native_data,candidate_tool,candidate_args", [
+    ('{"type":"tool","callID":"call-native"}', "Bash", '{"command":"ls"}'),
+    ('{"type":"tool","callID":"call-native","tool":"Bash"}', "Bash", '{"command":"ls"}'),
+    ('{"type":"tool","callID":"call-native","state":{"input":{"command":"ls"}}}', "Bash", '{"command":"ls"}'),
+    ('{"type":"tool","callID":"call-native","tool":"Bash","state":{"input":{"command":"ls"}}}', "", ""),
+    ('{"type":"tool","callID":"call-native","tool":"Bash","state":{"input":{"command":"ls"}}}', "Bash", ""),
+])
+def test_opencode_hook_duplicates_keep_call_with_missing_fields(
+        monkeypatch, tmp_path, native_data, candidate_tool, candidate_args):
+    from ww.analytics import auto_import, repair as rep
+    from ww.analytics.db import init_db
+
+    base_ms = 1783027804208
+    _opencode_native_db(tmp_path / "opencode.db", base_ms)
+    oc = sqlite3.connect(tmp_path / "opencode.db")
+    oc.execute("UPDATE part SET time_created = ?, data = ? WHERE id = 'p1'",
+               (base_ms + 30000, native_data))
+    oc.commit()
+    oc.close()
+    monkeypatch.setattr(auto_import, "OPCODE_DB", tmp_path / "opencode.db")
+    conn = init_db(tmp_path / "analytics.db")
+    created = utc_iso(base_ms + 30000)
+    conn.execute("INSERT INTO sessions (id, ide, project, cwd, created_at) VALUES "
+                 "('ses_native', 'opencode', 'repo', '/work/proj/repo', ?)", (utc_iso(base_ms),))
+    conn.execute("INSERT INTO sessions (id, ide, project, cwd, created_at) VALUES "
+                 "('hook-dup', 'opencode', 'repo', '/work/proj/repo', ?)", (created,))
+    conn.execute("INSERT INTO tool_calls (session_id, call_id, tool, args, ts) VALUES "
+                 "('hook-dup', 'call-native', ?, ?, ?)", (candidate_tool, candidate_args, created))
+    conn.commit()
+
+    assert rep._opencode_hook_duplicates(conn) == []
+    conn.close()
+
+
+def test_repair_keeps_concurrent_session_with_same_call_id_without_fields(monkeypatch, tmp_path):
+    from ww.analytics import auto_import, repair as rep
+    from ww.analytics.db import init_db
+
+    base_ms = 1783027804208
+    _opencode_native_db(tmp_path / "opencode.db", base_ms)
+    oc = sqlite3.connect(tmp_path / "opencode.db")
+    oc.execute("UPDATE part SET time_created = ?, data = ? WHERE id = 'p1'",
+               (base_ms + 30000, '{"type":"tool","callID":"call-native"}'))
+    oc.commit()
+    oc.close()
+    monkeypatch.setattr(auto_import, "OPCODE_DB", tmp_path / "opencode.db")
+    monkeypatch.setattr("ww.config.opencode_enabled", lambda: True)
+    monkeypatch.setattr(auto_import, "CLAUDE_PROJECTS", tmp_path / "none")
+    monkeypatch.setattr(auto_import, "SESSIONS", tmp_path / "none")
+    db = tmp_path / "analytics.db"
+    conn = init_db(db)
+    created = utc_iso(base_ms + 30000)
+    conn.execute("INSERT INTO sessions (id, ide, project, cwd, created_at) VALUES "
+                 "('ses_native', 'opencode', 'repo', '/work/proj/repo', ?)", (utc_iso(base_ms),))
+    conn.execute("INSERT INTO sessions (id, ide, project, cwd, created_at) VALUES "
+                 "('hook-other', 'opencode', 'repo', '/work/proj/repo', ?)", (created,))
+    conn.execute("INSERT INTO tool_calls (session_id, call_id, tool, args, ts) VALUES "
+                 "('hook-other', 'call-native', 'Bash', '{\"command\":\"ls\"}', ?)", (created,))
+    conn.execute("INSERT INTO messages (session_id, seq, type, content, ts) VALUES "
+                 "('hook-other', 0, 'user', 'own task', ?)", (created,))
+    conn.commit()
+    conn.close()
+
+    rep.repair(db, verbose=False)
+
+    c = sqlite3.connect(db)
+    assert c.execute("SELECT 1 FROM sessions WHERE id = 'hook-other'").fetchone() == (1,)
+    assert c.execute("SELECT content FROM messages WHERE session_id = 'hook-other'").fetchall() == [("own task",)]
+    assert c.execute("SELECT call_id FROM tool_calls WHERE session_id = 'hook-other'").fetchall() == [
+        ("call-native",)]
+    c.close()
