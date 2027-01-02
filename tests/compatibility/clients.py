@@ -88,7 +88,7 @@ class World:
         self.root, self.home = root, root / "home"
         self.ww, self.meets, self.bin = self.home / ".ww", root / "meet", root / "bin"
         self.database = self.ww / "analytics" / "analytics.db"
-        for folder in (self.home / "project", self.ww / "bin", self.meets, self.bin, root / "client", root / "tmp", root / "log"):
+        for folder in (self.home / "project", self.meets, self.bin, root / "client", root / "tmp", root / "log"):
             folder.mkdir(parents=True)
         # Made from nothing, so that no setting, key or socket of the person who runs this comes along.
         self.env = {
@@ -102,6 +102,9 @@ class World:
         }
         self.sessions: list[Session] = []
         self.dashboard = None
+        # With the link of the older name, which hooks.json still goes through.
+        self.run("bash", "-c", f". {shlex.quote(str(ROOT / 'src/ww/analytics/hooks/places.sh'))}; ww_make_folder")
+        (self.ww / "bin").mkdir()
         self._programs()
         # It ends everything when this process has closed the pipe or is gone, and is in no group that a signal ends with it.
         self.keeper = subprocess.Popen([sys.executable, str(STANDIN), "watch"], env=self.env, stdin=subprocess.PIPE, text=True, start_new_session=True)
@@ -110,8 +113,6 @@ class World:
         (self.home / ".gitconfig").write_text("[user]\n\tname = fixture\n\temail = fixture@example.invalid\n")
         (self.home / ".codex").mkdir()
         (self.home / ".codex/config.toml").write_text('[tui]\nterminal_title = ["thread-id"]\n')
-        (self.ww / ".walter-worker").touch()
-        (self.home / ".coworker").symlink_to(".ww")
         (self.ww / "coworker.yaml").write_text("opencode:\n  enabled: true\n")
 
     def _programs(self):
