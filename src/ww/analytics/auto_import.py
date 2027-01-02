@@ -202,9 +202,9 @@ def _conversation(file: Path):
     """The prompts, replies and results of a sub-agent's transcript. Most of the file are copies of what the model was sent."""
     with file.open(errors="replace") as lines:
         for line in lines:
-            if '"api-request-blob"' in line[:400]:
-                continue
             obj = _entry(line)
+            if obj.get("type") == "api-request-blob":
+                continue
             if obj.get("type") in ("user", "assistant") and isinstance(obj.get("message"), dict):
                 yield obj
 
