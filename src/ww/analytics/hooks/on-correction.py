@@ -27,6 +27,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 from datetime import datetime
 from pathlib import Path
 
@@ -95,8 +96,7 @@ def main() -> None:
     traces = Path(our_path("analytics", "traces"))
     places.mkdir(traces)
     ts = datetime.now().strftime("%Y%m%d-%H%M%S")
-    trace = traces / f"correction-{ts}.md"
-    trace.write_text(
+    draft = (
         f"---\n"
         f"status: draft\n"
         f"score: {score:.2f}\n"
@@ -108,11 +108,17 @@ def main() -> None:
         f" details below. If it was a false positive, delete this file.)_\n\n"
         f"## What was wrong\n\n\n"
         f"## Expected behavior\n\n\n"
-        f"## Fix applied\n",
-        encoding="utf-8",
+        f"## Fix applied\n"
     )
+    try:
+        trace = (traces / f"correction-{ts}.md").open("x", encoding="utf-8")
+    except FileExistsError:
+        trace = tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=traces,
+                                            prefix=f"correction-{ts}-", suffix=".md", delete=False)
+    with trace:
+        trace.write(draft)
     if _catalogued(payload.get("cwd") or os.getcwd()):
-        print(f"correction trace written: {trace}")
+        print(f"correction trace written: {trace.name}")
 
 
 def _catalogued(path: str) -> bool:

@@ -171,13 +171,18 @@ def worktree_of(folder: Path) -> Path | None:
 # ── the variables ───────────────────────────────────────────────────────────
 
 
+def names(name: str) -> tuple[str, str]:
+    """WW_<NAME> and its old name."""
+    return name, _old_name(name)
+
+
 def env_name(name: str) -> str:
     """The variable that holds the value of WW_<NAME>: itself, its old name, or "" when neither has a value.
 
     An empty variable is no value, so an empty WW_<NAME> does not hide the old one.
     A name that is not one of ours, such as MEM0_TELEMETRY, is looked up as it is.
     """
-    return next((n for n in (name, _old_name(name)) if os.environ.get(n)), "")
+    return next((n for n in names(name) if os.environ.get(n)), "")
 
 
 def env(name: str, default: str = "") -> str:

@@ -64,14 +64,21 @@ ensure_session() {
 
   if [[ -n "$sid" ]]; then
     SESSION_ID="$sid"
-    if [[ ! -d "$SESSIONS/$SESSION_ID" ]]; then
-      mkdir -p "$SESSIONS/$SESSION_ID"
-      cat > "$SESSIONS/$SESSION_ID/session.yaml" <<YAML
+    local folder="$SESSIONS/$SESSION_ID" pending
+    # A previous hook may have stopped after mkdir. Publish only a complete
+    # file, and never replace the creation time chosen by another hook.
+    if [[ ! -e "$folder/session.yaml" ]] && mkdir -p "$folder" &&
+        pending=$(mktemp "$folder/.session.XXXXXXXX"); then
+      if cat > "$pending" <<YAML
 session_id: "$(escape_yaml "$SESSION_ID")"
 created: "$(date '+%Y-%m-%dT%H:%M:%S%z')"
 ide: "$AGENT"
 cwd: "$(escape_yaml "$(pwd)")"
 YAML
+      then
+        ln "$pending" "$folder/session.yaml" 2>/dev/null || true
+      fi
+      rm -f "$pending"
     fi
   else
     # Quarantine — no session_id in the JSON payload
@@ -139,6 +146,15 @@ one_line() {
 record_state() {
   [[ "$SESSION_ID" == "_unattributed" ]] && return 0
   make_ours
+  # The state file is replaced, so lock a stable inode outside the Live
+  # reader's directory. The shell holds fd 9 until the update returns.
+  mkdir -p "$OURS/locks/live" 2>/dev/null || return 0
+  _update_live "$@" 2>/dev/null 9>>"$OURS/locks/live/$SESSION_ID" || return 0
+}
+
+_update_live() {
+  # macOS has fcntl.flock but no flock command.
+  "$PY" -c 'import fcntl, signal; signal.alarm(2); fcntl.flock(9, fcntl.LOCK_EX)' || return 0
   local event="$1" dir="$BASE/live" now key value
   local state="" old="" since="" turn="" prompts=0 tools=0 tmux_name="" found="" tool="" detail="" question="" said="" reply="" ready="" spec="" agent=""
   local file="$dir/$SESSION_ID"

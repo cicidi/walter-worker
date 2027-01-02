@@ -59,6 +59,9 @@ def _from_claude(server: object) -> dict | None:
     if kind == "http" and isinstance(url := server.get("url"), str):
         try:
             parsed = urlsplit(url)
+            # Accessing port validates its digits and range. An empty port parses as absent.
+            if parsed.port is None and parsed.netloc.endswith(":"):
+                return None
             headers = server.get("headers", {})
             if parsed.scheme in {"http", "https"} and parsed.hostname and _string_map(headers):
                 return {"url": url, **({"http_headers": headers} if headers else {})}
@@ -81,11 +84,22 @@ def _dependencies() -> list[str]:
     return ["the-super-lab", *IMPORTED]
 
 
+def _plugin_tables(settings: dict) -> dict:
+    plugins = settings.get("plugins", {})
+    if not isinstance(plugins, dict):
+        raise ValueError("Codex configuration: plugins must be a TOML table")
+    for name in ["walter-worker", *_dependencies()]:
+        key = f"{name}@walter-worker"
+        if key in plugins and not isinstance(plugins[key], dict):
+            raise ValueError(f'Codex configuration: plugins."{key}" must be a TOML table')
+    return plugins
+
+
 def sync_dependencies(home: Path) -> list[str]:
     """Use Codex's installer for Walter Worker's Claude marketplace dependencies."""
     path = config_path(home)
     _, settings = _read(path)
-    plugins = settings.get("plugins", {})
+    plugins = _plugin_tables(settings)
     if plugins.get("walter-worker@walter-worker", {}).get("enabled") is not True:
         return []
     executable = shutil.which("codex")
@@ -117,7 +131,7 @@ def bootstrap_dependencies(home: Path, checkout: Path) -> list[str]:
     """Install missing companions after a trusted startup, once per profile at a time."""
     profile = config_path(home)
     _, settings = _read(profile)
-    plugins = settings.get("plugins", {})
+    plugins = _plugin_tables(settings)
     if plugins.get("walter-worker@walter-worker", {}).get("enabled") is not True:
         return []
     if all(f"{name}@walter-worker" in plugins for name in _dependencies()):
@@ -182,7 +196,7 @@ def parity_gaps(home: Path) -> list[str] | None:
         messages.append(f"Claude skills missing in Codex: {', '.join(sorted(needs_codex))} (ww sync --tool codex)")
     if needs_claude:
         messages.append(f"Codex skills missing in Claude Code: {', '.join(needs_claude)} (install in the Claude skills folder)")
-    plugins = settings.get("plugins", {})
+    plugins = _plugin_tables(settings)
     if plugins.get("walter-worker@walter-worker", {}).get("enabled") is True:
         missing = [name for name in _dependencies() if not plugins.get(f"{name}@walter-worker", {}).get("enabled")]
         if missing:

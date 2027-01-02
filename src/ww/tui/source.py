@@ -15,7 +15,11 @@ from ..dashboard import queries_v2
 from .fmt import clean
 
 class Refused(Exception):
-    """The dashboard said no, with its reason."""
+    """The dashboard said no, with its reason; `more` holds what a refused change says beside it (core-cli DSGN-X)."""
+
+    def __init__(self, detail):
+        self.more = detail if isinstance(detail, dict) else {}
+        super().__init__(self.more.get("message") or str(detail))
 
 
 @dataclass
@@ -33,7 +37,7 @@ class Source:
         try:
             answer = clean(getattr(web, "api_" + name)(*args, **kw))
         except HTTPException as e:
-            raise Refused(clean(str(e.detail))) from None
+            raise Refused(clean(e.detail)) from None
         if self.answers is not None:
             self.answers.append(answer)
         return answer

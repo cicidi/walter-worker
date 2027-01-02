@@ -335,7 +335,13 @@ def read(path, limit=6000):
 notes = []
 maps = glob.glob(os.path.join(project, "docs/state/wayfinder-*/map.md"))
 maps += glob.glob(os.path.join(project, "docs/features/*/raw/state/wayfinder/map.md"))
-for path in sorted(maps, key=os.path.getmtime, reverse=True)[:3]:
+modified = {}
+for path in maps:
+    try:
+        modified[path] = os.path.getmtime(path)
+    except OSError:
+        continue
+for path in sorted(modified, key=modified.get, reverse=True)[:3]:
     head = {}
     for line in read(path).splitlines():
         key, sep, value = line.partition(":")

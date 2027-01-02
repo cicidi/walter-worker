@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 from datetime import datetime
 from .. import places
-from .auto_import import _entry
+from .auto_import import _entry, session_fields, session_scalar
 from .db import active_minutes, get_db
 from .normalize import canonical_tool, project_from_cwd, project_from_slug, utc_iso
 
@@ -11,21 +11,15 @@ SESSIONS = BASE / "sessions"
 
 
 def parse_session_yaml(session_dir: Path) -> dict:
-    yaml_file = session_dir / "session.yaml"
-    if not yaml_file.exists():
-        return {}
-    data = {}
-    for line in yaml_file.read_text(encoding="utf-8", errors="replace").strip().split("\n"):
-        if ":" in line:
-            key, _, val = line.partition(":")
-            data[key.strip()] = val.strip().strip('"')
-    return data
+    return {key: session_scalar(value) for key, value in session_fields(session_dir).items()}
 
 
 def import_session(session_dir: Path, conn_or_path=None):
     conn = conn_or_path if hasattr(conn_or_path, 'execute') else get_db(conn_or_path)
     info = parse_session_yaml(session_dir)
-    session_id = info.get("session_id", session_dir.name)
+    session_id = info.get("session_id", "")
+    if not session_id.strip():
+        session_id = session_dir.name
 
     # A recorded project name is kept. A missing one, or a transcript-folder
     # slug ("-home-u-project-repo"), is replaced by the name the cwd gives;
@@ -59,7 +53,7 @@ def import_session(session_dir: Path, conn_or_path=None):
             if local_md.exists():
                 import re
                 content = local_md.read_text()
-                m = re.search(r'## Active Feature:\s*(\S+)', content)
+                m = re.search(r'## Active Feature:[ \t]*(\S+)', content)
                 if m:
                     feature = m.group(1)
                     info["feature"] = feature

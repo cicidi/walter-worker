@@ -64,14 +64,15 @@ _git_used = 0.0
 def git(folder: str, *args: str, leave=0.0) -> str | None:
     """What git says, "" when it fails, and None when it does not answer in time. `leave`: seconds kept for the calls after it.
 
-    No call takes the lock on the index: a commit made at that moment would fail.
+    No call takes the lock on the index: a commit made at that moment would fail. A bare repository that git finds
+    in a cloned folder is not used: its config could name a program that `git status` runs (core.fsmonitor).
     """
     global _git_used
     began = time.monotonic()
     if _git_used >= GIT_SECONDS:
         return None
     try:
-        said = subprocess.run(["git", "--no-optional-locks", "-C", folder, *args], capture_output=True, encoding="utf-8",
+        said = subprocess.run(["git", "--no-optional-locks", "-c", "safe.bareRepository=explicit", "-C", folder, *args], capture_output=True, encoding="utf-8",
                               errors="replace", timeout=max(0.05, GIT_SECONDS - _git_used - leave))
     except subprocess.TimeoutExpired:
         return None
@@ -281,12 +282,14 @@ def local_change(folder: str, files: list[str] | None) -> str:
     return paint(f"{len(files)} file{'s' * (len(files) != 1)}", "silver") + lines
 
 
-def agent_lead(data) -> str:
+def agent_lead(data, *, codex=False) -> str:
     """Whether this session leads other agents. Always shown: who asks must not take silence for an answer."""
     try:
         lead = roster.leads(str(at(data, "session_id", default="")), str(at(data, "session_name", default="")))
     except (OSError, ValueError):
         return ""
+    if codex and not lead:
+        return item("👑 Agent Lead", paint("unsupported in Codex", "silver"), "orange")
     return item("👑 Agent Lead", paint("true", "yellow", True) if lead else paint("false", "silver"), "orange")
 
 
@@ -415,12 +418,17 @@ def codex_status(folder: str, session: str) -> dict:
 
 
 def draw(data: dict, home: Path, cost: float | None, size: int | None) -> str:
+    return "\n".join(line for row in status_rows(data, home, cost, size) for line in fold(row, columns()))
+
+
+def status_rows(data: dict, home: Path, cost: float | None, size: int | None) -> list[list[str]]:
+    """Logical rows shared by the terminal renderer and the Codex MCP provider."""
     global _git_used
     _git_used = 0.0
     folder = str(at(data, "workspace", "current_dir") or at(data, "cwd") or here())
     top = git(folder, "rev-parse", "--show-toplevel")
     is_codex = data.get("client") == "codex"
-    count, start = (None, "unknown") if is_codex else turns(data)
+    count, start = (data.get("turn_count"), data.get("start", "unknown")) if is_codex else turns(data)
     elapsed, waited = number(at(data, "cost", "total_duration_ms")), number(at(data, "cost", "total_api_duration_ms"))
     share = data.get("context_percent") if is_codex else int(number(at(data, "context_window", "total_input_tokens")) * 100 // size)
     context = "unknown"
@@ -429,6 +437,8 @@ def draw(data: dict, home: Path, cost: float | None, size: int | None) -> str:
         bar = paint("█" * full + "░" * (20 - full), "green" if share < 50 else "yellow" if share < 80 else "red")
         context = f"{bar} {share}%"
     cost_display = "unknown" if cost is None else paint(f"${cost:.2f}", scale(cost, 1, 3))
+    if is_codex and cost is not None and data.get("estimate"):
+        cost_display = paint(f"~${cost:.2f}", scale(cost, 1, 3)) + paint(" API" + (" partial" if data["estimate"] == "partial" else ""), "silver")
     effort = str(at(data, "effort", "level", default="unknown" if is_codex else "?"))
     average = waited / count / 1000 if count else 0
     made, _, title = ((git(folder, "log", "-1", "--format=%ct%x09%s") if top else "") or "").partition("\t")
@@ -451,10 +461,13 @@ def draw(data: dict, home: Path, cost: float | None, size: int | None) -> str:
         return "~" + path[len(str(home)):] if path == str(home) or path.startswith(f"{home}{os.sep}") else path
     named = item("🪪 session name", paint(at(data, "session_name", default="-"), "silver"), "blue")
     pane, installed = tmux(), version()
+    duration_known = not is_codex or at(data, "cost", "total_duration_ms") is not None
+    api_known = not is_codex or at(data, "cost", "total_api_duration_ms") is not None
+    lead = agent_lead(data, codex=is_codex)
     rows = [
         [item("📁 project path", paint(short(top or folder), "teal", True), "green"),
          item("🎯 feature", paint(name, "gold") if name else paint("none", "red"), "orange"),
-         item("👑 Agent Lead", paint("unsupported in Codex", "silver"), "orange") if is_codex else agent_lead(data),
+         lead,
          item("🖥️ tmux", paint(pane, "lavender"), "blue") if pane else "",
          item("👤 user", paint(os.environ.get("USER", "?"), "silver", True) + paint("@", "yellow") + paint(socket.gethostname().split(".")[0], "sky"), "blue"),
          item("🕐 start", paint(start, "silver"))],
@@ -463,8 +476,8 @@ def draw(data: dict, home: Path, cost: float | None, size: int | None) -> str:
          item("💭 ctx", context, "blue"),
          item("💰 cost", cost_display, "yellow"),
          item("🔄 turns", "unknown" if count is None else paint(count, "yellow" if count > 100 else "soft")),
-         item("⏱️ elapsed", "unknown" if is_codex else paint(length(elapsed), scale(elapsed / 1000, 1800, 3600))),
-         item("⚡ avg_api", paint(f"{average:.1f}s" if average >= 1 else f"{average * 1000:.0f}ms", scale(average, 3, 8)) if count else "unknown" if is_codex else "-", "blue")],
+         item("⏱️ elapsed", paint(length(elapsed), scale(elapsed / 1000, 1800, 3600)) if duration_known else "unknown"),
+         item("⚡ avg_api", paint(f"{average:.1f}s" if average >= 1 else f"{average * 1000:.0f}ms", scale(average, 3, 8)) if count and api_known else "unknown" if is_codex else "-", "blue")],
         [item("🌿 branch", paint(branch, "mint"), "green"),
          item("📡 remote", remote, "green") if remote else "",
          github(asked, folder, commit),
@@ -475,8 +488,10 @@ def draw(data: dict, home: Path, cost: float | None, size: int | None) -> str:
          item("worktree", worktree_state(local), "orange") if is_codex else "",
          item("commit", paint(head[:8], "mint"), "green") if is_codex and head and head != "(initial)" else "",
          item("💬 last_commit", f"{paint(title[:40] or '-', 'coral')} {paint(ago(int(made)) if made.isdigit() else '', 'gray')}", "blue")],
-        [named + " " * 6 + item("session ID", paint(session, "silver"), "blue"),
+        [named, item("session ID", paint(session, "silver"), "blue"),
          item("📂 folder", paint(short(folder), "orange"), "orange") if top and os.path.realpath(folder) != os.path.realpath(top) else "",
          item("🧰 walter-worker", installed, "green") if installed else ""],
     ]
-    return "\n".join(line for row in rows for line in fold(row, columns()))
+    if not is_codex:
+        rows[3][:2] = ["      ".join(rows[3][:2])]
+    return rows

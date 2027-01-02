@@ -598,6 +598,21 @@ def check_codex_parity(home: Path) -> Result:
     return (False, "\n    ".join(gaps)) if gaps else (True, "local MCP and Claude skill sync are in step")
 
 
+# ── the rule for Codex (walter-worker-swarm DSGN-AB) ─────────────────────────
+
+
+def check_codex_rule(home: Path) -> Result:
+    """The rule that lets sessions of Codex run `ww ask --from-codex` outside their sandbox. Without one this does not apply."""
+    from . import codex_rule
+    standing = codex_rule.standing()
+    if not standing:
+        return None
+    file = _shown(next(iter(standing)), home)
+    if why := codex_rule.wrong():
+        return False, f"{file}: {why}. ww setup puts it right or takes it out"
+    return True, f"{file} lets sessions of Codex ask your seats; ww setup --remove takes it out"
+
+
 QUICK = {
     "dashboard": check_dashboard,
     "hooks": check_hooks,
@@ -609,6 +624,7 @@ QUICK = {
     "opencode plugin": check_opencode_plugin,
     "old names": check_old_names,
     "old data": check_old_data,
+    "codex rule": check_codex_rule,
 }
 
 

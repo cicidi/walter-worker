@@ -60,17 +60,23 @@ Covers configuration commands, settings file, project catalog, skill import.
 
 - [Core CLI — PRD](features/core-cli/prd/core-cli-prd.md)
 - [Core CLI — PRD: the settings file](features/core-cli/prd/core-cli-prd-settings.md)
+- [Core CLI — PRD: one settings file and its page](features/core-cli/prd/core-cli-prd-settings-page.md)
 - [Core CLI — PRD: the shipped skills](features/core-cli/prd/core-cli-prd-skills.md)
 - [Core CLI — Design](features/core-cli/design/core-cli-design.md)
 - [Core CLI — Design: the settings file](features/core-cli/design/core-cli-design-settings.md)
+- [Core CLI — Design: one settings file and its page](features/core-cli/design/core-cli-design-settings-page.md)
+- [Core CLI — Design: secrets in the settings](features/core-cli/design/core-cli-design-secrets.md)
 - [Core CLI — Design: the shipped skills](features/core-cli/design/core-cli-design-skills.md)
 - [Core CLI — Implementation Plan](features/core-cli/impl-plan/core-cli-impl-plan.md)
 - [Core CLI — Implementation Plan, part 02 (the settings file)](features/core-cli/impl-plan/core-cli-impl-plan-02-settings.md)
 - [Core CLI — Implementation Plan, part 03 (the shipped skills)](features/core-cli/impl-plan/core-cli-impl-plan-03-skills.md)
+- [Core CLI — Implementation Plan, part 04 (one settings file and its page)](features/core-cli/impl-plan/core-cli-impl-plan-04-settings-page.md)
 - [Core CLI — Test Plan](features/core-cli/test-plan/core-cli-test-plan.md)
 - [Core CLI — Test Plan: the settings file](features/core-cli/test-plan/core-cli-test-plan-settings.md)
+- [Core CLI — Test Plan: the settings page](features/core-cli/test-plan/core-cli-test-plan-settings-page.md)
 - [Core CLI — Test Plan: the shipped skills](features/core-cli/test-plan/core-cli-test-plan-skills.md)
 - [Core CLI — Decision History](features/core-cli/decision-history/core-cli-decision-history.md)
+- [Core CLI — Decision History, part 02 (one settings file and its page)](features/core-cli/decision-history/core-cli-decision-history-02-settings-page.md)
 
 ## 4. Daily work: feature-system
 
@@ -109,6 +115,7 @@ Covers the line under the prompt of Claude Code.
 - [Claude Status Bar — Design](features/ui/features/claude-status-bar/design/claude-status-bar-design.md)
 - [Claude Status Bar — Design: the state of the branch](features/ui/features/claude-status-bar/design/claude-status-bar-design-branch-state.md)
 - [Claude Status Bar — Implementation Plan](features/ui/features/claude-status-bar/impl-plan/claude-status-bar-impl-plan.md)
+- [Install and Uninstall — Compatibility](features/install-and-uninstall/test-plan/install-and-uninstall-test-plan-compatibility.md)
 - [Claude Status Bar — Test Plan](features/ui/features/claude-status-bar/test-plan/claude-status-bar-test-plan.md)
 - [Claude Status Bar — Decision History](features/ui/features/claude-status-bar/decision-history/claude-status-bar-decision-history.md)
 

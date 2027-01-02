@@ -293,6 +293,7 @@ class TestWhatTheUserSaid:
             "<command-args>15 min check the dashboard</command-args>")
     SAID = [LOOP, '<pasted_content id="x1">\nthe log\n</pasted_content id="x1">\nwhy does it fail?']
     NOT_SAID = ["This session is being continued from a previous conversation that ran out of context.",
+                "<pastedXcontent>demo</pastedXcontent>",
                 "<command-message>commit</command-message>\n<command-name>/commit</command-name>\n<command-args></command-args>",
                 "<command-name>/model</command-name>\n<command-message>model</command-message>\n<command-args>opus</command-args>",
                 "<local-command-stdout>ok</local-command-stdout>", " \n<task-notification>x</task-notification>",
@@ -825,7 +826,7 @@ class TestPageFiles:
             groups.setdefault(group, []).append(label)
         assert list(groups.items()) == [
             ("", ["Overview"]), ("Session", ["Live", "Session history"]),
-            ("Analysis", ["Memory", "Tools and skills", "Files", "Projects", "Rules", "Flags", "Data health"]),
+            ("Analysis", ["Memory", "Tools and skills", "Files", "Projects", "Rules", "Settings", "Data health"]),
             ("Insight", ["Insights", "Evolution"])]
         paths = {label: path for path, label, _ in rows}
         assert paths["Live"] == "live" and paths["Session history"] == "sessions"  # an old address still opens

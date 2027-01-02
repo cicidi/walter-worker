@@ -41,12 +41,21 @@ untracked files separately. Branch divergence uses the last fetched Git
 refs. GitHub checks are read from the existing cache while its background
 refresh runs. The two-second Git budget applies to both clients.
 
-Model, effort and the context percentage are read from a bounded tail of
-the native rollout when their inputs are present. Codex does not report
-cost through that source. Session cost, session changes, prompt count,
-elapsed time and average API time are shown as unknown by this command
-until a reliable source is available. Agent lead is labeled unsupported
-for Codex. Project path and feature remain available with no session ID.
+The [Codex provider](../../../../../../src/ww/analytics/codex_footer.py) reads the displayed thread from the MCP resource request. It shares logical rows with [draw_status](../../../../../../src/ww/analytics/draw_status.py). The terminal view uses the rollout. In the default footer the adapter reserves space for session identity, context and USD before filling the remaining space. It keeps whole fields and shortens long paths and titles. Codex CLI 0.180.0 shows three rows in the [terminal probe](../../../../../../tests/compatibility/terminals.py). Fields that do not fit are available through `ww statusline codex SESSION_ID` when recorded. Quotas and live permissions come from the host snapshot alone.
+
+To use the provider with a managed installation, set the following keys in the corresponding tables of the Codex configuration. Replace the command with the absolute path to the installed WW Python. Preserve other keys and any user-selected provider. Restart Codex to reload the server.
+
+```toml
+[mcp_servers.walter-worker-statusline]
+command = "/absolute/path/to/.ww/bin/python"
+args = ["-m", "ww.analytics.codex_footer"]
+env_vars = ["TMUX", "TMUX_PANE", "COLUMNS", "CODEX_HOME"]
+
+[tui]
+status_line_provider = { server = "walter-worker-statusline", tool = "statusline" }
+```
+
+The [session meter](../../../../../../src/ww/analytics/codex_meter.py) counts distinct started turns and response IDs separately. Elapsed time includes idle time. A positive WW lead mark is shown when available. Session edits and average API time remain unknown without matching telemetry. A host USD amount takes priority. The label `~$… API` indicates an estimate using [standard API rates](https://developers.openai.com/api/docs/pricing) for Sol 6.2 and Astra 6.3. Unknown models and writes without retention information leave the estimate partial or unavailable. Subscription charges and speed premiums are outside this estimate.
 
 ## Design
 

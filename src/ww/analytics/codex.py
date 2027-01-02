@@ -112,8 +112,13 @@ def _call(payload: dict) -> tuple[str, dict]:
         args = {"arguments": given}
     args = args if isinstance(args, dict) else {"arguments": args}
     if name in ("exec_command", "shell_command", "shell", "local_shell"):
-        command = args.pop("cmd", None) or args.pop("command", "")
-        return "Bash", {"command": command if isinstance(command, str) else " ".join(map(str, command)), **args}
+        args = args.copy()
+        command = args.pop("cmd", None) or args.get("command")
+        if isinstance(command, list) and command and all(isinstance(part, str) for part in command):
+            command = " ".join(command)
+        # Keep unknown calls in the approval count without inventing command text.
+        args["command"] = command if isinstance(command, str) else None
+        return "Bash", args
     return canonical_tool({"web_search": "websearch"}.get(name, name)), args
 
 
@@ -123,7 +128,7 @@ def _output(value) -> str:
 
 def talk(file: Path) -> list[tuple[str, str]]:
     """What was said and done in a session's file, in order: (user, assistant, call or result; its text)."""
-    said, older = [], []
+    said, legacy = [], set()
     with file.open(encoding="utf-8", errors="replace") as lines:
         for line in lines:
             entry = _entry(line)
@@ -135,14 +140,14 @@ def talk(file: Path) -> list[tuple[str, str]]:
             if item.get("type") in ("UserMessage", "AgentMessage"):
                 said.append(("user" if item["type"] == "UserMessage" else "assistant", _text(item.get("content"))))
             elif kind == "event_msg" and sort in ("user_message", "agent_message"):  # an older Codex
-                older.append(("user" if sort == "user_message" else "assistant", str(payload.get("message") or "").strip()))
+                legacy.add(len(said))
+                said.append(("user" if sort == "user_message" else "assistant", str(payload.get("message") or "").strip()))
             elif kind == "response_item" and sort.endswith("_call"):
                 said.append(("call", " ".join((_call(payload)[0], json.dumps(_call(payload)[1], ensure_ascii=False)))))
             elif kind == "response_item" and sort.endswith("_call_output"):
                 said.append(("result", _output(payload.get("output"))[:RESULT_LIMIT]))
-    if not any(who == "user" for who, _ in said):
-        said = older + said
-    return [(who, text) for who, text in said if text]
+    modern = any(who == "user" and i not in legacy for i, (who, _) in enumerate(said))
+    return [(who, text) for i, (who, text) in enumerate(said) if text and not (modern and i in legacy)]
 
 
 def captured_feature(sid: str) -> str | None:
@@ -158,20 +163,36 @@ def captured_feature(sid: str) -> str | None:
 
 # Codex 0.180's exec wrapper can emit a child CommandExecution with its own id.
 # Only literal commands from a tool call can establish identity for that child.
-_COMMAND_LITERAL = re.compile(r"""(?:["']?cmd["']?)\s*:\s*("(?:[^"\\]|\\.)*"|'[^'\\]*'|`[^\`]*`)""")
+_COMMAND_KEY = re.compile(r"""(?<![\w$])(?:cmd|"cmd"|'cmd')\s*:\s*""")
+_COMMAND_LITERAL = re.compile(r"""("(?:[^"\\]|\\.)*"|'[^'\\]*'|`(?:[^`\\]|\\.)*`)\s*(?=[,}])""")
+_TEMPLATE_ESCAPES = {"\\": "\\", "`": "`", "$": "$", "'": "'", '"': '"',
+                     "n": "\n", "r": "\r", "t": "\t", "b": "\b", "f": "\f", "v": "\v"}
 
 
-def _literal_commands(script: str) -> set[str]:
-    commands = set()
-    for token in _COMMAND_LITERAL.findall(script):
-        if token.startswith('"'):
-            try:
-                commands.add(json.loads(token))
-            except ValueError:
-                continue
-        elif "${" not in token:
-            commands.add(token[1:-1])
-    return commands
+def _literal_command(script: str) -> str | None:
+    keys = _COMMAND_KEY.finditer(script)
+    key = next(keys, None)
+    if key is None or next(keys, None) is not None:
+        return None
+    match = _COMMAND_LITERAL.match(script, key.end())
+    if not match:
+        return None
+    token = match[1]
+    if token.startswith('"'):
+        try:
+            return json.loads(token)
+        except ValueError:
+            return None
+    body = token[1:-1]
+    # Consume escapes once, so a doubled backslash before n stays a literal \n.
+    if "${" in body:
+        return None
+    if token.startswith("'"):
+        return body
+    try:
+        return re.sub(r"\\(.)", lambda m: _TEMPLATE_ESCAPES[m[1]], body)
+    except KeyError:
+        return None
 
 
 def _duration(item: dict) -> int | None:
@@ -218,7 +239,7 @@ def _command_results(calls, outputs, completed, results):
         if (overlapping != 1 or child.get("status") not in {"completed", "failed"}
                 or not isinstance(command, list) or len(command) != 3 or command[1] not in {"-c", "-lc"}
                 or not isinstance(command[2], str) or not isinstance(script := payload.get("input"), str)
-                or _literal_commands(script) != {command[2]}):
+                or _literal_command(script) != command[2]):
             continue
         if (duration := _duration(child)) is not None:
             results.setdefault(call, {}).update(error=int(bool(child.get("exit_code"))), ms=duration)
