@@ -577,6 +577,44 @@ def test_refresh_reports_zero_links_when_no_skill_is_found(env):
     assert links(e.oc_skills) == {}
 
 
+def test_refresh_counts_each_link_once_when_two_sources_share_a_skill(env):
+    e = env
+    write(e.ww / "skills" / "alpha" / "SKILL.md", "---\nname: alpha\n---\n")
+    write(e.ww / "skills" / "zeta" / "SKILL.md", "---\nname: zeta\n---\n")
+    commit_and_push(e.ww, "add alpha and zeta")
+    r = run(e, "install", "--cloud-llm", "off")
+    assert r.returncode == 0, r.stdout + r.stderr
+    made = links(e.oc_skills)
+    assert made.get("alpha") == str(e.src / "the-super-lab" / "skills" / "alpha")
+    assert made.get("zeta") == str(e.src / "walter-worker" / "skills" / "zeta")
+    assert f"({len(made)} linked)" in r.stdout
+    assert f"({len(made) + 1} linked" not in r.stdout
+
+
+def test_refresh_reports_links_that_failed_and_counts_only_real_links(env):
+    e = env
+    shutil.rmtree(e.ww / "skills", ignore_errors=True)
+    shutil.rmtree(e.tsl / "skills")
+    write(e.tsl / "skills" / "alpha" / "SKILL.md", "---\nname: alpha\n---\n")
+    write(e.tsl / "skills" / "delta" / "SKILL.md", "---\nname: delta\n---\n")
+    shutil.rmtree(e.tsl / "import-skills", ignore_errors=True)
+    shutil.rmtree(e.tsl / "personal-skills", ignore_errors=True)
+    commit_and_push(e.ww, "no skills")
+    commit_and_push(e.tsl, "two skills")
+    e.oc_skills.mkdir(parents=True)
+    e.oc_skills.chmod(0o500)
+    try:
+        r = run(e, "install", "--cloud-llm", "off")
+        assert r.returncode == 0, r.stdout + r.stderr
+        assert links(e.oc_skills) == {}
+        assert "Skills linked into" not in r.stdout
+        assert "0 new links, 2 failed" in r.stdout
+        assert "Could not link, because ln -s failed:" in r.stdout
+        assert str(e.oc_skills / "alpha") in r.stdout
+    finally:
+        e.oc_skills.chmod(0o700)
+
+
 @pytest.mark.parametrize("args", [["install", "--cloud-llm", "openai"], ["frobnicate"], []])
 def test_bad_arguments_exit_2(env, args):
     r = run(env, *args)

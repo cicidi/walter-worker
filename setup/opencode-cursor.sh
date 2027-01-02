@@ -59,6 +59,7 @@ OPENCODE_SKILLS="$OPENCODE_DIR/skills"
 OPENCODE_CONFIG="$OPENCODE_DIR/config.json"
 CURSOR_SKILLS="$HOME/.cursor/skills"
 SKIPPED=""
+FAILED=""
 unset ARG_TRACKER ARG_CLOUD
 
 # A new machine gets ~/.ww with its marker, and ~/.coworker as a link to it, before anything is
@@ -207,8 +208,11 @@ link_tree() {
       LINKS_SKIPPED=$((LINKS_SKIPPED + 1))
       continue
     fi
-    ln -s "$dir" "$target"
-    LINKS_MADE=$((LINKS_MADE + 1))
+    if ! ln -s "$dir" "$target" 2>/dev/null; then
+      FAILED="$FAILED
+  $target"
+      LINKS_FAILED=$((LINKS_FAILED + 1))
+    fi
   done
 }
 
@@ -254,17 +258,29 @@ refresh_links() {
     found=1
     LINKS_MADE=0
     LINKS_SKIPPED=0
+    LINKS_FAILED=0
     mkdir -p "$dest" || die "cannot create $dest."
     unlink_ours "$dest"
     link_tree "$WW/skills" "$dest"
     link_tree "$TSL/skills" "$dest"
     link_tree "$TSL/import-skills" "$dest"
     [ "$PERSONAL" = 1 ] && link_tree "$TSL/personal-skills" "$dest"
+    # Count the links that are really there when all sources are done: two sources with the same skill
+    # name leave one link, and a link that ln could not make is no link.
+    for link in "$dest"/*; do
+      [ -L "$link" ] || continue
+      ours "$link" || continue
+      LINKS_MADE=$((LINKS_MADE + 1))
+    done
     if [ "$LINKS_MADE" -gt 0 ]; then
       detail="$LINKS_MADE linked"
+      if [ "$LINKS_FAILED" -gt 0 ]; then detail="$detail, $LINKS_FAILED failed"; fi
       if [ "$LINKS_SKIPPED" -gt 0 ]; then detail="$detail, $LINKS_SKIPPED left alone"; fi
       linked="$linked
   $dest ($detail)"
+    elif [ "$LINKS_FAILED" -gt 0 ]; then
+      no_links="$no_links
+  $dest (0 new links, $LINKS_FAILED failed)"
     elif [ "$LINKS_SKIPPED" -gt 0 ]; then
       no_links="$no_links
   $dest (0 new links, $LINKS_SKIPPED left alone)"
@@ -281,6 +297,9 @@ refresh_links() {
   fi
   if [ -n "$SKIPPED" ]; then
     log "Left alone, because something that is not this script's link is already there (an older install may have copied it; remove it to get the link):$SKIPPED"
+  fi
+  if [ -n "$FAILED" ]; then
+    log "Could not link, because ln -s failed:$FAILED"
   fi
 }
 
