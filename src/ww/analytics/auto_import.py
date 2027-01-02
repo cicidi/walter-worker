@@ -21,14 +21,29 @@ POLL_INTERVAL = 1800
 LOOKUP_LIMIT = 30_000  # characters; a lookup can stand at the end of a long command, and Claude Code cuts output here
 
 
+def session_scalar(raw: str) -> str:
+    """Decode quoted hook metadata while keeping plain IDs and timestamps as text."""
+    value = raw.strip()
+    if value.startswith(("'", '"')):
+        import yaml
+
+        try:
+            decoded = yaml.safe_load(value)
+        except yaml.YAMLError:
+            return value
+        if isinstance(decoded, str):
+            return decoded
+    return value
+
+
 def _parse_session_id(session_dir: Path) -> str:
     """Read session_id from session.yaml, falling back to directory name."""
     yaml_file = session_dir / "session.yaml"
     if yaml_file.exists():
         for line in yaml_file.read_text(encoding="utf-8", errors="replace").strip().split("\n"):
             if line.startswith("session_id:"):
-                val = line.split(":", 1)[1].strip().strip('"')
-                if val:
+                val = session_scalar(line.split(":", 1)[1])
+                if val.strip():
                     return val
     return session_dir.name
 
@@ -481,31 +496,26 @@ def import_claude_hooks(session_dir: Path, conn):
     # the directory name here instead would insert under an id the dedup never
     # looks for, so every run would re-import the same session.
     sid = _parse_session_id(session_dir)
-    yaml_file = session_dir / "session.yaml"
     msgs_file = session_dir / "messages.jsonl"
     tools_file = session_dir / "tools.jsonl"
 
     msg_count = _count_jsonl_lines(msgs_file)
     tool_count = _count_jsonl_lines(tools_file)
 
-    info = {}
-    if yaml_file.exists():
-        for line in yaml_file.read_text(encoding="utf-8", errors="replace").strip().split("\n"):
-            if ":" in line:
-                k, _, v = line.partition(":")
-                info[k.strip()] = v.strip().strip('"')
-
     # Delegate to full import_session for complete data (feature, branch, tokens, messages, tool_calls)
-    from .import_data import import_session as full_import
+    from .import_data import import_session as full_import, parse_session_yaml
     try:
         full_import(session_dir, conn)
     except Exception:
         # Fallback: minimal metadata import if full import fails. Not beside half of what it stored.
         conn.rollback()
+        info = parse_session_yaml(session_dir)
+        ide = info.get("ide") or "claude-code"
         conn.execute(
             """INSERT OR REPLACE INTO sessions (id, ide, project, cwd, model, created_at)
-               VALUES (?, 'claude-code', ?, ?, ?, ?)""",
-            (sid, info.get("project", ""), info.get("cwd", ""), info.get("model", ""), utc_iso(info.get("created", ""))),
+               VALUES (?, ?, ?, ?, ?, ?)""",
+            (sid, "claude-code" if ide == "claude" else ide, info.get("project", ""),
+             info.get("cwd", ""), info.get("model", ""), utc_iso(info.get("created", ""))),
         )
         conn.execute(
             """INSERT OR REPLACE INTO session_stats
@@ -709,7 +719,7 @@ def _hook_ide(session_dir: Path) -> str:
     yaml_file = session_dir / "session.yaml"
     for line in yaml_file.read_text(encoding="utf-8", errors="replace").splitlines():
         if line.startswith("ide:"):
-            return line.split(":", 1)[1].strip().strip('"')
+            return session_scalar(line.split(":", 1)[1])
     return ""
 
 
