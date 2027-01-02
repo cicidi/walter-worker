@@ -8,9 +8,6 @@ rules; an edit made by hand waits for the next activation or switch.
 """
 from __future__ import annotations
 
-import os
-import shutil
-import tempfile
 from pathlib import Path
 
 import click
@@ -18,9 +15,11 @@ import yaml
 from pydantic import BaseModel, ValidationError
 
 from . import places, settings
+from .config import write_whole
 
 RULES_START = "<!-- COWORKER:RULES START -->"
 RULES_END = "<!-- COWORKER:RULES END -->"
+
 
 class Rule(BaseModel):
     id: str
@@ -139,25 +138,11 @@ def set_enabled(rule_id: str, enabled: bool) -> tuple[Rule, list[str], list[str]
         backup.snapshot(texts, "rules")
     for file, text in texts.items():
         try:
-            _replace(file, text)
+            write_whole(file, text)
         except OSError as error:
             raise RulesError(f"{file} cannot be written: {error.strerror}. What was written before it "
                              "goes back with: ww restore rules") from None
     return rule, [str(file) for file in changed], skipped
-
-
-def _replace(path: Path, text: str) -> None:
-    """Write through a temporary file, so that nobody reads half of it. Access rights and a link stay."""
-    path = path.resolve()
-    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".", suffix=".tmp")
-    try:
-        with os.fdopen(fd, "wb") as f:
-            f.write(text.encode("utf-8"))
-        shutil.copymode(path, tmp)
-        os.replace(tmp, path)
-    except BaseException:
-        os.unlink(tmp)
-        raise
 
 
 def build_rules_block(rules: list[Rule]) -> str | None:
