@@ -207,6 +207,38 @@ def test_a_confirmed_failed_wrapper_keeps_the_native_duration(home, conn):
     assert rows(conn, "SELECT is_error, duration_ms FROM tool_calls") == [(1, 512)]
 
 
+def test_failed_template_command_keeps_its_result_after_reimport(home, conn):
+    trace = Rollout(home)
+    trace.said("fixture")
+    trace.line("response_item", {"type": "custom_tool_call", "name": "exec", "call_id": "wrapper",
+                                "input": r"""text(await tools.exec_command({cmd:`printf '%s\\n' demo; exit 1`}))"""})
+    trace.item("CommandExecution", id="child", source="unified_exec_startup", status="failed", exit_code=1,
+               command=["/bin/zsh", "-lc", r"printf '%s\n' demo; exit 1"], duration={"nanos": 58_886_388})
+    trace.line("response_item", {"type": "custom_tool_call_output", "call_id": "wrapper",
+                                "output": '{"exit_code":1}'})
+    for _ in range(2):
+        assert codex.import_all(conn, force=True)[0] == 1
+    assert rows(conn, "SELECT call_id, is_error, duration_ms FROM tool_calls") == [("wrapper", 1, 59)]
+
+
+@pytest.mark.parametrize("source", [
+    "cmd:`echo${value}`",
+    "cmd:`echo` + suffix",
+    r"cmd:`echo \x41`",
+    "cmd:`echo`}); tools.exec_command({cmd:`echo`",
+    "cmd:`echo`}); tools.exec_command({cmd:variable",
+])
+def test_uncertain_template_commands_do_not_inherit_a_failure(home, conn, source):
+    trace = Rollout(home)
+    trace.said("fixture")
+    trace.line("response_item", {"type": "custom_tool_call", "name": "exec", "call_id": "wrapper",
+                                "input": "tools.exec_command({" + source + "})"})
+    _child(trace, "echo", status="failed", exit_code=1)
+    _wrapper_output(trace)
+    assert codex.import_all(conn, force=True)[0] == 1
+    assert rows(conn, "SELECT is_error, duration_ms FROM tool_calls") == [(0, None)]
+
+
 def test_a_second_import_adds_only_what_is_new(home, conn):
     one = Rollout(home)
     one.said("first")

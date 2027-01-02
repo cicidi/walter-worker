@@ -158,20 +158,36 @@ def captured_feature(sid: str) -> str | None:
 
 # Codex 0.180's exec wrapper can emit a child CommandExecution with its own id.
 # Only literal commands from a tool call can establish identity for that child.
-_COMMAND_LITERAL = re.compile(r"""(?:["']?cmd["']?)\s*:\s*("(?:[^"\\]|\\.)*"|'[^'\\]*'|`[^\`]*`)""")
+_COMMAND_KEY = re.compile(r"""(?<![\w$])(?:cmd|"cmd"|'cmd')\s*:\s*""")
+_COMMAND_LITERAL = re.compile(r"""("(?:[^"\\]|\\.)*"|'[^'\\]*'|`(?:[^`\\]|\\.)*`)\s*(?=[,}])""")
+_TEMPLATE_ESCAPES = {"\\": "\\", "`": "`", "$": "$", "'": "'", '"': '"',
+                     "n": "\n", "r": "\r", "t": "\t", "b": "\b", "f": "\f", "v": "\v"}
 
 
-def _literal_commands(script: str) -> set[str]:
-    commands = set()
-    for token in _COMMAND_LITERAL.findall(script):
-        if token.startswith('"'):
-            try:
-                commands.add(json.loads(token))
-            except ValueError:
-                continue
-        elif "${" not in token:
-            commands.add(token[1:-1])
-    return commands
+def _literal_command(script: str) -> str | None:
+    keys = _COMMAND_KEY.finditer(script)
+    key = next(keys, None)
+    if key is None or next(keys, None) is not None:
+        return None
+    match = _COMMAND_LITERAL.match(script, key.end())
+    if not match:
+        return None
+    token = match[1]
+    if token.startswith('"'):
+        try:
+            return json.loads(token)
+        except ValueError:
+            return None
+    body = token[1:-1]
+    # Consume escapes once, so a doubled backslash before n stays a literal \n.
+    if "${" in body:
+        return None
+    if token.startswith("'"):
+        return body
+    try:
+        return re.sub(r"\\(.)", lambda m: _TEMPLATE_ESCAPES[m[1]], body)
+    except KeyError:
+        return None
 
 
 def _duration(item: dict) -> int | None:
@@ -218,7 +234,7 @@ def _command_results(calls, outputs, completed, results):
         if (overlapping != 1 or child.get("status") not in {"completed", "failed"}
                 or not isinstance(command, list) or len(command) != 3 or command[1] not in {"-c", "-lc"}
                 or not isinstance(command[2], str) or not isinstance(script := payload.get("input"), str)
-                or _literal_commands(script) != {command[2]}):
+                or _literal_command(script) != command[2]):
             continue
         if (duration := _duration(child)) is not None:
             results.setdefault(call, {}).update(error=int(bool(child.get("exit_code"))), ms=duration)
