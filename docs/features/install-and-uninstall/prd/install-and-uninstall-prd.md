@@ -11,7 +11,7 @@ last_verified: 2026-12-15
 
 Requirements for installing, updating and uninstalling walter-worker on several machines. How the system meets them is in the [design](../design/install-and-uninstall-design.md); why each choice was made is in the [decision history](../decision-history/install-and-uninstall-decision-history.md). This feature succeeds setup-deploy (`docs/features/walter-worker/features/setup-deploy/prd/setup-deploy-prd.md` at `07fe388`) (ARD-P).
 
-PRD-V, PRD-Z and PRD-AA are in the part [settings and switches](install-and-uninstall-prd-settings.md), which also says where PRD-Q to PRD-Y went. PRD-AB to PRD-AM, PRD-BC and PRD-BD, about `ww check`, are in the part [the health check](install-and-uninstall-prd-health-check.md). PRD-AN to PRD-AU, about tmux and the command `ww setup`, are in the part [setup of the terminal](install-and-uninstall-prd-setup.md). PRD-BE to PRD-BH, about `ww migrate`, are in the part [the data of an older install](install-and-uninstall-prd-old-data.md).
+PRD-V, PRD-Z and PRD-AA are in the part [settings and switches](install-and-uninstall-prd-settings.md), which also says where PRD-Q to PRD-Y went. PRD-AB to PRD-AM, PRD-BC, PRD-BD and PRD-BI, about `ww check`, are in the part [the health check](install-and-uninstall-prd-health-check.md). PRD-AN to PRD-AU, about tmux and the command `ww setup`, are in the part [setup of the terminal](install-and-uninstall-prd-setup.md). PRD-BE to PRD-BH, about `ww migrate`, are in the part [the data of an older install](install-and-uninstall-prd-old-data.md).
 
 ## Overview
 
@@ -103,3 +103,4 @@ The owner uses walter-worker on several machines: Linux and macOS, a work comput
 | 0.13.0 | 2026-12-28 | PRD-F: a clone with the user's own work stays |
 | 0.13.1 | 2026-12-28 | PRD-L: the private file gets a new name (cicidi/walter-worker#286) |
 | 0.14.0 | 2027-01-01 | Limits: git 2.38 or later |
+| 0.14.1 | 2027-01-02 | The list of parts names PRD-BI |

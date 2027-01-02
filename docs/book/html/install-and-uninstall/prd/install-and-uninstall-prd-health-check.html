@@ -131,13 +131,17 @@
 <td id="PRD-BD"><a id="prd-bd"></a><a class="id-ref" href="#PRD-BD">PRD-BD</a></td>
 <td>The same check fails when OpenCode was used while its plugin, the hook scripts or the skills were of another version than <code>ww</code>, whichever of the two is the older one. The message gives the one command that brings them together. The check changes nothing itself. It is quiet when <code>ww</code> was built from a checkout of the user&#x27;s own (cicidi/walter-worker#297).</td>
 </tr>
+<tr>
+<td id="PRD-BI"><a id="prd-bi"></a><a class="id-ref" href="#PRD-BI">PRD-BI</a></td>
+<td>Where the support for OpenCode is on, the check fails when a session of OpenCode that stopped changing more than two hours ago is missing from the analytics database, or changed after what is stored of that same session. A session that changed within the two hours may be in a turn, and is not judged; sub-agents count in the session that started them. The message names <code>ww analytics once</code> and how to update OpenCode&#x27;s plugin, for a plugin of another version imports nothing. The check changes nothing itself. It is skipped when the support for OpenCode is off, <code>coworker.yaml</code> cannot be read, or there is no <code>opencode.db</code> (cicidi/walter-worker#336).</td>
+</tr>
 </tbody></table></div>
 <h3 id="out-of-scope">Out of Scope</h3>
 <ul>
 <li>Repairing what a check finds.</li>
 <li>Looking for secrets and import errors in the code. The project&#x27;s CI does that on every pull request.</li>
 <li>The bats suites (tests of the shell hooks) in the scheduled test run.</li>
-<li>Checks of a Cursor installation, and of anything in OpenCode but what <a class="id-ref" href="#PRD-BC">PRD-BC</a> and <a class="id-ref" href="#PRD-BD">PRD-BD</a> name.</li>
+<li>Checks of a Cursor installation, and of anything in OpenCode but what <a class="id-ref" href="#PRD-BC">PRD-BC</a>, <a class="id-ref" href="#PRD-BD">PRD-BD</a> and <a class="id-ref" href="#PRD-BI">PRD-BI</a> name.</li>
 </ul>
 <h3 id="resources-needed">Resources Needed</h3>
 <ul>
@@ -197,6 +201,11 @@
 <td>0.7.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#PRD-BD">PRD-BD</a>: one version of walter-worker in OpenCode and in <code>ww</code> (cicidi/walter-worker#297)</td>
+</tr>
+<tr>
+<td>0.8.0</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#PRD-BI">PRD-BI</a>: the check <code>opencode data</code> for sessions of OpenCode that were not imported (cicidi/walter-worker#336)</td>
 </tr>
 </tbody></table></div>
       </div>
