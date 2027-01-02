@@ -269,7 +269,7 @@ walter-worker runs inside Claude Code. Everything is a `/skill`:
 /feature       # Create, activate, manage cross-project features
 /status           # Show what's configured and active
 /pr-mode          # Whether Claude stops for your yes before it opens or merges a pull request; without a setting it does not
-/lead-watch       # Tell a lead to watch GitHub issues or a Slack channel, and handle what comes in
+/lead-watch       # Tell a lead to watch GitHub issues, pull requests to review or a Slack channel, and handle what comes in
 ```
 
 **Memory & knowledge:**

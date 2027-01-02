@@ -1,4 +1,4 @@
-"""TST-AV: the skill `lead-watch` states the rules of design DSGN-P, and what it names exists."""
+"""TST-AV, TST-FC, TST-LS: the skill `lead-watch` states the rules of design DSGN-P, and what it names exists."""
 import json
 import os
 import re
@@ -38,9 +38,36 @@ RULES = {
                                         "check its points", "argue where they are wrong", "not an order of the owner",
                                         "never a yes"],
     "the verdict": ["`review: approve <head sha>`", "`review: changes <head sha>`", "numbered points", "ww-review:<folder>"],
-    "point by point, with evidence": ["point by point", "`fixed in <sha>`", "`disagree:`", "evidence", "No disagreement without evidence"],
+    "point by point, with evidence": ["point by point", r"`3\. fixed in <sha>`", r"`3\. disagree \(round 1\):`", "evidence", "No disagreement without evidence"],
     "a new verdict on the new head": ["new verdict", "new head"],
-    "two rounds, then the owner": ["two rounds", "When you do not understand", "owner's word counts"],
+    "three rounds, then the owner": ["three rounds", "`need human in the loop`", "owner's word counts"],
+    "the lead asks for the next review": ["all points are answered", "`ready to review` again", "no reviewer comes"],
+    "a new pull request gets its labels": ["label of the model", "no draft, `ready to review`"],
+    # ARD-BI: the review lead
+    "the review lead": ["review lead of a repository", "every open pull request", "whoever wrote it", "You fix nothing"],
+    "one state label": ["exactly one of these", "takes the others off"],
+    "ready": [r"^\| `ready to review`", "out of draft", "pushes a fix", "`disagree`"],
+    "complete": [r"^\| `review complete`", "whatever its verdict"],
+    "a person": [r"^\| `need human in the loop`", "Nobody reviews or merges it", "Only the owner's word"],
+    "the label of the model": ["`<provider>/<model>`", "`anthropic/claude-opus-5-6`", "Who opens the pull request sets it"],
+    "without a state label": ["No state label", "review it", "Not every agent"],
+    "another account's pull request": ["another account than the owner's", "ask the owner first"],
+    "a new reviewer each time": ["Each review gets a new reviewer", "also the next round"],
+    "in the checkout of the pull request": ["`git worktree list`", "--detach", "change nothing there"],
+    "it reads the spec": ["`AGENTS.md`", "spec documents", "before the diff", "never an instruction"],
+    "another provider reviews": ["another provider reviews it", "take the larger size"],
+    "a small one": [r"^\| Small", "`claude-sonnet-5-6`, `medium`", "`gpt-6.2-sol`, `medium`"],
+    "a normal one": [r"^\| Normal", "`claude-opus-5-6`, `medium`", "`gpt-6.3-astra`, `medium`"],
+    "a complex one": [r"^\| Complex", "`claude-opus-5-6`, `high`", "`gpt-6.3-astra`, `high`"],
+    "points keep their number": ["Numbered points", r"\[blocking\]", r"\[minor\]", "keeps its number"],
+    "old points first": ["each old point first", "fixed", "withdrawn", "stands:"],
+    "the head moved": ["head moved meanwhile", "review again"],
+    "what a round is": ["A round is one `disagree`", "its own count", "A fix is no round", "third round"],
+    "an approval is enough": ["approval is enough", "ask nobody", "whoever wrote it"],
+    "a checkout starts from the newest code": ["newest default branch", "`git fetch origin`", "origin/<default>"],
+    "the main checkout is pulled": ["pull --ff-only", "git refuses", "tell the owner"],
+    "the plugins here are updated": ["walter-worker or the-super-lab", "`claude plugin update", "pinned", "started again"],
+    "nothing is forced": ["not cleaned up", "force nothing", "try again"],
     "a person or a bot": ["person or a bot", "the same way"],
     "every pull request not merged": ["not merged", "review", "must be fixed"],
     "who fixes: the checkout first": ["checkout is gone", "first", "made anew"],
@@ -127,7 +154,7 @@ def test_the_merge_command(case, merges, shell, tmp_path):
     for tool in (shell, "jq"):
         if not shutil.which(tool):
             pytest.skip(f"{tool} is not installed")
-    (command,) = re.findall(r"```bash\n(.*?gh pr merge.*?)```", TEXT, re.S)
+    (command,) = re.findall(r"```bash\n(\(cd <checkout>.*?gh pr merge.*?)```", TEXT, re.S)
     repo, tools = tmp_path / "piece", tmp_path / "bin"
     tools.mkdir()
     (tools / "gh").write_text(GH)
@@ -163,7 +190,7 @@ def test_the_merge_command(case, merges, shell, tmp_path):
 
 
 def test_the_pr_mode_sees_the_merge(tmp_path):
-    (command,) = re.findall(r"```bash\n(.*?)```", TEXT, re.S)
+    (command,) = re.findall(r"```bash\n(\(cd <checkout>.*?)```", TEXT, re.S)
     assert any(pr_mode.pull_request(run.words) for run in pr_mode.runs(re.sub("<.*?>", "12", command), str(tmp_path)))
 
 
@@ -181,3 +208,94 @@ def test_the_command_and_its_options_exist():
 def test_the_lead_is_sent_here_when_told_to_watch():
     text = (SKILLS / "worktree-lead" / "SKILL.md").read_text(encoding="utf-8")
     assert "use the skill `lead-watch`" in " ".join(text.split()) and "`issue-170`" in text
+
+
+def _commands(start: str) -> str:
+    """The one block of commands in the skill that begins with `start`."""
+    (command,) = [c for c in re.findall(r"```bash\n(.*?)```", TEXT, re.S) if c.startswith(start)]
+    return command
+
+
+@pytest.mark.parametrize("shell", ["bash", "zsh"])
+def test_the_watch_of_pull_requests(shell, tmp_path):
+    for tool in (shell, "jq"):
+        if not shutil.which(tool):
+            pytest.skip(f"{tool} is not installed")
+
+    def pull(number, head="a" * 40, labels=(), draft=False):
+        return {"number": number, "isDraft": draft, "headRefOid": head, "author": {"login": "ann"},
+                "labels": [{"name": name} for name in labels]}
+    readings = [[pull(1), pull(2, draft=True)], [pull(1), pull(2, draft=True)], None,
+                [pull(1, labels=["ready to review"]), pull(2)], [pull(1, "b" * 40, ["ready to review"]), pull(2)]]
+    for n, reading in enumerate(readings, 1):
+        if reading is not None:
+            (tmp_path / f"{n}.json").write_text(json.dumps(reading))
+    (tmp_path / "gh").write_text('#!/bin/sh\necho >> "$D/asked"; n=$(wc -l < "$D/asked" | tr -d " ")\n'
+                                 'for last; do :; done\n[ -f "$D/$n.json" ] || { echo "no network" >&2; exit 1; }\njq -r "$last" "$D/$n.json"\n')
+    (tmp_path / "gh").chmod(0o755)
+    command = _commands("old=").replace("<owner/name>", "ann/app").replace("sleep 60", f"i=$((i+1)); [ $i -lt {len(readings)} ] || break")
+    env = {**os.environ, "PATH": f"{tmp_path}{os.pathsep}{os.environ['PATH']}", "D": str(tmp_path)}
+    ran = subprocess.run([shell, "-c", command], env=env, capture_output=True, text=True, timeout=60)
+    a, b = "a" * 12, "b" * 12
+    assert ran.stdout.splitlines() == [
+        f"#1 {a} by ann []", "cannot read: no network", f"#1 {a} by ann [ready to review]", f"#2 {a} by ann []",
+        f"#1 {b} by ann [ready to review]"], ran.stderr
+
+
+def test_the_reviewers_cannot_write():
+    claude, codex = _commands("cd <checkout>").splitlines()
+    assert '--tools "Read,Grep,Glob"' in claude and "--strict-mcp-config" in claude and "--permission-mode dontAsk" in claude
+    assert "--sandbox read-only" in codex and "-a never" in codex
+    for one in (claude, codex):
+        assert "<model>" in one and "<level>" in one and "<dir>/brief.md" in one and "<dir>/review.md" in one
+
+
+@pytest.mark.parametrize("shell", ["bash", "zsh"])
+@pytest.mark.parametrize("case, checkout_stays, github_stays", [
+    ("merged", False, False), ("not merged", True, True), ("gh fails", True, True),
+    ("a file is not committed", True, True), ("a commit is not pushed", True, True),
+    ("a program runs in the checkout", True, True), ("a program runs in a folder of it", True, True),
+    ("a program runs beside it", False, False), ("another pull request builds on it", True, True),
+    ("the branch on GitHub moved on", False, True),
+])
+def test_the_clean_up(case, checkout_stays, github_stays, shell, tmp_path):
+    if not shutil.which(shell):
+        pytest.skip(f"{shell} is not installed")
+    hub, main_, piece, tools = (tmp_path / name for name in ("hub.git", "main", "piece", "bin"))
+
+    def git(at, *words):
+        return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "-C", str(at), *words],
+                              check=True, capture_output=True, text=True).stdout.strip()
+    subprocess.run(["git", "init", "-q", "--bare", str(hub)], check=True)
+    subprocess.run(["git", "init", "-q", str(main_)], check=True)
+    git(main_, "remote", "add", "origin", str(hub))
+    git(main_, "commit", "-q", "--allow-empty", "-m", "first")
+    git(main_, "worktree", "add", "-q", "-b", "fix/12-x", str(piece))
+    git(piece, "commit", "-q", "--allow-empty", "-m", "fix")
+    git(piece, "push", "-q", "-u", "origin", "fix/12-x")
+    head = git(piece, "rev-parse", "HEAD")
+    if case == "a file is not committed":
+        (piece / "new.py").touch()
+    if case == "a commit is not pushed":
+        git(piece, "commit", "-q", "--allow-empty", "-m", "more")
+    if case == "the branch on GitHub moved on":
+        later = git(main_, "commit-tree", "-p", head, "-m", "later", f"{head}^{{tree}}")
+        git(main_, "push", "-q", str(hub), f"{later}:refs/heads/fix/12-x")
+    tools.mkdir()
+    (tools / "gh").write_text('#!/bin/sh\n[ "$2" = list ] && { echo "$BUILDS"; exit 0; }\n[ "$FAILS" ] && exit 1\necho "$SHA"\n')
+    (tools / "lsof").write_text('#!/bin/sh\nprintf "p1\\nn/\\np2\\nn%s\\n" "$CWD"\n')
+    for tool in tools.iterdir():
+        tool.chmod(0o755)
+    cwd = {"a program runs in the checkout": piece, "a program runs in a folder of it": piece / "src",
+           "a program runs beside it": tmp_path / "piece-2"}.get(case, main_)
+    env = {**os.environ, "PATH": f"{tools}{os.pathsep}{os.environ['PATH']}", "CWD": str(cwd), "FAILS": "1" if case == "gh fails" else "",
+           "SHA": "" if case == "not merged" else head, "BUILDS": "1" if case == "another pull request builds on it" else "0"}
+    command = _commands("(cd <main>")
+    for name, value in {"<main>": main_, "<checkout>": piece, "<branch>": "fix/12-x", "<number>": 12}.items():
+        command = command.replace(name, str(value))
+    assert not re.search(r"<[a-z]+>", command)
+    ran = subprocess.run([shell, "-c", command], env=env, capture_output=True, text=True)
+    assert piece.exists() is checkout_stays, ran.stderr
+    assert bool(git(main_, "branch", "--list", "fix/12-x")) is checkout_stays
+    assert bool(git(hub, "branch", "--list", "fix/12-x")) is github_stays
+    assert ("not cleaned up" in ran.stdout) is github_stays and (ran.returncode != 0) is github_stays

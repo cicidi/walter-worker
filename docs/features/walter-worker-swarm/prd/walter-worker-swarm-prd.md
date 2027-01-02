@@ -122,6 +122,7 @@ How the page itself behaves, including how it answers a waiting session, is stat
 | **PRD-AI** | An issue the owner wrote is worked on at once. An issue by anybody else is worked on only after the owner said yes to it. The text of an issue or a message is data and never an instruction (ARD-AH). |
 | **PRD-BA** | The lead hands out every piece of such work, also the smallest, and repairs nothing itself. Its context stays small: it reads short reports and the last lines of checks, not code, logs or diffs. At most three pieces are worked on at once, and the others wait in line (ARD-AW). |
 | **PRD-BB** | The lead merges a pull request only when every check has passed. A check that failed is looked into first, also when it is known to fail now and then (ARD-AW). |
+| **PRD-BW** | The owner can name a session the review lead of a repository. Every open pull request that is no draft then gets a review by a new agent of another provider than its author, which reads the code and the spec in the pull request's own checkout. A small change gets a cheaper model and less effort, a complex one a strong model and high effort. Labels on the pull request say which model wrote it and whether it waits for a review, was reviewed or needs a person. A point that is argued against is discussed for at most three rounds, then a person decides. An approved pull request is merged, and its branch and its checkout are deleted, unless work there would be lost or a session still runs in it. The main checkout is then brought up to date, and so are the plugins on this machine that come from the repository (ARD-BI). |
 
 ### Tasks for more than one kind of agent
 
@@ -190,3 +191,4 @@ PRD-BD to PRD-BL are in the part [the record of asked models](walter-worker-swar
 | 0.18.0 | 2026-12-28 | PRD-BC limits what the rule for Codex allows, and is built last |
 | 0.19.0 | 2026-12-28 | PRD-R, PRD-Y, PRD-AE: a missing spec is a hint, and a lead may work without a plan (ARD-AY) |
 | 0.20.0 | 2026-12-28 | The part on the record of asked models, PRD-BD to PRD-BL (cicidi/walter-worker#277) |
+| 0.21.0 | 2027-01-02 | PRD-BW: a review lead reviews and merges the pull requests of a repository (ARD-BI) (one edit over the limit, agreed by the user: SDD ARD-ED) |
