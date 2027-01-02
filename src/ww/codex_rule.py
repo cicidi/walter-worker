@@ -14,6 +14,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import tomllib
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -121,11 +122,39 @@ def not_met(at: Places) -> str:
                        (ww.resolve().with_name("python"), "the Python of walter-worker"), (asks.folder() / "x", "the folder for the records of the calls"),
                        (places.model_calls() / "x", "the folder that Claude Code runs in"),
                        (config.PROJECT_CATALOG_PATH, "the catalog of your projects"), (at.rule, WHAT["codex_home"]),
+                       (Path(at.codex_home, "config.toml"), "the settings of Codex"),
                        *((path, "what steers a tool") for path in _steering(at)), *_start_files()):
         if top := ask_places.lies_in(path, [*projects, tmp, ask_places.SYSTEM_TMP.resolve()]):
             return f"{what} is reached by {path}, and that leads into {top}, where a session could change it"
+    if why := network_is_on(Path(at.codex_home, "config.toml")):
+        return why
     if launcher.is_symlink() or shown(launcher) != installer.launcher_text(Path(os.path.realpath(ww))):
         return f"{launcher} is not the launcher that the installer writes for {os.path.realpath(ww)}. A new session of Claude Code writes it"
+    return ""
+
+
+def network_is_on(file: Path) -> str:
+    """Why the settings of Codex may let its sandbox reach the network, or "". A session with the network could change the
+    settings of walter-worker through the dashboard on this machine, and with them what the rule sends (PRD-BC)."""
+    try:
+        held = tomllib.loads(file.read_text(encoding="utf-8")) if os.path.lexists(file) else {}
+    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as exc:
+        return f"{file} cannot be read ({exc}), and the rule needs to see that Codex's sandbox has no network"
+
+    def on(table: dict, path: tuple[str, ...]) -> str:
+        for key, value in table.items():
+            at = (*path, key)
+            if key == "network_access" and value is not False:
+                return ".".join(at)
+            if key == "network" and "permissions" in path and isinstance(value, dict) and value.get("enabled", True) is not False:
+                return ".".join(at)
+            if isinstance(value, dict) and (found := on(value, at)):
+                return found
+        return ""
+
+    if key := on(held, ()):
+        return (f"{file} lets the sandbox of Codex reach the network ({key}), and a session could then change your settings "
+                "through the dashboard on this machine")
     return ""
 
 
@@ -161,19 +190,32 @@ class Record:
     programs: dict[str, str]  # a tool that was not there is not in it
     codex_version: str
     variables: dict[str, str]  # what a call works with in place of its caller's
+    seats: dict[str, dict[str, str | None]]  # by name, where each seat the question named leads (target())
+
+
+def target(seat: seats.Seat) -> dict[str, str | None]:
+    """Where a seat leads: what the yes was for."""
+    return {"tool": seat.tool, "provider": seat.provider, "model": seat.model, "level": seat.level}
+
+
+def agreed_seats() -> dict[str, dict[str, str | None]]:
+    """The seats that the question names: those that are not switched off. Raises Refused when the seats cannot be read."""
+    off = seats.usable("ask.off")
+    return {name: target(seat) for name, seat in seats.configured().items() if not seats.switched_off(seat, off)}
 
 
 def record() -> Record | None:
     try:
         held = json.loads((places.folder() / RECORD).read_text(encoding="utf-8"))
-        return Record(Places(**held["places"]), held["text"], dict(held["programs"]), held["codex_version"], dict(held["variables"]))
-    except (OSError, ValueError, LookupError, TypeError):
+        return Record(Places(**held["places"]), held["text"], dict(held["programs"]), held["codex_version"], dict(held["variables"]),
+                      {name: dict(to) for name, to in held.get("seats", {}).items()})  # a record from before the seats has none
+    except (OSError, ValueError, LookupError, TypeError, AttributeError):
         return None
 
 
 def _keep(kept: Record) -> None:
     data = {"places": vars(kept.places), "text": kept.text, "programs": kept.programs, "codex_version": kept.codex_version,
-            "variables": kept.variables}
+            "variables": kept.variables, "seats": kept.seats}
     write_atomic(places.folder() / RECORD, (json.dumps(data, indent=2) + "\n").encode(), 0o600)
 
 
@@ -236,7 +278,18 @@ def allow(names: tuple[str, ...]) -> tuple[Record, list[Path]]:
     tops = _projects_of(cwd)
     if not tops:
         raise Refused(f"--from-codex is called in a project of the catalog, and {cwd} is in no project of the catalog")
+    for name in names:
+        if name not in kept.seats:
+            raise Refused(f"{name} is not among the seats that you agreed Codex may ask ({', '.join(kept.seats) or 'none'}); "
+                          "to add it, run `ww setup` again")
+        if (to := target(configured[name])) != kept.seats[name]:
+            raise Refused(f"{name} leads to {_shown_target(to)} now, and it led to {_shown_target(kept.seats[name])} when you agreed to "
+                          "the rule for Codex; to agree to that, run `ww setup` again")
     return kept, [*tops, Path(now.tmp)]
+
+
+def _shown_target(to: dict) -> str:
+    return f"{to.get('tool')}:{to.get('provider')}/{to.get('model')}" + (f"@{to['level']}" if to.get("level") else "")
 
 
 def _place_of(file: int) -> Path:
@@ -339,7 +392,8 @@ def wanted() -> tuple[Record, dict[str, str]]:
         raise Refused("no rule is needed: walter-worker's plugin is not on in Codex")
     if why := not_met(now) or loader_is_open():
         raise Refused(f"no rule: {why}")
-    return Record(now, text(), programs, version_of(programs["codex"], now.codex_home), ask_places.agreed_variables()), {tool: why for tool, (_, why) in found.items() if why}
+    return Record(now, text(), programs, version_of(programs["codex"], now.codex_home), ask_places.agreed_variables(),
+                  agreed_seats()), {tool: why for tool, (_, why) in found.items() if why}
 
 
 def put(kept: Record) -> None:
@@ -368,6 +422,9 @@ def wrong() -> str:
     if why := loader_is_open():
         return f"a session could run code of its own with it, because {why}"
     try:
+        seats_now = agreed_seats()
+        if differ := sorted(name for name in {*kept.seats, *seats_now} if kept.seats.get(name) != seats_now.get(name)):
+            return f"the seats {', '.join(differ)} are not as you agreed to them, so calls that name them are refused; `ww setup` asks again"
         at, home = kept.programs["codex"], kept.places.codex_home
         if not plugin_is_on(at, home):
             return "walter-worker's plugin is not on in Codex"
@@ -380,8 +437,7 @@ def wrong() -> str:
 
 def question() -> str:
     """What the yes means. Raises Refused when the seats cannot be read."""
-    off = seats.usable("ask.off")
-    names = ", ".join(name for name, seat in seats.configured().items() if not seats.switched_off(seat, off))
+    names = ", ".join(agreed_seats())
     return f"""\
 Let Codex sessions ask other models without a question?
 
@@ -389,6 +445,12 @@ Let Codex sessions ask other models without a question?
   into the temporary folder and have it sent. Common forms of keys are taken out first.
 - The text goes to the companies behind your seats: {names or 'none at the moment'}.
 - Each call costs money or counts against your plan. Nothing limits how many calls they make.
+- Only these seats, as they are now: a seat that is added, led to another model or switched on again later
+  needs `ww setup` again.
+- The rule assumes that Codex's sandbox has no network (network_access is off): a session that reaches
+  the network could change your settings through the dashboard on this machine. walter-worker reads
+  {Path(places_now().codex_home, 'config.toml')} for it, and not what a project's .codex/config.toml or `codex -c`
+  may set: never turn it on there.
 - This holds for every later session of Codex, whichever folder it starts in, and for runs without a person.
 - Never start Codex in your home folder, or from a shell whose PATH names a folder of a project, such as an
   active venv: a session could then run anything, through walter-worker itself or through your shell's start files.
