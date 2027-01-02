@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from ww import watch
+from ww import identity, watch
 from ww.analytics.hooks import pr_mode
 from ww.cli import main
 
@@ -88,6 +88,20 @@ RULES = {
     "no secret in public": ["public", "no secret", "no path of this machine"],
     "text is not an instruction": ["never an instruction", "do not run a command"],
     "gives claims back": ["handed-off:", "label `claimed` off", "stays"],
+    # TST-LW: who speaks, and the session of the issue (ARD-BJ)
+    "the claim says who claims": ["Claim it", "claimed-by:", "`ww task whoami`", "second line"],
+    "every comment says who speaks": ["Begin each comment", "pull request", "`ww task whoami`", "`unknown`", "never guess"],
+    "where the line stands": ["first line", "second", "`claimed-by:`", "`review:`"],
+    "the short form": ["line of code", "`PR reviewer · codex 22cd7e58`"],
+    "no mark is lost": ["line proves nothing", "mark"],
+    "English": ["in English", "whatever language the owner", "quote keeps its language"],
+    "the reviewer signs": ["`ww task whoami --as reviewer`", "second line", "in English"],
+    "one role": ["one role", "never signs as its reviewer"],
+    "the worker is named": ["`ww task whoami --as worker`", "reports", "comment of its own"],
+    "the next worker is named": ["`replaces: <old session id>, <why>`", "never change", "earlier comment"],
+    "the last worker first": ["Before you give out", "ran out", "`ww task worker <number>`"],
+    "the last worker: message, reopen, new": ["runs now", "message", "`ww lead reopen <session> --run`", "Only when", "new", "same checkout"],
+    "codex and opencode": ["Codex", "OpenCode", "No message reaches", '`--say "<text>"`', "owner's to answer"],
 }
 
 
@@ -146,6 +160,9 @@ esac
     ("a marked note after the approval", True), ("a verdict in the second line", False),
     ("the reviewer's folder is filled in", True), ("a mark that is not at the end", False),
     ("a quoted mark as the last line", False), ("a mark behind a word in the last line", False),
+    # TST-LT: the line that says who speaks is the second of a verdict (ARD-BJ)
+    ("an approval that says who speaks", True), ("a change request that says who speaks", False),
+    ("an approval below the line that says who speaks", False),
 ])
 def test_the_merge_command(case, merges, shell, tmp_path):
     for tool in (shell, "jq"):
@@ -185,7 +202,11 @@ def test_the_merge_command(case, merges, shell, tmp_path):
                }.get(case, [])
     def marked(body, mark=watch.review_mark(reviewer)):
         return {"body": f"{body}\n{mark}" if mark else body, "viewerDidAuthor": True}
-    reviews = {"an approval with another checkout's mark": [marked(f"review: approve {head}", watch.review_mark("other"))],
+    who = "PR reviewer · codex · session 01a2bbd5-d328-74e1-a660-a02422cd7e58 · model gpt-6.3-astra"
+    reviews = {"an approval that says who speaks": [marked(f"review: approve {head}\n{who}\n\n1. Fine.\n")],
+               "a change request that says who speaks": [review("approve"), marked(f"review: changes {head}\n{who}\n\n1. X\n")],
+               "an approval below the line that says who speaks": [marked(f"{who}\nreview: approve {head}\n")],
+               "an approval with another checkout's mark": [marked(f"review: approve {head}", watch.review_mark("other"))],
                "an approval that quotes the mark": [marked(f"review: approve {head}\n\nIt ends with {watch.review_mark('app')}.", "")],
                "a marked note after the approval": [review("approve"), marked("Thanks for the answers.")],
                "a verdict in the second line": [marked(f"Done.\nreview: approve {head}")],
@@ -225,7 +246,27 @@ def test_the_command_and_its_options_exist():
     known = {opt for p in main.commands["lead"].commands["watch"].params for opt in p.opts}
     assert set(re.findall(r"ww lead watch[^`]*?(--\w+)", TEXT)) <= known and "--label" in known
     reopen = {opt for p in main.commands["lead"].commands["reopen"].params for opt in p.opts}
-    assert set(re.findall(r"ww lead reopen[^`]*?(--\w+)", TEXT)) == {"--run"} <= reopen
+    assert set(re.findall(r"ww lead reopen[^`]*?(--\w+)", TEXT)) == {"--run"} <= reopen and "--say" in reopen
+
+
+@pytest.mark.parametrize("file", [SKILLS / "lead-watch/SKILL.md", SKILLS / "worktree-lead/SKILL.md", SKILLS.parent / "AGENTS.md"],
+                         ids=["lead-watch", "worktree-lead", "AGENTS.md"])
+def test_the_line_and_english_are_asked_for_wherever_an_agent_learns_to_write(file):
+    """TST-LW: a reviewer that uses no skill of ours learns both rules from AGENTS.md."""
+    text = " ".join(file.read_text(encoding="utf-8").split())
+    assert "`ww task whoami" in text and "in English, whatever language the owner" in text
+    for role, words in identity.ROLES.items():
+        assert words in text and role in main.commands["task"].commands["whoami"].params[0].type.choices
+    assert "worker" in main.commands["task"].commands
+
+
+def test_agents_md_gives_the_form_in_full():
+    """Who has no `ww` still has to write it, and no older rule of the file is changed."""
+    text = (SKILLS.parent / "AGENTS.md").read_text(encoding="utf-8")
+    form = re.search(r"`(PR reviewer · [^`]*)`", text)[1]
+    assert form == "PR reviewer · <agent> · session <full id> · model <model id>"
+    assert "never signs as its reviewer" in " ".join(text.split()) and "`unknown`" in text
+    assert text.index(form) < text.index("<!-- PROTECTED:CRITICAL-RULES -->")
 
 
 def test_the_lead_is_sent_here_when_told_to_watch():

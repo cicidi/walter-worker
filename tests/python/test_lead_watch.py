@@ -330,6 +330,22 @@ def test_the_review_agent_is_named_as_such(monkeypatch):
     assert _later(monkeypatch, [_pull(comments=[_said(body, "11:00", "v1"), answered])]) == [], "the lead answered"
 
 
+def test_the_visible_line_of_an_agent_changes_nothing(monkeypatch):
+    """TST-LT: the line that says who speaks stands second in a verdict and a claim, else first; the hidden marks count (ARD-BJ)."""
+    def who(role):
+        return f"{role} · codex · session 01a2bbd5-d328-74e1-a660-a02422cd7e58 · model gpt-6.3-astra"
+    verdict = _said(f"review: changes {'a' * 40}\n{who('PR reviewer')}\n\n1. X\n\n{watch.review_mark(ME)}", "11:00", "v1")
+    pull = {"body": f"{who('Issue lead')}\n\nThe fix\n\n{watch.mark(ME)}"}
+    assert _later(monkeypatch, [_pull(**pull, comments=[verdict])])[0].startswith("review on pull request #12 by the review agent")
+    answer = _said(f"{who('Issue lead')}\n\n1. fixed in {'b' * 7}\n\n{watch.mark(ME)}", "11:30", "c2")
+    assert _later(monkeypatch, [_pull(**pull, comments=[verdict, answer])]) == []
+    claim = _comment(f"claimed-by: fix/7 @ app 2027-01-02T10:00Z\n{who('Issue lead')}\n\n{watch.mark(ME)}")
+    worker = _comment(f"{who('Issue worker')}\nreplaces: 30ac9916, it cannot be opened\n\n{watch.mark(ME)}", "c2")
+    assert _lines(_issue(labels=("bug", "claimed"), comments=[claim, worker])) == []
+    bare = _comment(f"{who('Issue worker')}\n\nDone.", "c3")
+    assert _lines(_issue(comments=[ASKED, bare]))[0].startswith("answer on #7 by cicidi (owner)"), "without a mark it is the owner's"
+
+
 def test_a_review_of_the_owners_account_is_named_apart_from_a_comment(monkeypatch):
     review = {**_said("1. The test passes without the fix.", "11:00", "r1"), "state": "COMMENTED"}
     assert _later(monkeypatch, [_pull(reviews=[review])]) == [
