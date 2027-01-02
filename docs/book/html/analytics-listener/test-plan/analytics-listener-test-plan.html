@@ -233,6 +233,7 @@
 </tr>
 </tbody></table></div>
 <p><a class="id-ref" href="#TST-Z">TST-Z</a> also checks Codex 0.180 exec polling. A unique terminal poll assigns one native duration and result to the launch across two imports, including a completion recorded before the only or final poll and output delivered in multiple chunks. An interleaved wrapper can match its own completion by literal command or helper result while the running command&#x27;s completion stays reserved for the poll. Ambiguous, conflicting or out-of-scope evidence leaves the rows unchanged. The case is <code>test_exec_polling_attributes_the_native_completion_once</code> in <a href="../../../../../tests/python/test_codex_sessions.py"><code>tests/python/test_codex_sessions.py</code></a>.</p>
+<p><a class="id-ref" href="#TST-Z">TST-Z</a> also checks that an explicit exec wrapper failure without a shell completion has unknown duration, and a successful retry can print the same failure text. Two imports keep one row for each call. See <code>test_exec_script_failure_is_counted_without_a_shell_completion</code> in <a href="../../../../../tests/python/test_codex_sessions.py"><code>tests/python/test_codex_sessions.py</code></a> (#509).</p>
 <p>The following behavior is not covered by any test today:</p>
 <ul>
 <li>The redaction that <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-G">PRD-G</a> asks for (<a class="id-ref" href="../design/analytics-listener-design.html#QUES-A">QUES-A</a>).</li>
@@ -461,6 +462,11 @@
 <td>1.10.2</td>
 <td>2027-01-02</td>
 <td><a class="id-ref" href="#TST-Q">TST-Q</a>: check same-second backup paths and contents (#490)</td>
+</tr>
+<tr>
+<td>1.10.3</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#TST-Z">TST-Z</a>: check exec wrapper failure and its successful retry (#509)</td>
 </tr>
 </tbody></table></div>
       </div>

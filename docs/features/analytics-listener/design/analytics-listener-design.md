@@ -177,6 +177,11 @@ failure and native duration. The poll's timing measures the poll itself and
 does not supply the shell duration. Ambiguous or reused handles remain
 unattributed (#464).
 
+The first line of an exec wrapper's native output header can report
+`Script failed` even when no shell command completed. This marks the wrapper
+call as failed. Shell duration comes only from an attributed shell completion
+(#509).
+
 A completion for a recorded running handle stays with that handle while
 terminal evidence is pending. An overlapping wrapper running the same
 command cannot take that completion on the strength of timing alone.
@@ -336,3 +341,4 @@ Removing the hook entries from `~/.claude/settings.json`, or running the uninsta
 | 0.28.0 | 2026-12-28 | DSGN-C, DSGN-E: the records of asked models (cicidi/walter-worker#277) |
 | 0.28.1 | 2026-12-28 | Further Notes and QUES-S: the OpenCode plugin has the state and the process written for the Live page (cicidi/walter-worker#273) |
 | 0.28.2 | 2027-01-02 | DSGN-C: each repair reserves its own backup file (#490) |
+| 0.28.3 | 2027-01-02 | DSGN-G: count explicit exec wrapper failures (#509) |

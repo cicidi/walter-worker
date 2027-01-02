@@ -55,6 +55,12 @@ conflicting or out-of-scope evidence leaves the rows unchanged. The case is
 `test_exec_polling_attributes_the_native_completion_once` in
 `tests/python/test_codex_sessions.py`.
 
+TST-Z also checks that an explicit exec wrapper failure without a shell
+completion has unknown duration, and a successful retry can print the same
+failure text. Two imports keep one row for each call. See
+`test_exec_script_failure_is_counted_without_a_shell_completion` in
+`tests/python/test_codex_sessions.py` (#509).
+
 The following behavior is not covered by any test today:
 
 - The redaction that PRD-G asks for (QUES-A).
@@ -127,3 +133,4 @@ Every case with a passing test must pass; the threshold is 100%. TST-G has no te
 | 1.10.0 | 2026-12-28 | TST-AA added: a running and an ended session of Codex |
 | 1.10.1 | 2026-12-28 | TST-E: several processes that open a new database at once |
 | 1.10.2 | 2027-01-02 | TST-Q: check same-second backup paths and contents (#490) |
+| 1.10.3 | 2027-01-02 | TST-Z: check exec wrapper failure and its successful retry (#509) |
