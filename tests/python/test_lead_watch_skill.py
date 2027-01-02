@@ -282,11 +282,13 @@ def test_the_watch_of_pull_requests(shell, tmp_path):
         if not shutil.which(tool):
             pytest.skip(f"{tool} is not installed")
 
-    def pull(number, head="a" * 40, labels=(), draft=False):
-        return {"number": number, "draft": draft, "head": {"sha": head}, "user": {"login": "ann"},
+    def pull(number, head="a" * 40, labels=(), draft=False, at="t1"):
+        return {"number": number, "updated_at": at, "draft": draft, "head": {"sha": head}, "user": {"login": "ann"},
                 "labels": [{"name": name} for name in labels]}
     readings = [[pull(1), pull(2, draft=True)], [pull(1), pull(2, draft=True)], None,
-                [pull(1, labels=["ready to review"]), pull(2)], [pull(1, "b" * 40, ["ready to review"]), pull(2)]]
+                [pull(1, labels=["ready to review"]), pull(2)], [pull(1, "b" * 40, ["ready to review"]), pull(2)],
+                # reviewed and answered between two readings: the head and the label are the same again
+                [pull(1, "b" * 40, ["ready to review"], at="t2"), pull(2)]]
     for n, reading in enumerate(readings, 1):
         if reading is not None:
             (tmp_path / f"{n}.json").write_text(json.dumps(reading))
@@ -299,8 +301,8 @@ def test_the_watch_of_pull_requests(shell, tmp_path):
     ran = subprocess.run([shell, "-c", command], env=env, capture_output=True, text=True, timeout=60)
     a, b = "a" * 12, "b" * 12
     assert ran.stdout.splitlines() == [
-        f"#1 {a} by ann []", "cannot read: no network", f"#1 {a} by ann [ready to review]", f"#2 {a} by ann []",
-        f"#1 {b} by ann [ready to review]"], ran.stderr
+        f"#1 {a} by ann [] t1", "cannot read: no network", f"#1 {a} by ann [ready to review] t1", f"#2 {a} by ann [] t1",
+        f"#1 {b} by ann [ready to review] t1", f"#1 {b} by ann [ready to review] t2"], ran.stderr
 
 
 def test_the_reviewers_cannot_write():
@@ -316,6 +318,7 @@ def test_the_reviewers_cannot_write():
 @pytest.mark.parametrize("case, checkout_stays, github_stays", [
     ("merged", False, False), ("the checkout is behind", False, False), ("lsof fails", True, True), ("lsof fails half way", True, True), ("not merged", True, True), ("gh fails", True, True),
     ("a file is not committed", True, True), ("a commit is not pushed", True, True),
+    ("the branch tracks an old default branch", False, False), ("a long list, with pipefail", True, True),
     ("the path is relative", False, False), ("the path is relative, and a program runs there", True, True),
     ("a program runs in the checkout", True, True), ("a program runs in a folder of it", True, True),
     ("a program runs beside it", False, False), ("another pull request builds on it", True, True),
@@ -335,8 +338,11 @@ def test_the_clean_up(case, checkout_stays, github_stays, shell, tmp_path):
     git(main_, "commit", "-q", "--allow-empty", "-m", "first")
     git(main_, "worktree", "add", "-q", "-b", "fix/12-x", str(piece))
     git(piece, "commit", "-q", "--allow-empty", "-m", "fix")
-    git(piece, "push", "-q", "-u", "origin", "fix/12-x")
+    git(piece, "push", "-q", "-u", "origin", "fix/12-x", "HEAD:refs/pull/12/head")
     head = git(piece, "rev-parse", "HEAD")
+    if case == "the branch tracks an old default branch":
+        git(main_, "push", "-q", "origin", "HEAD:refs/heads/master")
+        git(piece, "branch", "-q", "--set-upstream-to=origin/master")
     (main_ / ".git" / "info" / "exclude").write_text("raw/\n__pycache__/\n")
     for name in ("docs/raw/my note.md", "src/__pycache__/a.pyc"):
         (piece / name).parent.mkdir(parents=True)
@@ -355,19 +361,25 @@ def test_the_clean_up(case, checkout_stays, github_stays, shell, tmp_path):
     (tools / "lsof").write_text('#!/bin/sh\nprintf "p1\\nn/\\np2\\nn%s\\n" "$CWD"\n')
     if case == "lsof fails":
         (tools / "lsof").write_text("#!/bin/sh\nexit 1\n")
+    if case == "a long list, with pipefail":
+        (tools / "lsof").write_text('#!/bin/sh\necho "n$CWD"; seq -f "n/a/long/name/of/a/folder/%.0f" 20000\n')
     if case == "lsof fails half way":
         (tools / "lsof").write_text("#!/bin/sh\necho p1; echo n/; exit 1\n")
     for tool in tools.iterdir():
         tool.chmod(0o755)
-    cwd = {"the path is relative, and a program runs there": piece, "a program runs in the checkout": piece, "a program runs in a folder of it": piece / "src",
+    cwd = {"a long list, with pipefail": piece, "the path is relative, and a program runs there": piece, "a program runs in the checkout": piece, "a program runs in a folder of it": piece / "src",
            "a program runs beside it": tmp_path / "piece-2"}.get(case, main_)
     env = {**os.environ, "PATH": f"{tools}{os.pathsep}{os.environ['PATH']}", "CWD": str(cwd), "FAILS": "1" if case == "gh fails" else "",
            "SHA": "" if case == "not merged" else head, "BUILDS": "1" if case == "another pull request builds on it" else "0"}
-    command = _commands("(cd <main>")
-    for name, value in {"<main>": main_, "<checkout>": "../piece" if "relative" in case else piece, "<kept>": tmp_path / "kept", "<branch>": "fix/12-x", "<number>": 12}.items():
+    command = _commands("(top=")
+    for name, value in {"<main>": main_, "<checkout>": "../../piece" if "relative" in case else piece, "<kept>": tmp_path / "kept", "<branch>": "fix/12-x", "<number>": 12}.items():
         command = command.replace(name, str(value))
     assert not re.search(r"<[a-z]+>", command)
-    ran = subprocess.run([shell, "-c", command], env=env, capture_output=True, text=True)
+    lead = tmp_path / "other" / "lead"  # in another folder than the main checkout: a relative path counts from here
+    lead.mkdir(parents=True)
+    if "pipefail" in case:
+        command = "set -o pipefail\n" + command
+    ran = subprocess.run([shell, "-c", command], env=env, cwd=lead, capture_output=True, text=True)
     assert piece.exists() is checkout_stays, ran.stderr
     if not checkout_stays:
         (kept,) = (tmp_path / "kept").iterdir()

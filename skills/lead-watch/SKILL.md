@@ -225,19 +225,23 @@ checkout without a word, so all but caches are copied first to a new folder in `
 absolute path of `docs/state/removed-checkouts` in your own checkout:
 
 ```bash
-(cd <main> && sha=$(gh pr view <number> --json state,headRefOid --jq 'select(.state == "MERGED") | .headRefOid') && [ "$sha" ] &&
+(top=$(cd <checkout> && pwd -P) && cd <main> && git fetch -q origin pull/<number>/head &&
+  sha=$(gh pr view <number> --json state,headRefOid --jq 'select(.state == "MERGED") | .headRefOid') && [ "$sha" ] &&
   [ "$(gh pr list --base <branch> --json number --jq length)" = 0 ] &&
-  [ "$(git -C <checkout> status --porcelain | wc -l)" -eq 0 ] && git -C <checkout> merge-base --is-ancestor HEAD "$sha" &&
-  top=$(cd <checkout> && pwd -P) && open=$(lsof -a -d cwd -Fn 2> /dev/null) && [ "$open" ] &&
-  ! printf '%s\n' "$open" | sed -n 's|^n\(.*\)|^\1/|p' | grep -qF "^$top/" &&
+  [ "$(git -C "$top" status --porcelain | wc -l)" -eq 0 ] && git -C "$top" merge-base --is-ancestor HEAD "$sha" &&
+  git merge-base --is-ancestor <branch> "$sha" && open=$(lsof -a -d cwd -Fn 2> /dev/null) && [ "$open" ] &&
+  [ "$(printf '%s\n' "$open" | sed -n 's|^n\(.*\)|^\1/|p' | grep -cF "^$top/")" = 0 ] &&
   mkdir -p <kept> && kept=$(mktemp -d "<kept>/${top##*/}.XXXXXX") && (set -o pipefail; cd "$top" && git ls-files -oiz --exclude-standard -- . ':(exclude,glob)**/__pycache__/**' \
     ':(exclude,glob)**/.*_cache/**' ':(exclude,glob)**/node_modules/**' ':(exclude,glob)**/.venv/**' ':(exclude,glob)**/*.egg-info/**' |
     tar --null -T - -cf - | tar -xf - -C "$kept") &&
-  { rmdir "$kept" 2> /dev/null; git worktree remove <checkout>; } && git branch -d <branch> &&
+  { rmdir "$kept" 2> /dev/null; git worktree remove "$top"; } && git branch -D <branch> &&
   git push --force-with-lease=<branch>:"$sha" origin :<branch>) || { echo "not cleaned up"; false; }
 ```
 
-With no checkout or no branch on this machine, leave out the lines that name it. The command
+Run it from your own checkout, where a relative `<checkout>` counts. `-D` loses nothing here: the
+command made sure that the merged head holds the branch, while `-d` would compare it with what it
+tracks, often an old default branch. With no checkout or no branch on this machine, leave out the
+lines that name it. The command
 sees only programs whose working folder is the checkout. A teammate works there by absolute path, so a
 checkout of another lead's teammate is left to that lead: tell it of the merge. When another pull request builds on the
 branch, give it the default branch as its base first: `gh pr edit <other> --base <default>`. After
@@ -282,11 +286,11 @@ one stays when another model fixes. Make a label that is missing with `gh label 
 ### Watch the pull requests
 
 Start the Monitor tool with this, and start it again when it ends. It prints a line for each pull
-request that is new, has a new head or other labels:
+request that is new or changed, by a push, a label or a comment, your own too:
 
 ```bash
 old=; while :; do
-  if new=$(gh api --paginate 'repos/<owner/name>/pulls?state=open&per_page=100' --jq '.[] | select(.draft | not) | "#\(.number) \(.head.sha[:12]) by \(.user.login) [\([.labels[].name] | join(", "))]"' 2>&1); then
+  if new=$(gh api --paginate 'repos/<owner/name>/pulls?state=open&per_page=100' --jq '.[] | select(.draft | not) | "#\(.number) \(.head.sha[:12]) by \(.user.login) [\([.labels[].name] | join(", "))] \(.updated_at)"' 2>&1); then
     printf '%s\n' "$new" | grep -vxF -e "$old"; old=$new
   else echo "cannot read: $new"; fi; sleep 60; done
 ```
@@ -297,7 +301,7 @@ old=; while :; do
 - `need human in the loop`: leave it alone.
 - By another account than the owner's: ask the owner first, a colleague's too.
 
-List them once more after each review: an answer that came within the minute prints no line.
+Your own comment or label prints a line too: look at the state then, as an answer may have come with it.
 
 ### Send a reviewer
 
