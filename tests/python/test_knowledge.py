@@ -412,6 +412,32 @@ def test_write_knowledge_skips_duplicate(knowledge_db, monkeypatch):
     assert [tuple(r) for r in links] == [(rows[0]["id"], "s1")]
 
 
+@pytest.mark.parametrize("kind", ["tip", "pattern"])
+@pytest.mark.parametrize("first,second", [
+    (("DNS", "TTL"), ("CPU", "RAM")),
+    (("网络", "缓存"), ("磁盘", "读写")),
+    (("DNS", "TTL"), ("DNS", "TCP")),
+], ids=["acronyms", "chinese", "same-title"])
+def test_codex_knowledge_keeps_distinct_short_cards(knowledge_db, kind, first, second):
+    from ww.analytics.knowledge import write_knowledge
+
+    knowledge_db.execute(
+        "INSERT INTO sessions (id, ide, created_at) VALUES ('codex-short', 'codex', '2027-01-02')"
+    )
+    knowledge_db.commit()
+    cards = [
+        {"session_id": "codex-short", "type": kind, "title": title, "summary": summary}
+        for title, summary in (first, second)
+    ]
+
+    assert write_knowledge(cards) == 2
+    assert write_knowledge(cards) == 0
+    rows = knowledge_db.execute(
+        "SELECT title, summary FROM knowledge WHERE session_id = 'codex-short' ORDER BY id"
+    )
+    assert [tuple(row) for row in rows] == [first, second]
+
+
 def test_write_knowledge_empty_list(knowledge_db):
     from ww.analytics.knowledge import write_knowledge
     write_knowledge([])  # should not error

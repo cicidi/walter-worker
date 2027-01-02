@@ -12,15 +12,17 @@ from .normalize import utc_iso
 
 
 def _semantic_key(card: dict) -> str:
-    text = (
-        (card.get("title", "") or "")
-        + " "
-        + (card.get("summary", "") or "")
-        + " "
-        + (card.get("type", "") or "")
-    ).lower()
-    words = sorted(set(w for w in text.split() if len(w) > 3))[:20]
-    return hashlib.md5(" ".join(words).encode()).hexdigest()[:12]
+    title = card.get("title") or ""
+    summary = card.get("summary") or ""
+    kind = card.get("type") or ""
+    words = {word for word in f"{title} {summary}".lower().split() if len(word) > 3}
+    if not words:
+        # A shared card type gives no evidence that two short insights match.
+        key = json.dumps([title, summary, kind])
+    else:
+        words.update(word for word in kind.lower().split() if len(word) > 3)
+        key = " ".join(sorted(words)[:20])
+    return hashlib.md5(key.encode()).hexdigest()[:12]
 
 
 def _levenshtein(a: str, b: str) -> int:

@@ -66,7 +66,7 @@ Nine more columns are written by no command: `sop_workflows`, `effective_operati
 
 **The cards.** Each entry of a list named `cards` in the answer that has a title and a type is a candidate. It belongs to the session that was summarized, whatever session the answer names. The prompt asks for at most three (QUES-G). A candidate is compared only with the stored cards of the same session, in three stages:
 
-1. A key is made from up to twenty different words longer than three letters in the title, summary and type. Only stored cards with the same key are looked at further.
+1. A key is made from up to twenty different words longer than three characters in the title, summary and type. Only stored cards with the same key are looked at further. When the title and summary have no such words, the full title, summary and type form the key, so different short cards remain separate.
 2. The same title makes the candidate a duplicate. So does the same type with a title at most three single-character edits away.
 3. Otherwise the model is asked whether the two are the same insight (DSGN-O). "Yes" makes it a duplicate, and any failure counts as "no".
 
