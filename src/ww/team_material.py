@@ -4,7 +4,6 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-import re
 import stat
 import sys
 from collections.abc import Iterator
@@ -12,15 +11,13 @@ from pathlib import Path
 from typing import NamedTuple
 
 from . import asks, never_sent
-from .ask import DRAFT_END, text_of
+from .ask import text_of
 from .ask_tool import as_text
 from .redact import redact_for_review
 from .settings import Refused
 
 #: The most materials of a step, the most bytes of its whole text, and the longest name of a file in a line that begins it.
 MOST, LONGEST, NAME = 26, 500_000, 40
-#: The key of a set of blind copies and the file with its choice, also as the draft of a command that was killed.
-OF_A_SET = re.compile(rf"\.?blind-\d+(\.chosen)?\.json({DRAFT_END})?")
 
 
 class Part(NamedTuple):
@@ -47,7 +44,7 @@ NEVER = "this file is never sent, because it can hold keys, or says who wrote a 
 
 def _of_a_set(found: os.stat_result, run: Path) -> bool:
     """Whether the file is the key or the choice of a set of this run, or a draft of one."""
-    return any(file.exists() and os.path.samestat(found, file.stat()) for file in run.iterdir() if OF_A_SET.fullmatch(file.name))
+    return any(file.exists() and os.path.samestat(found, file.stat()) for file in run.iterdir() if never_sent.SET_FILE.fullmatch(file.name))
 
 
 def _is_never_sent(path: Path, real: Path, run: Path) -> bool:

@@ -10,15 +10,19 @@ import fcntl
 import glob
 import json
 import os
+import re
 import stat
 import sys
 from pathlib import Path
 
 from . import places, settings
 from .analytics import codex
+from .ask import DRAFT_END
 
 WHY = "this file is never sent, because it can hold keys"
-OF_A_SET = "this file is never sent, because it says who wrote a blind copy"
+WRITERS = "this file is never sent, because it says who wrote a blind copy"
+#: The key of a set of blind copies and the file with its choice, also as the draft of a command that was killed.
+SET_FILE = re.compile(rf"\.?blind-\d+(\.chosen)?\.json({DRAFT_END})?")
 #: walter-worker's own files beside its settings that can hold keys: the servers of coworker.yaml have `env`.
 OWN = (settings.FILE_NAME, "coworker.yaml", "mcp-managed.json")
 
@@ -80,7 +84,7 @@ def holds(path: Path) -> bool:
     """Whether the file at `path` is one that is never sent: judged by the file behind every link, and also by another name
     of it (a hard link)."""
     real = Path(os.path.realpath(path))
-    if _is_env(path.name) or _is_env(real.name):
+    if any(_is_env(name) or SET_FILE.fullmatch(name) for name in (path.name, real.name)):
         return True
     try:
         found = real.stat()
@@ -110,7 +114,7 @@ def holds_input() -> bool:
         real = place_of(fd)
     except OSError:
         return True
-    return _is_env(real.name) or _is_one(real, found)
+    return _is_env(real.name) or bool(SET_FILE.fullmatch(real.name)) or _is_one(real, found)
 
 
 def tells_writers(data: bytes) -> bool:
@@ -123,6 +127,7 @@ def tells_writers(data: bytes) -> bool:
         return False
     if not isinstance(held, dict):
         return False
-    copies = held.get("copies")
-    return (isinstance(copies, dict) and any(isinstance(copy, dict) and {"seat", "file"} <= copy.keys() for copy in copies.values())
-            or {"chosen", "session"} <= held.keys())
+    copies, session = held.get("copies"), held.get("session")
+    return (isinstance(copies, dict) and any(isinstance(copy, dict) and {"step", "seat", "file", "call"} <= copy.keys() for copy in copies.values())
+            or held.keys() == {"chosen", "at", "session"} and isinstance(held["chosen"], str) and isinstance(held["at"], str)
+            and isinstance(session, dict) and {"tool", "model", "model_from"} <= session.keys())

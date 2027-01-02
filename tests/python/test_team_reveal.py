@@ -1,6 +1,7 @@
 """The names of a set come back after the choice, and the choice goes into the record (walter-worker-swarm PRD-BS; TST-LB to TST-LF)."""
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import re
@@ -58,7 +59,9 @@ def test_no_name_before_a_choice(three):
     kept = key.read_bytes()
     without = json.loads(kept)
     del without["copies"]["A"]["model_answered"]
-    for broken in (b"", b"{", json.dumps({"copies": {"a": {}}}).encode(), json.dumps(without).encode()):
+    blank = json.loads(kept)
+    blank["copies"]["A"]["model_answered"] = " "
+    for broken in (b"", b"{", json.dumps({"copies": {"a": {}}}).encode(), json.dumps(without).encode(), json.dumps(blank).encode()):
         key.write_bytes(broken)
         said = three.reveal("A", good=False)
         assert said.code == 2
@@ -206,6 +209,50 @@ def test_a_choice_that_holds_no_choice_names_nobody(three):
         said = three.reveal("A", good=False)
         assert said.code == 2 and "holds no choice" in said.err and "Traceback" not in said.err, said.out + said.err
         no_name(said)
+
+
+def test_a_correction_while_the_choice_is_stored_again_stays(three, monkeypatch):
+    """The owner corrects a seat between the moment a repeated reveal looks at it and the moment it writes."""
+    from ww import asks
+    from ww.analytics import db
+
+    three.reveal("B")
+    copy = three.key()["copies"]["B"]
+    real = db.get_db
+    with contextlib.closing(real()) as conn:  # as when the first reveal could not store this seat
+        conn.execute("UPDATE asks SET chosen = NULL WHERE call = ? AND seat = ?", (copy["call"], copy["seat"]))
+        conn.commit()
+
+    class Looking:
+        def __init__(self, conn):
+            self.conn = conn
+
+        def __getattr__(self, name):
+            return getattr(self.conn, name)
+
+        def execute(self, sql, params=()):
+            found = self.conn.execute(sql, params)
+            if sql.startswith("SELECT * FROM asks") and copy["seat"] in params:
+                row = found.fetchone()
+                with contextlib.closing(real()) as owner:
+                    asks.note(owner, copy["call"], copy["seat"], chosen=False)
+                return type("Looked", (), {"fetchone": lambda _: row})()
+            return found
+
+    monkeypatch.setattr(db, "get_db", lambda *a, **k: Looking(real(*a, **k)))
+    three.reveal("B")
+    assert asked(three)[copy["seat"]] is False
+
+
+def test_a_record_of_asked_is_no_choice(three):
+    """A row of `ww session asked --json` has `chosen` and `session` too, and is an ordinary text."""
+    three.reveal("A")
+    rows = json.loads(three.world.ww("session", "asked", "--json").out)
+    for data in (rows, rows[0], {**rows[0], "chosen": None, "session": None}):
+        three.world.forget()
+        three.write("row.md", json.dumps(data))
+        said = three.world.ww("ask", "fable", "--input", "row.md", "--out", "out")
+        assert said.code == 0, said.err
 
 
 def test_a_run_that_was_moved_keeps_its_set(three):

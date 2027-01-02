@@ -51,7 +51,7 @@ def _read(file: str) -> str:
     except OSError as exc:
         raise Refused(f"{file} cannot be read: {exc.strerror or exc}") from exc
     if never_sent.tells_writers(data):
-        raise Refused(f"{name}: {never_sent.OF_A_SET}")
+        raise Refused(f"{name}: {never_sent.WRITERS}")
     return ask.text_of(data, name)
 
 

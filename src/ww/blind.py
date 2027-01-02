@@ -35,7 +35,7 @@ def key_of(folder: Path) -> dict | None:
             return None
         key = json.loads(file.read_bytes())
         if not key["copies"] or not all(len(letter) == 1 and letter in string.ascii_uppercase and all(isinstance(copy[name], str) for name in ("step", "seat", "file", "call"))
-                                        and all(isinstance(copy[name], str | None) for name in ("model_asked", "model_answered"))
+                                        and all(copy[name] is None or isinstance(copy[name], str) and copy[name].strip() for name in ("model_asked", "model_answered"))
                                         for letter, copy in key["copies"].items()):
             return None
         return key

@@ -513,8 +513,6 @@ def note(conn: sqlite3.Connection, call: str, seat: str, points: int | None = No
         raise Refused("nothing is given to add")
     if not row:
         raise Refused(f"no call {call} with a seat {seat} is known")
-    if keep and not (given := {name: value for name, value in given.items() if row[name] is None}):
-        return
     if row["state"] != "done" and row["reason"] != BROKEN_OFF:
         raise Refused(f"{seat} has no answer: it " + ("still runs" if row["state"] == "running" else f"failed, {row['reason']}"))
     points, accepted = given.get("points", row["points"]), given.get("accepted", row["accepted"])
@@ -524,5 +522,9 @@ def note(conn: sqlite3.Connection, call: str, seat: str, points: int | None = No
         raise Refused("a number of points that large cannot be stored")
     if points is not None and accepted is not None and accepted > points:
         raise Refused(f"{accepted} points accepted are more than the {points} raised")
-    conn.execute(f"UPDATE asks SET {', '.join(f'{name} = :{name}' for name in given)} WHERE call = :call AND seat = :seat", {**given, "call": call, "seat": seat})
+    if keep:  # in the write itself, so that a value stored meanwhile by another command stays too
+        for name, value in given.items():
+            conn.execute(f"UPDATE asks SET {name} = ? WHERE call = ? AND seat = ? AND {name} IS NULL", (value, call, seat))
+    else:
+        conn.execute(f"UPDATE asks SET {', '.join(f'{name} = :{name}' for name in given)} WHERE call = :call AND seat = :seat", {**given, "call": call, "seat": seat})
     conn.commit()

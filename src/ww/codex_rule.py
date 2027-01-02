@@ -320,7 +320,7 @@ def text_of_input(name: str, tops: list[Path]) -> bytes:
             if never_sent.holds(place):
                 raise Refused(f"{name}: {never_sent.WHY}")
             if never_sent.tells_writers(raw):
-                raise Refused(f"{name}: {never_sent.OF_A_SET}")
+                raise Refused(f"{name}: {never_sent.WRITERS}")
             there = os.lstat(place)
             if now.st_nlink != 1 or (there.st_dev, there.st_ino, there.st_ctime_ns) != (now.st_dev, now.st_ino, before.st_ctime_ns):
                 raise Refused(f"{name} has a second name (a hard link), or was changed while it was read")
