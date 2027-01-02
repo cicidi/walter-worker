@@ -54,6 +54,8 @@ class Codex(Tool):
                 if file.exists() and any(part["enterprise_managed"] for part in json.loads(file.read_text())["signed_payload"]["bundle"].values()):
                     raise Refused(f"Codex has settings of your organization from its login ({file}), and they could give the model tools "
                                   "or lead the text to another service")
+        except Refused:
+            raise  # a ValueError too, and already says why
         except (OSError, ValueError, LookupError, TypeError, AttributeError) as exc:
             raise Refused(f"whether Codex has settings of your organization cannot be read from {self.home}/cloud-config-bundle-cache.json: {exc}") from exc
 
