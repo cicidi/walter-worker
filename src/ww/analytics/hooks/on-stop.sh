@@ -10,20 +10,43 @@ asked="" said="" ready=""
 { IFS= read -r asked; IFS= read -r said; IFS= read -r ready; } < <(printf '%s' "$raw" | "$PY" "${0%/*}/question.py" 2>/dev/null) || true
 record_state stop "$asked" "$said" "$ready"
 
-# Idempotently write the closed: line (replace if present, don't append per turn).
-#
-# -i takes its suffix attached because BSD sed — the one macOS ships, and this
-# project supports macOS — reads a bare `-i` as "the next argument is my
-# backup suffix". `sed -i "s/…/" file` therefore hands it the script as a
-# suffix and fails. The hooks set no -e, so it failed silently and the session
-# kept its original timestamp: every duration derived from it was wrong.
-if grep -q "^closed:" "$SESSIONS/$SESSION_ID/session.yaml" 2>/dev/null; then
-  ts=$(date '+%Y-%m-%dT%H:%M:%S%z')
-  yaml="$SESSIONS/$SESSION_ID/session.yaml"
-  sed -i.bak "s/^closed:.*/closed: \"$ts\"/" "$yaml" && rm -f "$yaml.bak"
-else
-  echo "closed: \"$(date '+%Y-%m-%dT%H:%M:%S%z')\"" >> "$SESSIONS/$SESSION_ID/session.yaml"
-fi
+# Lock the session directory: replacing session.yaml changes its inode.
+# Release before curation and import, even if the timestamp cannot be written.
+"$PY" - "$SESSIONS/$SESSION_ID" 2>/dev/null <<'PYTHON' || true
+import fcntl, os, signal, sys, tempfile, time
+from pathlib import Path
+
+session = Path(sys.argv[1])
+metadata = session / "session.yaml"
+lock = os.open(session, os.O_RDONLY)
+signal.signal(signal.SIGALRM, lambda *_: sys.exit(0))
+signal.alarm(2)
+fcntl.flock(lock, fcntl.LOCK_EX)
+signal.alarm(0)
+try:
+    lines = metadata.read_bytes().splitlines(keepends=True)
+except FileNotFoundError:
+    lines = []
+stamp = time.strftime('closed: "%Y-%m-%dT%H:%M:%S%z"\n').encode()
+with tempfile.NamedTemporaryFile(dir=session, delete=False) as out:
+    pending = Path(out.name)
+    try:
+        written = False
+        for line in lines:
+            if not line.startswith(b"closed:"):
+                out.write(line)
+            elif not written:
+                out.write(stamp)
+                written = True
+        if not written:
+            if lines and not lines[-1].endswith(b"\n"):
+                out.write(b"\n")
+            out.write(stamp)
+        out.close()
+        pending.replace(metadata)
+    finally:
+        pending.unlink(missing_ok=True)
+PYTHON
 
 # Curator (spec §4.3, "every 7 days"). Lazy check: the interval lives in
 # curator.py, and --if-due answers from a stamp file without loading mem0, so
