@@ -4,7 +4,9 @@ from __future__ import annotations
 import os
 import shutil
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Event
 
 import pytest
 
@@ -132,6 +134,37 @@ def test_a_second_snapshot_in_the_same_second_keeps_the_first(fake_backup_root, 
     kept = [(d / str(f.resolve()).lstrip("/")).read_text() for d in made]
     assert kept == ["the original", "change 0", "change 1", "change 2"]
     assert made == sorted(made) and all(backup.is_snapshot(d) for d in made)
+
+
+def test_concurrent_snapshots_keep_both_copies(fake_backup_root, tmp_path, monkeypatch):
+    monkeypatch.setattr(backup.time, "time", lambda: 1_800_000_000.0)
+    config = tmp_path / "config.toml"
+    config.write_text("first")
+    first_copied = Event()
+    second_saved = Event()
+    copy = shutil.copy2
+
+    def copy_then_pause(source, target):
+        copy(source, target)
+        if target.read_text() == "first":
+            first_copied.set()
+            assert second_saved.wait(10)
+
+    monkeypatch.setattr(shutil, "copy2", copy_then_pause)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        first = pool.submit(backup.snapshot, [config], "codex-sync", trim=False)
+        try:
+            assert first_copied.wait(10)
+            config.write_text("second")
+            second_dest = backup.snapshot([config], "codex-sync", trim=False)
+        finally:
+            second_saved.set()
+        first_dest = first.result(timeout=10)
+
+    mirror = backup._mirror(config)
+    assert first_dest != second_dest
+    assert (first_dest / mirror).read_text() == "first"
+    assert (second_dest / mirror).read_text() == "second"
 
 
 def test_files_changed_in_one_run_are_restored_as_one(fake_backup_root, tmp_path):
