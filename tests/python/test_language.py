@@ -13,7 +13,9 @@ from ww import language, settings
 SOURCE = Path(ww.__file__).parent
 FIXED = re.compile(r"\bin (?:Simplified )?Chinese\b|\bin English\b|用中文|用英文")
 #: A skill's name is English in every language, because it is typed as a command; and how long a text is depends on it.
-NAMES = ("a short name in English", "100 to 200 characters in Chinese")
+#: The report of `ww task run` is no text for the user: it goes into an issue, and those are in English (walter-worker-swarm ARD-BJ).
+NAMES = ("a short name in English", "100 to 200 characters in Chinese",
+         "End with a short report in English, whatever language the task or your settings use: ")
 
 
 def _strings(path: Path):
