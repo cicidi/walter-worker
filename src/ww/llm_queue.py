@@ -81,14 +81,18 @@ def _capture(payload: dict) -> None:
         raise result.unavailable or RuntimeError(result.error)
 
 
-def _summary(payload: dict) -> None:
+def _summary(payload: dict) -> bool:
+    """Return whether the queued summary covers the current input."""
     from .analytics import outcome
 
+    session_id, transcript = payload["session_id"], Path(payload["transcript"])
     try:
-        if outcome.due(payload["session_id"], Path(payload["transcript"])):
-            outcome.generate(payload["session_id"])
+        if outcome.due(session_id, transcript):
+            outcome.generate(session_id)
+            return not outcome.due(session_id, transcript)
     except outcome.Unknown:
         pass  # nothing left to summarise
+    return True
 
 
 def _handoff(payload: dict) -> None:
@@ -101,7 +105,7 @@ def _handoff(payload: dict) -> None:
         raise ModelUnavailable(message) if EXHAUSTED in message else RuntimeError(message)
 
 
-HANDLERS: dict[str, Callable[[dict], None]] = {"capture": _capture, "summary": _summary, "handoff": _handoff}
+HANDLERS: dict[str, Callable[[dict], bool | None]] = {"capture": _capture, "summary": _summary, "handoff": _handoff}
 
 
 def _read(path: Path) -> dict | None:
@@ -163,7 +167,7 @@ def retry() -> list[str]:
             if busy and job["kind"] == "capture":
                 continue
             try:
-                HANDLERS[job["kind"]](job["payload"])
+                complete = HANDLERS[job["kind"]](job["payload"])
             except (SearchModelMissing, StoreBusy) as exc:
                 busy = isinstance(exc, StoreBusy)
                 continue  # nothing was tried
@@ -179,6 +183,9 @@ def retry() -> list[str]:
                 if away:
                     break  # the next job would ask the same model
             else:
+                if complete is False:
+                    _write(path, job)  # the input changed, so retry later without charging a failure
+                    continue
                 path.unlink(missing_ok=True)
                 lines.append(f"{stamp} done {path.stem}")
     return lines

@@ -12,7 +12,7 @@ from types import SimpleNamespace
 import pytest
 from fastapi.testclient import TestClient
 
-from ww import places, settings
+from ww import llm_queue, places, settings
 from ww.analytics import knowledge, outcome
 from ww.analytics.db import get_db
 from ww.dashboard.app import app
@@ -214,6 +214,47 @@ def test_codex_messages_added_during_summary_stay_due(db, tmp_path, monkeypatch,
     outcome.generate("s1", retry)
     assert "Check refunds" in retry.asked[-1]["content"]
     assert not outcome.due("s1", path)
+
+
+def test_summary_retry_stays_queued_when_codex_messages_arrive_during_generation(db, tmp_path, monkeypatch):
+    from ww.memory import llm
+
+    transcript = tmp_path / "rollout.jsonl"
+    transcript.touch()
+    conn = get_db()
+    conn.execute("UPDATE sessions SET ide = 'codex' WHERE id = 's1'")
+    conn.commit()
+    conn.close()
+
+    class AppendDuringChat(Model):
+        def chat(self, messages, **kwargs):
+            conn = get_db()
+            conn.execute("INSERT INTO messages (session_id, seq, type, content, ts) "
+                         "VALUES ('s1', 8, 'user', 'Check refunds', '2026-12-01')")
+            conn.commit()
+            conn.close()
+            return super().chat(messages, **kwargs)
+
+    stale = AppendDuringChat(GOOD)
+    current = Model({"outcome": "Checked refunds."})
+    replies = iter([stale, current])
+    monkeypatch.setattr(llm, "model_available", lambda: True)
+    monkeypatch.setattr(llm, "LLMClient", lambda **_: next(replies))
+    monkeypatch.setattr(llm_queue, "queue_dir", lambda: tmp_path / "queue")
+    job = llm_queue.put("summary", "s1", {"session_id": "s1", "transcript": str(transcript)})
+    before = json.loads(job.read_text())
+
+    assert llm_queue.retry() == []
+    assert "Check refunds" not in stale.asked[-1]["content"]
+    assert json.loads(job.read_text()) == before
+    assert outcome.read("s1")["outcome"] == GOOD["outcome"]
+    assert outcome.due("s1", transcript)
+
+    assert [line.split()[2:] for line in llm_queue.retry()] == [["done", "summary-s1"]]
+    assert "Check refunds" in current.asked[-1]["content"]
+    assert outcome.read("s1")["outcome"] == "Checked refunds."
+    assert not outcome.due("s1", transcript)
+    assert not job.exists()
 
 
 def test_legacy_summary_keeps_its_time_check_until_regenerated(ended):
