@@ -229,7 +229,7 @@ No skill calls the dashboard. A skill writes the documents and the pages, and th
 | `tool`, `detail`, `waiting_for` | What the session does or waits for now |
 | `asks` | The models the session asked with `ww ask` in the last 48 hours: tool, model, role, state and times, in the order of the card ([walter-worker-swarm DSGN-AG](../../../../walter-worker-swarm/design/walter-worker-swarm-design-call-record.md#dsgn-ag--the-lines-on-the-card)) |
 | `tmux`, `name`, `project` | Where the session is and what it is called |
-| `tmux_position` | The displayed window number, screen number and whether this is the first window, or null when the live tmux position is unavailable |
+| `tmux_position` | The displayed window number, screen number and whether this is the first window, or null when the live tmux position is unavailable or the tmux session has only one pane |
 | `context` | The tokens in the context and the percentage; after a compaction only `compacted`, the tokens before it; or nothing |
 | `status` | What the status line showed last: the model, its effort, the cost, the lines added and removed, and when (DSGN-CX); or nothing |
 | `rules` | The number of lines of `CLAUDE.local.md`, and the folder and the address it is in |

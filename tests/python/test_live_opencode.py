@@ -132,6 +132,13 @@ def shown(sid: str = SID) -> dict:
     return next(s for s in live.live_sessions()["sessions"] if s["id"] == sid)
 
 
+def test_live_card_keeps_the_open_code_tmux_position(machine, monkeypatch):
+    machine.session()
+    monkeypatch.setattr(live, "_panes", lambda: {os.getpid(): live.TmuxPane("oc:1.2", "%5", "pts/5", (1, 2, False))})
+    card = shown()
+    assert (card["tmux"], card["tmux_position"]) == ("oc:1.2", (1, 2, False))
+
+
 # ---- the card (IMPL-EL) --------------------------------------------------------------------------
 
 def test_the_card_shows_what_the_record_holds(machine, monkeypatch):
