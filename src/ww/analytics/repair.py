@@ -74,6 +74,17 @@ def _is_empty_args(args) -> bool:
     return isinstance(args, (dict, list)) and not args
 
 
+def _json_equal(a, b) -> bool:
+    """Equality of two JSON values, keeping booleans apart from numbers."""
+    if isinstance(a, bool) or isinstance(b, bool):
+        return isinstance(a, bool) and isinstance(b, bool) and a == b
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(_json_equal(a[k], b[k]) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(_json_equal(x, y) for x, y in zip(a, b))
+    return a == b
+
+
 def _call_match(candidate: dict, native_call: dict) -> str | None:
     """How a candidate call matches a native call: 'full', 'empty', or None.
 
@@ -98,7 +109,7 @@ def _call_match(candidate: dict, native_call: dict) -> str | None:
         return "empty" if candidate_args is None or _is_empty_args(candidate_args) else None
     if candidate_args is None or _is_empty_args(candidate_args):
         return None
-    return "full" if candidate_args == native_args else None
+    return "full" if _json_equal(candidate_args, native_args) else None
 
 
 def _opencode_hook_duplicates(conn) -> list[str]:
