@@ -1,0 +1,171 @@
+"""PRD-Q. Compare the actual MCP resource with the shared renderer and replay Codex records."""
+import json
+import os
+import sys
+from pathlib import Path
+import re
+import subprocess
+
+import pytest
+
+from ww.analytics import codex_footer as footer, draw_status as draw
+from ww.analytics.codex_meter import Meter
+
+
+def text(node):
+    if isinstance(node, str):
+        return node
+    return "".join(text(child) for child in node["children"])
+
+
+def resource(state):
+    params = {"uri": footer.URI, "_meta": {"com.openai/codex-statusline-state": state}}
+    return json.loads(footer.respond("resources/read", params)["contents"][0]["text"])
+
+
+@pytest.fixture
+def workspace(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("CODEX_HOME", str(tmp_path / "profile"))
+    monkeypatch.setattr(footer, "_meter", None)
+    monkeypatch.setattr(draw, "tmux", lambda: "parity")
+    monkeypatch.setattr(draw, "version", lambda: "build")
+    monkeypatch.setattr(draw, "turns", lambda data: (2, "12:00"))
+    monkeypatch.setattr(draw, "pull_requests", lambda *a: draw.item("🔀 PR", "auto"))
+    monkeypatch.setattr(draw, "here", lambda: str(tmp_path))
+    return tmp_path
+
+
+@pytest.mark.parametrize("pct,cost,bar,money", [(0, 0, "green", "soft"), (50, 1.5, "yellow", "yellow"),
+                                                 (80, 4, "red", "red")])
+@pytest.mark.parametrize("repo", ["none", "clean", "dirty"])
+def test_claude_fields_in_codex_resource(workspace, monkeypatch, pct, cost, bar, money, repo):
+    folder = workspace / "nested"
+    folder.mkdir()
+    if repo != "none":
+        subprocess.run(["git", "init", "-q", "-b", "check", str(workspace)], check=True)
+        if repo == "dirty":
+            (folder / "new").touch()
+    monkeypatch.setattr(footer, "available_width", lambda: 1000)
+    monkeypatch.setattr(draw, "github", lambda *a: draw.item("🐙 github", draw.paint("#9 stale", "gray"), "blue"))
+    thread = dict(id="12345678-test", name="test-lead", workspace={"cwd": str(folder)},
+                  model={"display_name": "Sol", "reasoning_level": "high"},
+                  usage={"context": {"used_tokens": pct, "context_window_size": 100}, "cost": {"total_cost_usd": cost}})
+    expected = draw.status_rows(dict(cwd=str(folder), session_name=thread["name"], session_id=thread["id"],
+                                     model=thread["model"], effort={"level": "high"},
+                                     context_window={"total_input_tokens": pct}), workspace, cost, 100)
+    actual = resource({"thread": thread})
+    nodes = [node for row in actual["children"] for node in row["children"] if isinstance(node, dict)]
+    labels = [text(node) for node in nodes]
+    for group in expected:
+        for field in group:
+            if not field or any(k in field for k in ("start:", "turns:", "elapsed:", "avg_api:", "claude_change:")):
+                continue
+            for ref in footer.styled_line(field)["children"]:
+                if isinstance(ref, dict):
+                    assert ref in nodes, field
+    assert "🪪 session name:" in labels and "session ID:" in labels
+    assert "👑 Agent Lead:" in labels and "true" in labels
+    assert "🖥️ tmux:" in labels and "💬 last_commit:" in labels
+    assert labels.index("🤖 model:") < labels.index("🧠 effort:") < labels.index("💭 ctx:") < labels.index("💰 cost:")
+    assert labels.index("🌿 branch:") < labels.index("🐙 github:") < labels.index("🪪 session name:")
+    assert "📂 folder:" in labels if repo != "none" else "📂 folder:" not in labels
+    assert nodes[labels.index("Sol")]["props"] == {"color": "#ffaf87", "weight": "bold"}
+    for value, color in [("$%.2f" % cost, money), ("█" * (pct // 5) + "░" * (20 - pct // 5), bar), ("#9 stale", "gray")]:
+        assert nodes[labels.index(value)]["props"]["color"] == footer.xterm_color(draw.COLORS[color])
+
+
+@pytest.mark.parametrize("width", [80, 120, 153, 200])
+def test_terminal_width_and_overflow(workspace, monkeypatch, width):
+    monkeypatch.setattr(footer, "available_width", lambda: width - 6)
+    thread = dict(id="12345678-test", name="会话 ABC " * 20, model={"display_name": "GPT-6.3 Astra"},
+                  usage={"context": {"used_tokens": 70, "context_window_size": 100}, "cost": {"total_cost_usd": 12}})
+    rows = resource({"thread": thread})["children"]
+    assert len(rows) == 3
+    for row in rows:
+        assert draw.seen(text(row)) <= width - 6
+    for field in ("💰 cost: $12.00", "💭 ctx:", "70%", "🪪 session name:", "session ID: 12345678"):
+        assert field in text(rows[0]) + text(rows[1]) + text(rows[2])
+    assert "Full ID:" in footer.full_view(thread["id"])
+
+
+def usage(rid, model="gpt-6.2-sol", n=272000):
+    return dict(thread_id="abc", response_id=rid, model=model,
+                usage=dict(input_tokens=n, cached_input_tokens=100000, output_tokens=1000,
+                           reasoning_output_tokens=500, cache_write_input_tokens=0))
+
+
+def test_pricing():
+    m = Meter("abc")
+    assert m.price(None) == (None, None)
+    for p in [usage("1"), usage("1"), usage("2", "gpt-6.3-astra", 272001), dict(usage("3"), thread_id="other")]:
+        m.consume("token_usage_record", p)
+    assert m.price(None) == (3.256016, "standard")
+    assert m.price(0) == (0, None)
+    assert m.price(1.25) == (1.25, None)
+    m.consume("token_usage_record", usage("4", "other"))
+    assert m.price(None)[1] == "partial"
+
+
+def test_resume_switch_truncation_and_partial_writes(workspace):
+    folder = workspace / "profile/sessions/2027/01/01"
+    folder.mkdir(parents=True)
+    log = folder / "rollout-test-abc.jsonl"
+    events = [("session_meta", dict(id="abc", timestamp="2027-01-01T00:00:00Z")),
+              ("event_msg", dict(type="task_started", turn_id="t")),
+              ("event_msg", dict(type="task_started", turn_id="t")),
+              ("token_usage_record", usage("1")), ("token_usage_record", usage("2"))]
+    log.write_text("\n".join(json.dumps(dict(type=k, payload=p)) for k, p in events))
+    m = Meter("abc")
+    m.refresh()
+    assert m.priced == 1
+    with log.open("a") as f:
+        f.write("\n")
+    m.refresh()
+    assert m.priced == 2
+    for sid in ["abc", "xyz", "abc"]:
+        got = text(resource({"thread": {"id": sid}}))
+        assert ("~$0.73 API" in got) == (sid == "abc")
+    full = re.sub(r"\x1b\[[0-9;]*m", "", footer.full_view("abc"))
+    assert "turns: 1" in full and "Calls 2" in full and "elapsed: unknown" not in full
+    assert "session change: unknown" in full and "avg_api: unknown" in full
+    log.write_text("")
+    m.refresh()
+    assert not m.responses
+
+
+def test_stdio_mcp_discovers_provider_and_switches_threads(workspace):
+    tool = {"jsonrpc": "2.0", "id": 1, "method": "tools/list"}
+    messages = [tool]
+    for number, sid in enumerate(("aaaaaaaa-test", "bbbbbbbb-test"), start=2):
+        state = {"thread": {"id": sid, "name": sid, "workspace": {"cwd": str(workspace)},
+                            "usage": {"cost": {"total_cost_usd": number}}},
+                 "account": {"rate_limits": [{"limit_id": "codex",
+                             "primary_limit": {"used_percent": 17, "window_minutes": 300}}]}}
+        messages.append({"jsonrpc": "2.0", "id": number, "method": "resources/read",
+                         "params": {"uri": footer.URI, "_meta": {"com.openai/codex-statusline-state": state}}})
+    env = {**os.environ, "COLUMNS": "153", "PYTHONPATH": str(Path(footer.__file__).resolve().parents[2])}
+    env.pop("TMUX", None)
+    output = subprocess.run([sys.executable, "-m", "ww.analytics.codex_footer"], cwd=workspace, env=env,
+                            input="".join(json.dumps(m) + "\n" for m in messages), check=True,
+                            capture_output=True, text=True, timeout=10)
+    listing, one, two = [json.loads(line)["result"] for line in output.stdout.splitlines()]
+    assert listing["tools"][0]["_meta"]["openai/ui"]["entrypoints"][0]["resourceUri"] == footer.URI
+    for response, sid, amount in ((one, "aaaaaaaa", "2"), (two, "bbbbbbbb", "3")):
+        rendered = text(json.loads(response["contents"][0]["text"]))
+        assert "session ID: " + sid in rendered
+        assert f"cost: ${amount}.00" in rendered and "5h 83% left" in rendered
+        assert "session name: " + sid + "-test" in rendered
+
+
+def test_bad_usage_and_unknown_cache_write_retention():
+    m = Meter("abc")
+    p = usage("bad")
+    p["usage"]["input_tokens"] = -1
+    m.consume("token_usage_record", p)
+    p = usage("write")
+    p["usage"]["cache_write_input_tokens"] = 30
+    m.consume("token_usage_record", p)
+    assert m.price(None) == (None, None)
+    m.consume("token_usage_record", usage("valid"))
+    assert m.price(None) == (0.364, "partial")

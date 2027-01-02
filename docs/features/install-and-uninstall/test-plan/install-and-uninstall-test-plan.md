@@ -13,6 +13,8 @@ Cases that show the [PRD](../prd/install-and-uninstall-prd.md) is met. Each case
 
 TST-W to TST-AI are in the part [settings and switches](install-and-uninstall-test-plan-settings.md). TST-AJ to TST-AX are in the part [the health check](install-and-uninstall-test-plan-health-check.md). TST-AY to TST-BF are in the part [setup of the terminal](install-and-uninstall-test-plan-setup.md). TST-FT to TST-FY are in the part [the data of an older install](install-and-uninstall-test-plan-old-data.md).
 
+Cross-client checks, including the Codex footer, are in [Compatibility](install-and-uninstall-test-plan-compatibility.md).
+
 ## Test Cases
 
 | ID | Covers | Given | Expect | How it runs | 结果 |

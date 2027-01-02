@@ -109,6 +109,7 @@ Covers the line under the prompt of Claude Code.
 - [Claude Status Bar — Design](features/ui/features/claude-status-bar/design/claude-status-bar-design.md)
 - [Claude Status Bar — Design: the state of the branch](features/ui/features/claude-status-bar/design/claude-status-bar-design-branch-state.md)
 - [Claude Status Bar — Implementation Plan](features/ui/features/claude-status-bar/impl-plan/claude-status-bar-impl-plan.md)
+- [Install and Uninstall — Compatibility](features/install-and-uninstall/test-plan/install-and-uninstall-test-plan-compatibility.md)
 - [Claude Status Bar — Test Plan](features/ui/features/claude-status-bar/test-plan/claude-status-bar-test-plan.md)
 - [Claude Status Bar — Decision History](features/ui/features/claude-status-bar/decision-history/claude-status-bar-decision-history.md)
 

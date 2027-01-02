@@ -1,0 +1,137 @@
+"""Read just the displayed Codex thread. Never send transcript data anywhere."""
+from datetime import datetime
+from pathlib import Path
+import json
+import os
+import re
+import time
+
+# Standard USD per million tokens, in tenths of a dollar, 2027-01-01.
+# https://developers.openai.com/api/docs/pricing
+# (ordinary input, cache reads, output), per request including cached input.
+RATES = {"gpt-6.2-sol": ((20, 1, 100), (40, 2, 150)),
+         "gpt-6.3-astra": ((80, 4, 400), (160, 8, 600))}
+
+
+class Meter:
+    def __init__(self, sid):
+        self.sid = sid
+        self.root = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
+        self.path = self.identity = self.start = None
+        self.offset = self.amount = self.inputs = self.outputs = self.cached = 0
+        self.partial = self.catching_up = False
+        self.turns = set()
+        self.responses = set()
+        self.priced = 0
+        self.models = {}
+        self.latest = {}
+        self.name = ""
+        self.index_version = None
+
+    def refresh(self):
+        if not re.fullmatch(r"[a-zA-Z0-9_-]{1,100}", self.sid):
+            return
+        try:
+            if not self.path or not self.path.exists():
+                self.path = next((self.root / "sessions").glob(
+                    f"*/*/*/rollout-*-{self.sid}.jsonl"), None)
+            if not self.path:
+                return
+            with self.path.open("rb") as stream:
+                stat = os.fstat(stream.fileno())
+                key = stat.st_dev, stat.st_ino
+                if self.identity and (self.identity != key or stat.st_size < self.offset):
+                    path = self.path
+                    self.__init__(self.sid)
+                    self.path = path
+                self.identity = key
+                stream.seek(self.offset)
+                self.catching_up = stat.st_size > self.offset + 16 * 1024 * 1024
+                # Limit work per refresh for sessions with large tool results.
+                end = self.offset + 16 * 1024 * 1024
+                for line in stream:
+                    if self.offset >= end or not line.endswith(b"\n"):
+                        break
+                    self.offset += len(line)
+                    try:
+                        record = json.loads(line)
+                        self.consume(record["type"], record["payload"])
+                    except (ValueError, KeyError, TypeError, AttributeError, OverflowError):
+                        self.partial = True
+        except OSError:
+            self.partial = True
+
+    def consume(self, kind, p):
+        if not isinstance(p, dict) or p.get("thread_id", self.sid) != self.sid:
+            return
+        turn = p.get("turn_id")
+        if kind == "session_meta" and p.get("id") == self.sid and p.get("timestamp"):
+            self.start = datetime.fromisoformat(p["timestamp"].replace("Z", "+00:00")).astimezone()
+        elif kind == "event_msg" and p.get("type") == "task_started" and turn:
+            self.turns.add(turn)
+        elif kind == "turn_context" and turn:
+            self.models[turn] = p.get("model")
+        elif kind == "token_usage_record" and p.get("thread_id") == self.sid:
+            rid = p.get("response_id")
+            if not rid:
+                self.partial = True
+                return
+            if rid in self.responses:
+                return
+            self.responses.add(rid)
+            totals = p.get("thread_token_usage")
+            self.latest = totals if isinstance(totals, dict) else {}
+            usage = p["usage"]
+            i, c, o = (usage[k] for k in ("input_tokens", "cached_input_tokens", "output_tokens"))
+            if not all(type(n) is int and n >= 0 for n in (i, c, o)) or c > i:
+                self.partial = True
+                return
+            self.inputs += i
+            self.cached += c
+            self.outputs += o
+            rates = RATES.get(p.get("model") or self.models.get(turn))
+            if not rates or usage.get("cache_write_input_tokens"):
+                # Cache retention isn't carried by the record.
+                self.partial = True
+                return
+            a, b, d = rates[i > 272000]
+            self.amount += (i - c) * a + c * b + o * d
+            self.priced += 1
+
+    def price(self, cost):
+        if type(cost) in (int, float) and 0 <= cost < float("inf"):
+            return cost, None
+        if not self.priced:
+            return None, None
+        missing = self.partial or self.catching_up or any(self.latest.get(k, n) != n for k, n in (
+            ("input_tokens", self.inputs), ("output_tokens", self.outputs)))
+        return self.amount / 10_000_000, "partial" if missing else "standard"
+
+    def enrich(self, data, cost=None):
+        self.refresh()
+        if self.start:
+            data["start"] = self.start.strftime("%H:%M")
+            data["cost"] = {"total_duration_ms": max(0, time.time() - self.start.timestamp()) * 1000}
+        if self.turns:
+            data["turn_count"] = len(self.turns)
+        if self.sid and not data.get("session_name"):
+            data["session_name"] = self.title() or "-"
+        price, data["estimate"] = self.price(cost)
+        return price
+
+    def title(self):
+        try:
+            index = self.root / "session_index.jsonl"
+            version = index.stat().st_mtime_ns
+            if version == self.index_version:
+                return self.name
+            with index.open() as stream:
+                for line in stream:
+                    if self.sid in line:
+                        record = json.loads(line)
+                        if record.get("id") == self.sid:
+                            self.name = record.get("thread_name") or ""
+            self.index_version = version
+        except (ValueError, OSError, AttributeError):
+            pass
+        return self.name

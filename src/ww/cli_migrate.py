@@ -173,13 +173,12 @@ def register_migrate(main_group: click.Group) -> None:
         elif words == {"draw"}:
             draw_status_line()
         elif figures and figures[0] == "codex" and len(figures) <= 2:
-            from .analytics import draw_status
+            from .analytics.codex_footer import full_view
 
             session = figures[1] if len(figures) == 2 else os.environ.get("CODEX_THREAD_ID", "")
             if session and not re.fullmatch(r"[\w-]{1,100}", session):
                 raise click.UsageError("Expected a Codex session ID")
-            data = draw_status.codex_status(draw_status.here(), session)
-            click.echo(draw_status.draw(data, Path.home(), None, None))
+            click.echo(full_view(session))
         elif words or sys.stdin.isatty():
             raise click.UsageError("Say one of: on, on --replace, off (each also with --dry-run), draw, codex [SESSION_ID]. See ww statusline --help.")
         else:
