@@ -240,12 +240,15 @@ absolute path of `docs/state/removed-checkouts` in your own checkout:
 
 Run it from your own checkout, where a relative `<checkout>` counts. It deletes the branch only
 while it stands where it was when the command made sure that the merged head holds it, so a commit
-that comes meanwhile stays. When this machine has neither the branch nor its checkout, as after a
-review in a detached one, only the branch on GitHub is left to delete:
+that comes meanwhile stays. When this machine has no checkout of the branch, as after a review in
+a detached one, this deletes the branch on GitHub and, where there is one, the branch here:
 
 ```bash
 (cd <main> && sha=$(gh pr view <number> --json state,headRefOid --jq 'select(.state == "MERGED") | .headRefOid') && [ "$sha" ] &&
   [ "$(gh pr list --base <branch> --json number --jq length)" = 0 ] &&
+  [ "$(git worktree list --porcelain | grep -cxF 'branch refs/heads/<branch>')" = 0 ] &&
+  { ! tip=$(git rev-parse -q --verify refs/heads/<branch>) || { git fetch -q origin pull/<number>/head &&
+    git merge-base --is-ancestor "$tip" "$sha" && git update-ref -d refs/heads/<branch> "$tip"; }; } &&
   git push --force-with-lease=<branch>:"$sha" origin :<branch>) || { echo "not cleaned up"; false; }
 ```
 

@@ -433,8 +433,10 @@ def test_a_head_from_another_machine_is_fetched(moved, shell, tmp_path):
 
 
 @pytest.mark.parametrize("shell", ["bash", "zsh"])
-@pytest.mark.parametrize("case, stays", [("merged", False), ("not merged", True), ("another pull request builds on it", True), ("it moved on", True)])
-def test_the_clean_up_of_a_branch_that_only_github_has(case, stays, shell, tmp_path):
+@pytest.mark.parametrize("case, stays", [
+    ("merged", False), ("not merged", True), ("another pull request builds on it", True), ("it moved on", True),
+    ("a branch here", False), ("a branch here with a commit that is not pushed", True), ("a branch here that is checked out", True)])
+def test_the_clean_up_of_a_branch_without_a_checkout(case, stays, shell, tmp_path):
     if not shutil.which(shell):
         pytest.skip(f"{shell} is not installed")
     hub, main_, tools = (tmp_path / name for name in ("hub.git", "main", "bin"))
@@ -449,7 +451,14 @@ def test_the_clean_up_of_a_branch_that_only_github_has(case, stays, shell, tmp_p
     head = git(main_, "rev-parse", "HEAD")
     if case == "it moved on":
         git(main_, "commit", "-q", "--allow-empty", "-m", "more")
-    git(main_, "push", "-q", str(hub), "HEAD:refs/heads/fix/12-x")
+    git(main_, "push", "-q", str(hub), "HEAD:refs/heads/fix/12-x", f"{head}:refs/pull/12/head")
+    here = "a branch here" in case
+    if here:
+        git(main_, "branch", "fix/12-x", head)
+    if "not pushed" in case:
+        git(main_, "branch", "-f", "fix/12-x", git(main_, "commit-tree", "-p", head, "-m", "more", f"{head}^{{tree}}"))
+    if "checked out" in case:
+        git(main_, "worktree", "add", "-q", str(tmp_path / "piece"), "fix/12-x")
     tools.mkdir()
     (tools / "gh").write_text('#!/bin/sh\n[ "$2" = list ] && { echo "$BUILDS"; exit 0; }\necho "$SHA"\n')
     (tools / "gh").chmod(0o755)
@@ -461,4 +470,5 @@ def test_the_clean_up_of_a_branch_that_only_github_has(case, stays, shell, tmp_p
     assert not re.search(r"<[a-z]+>", command)
     ran = subprocess.run([shell, "-c", command], env=env, cwd=tmp_path, capture_output=True, text=True)
     assert bool(git(hub, "branch", "--list", "fix/12-x")) is stays, ran.stderr
+    assert bool(git(main_, "branch", "--list", "fix/12-x")) is (here and stays)
     assert ("not cleaned up" in ran.stdout) is stays and (ran.returncode != 0) is stays
