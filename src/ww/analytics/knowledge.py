@@ -12,28 +12,42 @@ from .db import get_db
 from .normalize import utc_iso
 
 
-_NUMBER_PART = r"[+−-]?(?:\d+(?:[.,]\d+)*|[.,]\d+)(?:e[+-]?\d+)?"
+_NUMBER_PART = r"[+−-]?(?:\d+(?:[.,]\d+)*|[.,]\d+)(?:[eE][+-]?\d+)?"
 _NUMBER = re.compile(rf"[~≈]?{_NUMBER_PART}(?:[-–—]{_NUMBER_PART})?")
 _UNIT_SYMBOLS = {"°", "%", "‰", "‱"}
+# Match complete symbols so that ordinary count words still fold to lowercase.
+_UNIT_COMPONENT = r"(?:da|[qryzafpnµμumcdhkMGTPEZYRQ])?(?:mol|kat|Hz|Pa|Wb|Bq|Gy|Sv|eV|[msgAKNMJWCVFTSHLlBb])"
+_MEASUREMENT_UNIT = re.compile(
+    rf"(?:{_UNIT_COMPONENT}|[KMGTPEZY]i[Bb]|[kKMGTPEZY]?bps|°[CFK]|[°%‰‱]|min|h|dB)"
+)
 
 
 def _key_words(text: str) -> list[str]:
-    words = text.lower().split()
     return [
         word.lstrip("'`\"([{").rstrip("'`\")]}.,:;!?") if any(char.isdecimal() for char in word) else word
-        for word in words
+        for word in text.split()
     ]
+
+
+def _measurement_case(unit: str) -> str:
+    return unit if all(_MEASUREMENT_UNIT.fullmatch(part) for part in unit.split("/")) else unit.lower()
 
 
 def _numeric_words(words: list[str]) -> list[tuple[str, str]]:
     facts = []
     for i, word in enumerate(words):
-        if any(char.isdecimal() for char in word):
-            unit = words[i + 1].strip("'\"()[]{}.,:;!?") if i + 1 < len(words) else ""
-            is_unit = _NUMBER.fullmatch(word) and all(
-                part in _UNIT_SYMBOLS or part.removeprefix("°").isalpha() for part in unit.split("/")
-            )
-            facts.append((word, unit if is_unit else ""))
+        if not any(char.isdecimal() for char in word):
+            continue
+        number = _NUMBER.search(word)
+        if not number:
+            facts.append((word.lower(), ""))
+            continue
+        value = word[:number.end()].lower() + _measurement_case(word[number.end():])
+        following = words[i + 1].strip("'\"()[]{}.,:;!?") if i + 1 < len(words) else ""
+        is_separate = number.span() == (0, len(word)) and all(
+            part in _UNIT_SYMBOLS or part.removeprefix("°").isalpha() for part in following.split("/")
+        )
+        facts.append((value, _measurement_case(following) if is_separate else ""))
     return facts
 
 
@@ -43,7 +57,7 @@ def _semantic_key(card: dict) -> str:
     kind = card.get("type") or ""
     title_words = _key_words(title)
     summary_words = _key_words(summary)
-    words = {word for word in title_words + summary_words if len(word) > 3}
+    words = {word for word in map(str.lower, title_words + summary_words) if len(word) > 3}
     if not words:
         # A shared card type gives no evidence that two short insights match.
         key = json.dumps([title, summary, kind])

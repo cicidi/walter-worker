@@ -32,6 +32,8 @@ The automated tests ran on 2026-12-25 at `07fe388`, without the tests marked `re
 
 TST-AF also checks that cards from the same Codex session retain distinct counts and measurements, including zero, reordered values, separately written units on single values and ranges, symbolic and slash-separated units, and values beyond the word limit. Repeating either card stores no new row. A sentence-ending period after a number does not create a second card, as checked by `test_codex_knowledge_deduplicates_numeric_summary_punctuation`. The test is `test_codex_knowledge_keeps_distinct_numeric_facts`.
 
+`test_codex_knowledge_keeps_case_sensitive_measurement_units` checks that unit case distinguishes cards from the same Codex session, with attached and separate units, comparison and assignment prefixes, compound units, ranges and scientific notation. Repeated measurements and an exponent-marker case change add no rows. `test_codex_knowledge_deduplicates_count_word_case` checks that changing the case of an ordinary word after a count adds no row.
+
 That secrets are taken out of these requests is tested for every caller of the model client by TST-Z.
 
 ## Test Execution Order
@@ -65,3 +67,4 @@ Every automated case must pass. No case is open.
 | 0.3.2 | 2027-01-02 | TST-AF covers distinct and repeated short cards, including summaries that share a word ([#494](https://github.com/cicidi/walter-worker/issues/494)). |
 | 0.3.3 | 2027-01-02 | TST-AF checks distinct numeric facts and repeated cards with numeric punctuation. ([#525](https://github.com/cicidi/walter-worker/issues/525)) |
 | 0.3.4 | 2027-01-02 | TST-AF checks distinct symbolic and slash-separated units and repeated cards. ([#543](https://github.com/cicidi/walter-worker/issues/543)) |
+| 0.3.5 | 2027-01-02 | TST-AF checks case-sensitive units and repeated measurements. ([#551](https://github.com/cicidi/walter-worker/issues/551)) |
