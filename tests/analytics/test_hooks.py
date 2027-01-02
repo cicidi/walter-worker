@@ -71,6 +71,31 @@ def test_session_yaml_is_valid_when_cwd_contains_a_quote(tmp_path):
     assert data["session_id"] == "quote-test"
 
 
+def test_concurrent_codex_hooks_recover_missing_session_yaml(tmp_path):
+    env = _home_env(tmp_path / "home")
+    folder = tmp_path / "home/.ww/analytics/sessions/recovered"
+    folder.mkdir(parents=True)
+    metadata = folder / "session.yaml"
+    payload = json.dumps({"session_id": "recovered", "turn_id": "turn"})
+    command = ["bash", "-ec", 'source "$1"; ensure_session "$2"; cat "$SESSIONS/$SESSION_ID/session.yaml"',
+               "hook", str(HOOKS / "common.sh"), payload]
+    writers = [subprocess.Popen(command, cwd=tmp_path, env=env, stdout=subprocess.PIPE, text=True)
+               for _ in range(2)]
+    snapshots = [writer.communicate(timeout=10)[0] for writer in writers]
+    assert all(writer.returncode == 0 for writer in writers)
+    assert snapshots == [metadata.read_text()] * 2
+    data = yaml.safe_load(snapshots[0])
+    assert data["created"]
+    assert data["session_id"] == "recovered" and data["ide"] == "codex"
+    assert data["cwd"] == str(tmp_path)
+    assert list(folder.iterdir()) == [metadata]
+
+    original = snapshots[0].replace(data["created"], "2020-01-01T00:00:00+0000")
+    metadata.write_text(original)
+    subprocess.run(command, cwd=folder, env=env, check=True, capture_output=True, timeout=10)
+    assert metadata.read_text() == original
+
+
 def test_plain_cwd_still_writes_valid_yaml(tmp_path):
     home = tmp_path / "home"
     home.mkdir()
