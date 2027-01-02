@@ -306,6 +306,64 @@ def check_session_data(home: Path) -> Result:
     return True, "session messages are reaching analytics.db"
 
 
+def _epoch_ms(iso: str) -> int:
+    """closed_at as the importer writes it (UTC ISO, naive taken as UTC), in epoch milliseconds."""
+    at = datetime.fromisoformat(iso.replace("Z", "+00:00"))
+    if at.tzinfo is None:
+        at = at.replace(tzinfo=timezone.utc)
+    return round(at.timestamp() * 1000)
+
+
+def check_opencode_data(home: Path) -> Result:
+    """Do the sessions of OpenCode still reach analytics.db.
+
+    The plugin starts an import when a turn ends (after-turn.ts), as the Stop hook does for Claude Code.
+    OpenCode keeps no transcript, so the importer reads opencode.db and stores each session with the time
+    it last changed (closed_at). A session of the user's that changed after what is stored of it, or is not
+    stored at all, and has not changed for MAX_LAG_HOURS since, is a turn nothing imported. Each session is
+    compared with its own row: one imported later does not cover another that was left out. A session that
+    changes still is in a turn. Only where the support is on, as the import is.
+    """
+    from . import config
+    try:
+        if not config.opencode_enabled():
+            return None
+    except Exception:  # noqa: BLE001 - a damaged coworker.yaml does not say whether the support is on
+        return None
+    from .analytics.auto_import import OPCODE_DB
+    if not OPCODE_DB.exists():
+        return None
+    db = settings.chosen_path("session.storage.path") or places.folder() / "analytics" / "analytics.db"
+    if not db.is_file():
+        return False, "analytics.db is missing"
+    try:
+        con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        try:
+            rows = con.execute("SELECT id, closed_at FROM sessions WHERE ide = 'opencode'").fetchall()
+        finally:
+            con.close()
+        stored = {sid: _epoch_ms(closed) for sid, closed in rows if closed}
+        oc = sqlite3.connect(f"file:{OPCODE_DB}?mode=ro", uri=True)
+        try:
+            # A sub-agent's changes count in the session that started it, so the sessions of the user are asked.
+            changed = oc.execute("SELECT id, time_updated FROM session WHERE parent_id IS NULL").fetchall()
+        finally:
+            oc.close()
+    except (sqlite3.Error, AttributeError, TypeError, ValueError):
+        return False, f"{_shown(db, home)} or opencode.db could not be read"
+    quiet = (time.time() - MAX_LAG_HOURS * 3600) * 1000
+    missed = sorted(at for sid, at in changed if at and stored.get(sid, 0) < at < quiet)
+    if not missed:
+        return True, "OpenCode sessions are reaching analytics.db"
+    n = len(missed)
+    since = time.strftime("%Y-%m-%d %H:%M", time.localtime(missed[0] / 1000))
+    update = f"sh {_shown(places.folder() / 'src' / 'walter-worker' / OPENCODE_SCRIPT, home)} update"
+    return False, (f"{n} session{'s' if n > 1 else ''} of OpenCode changed since {since} and {'are' if n > 1 else 'is'} "
+                   f"not in analytics.db; run ww analytics once to import {'them' if n > 1 else 'it'} now. The plugin "
+                   f"imports after each turn, so when this comes back it is not the one of this ww: update it with "
+                   f"{update}, and then quit OpenCode and start it again")
+
+
 def check_claude_state(home: Path) -> Result:
     """~/.claude.json still holds Claude Code's own state, not only MCP servers.
 
@@ -746,6 +804,7 @@ QUICK = {
     "hooks": check_hooks,
     "codex hooks": check_codex_hooks,
     "session data": check_session_data,
+    "opencode data": check_opencode_data,
     "claude state": check_claude_state,
     "codex parity": check_codex_parity,
     "tmux": check_tmux,

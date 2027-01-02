@@ -73,9 +73,9 @@
 <tr>
 <td><strong id="TST-L"><a id="tst-l"></a><a class="id-ref" href="#TST-L">TST-L</a></strong></td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-session-history.html#PRD-J">PRD-J</a></td>
-<td>A new summary replaces the old; each failure gives its status and leaves the old one; a second press during the first is refused</td>
-<td><a href="../../../../../../../tests/python/test_outcome.py"><code>tests/python/test_outcome.py</code></a> <code>test_a_new_one_replaces_the_old_with_its_offers</code>, <code>test_a_failure_leaves_the_stored_summary</code>, <code>test_the_answers_of_the_endpoint</code>, <code>test_a_second_press_is_refused_while_the_first_runs</code></td>
-<td>pass 2026-12-14</td>
+<td>A new summary replaces the old; each failure gives its status and leaves the old one; a second press during the first is refused in the same process. With a concurrent save and an import, Regenerate can return the stored summary and leave the current input due. A concurrent save covering the previously stored input still lets Regenerate publish its answer</td>
+<td><a href="../../../../../../../tests/python/test_outcome.py"><code>tests/python/test_outcome.py</code></a> <code>test_a_new_one_replaces_the_old_with_its_offers</code>, <code>test_a_failure_leaves_the_stored_summary</code>, <code>test_the_answers_of_the_endpoint</code>, <code>test_a_second_press_is_refused_while_the_first_runs</code>, <code>test_regenerate_resolves_a_concurrent_save_when_both_snapshots_are_stale</code></td>
+<td>pass 2027-01-02</td>
 </tr>
 <tr>
 <td><strong id="TST-M"><a id="tst-m"></a><a class="id-ref" href="#TST-M">TST-M</a></strong></td>
@@ -142,6 +142,7 @@
 </tr>
 </tbody></table></div>
 <h3 id="test-execution-order">Test Execution Order</h3>
+<p><a class="id-ref" href="#TST-ED">TST-ED</a> also covers imports during generation, completion in a different order from generation, old summaries without input hashes and retries superseded by a new queue request. The regressions in <a href="../../../../../../../tests/python/test_outcome.py"><code>tests/python/test_outcome.py</code></a> are <code>test_codex_messages_added_during_summary_stay_due</code>, <code>test_a_late_summary_cannot_overwrite_a_newer_snapshot_saved_by_another_process</code>, <code>test_legacy_summary_keeps_its_time_check_until_regenerated</code>, <code>test_summary_retry_stays_queued_when_codex_messages_arrive_during_generation</code> and <code>test_summary_retry_keeps_a_new_request_after_the_final_due_check</code>.</p>
 <p>Run <a href="../../../../../../../tests/python/test_outcome.py"><code>tests/python/test_outcome.py</code></a> and <a href="../../../../../../../tests/python/test_resume.py"><code>tests/python/test_resume.py</code></a> first, then <a href="../../../../../../../tests/python/test_dashboard.py"><code>tests/python/test_dashboard.py</code></a> and <a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a>, then <code>tests/browser</code>.</p>
 <h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
 <p>Every case must pass; the threshold is 100%.</p>
@@ -252,6 +253,11 @@
 <td>0.7.0</td>
 <td>2026-12-28</td>
 <td><a class="id-ref" href="#TST-P">TST-P</a>: the note of a stopped turn, a message of another session</td>
+</tr>
+<tr>
+<td>0.8.0</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#TST-L">TST-L</a> covers the concurrent Regenerate response; <a class="id-ref" href="#TST-ED">TST-ED</a> covers input snapshots and queue retries (#446).</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -61,6 +61,8 @@ OpenCode starts the plugin in `.opencode/coworker-analytics/` inside its own pro
 
 **Little recorded.** The scripts record nothing of what is said and done in OpenCode, because its sessions come from its own database ([analytics-listener](../../analytics-listener/design/analytics-listener-design.md) QUES-S). Three things are kept: the log of changed files, which the gate reads itself, and for the Live page the state of the session and its process (web-dashboard [DSGN-EH](../../ui/features/web-dashboard/design/web-dashboard-design-live-opencode.md#dsgn-eh)). The part of the plugin that has these two written is a file of its own. The plugin does not wait for it, and the rules here hold whatever goes wrong in it.
 
+**The import after a turn.** The sessions come from OpenCode's own database, and until 2027-01-01 nothing read it but a hand-run `ww analytics once`. The plugin now starts `ww analytics import-session` with `agent: opencode` when a session of the user's ends a turn (`session.idle`; `after-turn.ts`), detached as the summary on quit is, and the importer reads every session of OpenCode that changed since the last import ([analytics-listener](../../analytics-listener/design/analytics-listener-design.md) DSGN-C). Turns that end within ten seconds share one import, and one still owed when OpenCode quits is started by `dispose`. A subagent's turn is its parent's and starts nothing. When the program is not built, nothing is started.
+
 **Never in the way.** No failure leaves the plugin; only a refusal does. A script has 60 seconds. After that it is stopped with everything it started, and the work goes on as if it had said nothing. The edit gate waits up to 33 seconds for a checkout that is new, so a patch into two new worktrees can take longer than 60 and then goes on unchecked. It is stopped too when OpenCode ends, also when OpenCode is killed. When the program is not built, or `opencode.enabled` in `~/.ww/coworker.yaml` is not on, no script is started. The switch is read each time, so it holds at once.
 
 **The mark.** `mark.ts` leaves a mark when the plugin is loaded, and `ww check` compares it with the last use of OpenCode ([install-and-uninstall](../../install-and-uninstall/design/install-and-uninstall-design-health-check.md) DSGN-O).
@@ -93,3 +95,4 @@ PRD-AD is a rule for documents and is checked in the review of each feature. TST
 | 0.3.0 | 2026-12-28 | DSGN-O (cicidi/walter-worker#275) |
 | 0.3.1 | 2026-12-28 | DSGN-N: the state and the process of a session are kept for the Live page (cicidi/walter-worker#273) |
 | 0.3.2 | 2026-12-28 | DSGN-M: DSGN-P will replace the table (cicidi/walter-worker#286) |
+| 0.3.3 | 2027-01-01 | DSGN-N: the import after a turn (`after-turn.ts`) |

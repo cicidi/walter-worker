@@ -231,6 +231,9 @@ def test_exec_script_failure_is_counted_without_a_shell_completion(home, conn, t
 
 @pytest.mark.parametrize("case,code", [
     ("match", 0), ("match", 1), ("colon-header", 1), ("between-polls", 1), ("single-poll", 1), ("chunked", 1),
+    ("bound-launch", 1), ("bound-polls", 1), ("bound-both", 1), ("wrong-launch-binding", 1),
+    ("wrong-poll-binding", 1), ("multiple-bound-launch", 1), ("dynamic-bound-command", 1),
+    ("dynamic-bound-handle", 1), ("reused-bound-handle", 1),
     ("wrong-handle", 1), ("reused-handle", 1), ("duplicate-native", 1), ("wrong-command", 1), ("dynamic-command", 1),
     ("wrong-turn", 1), ("wrong-output", 1), ("wrong-exit", 1), ("plain-stdout", 1), ("overlapping-command", 1),
     ("wrong-intermediate", 1), ("duplicate-result", 1), ("dynamic-handle", 1), ("other-rollout", 1),
@@ -258,14 +261,26 @@ def test_exec_polling_attributes_the_native_completion_once(home, conn, case, co
                                     "output": structured if key == "terminal" and case == "plain-stdout" else parts})
 
     chunks = ("first\n", "middle\n", "last\n") if case in {"chunked", "wrong-output"} else ("", "", "")
-    source = "dynamicCommand" if case == "dynamic-command" else json.dumps(command)
-    call("launch", f"text(await tools.exec_command({{cmd: {source}, yield_time_ms: 250}}));")
+    source = "dynamicCommand" if case in {"dynamic-command", "dynamic-bound-command"} else json.dumps(command)
+    launch = f"await tools.exec_command({{cmd: {source}, yield_time_ms: 250}})"
+    if case in {"bound-launch", "bound-both", "wrong-launch-binding", "dynamic-bound-command", "reused-bound-handle"}:
+        printed = "other" if case == "wrong-launch-binding" else "result"
+        call("launch", f"const result = {launch};\ntext({printed});")
+    elif case == "multiple-bound-launch":
+        call("launch", f"const result = {launch}; await run(); text(result);")
+    else:
+        call("launch", f"text({launch});")
     output("launch", session_id=handle, wall_time_seconds=0.25, output=chunks[0])
-    if case == "reused-handle":
+    if case in {"reused-handle", "reused-bound-handle"}:
         call("second-launch", f"text(await tools.exec_command({{cmd: {json.dumps(command)}}}));")
         output("second-launch", session_id=handle, wall_time_seconds=0.25)
-    poll_handle = "handle" if case == "dynamic-handle" else handle
-    poll = f'text(await tools.write_stdin({{session_id: {poll_handle}, chars: "", yield_time_ms: 250}}));'
+    poll_handle = "handle" if case in {"dynamic-handle", "dynamic-bound-handle"} else handle
+    read = f'await tools.write_stdin({{session_id: {poll_handle}, chars: "", yield_time_ms: 250}})'
+    if case in {"bound-polls", "bound-both", "wrong-poll-binding", "dynamic-bound-handle"}:
+        printed = "other" if case == "wrong-poll-binding" else "$poll"
+        poll = f"const $poll = {read}\ntext({printed})"
+    else:
+        poll = f"text({read});"
     if case != "single-poll":
         call("intermediate", poll)
         output("intermediate", session_id=handle + (case == "wrong-intermediate"), wall_time_seconds=0.25, output=chunks[1])
@@ -304,9 +319,9 @@ def test_exec_polling_attributes_the_native_completion_once(home, conn, case, co
         output("terminal", exit_code=code, wall_time_seconds=2.5, original_token_count=0)
 
     matched = {"match", "colon-header", "between-polls", "single-poll", "chunked", "overlapping-command",
-               "independent-completion", "independent-helper"}
+               "independent-completion", "independent-helper", "bound-launch", "bound-polls", "bound-both"}
     expected = [("launch", code, 3000)] if case in matched else [("launch", 0, None)]
-    if case == "reused-handle":
+    if case in {"reused-handle", "reused-bound-handle"}:
         expected.append(("second-launch", 0, None))
     if case != "single-poll":
         expected.append(("intermediate", 0, None))

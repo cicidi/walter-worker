@@ -1639,6 +1639,39 @@ def test_cli_import_session_reads_hook_payload(tmp_path, monkeypatch):
     assert [x[0] for x in rows] == ["hello", "again"]
 
 
+def test_cli_import_session_imports_opencode_after_a_turn(tmp_path, monkeypatch):
+    """The OpenCode plugin calls this when a turn ended (walter-worker DSGN-N). OpenCode keeps no
+    transcript, so none is named: the sessions of opencode.db that changed are imported, again on
+    the next turn. With the support off nothing is read."""
+    from click.testing import CliRunner
+    from ww import config
+    from ww.analytics import auto_import as ai_mod
+    from ww.analytics.db import get_db
+    from ww.cli import main
+
+    db, oc = tmp_path / "a.db", _oc_fixture(tmp_path)
+    monkeypatch.setattr(ai_mod, "get_db", lambda: get_db(db))
+    monkeypatch.setattr(ai_mod, "OPCODE_DB", oc)
+    monkeypatch.setattr(config, "opencode_enabled", lambda: True)
+    payload = json.dumps({"agent": "opencode", "session_id": "ses_root"})
+
+    def closed():
+        return get_db(db).execute("SELECT closed_at FROM sessions WHERE id='ses_root'").fetchone()[0]
+
+    assert CliRunner().invoke(main, ["analytics", "import-session"], input=payload).exit_code == 0
+    assert closed() == ai_mod.utc_iso(1700000060000)
+    with sqlite3.connect(oc) as con:
+        con.execute("UPDATE session SET time_updated = 1700000070000 WHERE id = 'ses_root'")
+    assert CliRunner().invoke(main, ["analytics", "import-session"], input=payload).exit_code == 0
+    assert closed() == ai_mod.utc_iso(1700000070000)
+
+    monkeypatch.setattr(config, "opencode_enabled", lambda: False)
+    other = tmp_path / "off.db"
+    monkeypatch.setattr(ai_mod, "get_db", lambda: get_db(other))
+    assert CliRunner().invoke(main, ["analytics", "import-session"], input=payload).exit_code == 0
+    assert get_db(other).execute("SELECT COUNT(*) FROM sessions").fetchone()[0] == 0
+
+
 def test_the_end_of_a_session_catches_up_on_interrupted_turns(tmp_path, monkeypatch):
     """The Stop hook imports after a finished reply. A turn the user stopped, and the last turn of a
     closed terminal, never came into the database. A session unknown to it had its hooks off."""
