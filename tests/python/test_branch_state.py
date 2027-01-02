@@ -190,6 +190,12 @@ def test_same_name_upstream_and_push_remote_use_the_selected_copy(shop, tmp_path
     git(shop, "config", "branch.cart.pushRemote", "origin")
     check("in sync", "origin", earlier)
 
+    monkeypatch.setattr(draw_status, "git", real_git)
+    git(shop, "config", "remote.origin.fetch", "+refs/heads/cart:refs/remotes/origin/mirror")
+    git(shop, "reset", "-q", "--hard", latest)
+    git(shop, "update-ref", "refs/remotes/origin/mirror", latest)
+    check("↑1", "origin", earlier)
+
 
 def test_a_remote_whose_name_has_a_slash(shop, tmp_path):
     git(shop, "remote", "rename", "origin", "team/a")

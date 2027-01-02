@@ -222,8 +222,9 @@ def on_remote(folder: str, branch: str, state: dict[str, str], held: dict[str, s
     else:
         remote, name = "", upstream
     commit = copies.get(remote, "")
-    if remote and (not own or remote != follows):
-        # Porcelain's branch.ab describes only the configured upstream.
+    upstream_matches = upstream in (f"{remote}/{branch}", f"refs/remotes/{remote}/{branch}")
+    if remote and (not own or remote != follows or (commit and upstream and not upstream_matches)):
+        # A custom fetch refspec can give the upstream a different local name.
         both = git(folder, "rev-list", "--left-right", "--count", f"HEAD...{commit}", "--") if commit else None
         pair = re.fullmatch(r"(\d+)\s+(\d+)", both or "")
         counts = f"+{pair[1]} -{pair[2]}" if pair else "?"
