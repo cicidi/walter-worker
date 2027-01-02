@@ -201,7 +201,15 @@ ww config set profile personal      # writes one setting, keeps the rest
 ww config get llm.fallback
 ```
 
-A secret is never written in the file: it is `{"env": "NAME"}` or `{"command": "..."}`.
+A secret is `{"env": "NAME"}` or `{"command": "..."}`. The key of the stand-in model, `llm.auth`, may also be
+`{"text": "<key>"}` in the file itself, or `{"path": "<file>"}` for a file that holds the key alone (a relative path
+counts from the folder of the settings file). Write these two by hand; `ww config set` refuses them. A key as text is
+used only while the settings file is mode 600 and in no git checkout; a key file only when it is a plain file of mode
+600, in no git checkout, of at most 4096 bytes. The git check looks only at the folders above the file: a copy or hard link of it inside a checkout is not seen.
+A key is one word of at least 16 characters; spaces and line ends
+around it are left out. Neither the page nor `ww config show` shows a key or the path. Every session on this machine
+can still read the file if it tries: walter-worker leaves the key out of its own record of tool calls, not out of what
+a model sees.
 A dashboard password that is set and gives no value closes the dashboard: it answers 503 and says why. The service of
 `ww service install` does not get the variables of your shell, so there the password needs a `command`, or a variable
 in a file of yours in `~/.config/systemd/user/walter-worker-dashboard.service.d/`.
@@ -252,7 +260,8 @@ from the plugin's folder; the message gives the full path).
 `claude` command (`claude -p --model haiku`), on your own Claude login: no key
 needed. A cloud model is used only when `cloud_llm` names one, and then only with
 its key in the environment Claude Code starts in (`DEEPSEEK_API_KEY` or
-`GEMINI_API_KEY`). When no allowed model answers, the job waits in
+`GEMINI_API_KEY`), or where `llm.auth` points (see Settings). When `llm.auth` is written and leads to no key,
+the variable is not used in its place. When no allowed model answers, the job waits in
 `~/.ww/llm-queue/` and runs again at a later session end
 (`ww llm-queue retry`). An answer may take 120 seconds; on a slow network
 `ww config set llm.timeout 300` allows more.

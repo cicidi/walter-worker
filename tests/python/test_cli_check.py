@@ -30,7 +30,7 @@ def _home(tmp_path, monkeypatch):
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.delenv("CODEX_HOME", raising=False)
     which = cc.shutil.which
-    monkeypatch.setattr(cc.shutil, "which", lambda name: None if name == "codex" else which(name))
+    monkeypatch.setattr(cc.shutil, "which", lambda name, **how: None if name == "codex" else which(name, **how))
     monkeypatch.setattr(service, "crontab", lambda: [])
     for name in places.old_variables():
         monkeypatch.delenv(name)
@@ -167,7 +167,7 @@ def codex_home(tmp_path, monkeypatch):
     profile = tmp_path / "codex-profile"
     monkeypatch.setenv("CODEX_HOME", str(profile))
     which = cc.shutil.which
-    monkeypatch.setattr(cc.shutil, "which", lambda name: "/bin/codex" if name == "codex" else which(name))
+    monkeypatch.setattr(cc.shutil, "which", lambda name, **how: "/bin/codex" if name == "codex" else which(name, **how))
     _write(profile / "config.toml", '[plugins."walter-worker@walter-worker"]\nenabled = true\n')
     return profile
 
@@ -965,3 +965,141 @@ def test_a_tilde_ww_that_is_not_ours_is_named(tmp_path):
     (tmp_path / ".ww").mkdir()
     ok, detail = cc.check_old_names(tmp_path)
     assert ok is True and places.why_old() and places.why_old() in detail
+
+
+# ── the project's two files (walter-worker TST-BL) ───────────────────────────
+
+
+@pytest.fixture
+def shop(tmp_path):
+    """A catalog project with an AGENTS.md that names the private file, which git ignores, and the plugin with its hooks."""
+    repo = tmp_path / "project" / "shop"
+    repo.mkdir(parents=True)
+    git = ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t"]
+    subprocess.run([*git, "init", "-q"], check=True)
+    subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "x"], check=True)
+    _write(repo / ".git/info/exclude", "AGENTS.local.md\nCLAUDE.local.md\n")
+    _write(repo / "AGENTS.md", "# Rules\nThe user's own are in AGENTS.local.md.\n")
+    _write(tmp_path / ".ww/.walter-worker", "")
+    _write(tmp_path / ".ww/project.yaml", f"projects:\n- name: shop\n  local_path: {repo}\n")
+    plugin = tmp_path / "plugin"
+    _write(plugin / "hooks/hooks.json", '{"hooks": {"SessionStart": [{"hooks": [{"command": "bash on-private-context.sh own"}]}]}}')
+    _write(tmp_path / ".claude/plugins/installed_plugins.json", json.dumps({"plugins": {"walter-worker@x": [{"installPath": str(plugin)}]}}))
+    _write(tmp_path / ".claude/CLAUDE.md", "# The user's own file for all projects\n")
+    return repo
+
+
+def looked(home):
+    ok, said = cc.check_project_files(home)
+    return ok, said
+
+
+def test_project_files_a_clean_project_and_the_users_own_file_give_no_finding(tmp_path, shop):
+    _write(shop / "AGENTS.local.md", "mine\n")
+    assert looked(tmp_path) == (True, "1 checkout, nothing hides or misses a file")
+
+
+def test_project_files_is_skipped_without_a_project(tmp_path):
+    assert cc.check_project_files(tmp_path) is None
+
+
+def test_project_files_names_what_hides_in_every_checkout_and_above(tmp_path, shop):
+    subprocess.run(["git", "-C", str(shop), "worktree", "add", "-q", str(tmp_path / "project/second")], check=True)
+    _write(tmp_path / "project/second/AGENTS.md", "AGENTS.local.md\n")
+    _write(tmp_path / "project/second/CLAUDE.md", "own text\n")
+    ok, said = looked(tmp_path)
+    assert ok and "~/project/second/CLAUDE.md keeps Claude Code from reading ~/project/second/AGENTS.md\n" in said
+    assert "claude-md-and-agents-md" in said and "~/project/shop/AGENTS.md" not in said
+    _write(tmp_path / "project/CLAUDE.local.md", "above\n")
+    ok, said = looked(tmp_path)
+    assert "~/project/CLAUDE.local.md keeps Claude Code from reading ~/project/second/AGENTS.md, ~/project/shop/AGENTS.md" in said
+
+
+@pytest.mark.parametrize("name", ["docs/CLAUDE.md", "docs/.claude/CLAUDE.md"])
+def test_project_files_names_a_claude_file_in_a_subfolder(tmp_path, shop, name):
+    _write(shop / name, "own text\n")
+    assert f"~/project/shop/{name} keeps Claude Code from reading ~/project/shop/AGENTS.md" in looked(tmp_path)[1]
+    _write(shop / "CLAUDE.md", "@AGENTS.md\n")
+    _write(tmp_path / ".claude.json", json.dumps({"projects": {str(shop): {"hasClaudeMdExternalIncludesApproved": True}}}))
+    assert looked(tmp_path)[1] == "1 checkout, nothing hides or misses a file"
+
+
+def test_project_files_leaves_out_what_lies_in_an_ignored_folder(tmp_path, shop):
+    (shop / "AGENTS.md").write_text("# Rules\n")
+    (shop / ".gitignore").write_text("node_modules/\n.claude/\n*.local.md\n")
+    for name in ("node_modules/one/CLAUDE.md", "node_modules/one/.claude/CLAUDE.md", "sub/.claude/CLAUDE.md", "only/CLAUDE.local.md"):
+        (shop / name).parent.mkdir(parents=True, exist_ok=True)
+        (shop / name).write_text("text\n")
+    (shop / "only/a.txt").touch()
+    said = cc.check_project_files(tmp_path)[1]
+    assert "node_modules" not in said and "shop/sub/.claude/CLAUDE.md keeps" in said and "shop/only/CLAUDE.local.md keeps" in said
+
+
+@pytest.mark.parametrize("value", ["claude-md", "managed-only"])
+def test_project_files_names_the_setting(tmp_path, shop, value):
+    _write(tmp_path / ".claude/settings.json", json.dumps(
+        {"pluginConfigs": {"cc-plugin-agents-md@builtin": {"options": {"instructionFiles": value}}}}))
+    assert (f'the value {value} of the setting "Project instructions" keeps Claude Code from reading ~/project/shop/AGENTS.md'
+            in looked(tmp_path)[1])
+
+
+def test_project_files_names_a_claude_code_that_is_too_old(tmp_path, shop, monkeypatch):
+    def program(folder, version):
+        _write(tmp_path / folder / "claude", f"#!/bin/sh\necho '{version} (Claude Code)'\n").chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path / 'a'}:/usr/bin:/bin")
+    program("a", "2.1.281")
+    assert looked(tmp_path)[1] == "1 checkout, nothing hides or misses a file"
+    program(".local/bin", "2.1.280")
+    assert "~/.local/bin/claude is Claude Code 2.1.280, which does not read AGENTS.md" in looked(tmp_path)[1]
+
+
+def test_project_files_names_a_private_file_that_git_can_take(tmp_path, shop):
+    _write(shop / "AGENTS.local.md", "mine\n")
+    _write(shop / ".git/info/exclude", "")
+    assert "git does not ignore ~/project/shop/AGENTS.local.md" in looked(tmp_path)[1]
+    subprocess.run(["git", "-C", str(shop), "add", "AGENTS.local.md"], check=True)
+    assert "~/project/shop/AGENTS.local.md is tracked by git" in looked(tmp_path)[1]
+
+
+def test_project_files_names_two_private_files_with_different_texts(tmp_path, shop):
+    (shop / "AGENTS.md").unlink()
+    _write(shop / "AGENTS.local.md", "new\n")
+    _write(shop / "CLAUDE.local.md", "new\n")
+    assert "different texts" not in looked(tmp_path)[1]
+    _write(shop / "CLAUDE.local.md", "old\n")
+    assert f"different texts, and both count: diff {shop}/AGENTS.local.md {shop}/CLAUDE.local.md" in looked(tmp_path)[1]
+
+
+def test_project_files_names_an_agents_file_without_the_sentence(tmp_path, shop):
+    _write(shop / "AGENTS.md", "# Rules\n")
+    assert "nothing hides" in looked(tmp_path)[1], "there is no private file under the new name"
+    _write(shop / "AGENTS.local.md", "mine\n")
+    assert "~/project/shop/AGENTS.md does not name AGENTS.local.md" in looked(tmp_path)[1]
+
+
+@pytest.mark.parametrize("what, why", [
+    ({"disableAllHooks": True}, "disableAllHooks is true"),
+    ({"enabledPlugins": {"walter-worker@x": False}}, "is turned off"),
+    ("hooks.json", "older than that"), ("installed_plugins.json", "is not installed")])
+def test_project_files_fails_when_the_private_file_cannot_be_handed_over(tmp_path, shop, what, why):
+    if isinstance(what, dict):
+        _write(tmp_path / ".claude/settings.json", json.dumps(what))
+    elif what == "hooks.json":
+        _write(tmp_path / "plugin/hooks/hooks.json", '{"hooks": {}}')
+    else:
+        (tmp_path / ".claude/plugins/installed_plugins.json").unlink()
+    assert looked(tmp_path)[0] is True, "nobody misses anything yet"
+    _write(shop / "AGENTS.local.md", "mine\n")
+    ok, said = looked(tmp_path)
+    assert ok is False and "Claude Code does not get ~/project/shop/AGENTS.local.md" in said and why in said
+
+
+def test_project_files_changes_nothing(tmp_path, shop):
+    _write(shop / "AGENTS.local.md", "new\n")
+    _write(shop / "CLAUDE.local.md", "old\n")
+
+    def everything():
+        return {p: (p.stat().st_mtime_ns, p.read_bytes()) for p in tmp_path.rglob("*") if p.is_file()}
+    before = everything()
+    assert "to look at:" in looked(tmp_path)[1]
+    assert everything() == before
