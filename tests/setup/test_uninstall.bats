@@ -262,3 +262,19 @@ PYEOF
   run grep -q 'named-in-manifest' "$HOME/.claude/settings.json"
   [ "$status" -eq 1 ]
 }
+
+@test "unsupported and malformed manifests stay in place even with confirmation" {
+  manifest="$HOME/.coworker/install-manifest.json"
+  for input in '{"schema_version":3}' '{' '[]'; do
+    printf '%s' "$input" > "$manifest"
+    run bash "$REPO_ROOT/setup/uninstall.sh" <<< y
+    [ "$status" -ne 0 ]
+    if [[ "$input" == *schema_version* ]]; then
+      [[ "$output" == *"Unsupported schema_version"* ]]
+    else
+      [[ "$output" == *"Invalid install manifest"* ]]
+    fi
+    [ "$(cat "$manifest")" = "$input" ]
+    [ -f "$HOME/.coworker/scripts/thing.sh" ]
+  done
+}

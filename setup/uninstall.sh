@@ -74,7 +74,28 @@ fi
 # (src/ww/migrate.py, the same rule the plugin uses to find the old install).
 # Everything else in settings.json stays, and the file is rewritten only when a hook
 # goes. coworker.yaml, the user's data and a .env the user put there are never touched.
-if [[ ! -f "$MANIFEST" ]] || ! python3 -c "import json,os,sys; sys.exit(0 if json.load(open(os.environ['MANIFEST'], encoding='utf-8')).get('schema_version') == 2 else 1)" 2>/dev/null; then
+schema=legacy
+if [[ -f "$MANIFEST" ]]; then
+  schema=$(python3 -I - <<'PYTHON'
+import json, os, sys
+
+try:
+    with open(os.environ["MANIFEST"], encoding="utf-8") as stream:
+        manifest = json.load(stream)
+except (OSError, ValueError):
+    sys.exit("Invalid install manifest: cannot read JSON. Nothing was changed.")
+if not isinstance(manifest, dict):
+    sys.exit("Invalid install manifest: expected an object. Nothing was changed.")
+if "schema_version" not in manifest:
+    print("legacy")
+elif manifest["schema_version"] == 2:
+    print("v2")
+else:
+    sys.exit("Unsupported schema_version in install manifest. Nothing was changed.")
+PYTHON
+  ) || exit 1
+fi
+if [[ "$schema" == legacy ]]; then
   if [[ -f "$MANIFEST" ]]; then
     warn "$MANIFEST has no schema_version: it predates the fix that stopped it"
     echo "  claiming files walter-worker never wrote, so no file it lists is removed."
