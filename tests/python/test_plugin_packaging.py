@@ -383,6 +383,9 @@ def test_codex_gets_the_hooks_of_claude_code_and_the_two_only_it_has():
     assert ours["hooks"] == ["./hooks/hooks.json", "./hooks/codex.json"]
     more = json.loads((REPO / "hooks" / "codex.json").read_text())["hooks"]
     assert set(more) == {"PermissionRequest", "Interrupt"} and not set(more) & set(HOOKS_JSON)
+    interrupt = more["Interrupt"][0]["hooks"][0]
+    assert 0 < interrupt["timeout"] <= 3
+    assert "on-interrupt.sh" in interrupt["command"]
     for (group,) in more.values():
         (hook,) = group["hooks"]
         (script,) = _plugin_paths(hook["command"])

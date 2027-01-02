@@ -510,3 +510,24 @@ def test_harmless_commands_beside_these_go_on(box, command):
 def test_another_repo_is_seen_behind_the_options_of_each_command(two, command, asks):
     """-r and -m take a value in `gh pr create` and none in `gh pr merge`."""
     assert two.asks(command) is asks
+
+
+@pytest.mark.parametrize(("operator", "line", "ends"), [
+    ("<<", "\tEND", False),
+    ("<<-", "\t\tEND", True),
+    ("<<-", " END", False),
+    ("<<", "END ", False),
+    ("<<", "END\t", False),
+    ("<<-", "\tEND ", False),
+    ("<<-", "END\t", False),
+    ("<<", "END", True),
+])
+def test_codex_pr_gate_distinguishes_here_document_text_from_commands(box, operator, line, ends):
+    command = f"cat {operator}'END'\n{line}\ngh pr create\nEND\n"
+    call = {"session_id": "s1", "turn_id": "t1", "cwd": str(box.repo),
+            "tool_name": "Bash", "tool_input": {"command": command}}
+    reply = box.run("gate", payload=call)
+    if ends:
+        assert json.loads(reply)["hookSpecificOutput"]["permissionDecision"] == "deny"
+    else:
+        assert reply == ""
