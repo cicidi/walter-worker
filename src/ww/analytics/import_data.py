@@ -36,7 +36,7 @@ def import_session(session_dir: Path, conn_or_path=None):
         try:
             import subprocess
             r = subprocess.run(
-                ["git", "branch", "--show-current"],
+                ["git", "-c", "safe.bareRepository=explicit", "branch", "--show-current"],
                 capture_output=True, text=True, cwd=cwd, timeout=5,
             )
             if r.returncode == 0 and r.stdout.strip():
@@ -45,18 +45,18 @@ def import_session(session_dir: Path, conn_or_path=None):
         except Exception:
             pass
 
-    # Auto-detect feature from CLAUDE.local.md if not set
+    # Auto-detect the feature from the private file of the project if not set
     feature = info.get("feature", "")
     if not feature and cwd:
         try:
-            local_md = Path(cwd) / "CLAUDE.local.md"
-            if local_md.exists():
-                import re
-                content = local_md.read_text()
+            import re
+            from ww import project_files
+            for _, content in project_files.private_texts(cwd):
                 m = re.search(r'## Active Feature:[ \t]*(\S+)', content)
                 if m:
                     feature = m.group(1)
                     info["feature"] = feature
+                    break
         except Exception:
             pass
     if not feature and branch:

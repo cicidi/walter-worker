@@ -48,7 +48,9 @@ The sections, with the settings a project's file may also set in bold:
 | `statusline` | `github`: whether the status bar asks GitHub for the pull request of the branch |
 | `check` | `tests_checkout`: a walter-worker source checkout whose lint and tests are run twice a day (install-and-uninstall DSGN-G); empty by default |
 
-**Secrets** (`llm.auth`, `dashboard.password`) are never text in the file. A secret is a reference: `{"env": "NAME"}` names an environment variable, `{"command": "..."}` a command whose output is the secret; it gets no input. `ww config show` prints the reference and whether the variable is set, never the value. A plain string is refused (`tests/python/test_settings.py`). Who needs to know whether a secret is missing or only cannot be read asks `settings.secret_or_why`, which gives the reason; the dashboard closes then (web-dashboard DSGN-A).
+**Secrets** (`llm.auth`, `dashboard.password`) are never text in the file, except the key of the stand-in ([ARD-AC](../decision-history/core-cli-decision-history-02-settings-page.md#ard-ac)). A secret is a reference: `{"env": "NAME"}` names an environment variable, `{"command": "..."}` a command whose output is the secret; it gets no input. `ww config show` prints the reference and whether the variable is set, never the value. A plain string is refused (`tests/python/test_settings.py`). Who needs to know whether a secret is missing or only cannot be read asks `settings.secret_or_why`, which gives the reason; the dashboard closes then (web-dashboard DSGN-A).
+
+`llm.auth` also takes `{"text": ...}` and `{"path": ...}`, with the limits of [DSGN-Z](core-cli-design-secrets.md#dsgn-z); `ww config set` refuses both (`tests/python/test_secret_text.py`).
 
 **Commands.** `ww config show` lists every setting, its value and where the value came from, and names each setting in a file whose value was not used, with what it takes; the value itself is not repeated, because it can be a key in the wrong place; `--json` gives the same as JSON. `ww config get KEY` prints one value. `ww config set KEY VALUE` writes one setting into the user's file and keeps the rest; a file that is not valid JSON is left as it is. A change that opens or sends something is asked about first; without a terminal it needs `--yes` ([DSGN-W](core-cli-design-settings-page.md#dsgn-w)). A settings file that is a link stays a link; one that leads nowhere is not followed.
 
@@ -100,3 +102,4 @@ The feature has one table of open questions, in the [entry file](core-cli-design
 | 0.10.1 | 2026-12-28 | The introduction names the part on the settings page |
 | 0.11.0 | 2026-12-28 | DSGN-K: the lock, the copy before a change, the value that was seen, and back to the default; `memory.skill_threshold` has limits (core-cli IMPL-W, cicidi/walter-worker#302) |
 | 0.12.0 | 2026-12-28 | DSGN-K: `ww config set` asks before some changes, `--yes`; a remark does not repeat the value; the command of a secret gets no input (core-cli IMPL-X) |
+| 0.13.0 | 2027-01-01 | DSGN-K: llm.auth takes text and path (IMPL-AH) |

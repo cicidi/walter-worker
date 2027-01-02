@@ -35,6 +35,12 @@ def test_a_session_of_opencode_has_its_card():
     assert " OpenCode " in text and "you: Build it." in text and "opencode: I look." in text and "claude" not in text
 
 
+def test_the_window_and_screen_use_the_live_tmux_position():
+    assert boards.place("cx:1.2", (1, 2, False)) == "cx · window 1 screen 2"
+    assert boards.place("cx:1.2", (1, 2, True)) == "cx · screen 2"
+    assert boards.place("cx:1.2") == "cx · window 2 screen 3"
+
+
 # ── The two sides of the talk (ui TST-N) ─────────────────────────────────────
 
 LONG = {"en": "Add an index to the table of the orders, and say how long the search takes before and after it. " * 9,

@@ -206,7 +206,8 @@ SETTLE='["wait",300]'
   PANE=pts/3 _drive "$turn"; _reason "it does not run in a tmux pane"
   for kind in serve web acp; do START=$kind _drive "$turn"; _reason "it runs as a server, which can have many windows"; done
   VERSION=1.20.0 _drive "$turn"; _reason "OpenCode 1.20.0 was not tried"
-  FAST=100 VERSION=none _drive "$turn,$SETTLE,$(_busy ses_1),$(_tool read ses_1 '{}')"; _reason "the version of OpenCode is not known"
+  # Only the 30 seconds for the version pass faster: the limit of the state script stays, which a busy machine can need.
+  FAST=100 FAST_LIMIT=30000 VERSION=none _drive "$turn,$SETTLE,$(_busy ses_1),$(_tool read ses_1 '{}')"; _reason "the version of OpenCode is not known"
   START="run hello" _drive "$turn"; [ ! -e "$WW/opencode" ]
   # A path that is too long: the folder is reached through a home folder with a long name.
   long="$TEST_TMP/$(printf 'h%.0s' {1..80})"; mv "$HOME" "$long"; HOME="$long"; WW="$HOME/.ww"; LIVE="$WW/analytics/live"; PROJ="$HOME/project/demo"
@@ -247,6 +248,45 @@ SETTLE='["wait",300]'
   [ "$(grep '"open"' <<< "$output" | jq -c '[.open[].detail]')" = '["what it is for","/home/me/project/app/a.txt"]' ]
   [ "$(grep -c '"refused": "the request is no longer open"' <<< "$output")" = 1 ]
   [[ "$output" != *'"done"'* ]]
+}
+
+@test "the door answers a request that takes longer than its idle time" {
+  # The door's side of #354, with no Python of ww: the knock waits 9 s, the desk answers after 2.6 s.
+  _drive "$SETTLE,$(_prompt ses_1 hello),$(_ask bash ses_1 per_slow c1),$SETTLE,$(_knock "ses_1 once per_slow")"
+  [ "$(grep -c '^{"form": 1, "done": true}$' <<< "$output")" = 1 ]
+}
+
+@test "the real send() confirms a slow answer, and reports one the desk did not answer in time" {
+  # The job bats of CI has bun and no requirements of ww; there the test job covers send() with a stand-in door
+  # (tests/python/test_live_opencode.py) and the test above covers the door.
+  python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); import ww.dashboard.live' "$ROOT/src" 2>/dev/null \
+    || skip "the requirements of ww are not installed"
+  cat > "$TEST_TMP/send.py" <<'PY'
+import os, sys, time
+sys.path.insert(0, os.environ["ROOT"] + "/src")
+from ww import places
+from ww.dashboard import live, opencode_asks as asks
+sid, key, request = sys.argv[1:4]
+record = live._read(live.live_dir() / sid)
+pid = int((places.folder() / "analytics" / "sessions" / sid / "process").read_text().split()[0])
+entry = {"pid": pid, "pane": "%7", "tmux": "swarm", "door": record.get("door")}
+ask = {"flag": None, "request": request}
+began = time.monotonic()
+print("SEND_RESULT:" + repr(asks.send(sid, entry, ask, key, None)))
+print("SEND_MS:%d" % int((time.monotonic() - began) * 1000))
+PY
+  _ms() { sed -n 's/^SEND_MS://p' <<< "$output" | tail -1; }
+  # 2.6 s, more than the 2 s idle time of the door, is still confirmed by the real send().
+  _drive "$SETTLE,$(_prompt ses_1 hello),$(_ask bash ses_1 per_slow c1),$SETTLE,$(_do "ROOT=$ROOT python3 $TEST_TMP/send.py ses_1 1 per_slow")"
+  grep -qx "SEND_RESULT:''" <<< "$output"
+  [ "$(_ms)" -ge 2400 ]
+  [ "$(_ms)" -lt 9000 ]
+  # The desk never answers: the door's WORK time (1 s with FAST=10) ends it, and send() says it is unknown.
+  # The time says it was the door (about 1 s), not the client's own REPLY_S (10 s), that ended it.
+  FAST=10 _drive "$SETTLE,$(_prompt ses_1 hello),$(_ask bash ses_1 per_stuck c1),$SETTLE,$(_do "ROOT=$ROOT python3 $TEST_TMP/send.py ses_1 1 per_stuck")"
+  grep -q "SEND_RESULT:'It is not known whether the answer was taken: its plugin does not answer. Look in its window.'" <<< "$output"
+  [ "$(_ms)" -ge 800 ]
+  [ "$(_ms)" -lt 5000 ]
 }
 
 @test "the door takes allow once and reject and nothing else" {

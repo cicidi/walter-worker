@@ -80,10 +80,13 @@ def register_analytics(main_group: click.Group) -> None:
 
         try:
             payload = json.loads(sys.stdin.read() or "{}")
-            path = Path(payload.get("transcript_path") or "")
+            transcript = payload.get("transcript_path")
         except (ValueError, AttributeError):
             return
-        if not path.name or not path.is_file():
+        if not isinstance(transcript, str) or not transcript:
+            return
+        path = Path(transcript)
+        if not path.is_file():
             return
         conn = auto_import.get_db()
         try:
@@ -116,7 +119,7 @@ def register_analytics(main_group: click.Group) -> None:
             session, transcript = payload.get("session_id"), payload.get("transcript_path")
         except (ValueError, AttributeError):
             return
-        if session and transcript:
+        if session and isinstance(transcript, str) and transcript:
             for line in outcome.after_end(session, Path(transcript)):
                 click.echo(f"{time.strftime('%Y-%m-%d %H:%M')} {line}")
 
