@@ -23,6 +23,7 @@ import json
 import os
 import plistlib
 import re
+import shlex
 import shutil
 import signal
 import socket
@@ -39,7 +40,7 @@ from pathlib import Path
 
 import click
 
-from . import places, settings
+from . import places, project_files, settings
 from .migrate import OLD_HOOK_PATH as HOOKS_MARK
 from .migrate import claude_dir
 
@@ -387,6 +388,32 @@ def check_tmux(home: Path) -> Result:
     return True, f"tmux {version}, its plugins and the block are in place"
 
 
+#: safe.bareRepository came with git 2.38 (Documentation/RelNotes/2.38.0.adoc); an older git ignores it.
+GIT_NEEDED = (2, 38)
+
+
+def git_version() -> str | None:
+    """The number `git --version` says, such as 2.39.5; None when there is no git."""
+    try:
+        said = subprocess.run(["git", "--version"], capture_output=True, text=True, timeout=10, check=False).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    number = re.search(r"\d+\.\d+(?:\.\d+)?", said)
+    return number[0] if number else None
+
+
+def check_git(home: Path) -> Result:
+    """git is 2.38 or later, so it does not use a bare repository found in a cloned folder."""
+    version = git_version()
+    if not version:
+        return None
+    needed = ".".join(map(str, GIT_NEEDED))
+    if tuple(map(int, version.split(".")[:2])) < GIT_NEEDED:
+        return False, (f"git {version} is older than {needed}: it ignores safe.bareRepository, so a bare repository "
+                       f"inside a cloned folder can name a program that git runs. Install git {needed} or later")
+    return True, f"git {version}"
+
+
 #: The plugin in OpenCode renews its mark once a minute at most; the rest is for a slow start.
 MAX_UNMARKED_SECONDS = 600
 #: A session of OpenCode can be this old and still run the plugin of its start, which may leave no mark yet.
@@ -586,6 +613,107 @@ def check_old_data(home: Path) -> Result:
                    "To convert them: ww migrate; to see first what it does: ww migrate --dry-run")
 
 
+# ── the project's two files (walter-worker DSGN-W) ───────────────────────────
+
+#: The first Claude Code that reads AGENTS.md.
+READS_AGENTS = (2, 1, 281)
+
+
+def _old_claude(home: Path) -> str:
+    """The oldest Claude Code on this machine when it does not read AGENTS.md yet, with its path, or "". Cron's PATH is short."""
+    folders = [*os.environ.get("PATH", "").split(os.pathsep), str(home / ".local" / "bin"), str(claude_dir(home) / "local")]
+    found = []
+    for program in {os.path.realpath(p) for at in folders if at and (p := shutil.which("claude", path=at))}:
+        code, said = _run([program, "--version"], home, 20)
+        number = re.match(r"\s*(\d+)\.(\d+)\.(\d+)", said) if code == 0 else None
+        if number:
+            found.append((tuple(map(int, number.groups())), program))
+    if not found or min(found)[0] >= READS_AGENTS:
+        return ""
+    version, program = min(found)
+    return (f"{_shown(Path(program), home)} is Claude Code {'.'.join(map(str, version))}, which does not read AGENTS.md: "
+            f"update it to {'.'.join(map(str, READS_AGENTS))} or later")
+
+
+def _no_hand_over(home: Path) -> str:
+    """Why Claude Code gets no private file under its new name, or ""."""
+    from . import migrate
+    try:
+        doc = json.loads((claude_dir(home) / "settings.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        doc = {}
+    root = next(iter(migrate.installed_paths(home, "walter-worker")), None)
+    off = _hooks_off(doc if isinstance(doc, dict) else {}, root is not None)
+    if off or not root:
+        return off or "the walter-worker plugin is not installed"
+    try:
+        entries = (root / "hooks" / "hooks.json").read_text(encoding="utf-8")
+    except OSError:
+        entries = ""
+    return "" if "on-private-context.sh" in entries else "the installed walter-worker plugin is older than that: update it"
+
+
+def _of_checkout(checkout: Path, home: Path, hiding: dict[str, set[str]]) -> list[str]:
+    """What is wrong with the private files of one checkout. What hides an AGENTS.md there goes into `hiding`."""
+    said, git = [], (checkout / ".git").exists()
+    listed = []
+    # The ignored ones too: a private file is one. What lies in an ignored folder, such as node_modules, is nobody's work.
+    for which in (["--cached", "--others", "--exclude-standard"], ["--others", "--ignored", "--exclude-standard", "--directory"]):
+        listed += subprocess.run(["git", *project_files.SAFE, "-C", str(checkout), "ls-files", "-z", *which], capture_output=True, text=True,
+                                 errors="surrogateescape", timeout=30, env=project_files.safe_env()).stdout.split("\0") if git else []
+    listed += [f"{name}{project_files.OLD_SHARED}" for name in listed if name.endswith(".claude/")]
+    # A file in a subfolder hides it too, in a session that starts there.
+    folders = {checkout, *(at for name in listed if (at := project_files.claude_folder(checkout / name)) and (checkout / name).is_file())}
+    for folder in sorted(folders):
+        shared, causes = project_files.hidden_by(folder)
+        for cause in causes:
+            hiding.setdefault(cause, set()).add(_shown(shared, home))
+    private = project_files.private_files(checkout)
+    for file in private:
+        if project_files.tracked(file):
+            said.append(f"{_shown(file, home)} is tracked by git, so it is not handed to a session: git rm --cached {file.name}")
+        elif git and subprocess.run(["git", *project_files.SAFE, "-C", str(checkout), "check-ignore", "-q", file.name], timeout=30,
+                                          env=project_files.safe_env()).returncode == 1:
+            said.append(f"git does not ignore {_shown(file, home)}: add {file.name} to the file .git/info/exclude of the repository")
+    if len(private) == 2 and private[0].read_bytes() != private[1].read_bytes():
+        said.append(f"{_shown(private[0], home)} and {private[1].name} beside it have different texts, and both count: "
+                    f"diff {' '.join(map(shlex.quote, map(str, private)))}")
+    shared = checkout / project_files.SHARED
+    if private and private[0].name == project_files.PRIVATE and shared.is_file() \
+            and project_files.PRIVATE not in shared.read_text(encoding="utf-8", errors="replace"):
+        said.append(f"{_shown(shared, home)} does not name {project_files.PRIVATE}: an agent without walter-worker's hooks does not find it")
+    return said
+
+
+def check_project_files(home: Path) -> Result:
+    """Whether each agent gets the two files of each catalog project. Changes nothing.
+
+    Some of these states last, and rightly. So they are listed, and only a hand-over that cannot take place fails:
+    a failed check is told at the start of every session.
+    """
+    from .config import read_project_catalog
+    from .features.worktree import checkouts
+    projects = read_project_catalog(places.folder() / "project.yaml").projects
+    folders = list(dict.fromkeys(c for p in projects for c in checkouts(Path(p.local_path).expanduser())))
+    if not folders:
+        return None
+    hiding: dict[str, set[str]] = {}
+    said = [line for folder in folders for line in _of_checkout(folder, home, hiding)]
+    said += [f"{_shown(Path(cause), home) if os.path.isabs(cause) else cause} keeps Claude Code from reading {', '.join(sorted(shared))}"
+             for cause, shared in hiding.items()]
+    if hiding:
+        said.append(project_files.WAY_OUT)
+    if any((folder / project_files.SHARED).is_file() for folder in folders) and (old := _old_claude(home)):
+        said.append(old)
+    new = [f for folder in folders for f in project_files.private_files(folder) if f.name == project_files.PRIVATE]
+    missed = _no_hand_over(home) if new else ""
+    if missed:
+        said.insert(0, f"Claude Code does not get {_shown(new[0], home)}" + (f" and {len(new) - 1} more" if len(new) > 1 else "") + f": {missed}")
+    if not said:
+        return True, f"{len(folders)} checkout{'s' * (len(folders) != 1)}, nothing hides or misses a file"
+    return not missed, "to look at:" + "".join(f"\n    {line}" for line in said)
+
+
 def check_codex_parity(home: Path) -> Result:
     from .adapters.codex import parity_gaps
 
@@ -621,9 +749,11 @@ QUICK = {
     "claude state": check_claude_state,
     "codex parity": check_codex_parity,
     "tmux": check_tmux,
+    "git": check_git,
     "opencode plugin": check_opencode_plugin,
     "old names": check_old_names,
     "old data": check_old_data,
+    "project files": check_project_files,
     "codex rule": check_codex_rule,
 }
 
@@ -712,7 +842,7 @@ def _python_for(repo: Path) -> tuple[list[str], list[str]] | None:
 
 def run_tests(repo: Path) -> dict:
     """ruff and pytest in `repo`. Counts and a verdict only; never the output."""
-    git_rc, commit = _run(["git", "rev-parse", "--short", "HEAD"], repo, 30)
+    git_rc, commit = _run(["git", "-c", "safe.bareRepository=explicit", "rev-parse", "--short", "HEAD"], repo, 30)
     commit = commit.strip() if git_rc == 0 else "unknown"
     pythons = _python_for(repo)
     if pythons is None:

@@ -32,12 +32,10 @@ import json, os, signal, sys
 signal.signal(signal.SIGALRM, lambda *_: sys.exit(1))  # no "except Exception" on the way holds SystemExit
 signal.alarm(2)
 sys.path.insert(0, os.environ["HOOKS"])
-from feature_gate import MARK, OWN_MARK, catalogued, checkout_of
+from feature_gate import catalogued, checkout_of, project_files
 root = checkout_of(os.path.realpath(json.load(sys.stdin).get("cwd") or os.getcwd()))
 if root and catalogued(root):
-    with open(os.path.join(root, "CLAUDE.local.md"), encoding="utf-8", errors="replace") as f:
-        text = f.read()
-    if OWN_MARK.search(text) or MARK.search(text):
+    if project_files.feature_text(root):
         # The built package comes first; an older build has no package ww and reads the one of this plugin.
         sys.path.append(os.path.abspath(os.path.join(os.environ["HOOKS"], "..", "..", "..")))
         from ww.facts import told_again

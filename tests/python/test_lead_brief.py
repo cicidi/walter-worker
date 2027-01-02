@@ -89,7 +89,7 @@ def test_a_checkout_without_a_feature_says_so(machine, db):
     from ww import lead
 
     text = lead.render(lead.brief(db, [], machine["app"], now=NOW))
-    assert text.startswith("# Brief of a checkout with no feature at ") and "none is named in CLAUDE.local.md" in text
+    assert text.startswith("# Brief of a checkout with no feature at ") and "none is named in the private file" in text
 
 
 def test_sessions_recent_first_and_window(machine, db):

@@ -8,7 +8,7 @@ Each stage leaves a different trace, so each is read from where it is recorded:
 - store     mem0 (read with list_entries, which records no retrieval)
 - recall    tool_calls in analytics.db, by the rules of analytics/lookups.py
 - inject    memory/feature-notes of our folder, which the SessionStart hook reads,
-            and the older MEMORY block in ~/CLAUDE.local.md
+            and the older MEMORY block in the private file of the home folder
 - summaries session_summaries in analytics.db
 
 `use_count` is reported but flagged: until 2026-11-25 every dashboard view
@@ -26,7 +26,7 @@ from statistics import median
 
 import yaml
 
-from .. import places
+from .. import places, project_files
 from ..analytics.db import get_db
 from ..memory import claude_memory
 from ..analytics.lookups import LOOKUP_SQL, answer, opens_file, questions, register, searched_in
@@ -240,10 +240,9 @@ def _feature_notes(memory_dir: Path) -> dict:
 def _inject(memory_dir: Path, home: Path) -> dict:
     """What is handed to a new session without it asking."""
     out: dict = {"notes": _feature_notes(memory_dir), "snapshot_lines": None, "export": None}
-    local = home / "CLAUDE.local.md"
-    if local.is_file():
+    for _, text in reversed(project_files.private_texts(home)):  # the block of the new file counts
         inside, n = False, 0
-        for line in local.read_text(errors="replace").splitlines():
+        for line in text.splitlines():
             if line.startswith("<!-- MEMORY:") and line.rstrip().endswith("START -->"):
                 inside, n = True, 0
             elif line.startswith("<!-- MEMORY:") and line.rstrip().endswith("END -->"):

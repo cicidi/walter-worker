@@ -42,8 +42,10 @@ The data on the pictures is made up. What each feature does in detail is in the 
 
 ## Install
 
-**Prerequisite:** [uv](https://docs.astral.sh/uv/). walter-worker uses it to build its
-program `ww` under `~/.ww/` on the first session start.
+**Prerequisites:** [uv](https://docs.astral.sh/uv/). walter-worker uses it to build its
+program `ww` under `~/.ww/` on the first session start. And git 2.38 or later: an older git ignores
+`safe.bareRepository`, so a bare repository inside a cloned folder can name a program that git runs.
+`ww check` says when the git on the machine is older.
 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
