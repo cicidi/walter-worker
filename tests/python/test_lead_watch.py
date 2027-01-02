@@ -452,6 +452,10 @@ def test_a_mark_counts_only_at_the_end(monkeypatch):
     assert _later(monkeypatch, [_pull(reviews=[other])])[0].startswith("review on pull request #12 by the review agent")
     owners = _said(f"review: changes {'a' * 40}\n\n1. X\n\n<!-- ww-review:walter-worker-github-pr-review -->\n", "11:00", "c4")
     assert _later(monkeypatch, [_pull(comments=[owners])])[0].startswith("review on pull request #12 by the review agent"), "the owner's reviewer"
+    for last in (f"> {watch.review_mark(ME)}", f"Thanks {watch.review_mark(ME)}", f"> {watch.mark(ME)}", f"Thanks {watch.mark(ME)}",
+                 "> <!-- session:1 -->", "Thanks <!-- session:1 -->"):
+        signed = _said(f"review: approve {'a' * 40}\n\n{last}\n", "11:00", "c5")
+        assert _later(monkeypatch, [_pull(comments=[signed])])[0].startswith("answer on pull request #12 by cicidi (owner)"), last
     stranger = {**owners, "viewerDidAuthor": False, "author": {"__typename": "User", "login": "eve"}}
     assert _later(monkeypatch, [_pull(comments=[stranger])])[0].startswith("answer on pull request #12 by eve")
     inside = _said(f"It quotes {watch.review_mark(ME)} here.", "11:00", "c3")

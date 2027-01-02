@@ -177,8 +177,8 @@ review agent's latest verdict approves that commit, and
 no reviewer's last opinion on GitHub asks for changes: for each person, the last review that
 approves, asks for changes or was dismissed, in the order they were sent; a plain comment does
 not lift a change request, and the review of a deleted account counts too. A verdict is a
-comment of your account whose first line is the verdict and that ends, at the very end, with
-the whole mark `<!-- ww-review:<reviewer> -->`. `<reviewer>` is the checkout of whoever reviews,
+comment of your account whose first line is the verdict and whose last line is the whole mark
+`<!-- ww-review:<reviewer> -->`, with nothing before it. `<reviewer>` is the checkout of whoever reviews,
 by default your own folder for a reviewer you started; a text that quotes the mark is none. It reads this before
 the checks, which saves a useless run, and again right before the merge, as a change request can
 come while the checks run:
@@ -189,7 +189,7 @@ come while the checks run:
     | group_by(.author.login // .id) | map(max_by(.submittedAt)) | any(.state == "CHANGES_REQUESTED")
     then "changes requested" else [.comments | sort_by(.createdAt)[] | select(.viewerDidAuthor)
     | (.body | sub("\\s+$"; "")) as $b | ($b | split("\n")[0] | rtrimstr("\r")) as $first
-    | select(($b | endswith("<!-- ww-review:<reviewer> -->")) and ($first | test("^review: (approve|changes) [0-9a-f]{40}$")))
+    | select(($b | split("\n") | last | rtrimstr("\r")) == "<!-- ww-review:<reviewer> -->" and ($first | test("^review: (approve|changes) [0-9a-f]{40}$")))
     | $first] | last // "" end' &&
   [ "$(git rev-parse HEAD; git status --porcelain)" = "$sha" ] &&
   [ "$(gh pr view <number> --json comments,reviews --jq "$v")" = "review: approve $sha" ] &&

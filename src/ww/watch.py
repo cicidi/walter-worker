@@ -18,10 +18,11 @@ from datetime import datetime, timezone
 import click
 
 EVERY_S = 60
-# A session's mark counts only at the end of a comment, where sessions put it: a text may quote one.
-MARK = re.compile(r"<!-- (?:session|ww-lead):[^<>]*-->\s*\Z")
-# The mark of any reviewer, at the end: the lead's own `review-<number>` and the owner's review lead alike.
-REVIEWER = re.compile(r"<!-- ww-review:[^<>]*-->\s*\Z")
+# A mark counts only as the whole last line of a comment, where its writer puts it: a text may quote one, also in its
+# last line (`> <!-- … -->`). All 129 marked comments of both repositories had it so (2027-01-02).
+MARK = re.compile(r"(?:\A|\n)<!-- (?:session|ww-lead):[^<>\n]*-->\s*\Z")
+# The mark of any reviewer: the lead's own `review-<number>` and the owner's review lead alike.
+REVIEWER = re.compile(r"(?:\A|\n)<!-- ww-review:[^<>\n]*-->\s*\Z")
 WORD = re.compile(r"\s*(?:claimed-by|released|handed-off|done):")
 CLAIMED = re.compile(r"\s*claimed-by:")
 GIVEN_BACK = re.compile(r"\s*(?:released|handed-off):")
@@ -70,8 +71,8 @@ def mark(name: str) -> str:
 
 
 def _ends(written: dict, mark_: str) -> bool:
-    """Whether a comment ends with this mark, as its writer puts it; a text that quotes the mark does not."""
-    return written["body"].rstrip().endswith(mark_)
+    """Whether this mark is the whole last line of a comment, as its writer puts it; a text that quotes the mark is not."""
+    return written["body"].rstrip().rpartition("\n")[2] == mark_
 
 
 def review_mark(name: str) -> str:

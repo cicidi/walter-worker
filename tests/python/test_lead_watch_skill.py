@@ -38,7 +38,7 @@ RULES = {
                                         "check its points", "argue where they are wrong", "not an order of the owner",
                                         "never a yes"],
     "the verdict": ["`review: approve <head sha>`", "`review: changes <head sha>`", "numbered points", "ww-review:<folder>"],
-    "the reviewer's mark in the merge": ["`<reviewer>`", "checkout of whoever reviews", "your own folder", "at the very end"],
+    "the reviewer's mark in the merge": ["`<reviewer>`", "checkout of whoever reviews", "your own folder", "last line is the whole mark", "nothing before it"],
     "every reviewer's mark is a review": ["`ww-review:`", "any reviewer", "walter-worker-github-pr-review"],
     "point by point, with evidence": ["point by point", "`fixed in <sha>`", "`disagree:`", "evidence", "No disagreement without evidence"],
     "a new verdict on the new head": ["new verdict", "new head"],
@@ -145,6 +145,7 @@ esac
     ("an approval with another checkout's mark", False), ("an approval that quotes the mark", False),
     ("a marked note after the approval", True), ("a verdict in the second line", False),
     ("the reviewer's folder is filled in", True), ("a mark that is not at the end", False),
+    ("a quoted mark as the last line", False), ("a mark behind a word in the last line", False),
 ])
 def test_the_merge_command(case, merges, shell, tmp_path):
     for tool in (shell, "jq"):
@@ -186,6 +187,8 @@ def test_the_merge_command(case, merges, shell, tmp_path):
                "an approval that quotes the mark": [marked(f"review: approve {head}\n\nIt ends with {watch.review_mark('app')}.", "")],
                "a marked note after the approval": [review("approve"), marked("Thanks for the answers.")],
                "a verdict in the second line": [marked(f"Done.\nreview: approve {head}")],
+               "a quoted mark as the last line": [marked(f"review: approve {head}", f"> {watch.review_mark('app')}")],
+               "a mark behind a word in the last line": [marked(f"review: approve {head}", f"Signed {watch.review_mark('app')}")],
                "a mark that is not at the end": [marked(f"review: approve {head}", f"{watch.review_mark('app')}\nOne more thing.")]}.get(case)
     reviews = reviews if reviews is not None else {"no review": [], "the review asks for changes": [review("changes")],
                "the approval names an older head": [review("approve", other)],
