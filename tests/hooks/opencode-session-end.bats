@@ -157,9 +157,11 @@ IDLE='{"type":"session.idle","properties":{"sessionID":"ses_1"}}'
   sleep 1
   run grep -c '^analytics import-session' "$TEST_TMP/calls"
   [ "$output" -eq 2 ]
-  run grep -o '^analytics import-session .*"session_id":"ses_[0-9]*"' "$TEST_TMP/calls"
-  [ "${lines[0]}" = 'analytics import-session {"agent":"opencode","session_id":"ses_1"' ]
-  [ "${lines[1]}" = 'analytics import-session {"agent":"opencode","session_id":"ses_3"' ]
+  # Two detached processes write these lines, so their order is not known: compare them sorted.
+  mapfile -t ids < <(grep -o '^analytics import-session .*"session_id":"ses_[0-9]*"' "$TEST_TMP/calls" | sort)
+  [ "${#ids[@]}" -eq 2 ]
+  [ "${ids[0]}" = 'analytics import-session {"agent":"opencode","session_id":"ses_1"' ]
+  [ "${ids[1]}" = 'analytics import-session {"agent":"opencode","session_id":"ses_3"' ]
 }
 
 @test "leaves no temporary files behind" {
