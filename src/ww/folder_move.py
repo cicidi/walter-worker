@@ -82,17 +82,34 @@ def _move(new: Path, old: Path) -> list[str]:
 
 def _swap(one: Path, other: Path) -> None:
     """Exchange two names in one call, so that nobody finds one of them missing."""
+    _rename_with_flags(one, other, 2, 2)  # Linux RENAME_EXCHANGE, macOS RENAME_SWAP
+
+
+def rename_noreplace(source: Path, target: Path) -> None:
+    """Publish a prepared file atomically. An existing file or symlink keeps its name."""
+    try:
+        _rename_with_flags(source, target, 1, 4)  # Linux RENAME_NOREPLACE, macOS RENAME_EXCL
+    except (AttributeError, ImportError) as exc:
+        raise OSError(errno.ENOSYS, "cannot publish atomically: exclusive rename is unavailable", target) from exc
+    except OSError as exc:
+        raise OSError(exc.errno, f"cannot publish atomically: {exc.strerror}", target) from exc
+
+
+def _rename_with_flags(source: Path, target: Path, linux_flags: int, mac_flags: int) -> None:
     import ctypes
 
     libc = ctypes.CDLL(None, use_errno=True)
-    names, exchange = (os.fsencode(one), os.fsencode(other)), ctypes.c_uint(2)
+    old, new = os.fsencode(source), os.fsencode(target)
     if sys.platform == "darwin":
-        failed = libc.renamex_np(*names, exchange)  # RENAME_SWAP
-    else:
+        failed = libc.renamex_np(old, new, ctypes.c_uint(mac_flags))
+    elif sys.platform.startswith("linux"):
         here = -100  # AT_FDCWD
-        failed = libc.renameat2(here, names[0], here, names[1], exchange)  # RENAME_EXCHANGE
+        failed = libc.renameat2(here, old, here, new, ctypes.c_uint(linux_flags))
+    else:
+        raise OSError(errno.ENOSYS, os.strerror(errno.ENOSYS))
     if failed:
-        raise OSError(ctypes.get_errno(), os.strerror(ctypes.get_errno()))
+        error = ctypes.get_errno()
+        raise OSError(error, os.strerror(error))
 
 
 def _rename_then_link(new: Path, old: Path) -> list[str]:

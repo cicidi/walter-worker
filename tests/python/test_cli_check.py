@@ -383,6 +383,42 @@ def test_opencode_data_passes_while_a_turn_runs_after_a_break_and_when_all_is_st
         assert ok, (updated, stored, detail)
 
 
+def test_opencode_data_reads_a_naive_closed_at_as_local_time(tmp_path, monkeypatch):
+    """The old importer wrote closed_at in local time without an offset, as utc_iso reads it."""
+    from ww.analytics import auto_import
+
+    monkeypatch.delenv("WW_ANALYTICS_DB", raising=False)
+    _write(config.GLOBAL_CONFIG, "opencode:\n  enabled: true\n")
+    old_tz = os.environ.get("TZ")
+    monkeypatch.setenv("TZ", "America/Los_Angeles")
+    time.tzset()
+    try:
+        changed = int(time.time()) - 5 * 3600
+        local = datetime.fromtimestamp(changed).strftime("%Y-%m-%dT%H:%M:%S")
+        oc = tmp_path / "opencode.db"
+        monkeypatch.setattr(auto_import, "OPCODE_DB", oc)
+        con = sqlite3.connect(oc)
+        con.execute("create table session (id text, parent_id text, time_updated int)")
+        con.execute("insert into session values ('ses_0', null, ?)", (changed * 1000,))
+        con.commit()
+        con.close()
+        db = tmp_path / ".coworker" / "analytics" / "analytics.db"
+        db.parent.mkdir(parents=True, exist_ok=True)
+        con = sqlite3.connect(db)
+        con.execute("create table sessions (id text, ide text, closed_at text)")
+        con.execute("insert into sessions values ('ses_0', 'opencode', ?)", (local,))
+        con.commit()
+        con.close()
+        ok, detail = cc.check_opencode_data(tmp_path)
+        assert ok, detail
+    finally:
+        if old_tz is None:
+            monkeypatch.delenv("TZ", raising=False)
+        else:
+            monkeypatch.setenv("TZ", old_tz)
+        time.tzset()
+
+
 # ── ~/.claude.json ───────────────────────────────────────────────────────────
 
 

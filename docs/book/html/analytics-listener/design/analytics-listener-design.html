@@ -92,7 +92,7 @@
 <p>The <code>ww analytics</code> commands run the importers. Only <code>repair</code> takes an option.</p>
 <p>One damaged line does not make a whole session fail to import. A line of a transcript that is not a JSON object is left out, and a byte or half an emoji that does not form a character is stored as a replacement sign; every other line is imported. The same holds for the records of the hooks and for the entries of <code>opencode.db</code>. An OpenCode session that still cannot be stored is left out as a whole, <code>once</code> names it, and the next import tries it again; the other sessions are stored.</p>
 <p>The records of asked models, <code>~/.ww/analytics/asks/*.json</code>, are taken in by <code>once</code> and <code>import-session</code> at their end, and by the commands <code>ww session asked</code> and <code>ww session asked-note</code>. How is in <a href="../../walter-worker-swarm/design/walter-worker-swarm-design-call-record.html">walter-worker-swarm</a>, DSGN-AF. <code>repair</code> leaves the table as it is.</p>
-<p>A session of OpenCode has no transcript and no Stop hook, so no hook imported it: until 2027-01-01 it reached the database only when somebody ran <code>once</code> by hand, and nothing starts <code>daemon</code>. Its plugin now starts <code>ww analytics import-session</code> with <code>{agent: opencode, session_id}</code> when a turn ends (<code>session.idle</code> of a session of the user&#x27;s, <code>after-turn.ts</code>), detached as the summary is, and the command runs <code>import_opencode</code>, which reads every session that changed since the last import. Turns that end within ten seconds share one import; one that is still owed when OpenCode quits is started by <code>dispose</code>. <code>ww check</code> has the check <code>opencode data</code> for this: a session of the user&#x27;s that is not stored, or changed after what is stored of it, and has not changed for two hours since has no import coming, and the line names <code>ww analytics once</code>. Found on a machine on 2027-01-01: nine sessions of two weeks were missing while the dashboard said 0 sessions for today.</p>
+<p>A session of OpenCode has no transcript and no Stop hook, so no hook imported it: until 2027-01-01 it reached the database only when somebody ran <code>once</code> by hand, and nothing starts <code>daemon</code>. Its plugin now starts <code>ww analytics import-session</code> with <code>{agent: opencode, session_id}</code> when a turn ends (<code>session.idle</code> of a session of the user&#x27;s, <code>after-turn.ts</code>), detached as the summary is, and the command runs <code>import_opencode</code>, which reads every session that changed since the last import. Turns that end within ten seconds share one import; each import replaces the timer of the one before, and a timer that fires after its window was replaced does nothing, so a late timer cannot start an import inside a newer gap; one that is still owed when OpenCode quits is started by <code>dispose</code>. A failure while the import starts is caught, so it never leaves the plugin, and the next turn tries again at once. This implements <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-V">PRD-V</a>. <code>ww check</code> has the check <code>opencode data</code> for this: a session of the user&#x27;s that is not stored, or changed after what is stored of it, and has not changed for two hours since has no import coming, and the line names <code>ww analytics once</code>. Found on a machine on 2027-01-01: nine sessions of two weeks were missing while the dashboard said 0 sessions for today.</p>
 <p>The importers look for the files where the programs keep them: the transcripts under <code>CLAUDE_CONFIG_DIR</code> when it is set, and <code>opencode.db</code> under <code>XDG_DATA_HOME</code> when that is set. The paths below are the usual ones.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Command</th>
@@ -677,6 +677,16 @@
 <td>0.29.1</td>
 <td>2027-01-02</td>
 <td><a class="id-ref" href="#DSGN-G">DSGN-G</a>: count explicit exec wrapper failures (#509)</td>
+</tr>
+<tr>
+<td>0.29.2</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#DSGN-C">DSGN-C</a>: each import replaces its gap timer; a late timer does nothing (cicidi/walter-worker#520)</td>
+</tr>
+<tr>
+<td>0.30.0</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#DSGN-C">DSGN-C</a>: the import after a turn states <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-V">PRD-V</a>, a failure to start it never leaves the plugin and the next turn tries again at once (cicidi/walter-worker#518)</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -44,6 +44,8 @@ A result of pass 2026-12-25 means that every test the row names passed on that d
 | **TST-Y** | PRD-D | A damaged hook record or OpenCode entry affects only itself; an OpenCode session that fails leaves nothing and is tried again; undone parts are removed and their tokens stay; `CLAUDE_CONFIG_DIR` and `XDG_DATA_HOME` are followed; a session without a folder gets no branch | `test_auto_import.py` `test_a_damaged_entry_of_opencode_keeps_no_session_out`, `test_an_opencode_session_that_fails_leaves_nothing_and_is_tried_again`, `test_what_was_undone_in_opencode_is_taken_out_and_its_tokens_stay`, `test_the_sources_are_looked_for_where_the_programs_keep_them`; `test_import_data.py` `test_a_damaged_line_of_the_hook_records_costs_only_itself`, `test_a_session_without_a_folder_gets_no_branch_or_feature_of_the_current_one` | pass 2026-12-27 |
 | **TST-Z** | PRD-T | Everything PRD-T names is stored once, also after a second import; a sub-agent counts in its session; what Codex does for itself, a broken file and an empty session are left out; the hook, `once` and the end of a session know Codex. The hook importer uses named and empty start snapshots, preserves historical feature attribution after a checkout switches features, and keeps metadata and statistics saved by another importer before fallback | `test_codex_sessions.py`, `test_import_data.py`, `test_auto_import.py`; by hand, the two real sessions on the owner's machine | automated pass 2027-01-02; manual pass 2026-12-28 |
 | **TST-AA** | PRD-U | The records name the agent; a permission makes the session wait and an interrupt makes it idle; it is open while its process runs; its context, handoff, lessons and summary come from its file | `test_hooks.py`, `test_notification_hook.py`, `test_live_teams.py`, `test_codex_sessions.py`, `test_plugin_packaging.py`; BYHAND | pass 2026-12-28 |
+| **TST-AB** | PRD-D | A late timer of an earlier window does not import inside a newer gap, the window imports once, and quit imports an owed turn at once | `tests/hooks/opencode-session-end.bats` "a late timer of an earlier window does not import inside a newer gap, and the window imports once", "quit starts an owed turn at once, before its gap ends" | pass 2027-01-02 |
+| **TST-AC** | PRD-V | A turn that ends starts an import and the session reaches the database; a subagent's turn and a never-used session start nothing, and a deleted session gets no summary; turns that end together share one import; a still owed turn is imported at once when OpenCode quits; with the support off nothing is imported; with no program built, or when the start of an import throws, the plugin's own work still runs and the next turn starts an import at once | `tests/hooks/opencode-session-end.bats`; `tests/python/test_auto_import.py` `test_cli_import_session_imports_opencode_after_a_turn` | pass 2027-01-02 |
 
 TST-Z also checks Codex 0.180 exec polling. A unique terminal poll assigns one
 native duration and result to the launch across two imports, including a
@@ -86,7 +88,7 @@ Every case with a passing test must pass; the threshold is 100%. TST-G has no te
 | PRD-A | TST-A, TST-J |
 | PRD-B | TST-B |
 | PRD-C | TST-C |
-| PRD-D | TST-D, TST-I, TST-K, TST-L, TST-M, TST-N, TST-W, TST-Y |
+| PRD-D | TST-D, TST-I, TST-K, TST-L, TST-M, TST-N, TST-W, TST-Y, TST-AB |
 | PRD-E | TST-E, TST-X |
 | PRD-F | TST-F |
 | PRD-G | TST-G |
@@ -104,6 +106,7 @@ Every case with a passing test must pass; the threshold is 100%. TST-G has no te
 | PRD-S | TST-U, TST-V |
 | PRD-T | TST-Z |
 | PRD-U | TST-AA |
+| PRD-V | TST-AC |
 
 ## Change Log
 
@@ -135,3 +138,5 @@ Every case with a passing test must pass; the threshold is 100%. TST-G has no te
 | 1.10.2 | 2027-01-02 | TST-Q: check same-second backup paths and contents (#490) |
 | 1.10.3 | 2027-01-02 | TST-Q: unnamed folders, session family calls, empty call ids, empty arguments, stored root holding calls (cicidi/walter-worker#420) |
 | 1.10.4 | 2027-01-02 | TST-Z: check exec wrapper failure and its successful retry (#509) |
+| 1.10.5 | 2027-01-02 | TST-AB added: the OpenCode import gap timer (#520) |
+| 1.11.0 | 2027-01-02 | TST-AC added: the import after an OpenCode turn (cicidi/walter-worker#336) |

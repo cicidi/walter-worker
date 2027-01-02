@@ -238,7 +238,7 @@
 <li><strong>Check.</strong> With the plugin, both records name OpenCode and the id of the main session. Without it, both have no caller. The time that the plugin adds to the first and to a later command is written down and not judged. The plugin&#x27;s tests for its other hooks pass as before.</li>
 <li><strong>Runs:</strong> installed tool, by hand: <code>python scripts/try_ask_tools.py</code>, with the version of OpenCode in the result. The plugin&#x27;s own part is automated in <a href="../../../../../tests/hooks/opencode-rules.bats"><code>tests/hooks/opencode-rules.bats</code></a>: <code>a command knows the session the user talks to, also in a subagent, for ww ask</code>.</li>
 <li><strong>Before the code:</strong> fails: the plugin gives a command no id.</li>
-<li><strong>Result:</strong> pass 2027-01-02, OpenCode 1.19.5, <code>opencode run</code>. It was run with a trial script outside the repository, because <code>try_ask_tools.py</code> does not do this case yet; the times are in the design, <a class="id-ref" href="../design/walter-worker-swarm-design-call-record.html#DSGN-AD">DSGN-AD</a>. The test in <code>tests/hooks/</code> failed before the code with an environment without the id.</li>
+<li><strong>Result:</strong> in part 2027-01-02, OpenCode 1.19.5, <code>opencode run</code>. The records and the plugin&#x27;s other tests pass. The time for the first command is in the design, <a class="id-ref" href="../design/walter-worker-swarm-design-call-record.html#DSGN-AD">DSGN-AD</a>; the time for a later command of the same session was not written down, because each session of the trial ran one command only, and a second trial with two commands did not end within 240 seconds on 2027-01-02 (the <code>/tmp</code> of the machine had almost no free inodes then). It was run with a trial script outside the repository, because <code>try_ask_tools.py</code> does not do this case yet. The test in <code>tests/hooks/</code> failed before the code with an environment without the id.</li>
 </ul>
 <a id="impl-ar--the-table-the-import-and-ww-session-asked"></a><h4 id="IMPL-AR"><a id="impl-ar"></a><a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan-03-call-record.html#IMPL-AR">IMPL-AR</a> — The table, the import and <code>ww session asked</code></h4>
 <a id="tst-dv--the-import-stores-each-seat-once"></a><h5 id="TST-DV"><a id="tst-dv"></a><a class="id-ref" href="#TST-DV">TST-DV</a> — The import stores each seat once</h5>
@@ -342,7 +342,7 @@
 <li><strong>Covers:</strong> <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BH">PRD-BH</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BI">PRD-BI</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd-call-record.html#PRD-BJ">PRD-BJ</a></li>
 <li><strong>Start.</strong> Beside a good record and one that is due to be removed, one bad thing at a time, 2 hours and 49 hours old: a name with a 13th month; a folder, a pipe or a link to nothing with the name of a record; a folder, a pipe or a link to nothing with the name of a lock; a record with a number too large for the database, a negative one, a text for a number, a number for a text, or a time that is none. Then a running record whose call writes its end after a reader read it and before that reader looks at the lock.</li>
 <li><strong>Action.</strong> The dashboard, the import and <code>ww session asked</code> read the folder. A call is made with a folder that is open to others.</li>
-<li><strong>Check.</strong> Each reader ends without an error and does not hang, and gives the good record; the one that is due is stored and removed. No control character of a record is printed. The end that was written meanwhile is shown, stands on the card and is stored, and the seat is never broken off. The folder has mode 0700. The seat of a record whose lock is no plain file is stored as broken off, and nothing is made where the link leads.</li>
+<li><strong>Check.</strong> Each reader ends without an error and does not hang, and gives the good record; the one that is due is stored and removed. No control character of a record is printed. The end that was written meanwhile is shown, stands on the card and is stored, and the seat is never broken off. The folder has mode 0700. The seat of a record whose lock is no plain file is stored as broken off, and nothing is made where the link leads. A lock that cannot be looked at stops no reader, and its seat stays running.</li>
 <li><strong>Runs:</strong> automated, <a href="../../../../../tests/python/test_asks_bad_files.py"><code>tests/python/test_asks_bad_files.py</code></a></li>
 <li><strong>Before the code:</strong> 32 of its 41 tests fail. Of the tests for a lock that is no file, those for a folder and for a link failed before 2027-01-02: for a folder the import left the seat running, and through a link it made a file where the link led. Those for the end that is written meanwhile pass and guard: each fails when its second reading is taken out.</li>
 <li><strong>Result:</strong> pass 2026-12-28</li>
@@ -617,6 +617,11 @@
 <td>0.7.0</td>
 <td>2027-01-02</td>
 <td><a class="id-ref" href="#TST-DU">TST-DU</a>: run and passed; <a class="id-ref" href="#TST-EX">TST-EX</a>: a link in place of the lock, and the import closes such a seat; <a class="id-ref" href="#TST-DT">TST-DT</a> and <a class="id-ref" href="#TST-EH">TST-EH</a> run again on the rule as merged (cicidi/walter-worker#432, #459) and passed</td>
+</tr>
+<tr>
+<td>0.7.1</td>
+<td>2027-01-02</td>
+<td><a class="id-ref" href="#TST-DU">TST-DU</a>: passed in part, because the time for a later command was not written down; <a class="id-ref" href="#TST-EX">TST-EX</a>: a lock that cannot be looked at costs only itself</td>
 </tr>
 </tbody></table></div>
       </div>

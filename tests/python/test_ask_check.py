@@ -1,6 +1,7 @@
 """The check of a seat (walter-worker-swarm PRD-AP; TST-BP to TST-BT)."""
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 
@@ -8,6 +9,8 @@ import pytest
 
 from ask_world import LEVELS, model, real_list
 from ww import ask_check
+from ww.ask_codex import Codex
+from ww.ask_run import Done
 
 
 def reason(world, name, **more):
@@ -81,6 +84,26 @@ def test_a_key_in_the_environment_is_no_login(world, monkeypatch):
 
 
 # ── TST-BQ ──────────────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("levels", [[{}], ["high"], [{"effort": 1}], [{"effort": []}], {"effort": "high"}, "", None])
+def test_malformed_codex_reasoning_levels_are_reported(world, monkeypatch, levels):
+    question = Codex.question
+
+    def catalog(self, *args, **kwargs):
+        if args == ("debug", "models", "--bundled"):
+            output = json.dumps({"models": [{"slug": "gpt-6.3-astra", "supported_reasoning_levels": levels}]})
+            return Done(0, output, "", 0)
+        return question(self, *args, **kwargs)
+
+    monkeypatch.setattr(Codex, "question", catalog)
+    message = "Codex bundled model catalog has invalid reasoning levels"
+    assert message in reason(world, "astra")
+    assert not world.record("codex", asked=True)
+    listed = world.ww("models", "--tool", "codex", "--json")
+    assert listed.code == 0
+    assert listed.json["models"]
+    assert all(not row["ready"] and message in row["why"] for row in listed.json["models"])
+
 
 ROWS = {
     # tool: seat, provider, model; then state of the program, state of the list, words of the reason ("" = good)

@@ -33,7 +33,7 @@ This implements PRD-AL, PRD-AN and PRD-AR. The three stages of PRD-AL are carrie
 2. **The seats are checked.** Look whether this is a sandbox without network (DSGN-Z). Refresh the list of models if it is too old (DSGN-X), and settle with it what stands after an `@`. Check all seats, each in a thread of its own (DSGN-T). Print the reason of each that failed. End here when none is left.
 3. **The seats are asked.** Take the keys out of the text and print the places (DSGN-Y). Make the folder and `facts.json`, the file with the option of the system that fails when the file exists; this is what keeps a second call out of the folder. Ask the seats that passed, each in a thread of its own, write each answer when it arrives, and write `facts.json` again at the end.
 
-Each answer is written under another name in the same folder and then linked to its own name, which fails when that name is taken. On a file system without links the answer is written straight to its name with the same option as `facts.json`, so that a paid answer is not lost. `facts.json` is replaced in one step. So a reader never sees half of a file.
+Each answer is written under another name in the same folder and then linked to its own name, which fails when that name is taken. When a hard link cannot be made, the completed draft is renamed with an exclusive operation that fails if the destination exists. If neither operation can publish the file, the command reports the error and removes the draft. `facts.json` is replaced in one step. So a reader never sees half of a file.
 
 **For a caller in the same program**, `ww team ask` (DSGN-AL), `Call.ask` takes two more things. `replaced` says that the keys are out of the text already, and where they stood. `begin` is a function that runs once, when the folder is taken and before a program gets the text. When it raises an `OSError`, no program is started, each open seat has failed with this reason, and its phrase in the record is "answer not saved". After the call, `facts` holds what `facts.json` has, and `recorded` says whether there is a record.
 
@@ -436,5 +436,6 @@ See the [PRD part](../prd/walter-worker-swarm-prd-asking-models.md#out-of-scope)
 | 0.12.0 | 2027-01-01 | Follows PRD 0.12.0. DSGN-AB: the record holds the seats of the yes, `allow()`, setup and `ww check` compare them; the condition that Codex's sandbox has no network (`network_is_on`), and what it does not see |
 | 0.12.1 | 2027-01-01 | Follows PRD 0.12.1. DSGN-AB: the call uses the seats that `allow()` compared; setup shows the old and the new target of each seat; `codex_settings`, `danger-full-access`; what is not seen |
 | 0.12.2 | 2027-01-02 | DSGN-AB: a leading colon is taken away before the comparison with `danger-full-access` |
+| 0.12.3 | 2027-01-02 | DSGN-R: publish complete answers even when hard links are unavailable (#531). |
 | 0.13.0 | 2027-01-02 | DSGN-R: what `ww team ask` gives to a call and gets back, and the exit code when the reader has left; DSGN-AA: the part on a team of models (cicidi/walter-worker#279) |
 | 0.13.1 | 2027-01-02 | DSGN-X: the list keeps the names of models and providers (cicidi/walter-worker#279, IMPL-AZ) |
