@@ -412,14 +412,13 @@ def test_the_settings_are_put_back_in_one_step_or_not_at_all(fake_backup_root, f
     file.write_text('{"memory": {"capture": false}}')
     backup.snapshot([file], "config")
     file.write_text('{"memory": {"capture": false}, "llm": {"timeout": 60}}')
-    before, whole = file.read_text(), shutil.copy2
+    before, whole = file.read_text(), os.replace
 
-    def cut(source, target, **how):  # the way back only: the copy of what is there now is whole
-        if fake_backup_root not in Path(source).parents:
-            return whole(source, target, **how)
-        Path(target).write_text(Path(source).read_text()[:5])
+    def cut(source, target, *args, **how):  # the way back only: the copy of what is there now is whole
+        if Path(target) != file.resolve():
+            return whole(source, target, *args, **how)
         raise OSError(28, "No space left on device")
-    monkeypatch.setattr(shutil, "copy2", cut)
+    monkeypatch.setattr(os, "replace", cut)
     with pytest.raises(OSError):
         backup.restore("config")
     assert file.read_text() == before and not list(file.parent.glob("*.tmp"))
