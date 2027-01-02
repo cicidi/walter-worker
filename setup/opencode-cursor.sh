@@ -183,6 +183,31 @@ build() {
   fi
 }
 
+in_list() {
+  printf '%s\n' "$1" | grep -Fxq -e "  $2"
+}
+
+add_skipped() {
+  in_list "$SKIPPED" "$1" && return 0
+  SKIPPED="$SKIPPED
+  $1"
+  LINKS_SKIPPED=$((LINKS_SKIPPED + 1))
+}
+
+add_failed() {
+  in_list "$FAILED" "$1" && return 0
+  FAILED="$FAILED
+  $1"
+  LINKS_FAILED=$((LINKS_FAILED + 1))
+}
+
+add_linked() {
+  in_list "$LINKED" "$1" && return 0
+  LINKED="$LINKED
+  $1"
+  LINKS_MADE=$((LINKS_MADE + 1))
+}
+
 # Link every skill folder under `root` into `dest`. A folder counts when it holds
 # SKILL.md or other .md files (spec-html-standard/ holds standards skills read).
 link_tree() {
@@ -195,23 +220,20 @@ link_tree() {
     name=${dir##*/}
     target="$dest/$name"
     if [ -L "$target" ]; then
-      if ours "$target"; then rm -f "$target"
+      if ours "$target"; then
+        if ! rm -f "$target" 2>/dev/null; then add_failed "$target"; continue; fi
       else
-        SKIPPED="$SKIPPED
-  $target"
-        LINKS_SKIPPED=$((LINKS_SKIPPED + 1))
+        add_skipped "$target"
         continue
       fi
     elif [ -e "$target" ]; then
-      SKIPPED="$SKIPPED
-  $target"
-      LINKS_SKIPPED=$((LINKS_SKIPPED + 1))
+      add_skipped "$target"
       continue
     fi
     if ! ln -s "$dir" "$target" 2>/dev/null; then
-      FAILED="$FAILED
-  $target"
-      LINKS_FAILED=$((LINKS_FAILED + 1))
+      add_failed "$target"
+    else
+      add_linked "$target"
     fi
   done
 }
@@ -222,7 +244,9 @@ unlink_ours() {
   [ -d "$dest" ] || return 0
   for link in "$dest"/*; do
     [ -L "$link" ] || continue
-    if ours "$link"; then rm -f "$link"; fi
+    if ours "$link"; then
+      rm -f "$link" 2>/dev/null || add_failed "$link"
+    fi
   done
 }
 
@@ -259,19 +283,13 @@ refresh_links() {
     LINKS_MADE=0
     LINKS_SKIPPED=0
     LINKS_FAILED=0
+    LINKED=""
     mkdir -p "$dest" || die "cannot create $dest."
     unlink_ours "$dest"
     link_tree "$WW/skills" "$dest"
     link_tree "$TSL/skills" "$dest"
     link_tree "$TSL/import-skills" "$dest"
     [ "$PERSONAL" = 1 ] && link_tree "$TSL/personal-skills" "$dest"
-    # Count the links that are really there when all sources are done: two sources with the same skill
-    # name leave one link, and a link that ln could not make is no link.
-    for link in "$dest"/*; do
-      [ -L "$link" ] || continue
-      ours "$link" || continue
-      LINKS_MADE=$((LINKS_MADE + 1))
-    done
     if [ "$LINKS_MADE" -gt 0 ]; then
       detail="$LINKS_MADE linked"
       if [ "$LINKS_FAILED" -gt 0 ]; then detail="$detail, $LINKS_FAILED failed"; fi
@@ -299,7 +317,7 @@ refresh_links() {
     log "Left alone, because something that is not this script's link is already there (an older install may have copied it; remove it to get the link):$SKIPPED"
   fi
   if [ -n "$FAILED" ]; then
-    log "Could not link, because ln -s failed:$FAILED"
+    log "Could not link or remove, because ln -s or rm failed:$FAILED"
   fi
 }
 

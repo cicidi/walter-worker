@@ -609,10 +609,52 @@ def test_refresh_reports_links_that_failed_and_counts_only_real_links(env):
         assert links(e.oc_skills) == {}
         assert "Skills linked into" not in r.stdout
         assert "0 new links, 2 failed" in r.stdout
-        assert "Could not link, because ln -s failed:" in r.stdout
+        assert "Could not link or remove, because ln -s or rm failed:" in r.stdout
         assert str(e.oc_skills / "alpha") in r.stdout
     finally:
         e.oc_skills.chmod(0o700)
+
+
+def test_refresh_reports_failed_removal_of_old_links(env):
+    e = env
+    shutil.rmtree(e.ww / "skills", ignore_errors=True)
+    shutil.rmtree(e.tsl / "skills")
+    write(e.tsl / "skills" / "alpha" / "SKILL.md", "---\nname: alpha\n---\n")
+    write(e.tsl / "skills" / "delta" / "SKILL.md", "---\nname: delta\n---\n")
+    shutil.rmtree(e.tsl / "import-skills", ignore_errors=True)
+    shutil.rmtree(e.tsl / "personal-skills", ignore_errors=True)
+    commit_and_push(e.ww, "no skills")
+    commit_and_push(e.tsl, "two skills")
+    assert run(e, "install", "--cloud-llm", "off").returncode == 0
+    assert sorted(links(e.oc_skills)) == ["alpha", "delta"]
+    shutil.rmtree(e.tsl / "skills" / "delta")
+    commit_and_push(e.tsl, "delta is gone")
+    e.oc_skills.chmod(0o500)
+    try:
+        r = run(e, "update")
+        assert r.returncode == 0, r.stdout + r.stderr
+        assert "Skills linked into" not in r.stdout
+        assert "0 new links, 2 failed" in r.stdout
+        failed = r.stdout.split("Could not link or remove, because ln -s or rm failed:", 1)[1]
+        assert str(e.oc_skills / "alpha") in failed
+        assert str(e.oc_skills / "delta") in failed
+        assert subprocess.run(["git", "-C", str(e.tsl), "status", "--porcelain"],
+                              capture_output=True, text=True, check=True).stdout == ""
+    finally:
+        e.oc_skills.chmod(0o700)
+
+
+def test_refresh_counts_a_skipped_target_once_when_two_sources_share_a_skill(env):
+    e = env
+    write(e.ww / "skills" / "alpha" / "SKILL.md", "---\nname: alpha\n---\n")
+    commit_and_push(e.ww, "add alpha")
+    write(e.oc_skills / "alpha" / "mine.txt", "mine\n")
+    r = run(e, "install", "--cloud-llm", "off")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "1 left alone" in r.stdout
+    assert r.stdout.count(str(e.oc_skills / "alpha")) == 1
+    assert not (e.oc_skills / "alpha").is_symlink()
+    assert (e.oc_skills / "alpha" / "mine.txt").read_text() == "mine\n"
 
 
 @pytest.mark.parametrize("args", [["install", "--cloud-llm", "openai"], ["frobnicate"], []])
