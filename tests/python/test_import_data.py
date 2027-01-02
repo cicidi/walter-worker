@@ -1272,3 +1272,26 @@ def test_codex_hook_dedup_matches_imported_id(tmp_path, import_db, indent, field
     assert row["id"] == expected
     assert _parse_session_id(folder) == row["id"]
     assert _hook_ide(folder) == row["ide"] == "codex"
+
+
+@pytest.mark.parametrize("agent", ["codex", "claude"])
+def test_hook_reimport_keeps_historical_feature(tmp_path, import_db, agent):
+    from ww.analytics.import_data import import_session
+
+    def load(sid, recorded=""):
+        (tmp_path / "session.yaml").write_text(
+            f"session_id: {sid}\nide: {agent}\ncwd: {tmp_path}\nbranch: feat/fallback\nfeature: {recorded}\n"
+        )
+        import_session(tmp_path, import_db)
+        return import_db.execute("SELECT feature FROM sessions WHERE id = ?", (sid,)).fetchone()[0]
+
+    local = tmp_path / "CLAUDE.local.md"
+    local.write_text("## Active Feature: alpha\n")
+    assert load("first") == "alpha"
+    local.write_text("## Active Feature: beta\n")
+    assert load("first") == "alpha"
+    assert load("second") == "beta"
+    assert load("first", "recorded") == "recorded"
+    local.unlink()
+    assert load("first") == "recorded"
+    assert load("third") == "fallback"

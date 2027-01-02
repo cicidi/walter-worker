@@ -45,8 +45,12 @@ def import_session(session_dir: Path, conn_or_path=None):
         except Exception:
             pass
 
-    # Auto-detect feature from CLAUDE.local.md if not set
+    # The checkout may have switched features since this session was first imported.
     feature = info.get("feature", "")
+    if not feature:
+        stored = conn.execute("SELECT feature FROM sessions WHERE id = ?", (session_id,)).fetchone()
+        if stored and stored[0]:
+            feature = stored[0]
     if not feature and cwd:
         try:
             local_md = Path(cwd) / "CLAUDE.local.md"
@@ -56,21 +60,19 @@ def import_session(session_dir: Path, conn_or_path=None):
                 m = re.search(r'## Active Feature:[ \t]*(\S+)', content)
                 if m:
                     feature = m.group(1)
-                    info["feature"] = feature
         except Exception:
             pass
     if not feature and branch:
         # e.g., "feat/self-evolving-agent" → "self-evolving-agent"
         if branch.startswith("feat/") or branch.startswith("fix/") or branch.startswith("feature/"):
             feature = branch.split("/", 1)[1] if "/" in branch else branch
-            info["feature"] = feature
 
     conn.execute(
         """INSERT OR REPLACE INTO sessions (id, ide, project, cwd, model, feature, branch, created_at, closed_at)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
         (session_id, "claude-code" if info.get("ide") == "claude" else info.get("ide", ""),
          info.get("project", ""), info.get("cwd", ""),
-         info.get("model", ""), info.get("feature", ""), info.get("branch", ""),
+         info.get("model", ""), feature, info.get("branch", ""),
          utc_iso(info.get("created", "")), utc_iso(info.get("closed", ""))),
     )
 
