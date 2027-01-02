@@ -268,12 +268,14 @@ PY
   # 2.6 s, more than the 2 s idle time of the door, is still confirmed by the real send().
   _drive "$SETTLE,$(_prompt ses_1 hello),$(_ask bash ses_1 per_slow c1),$SETTLE,$(_do "ROOT=$ROOT python3 $TEST_TMP/send.py ses_1 1 per_slow")"
   grep -qx "SEND_RESULT:''" <<< "$output"
-  [ "$(_ms)" -ge 2400 ] && [ "$(_ms)" -lt 9000 ]
+  [ "$(_ms)" -ge 2400 ]
+  [ "$(_ms)" -lt 9000 ]
   # The desk never answers: the door's WORK time (1 s with FAST=10) ends it, and send() says it is unknown.
   # The time says it was the door (about 1 s), not the client's own REPLY_S (10 s), that ended it.
   FAST=10 _drive "$SETTLE,$(_prompt ses_1 hello),$(_ask bash ses_1 per_stuck c1),$SETTLE,$(_do "ROOT=$ROOT python3 $TEST_TMP/send.py ses_1 1 per_stuck")"
   grep -q "SEND_RESULT:'It is not known whether the answer was taken: its plugin does not answer. Look in its window.'" <<< "$output"
-  [ "$(_ms)" -ge 800 ] && [ "$(_ms)" -lt 5000 ]
+  [ "$(_ms)" -ge 800 ]
+  [ "$(_ms)" -lt 5000 ]
 }
 
 @test "the door takes allow once and reject and nothing else" {
