@@ -51,7 +51,9 @@ def _opencode_hook_duplicates(conn) -> list[str]:
     Messages, even identical ones in the same roles and order, do not identify
     a session; without a shared call the candidate is kept. Also removes those
     of an unnamed agent whose calls all stand in a session of opencode.db, for
-    the hooks once wrote neither the agent nor a start."""
+    the hooks once wrote neither the agent nor a start. Only real callIDs from
+    opencode.db count: the importer's fallback to a part row id identifies no
+    call."""
     if not auto_import.OPCODE_DB.exists():
         return []
     oc = sqlite3.connect(f"file:{auto_import.OPCODE_DB}?mode=ro", uri=True)
@@ -98,12 +100,15 @@ def _opencode_hook_duplicates(conn) -> list[str]:
             if calls & n["calls"]:
                 dups.append(sid)
                 break
-    for (sid,) in conn.execute("""SELECT s.id FROM sessions s WHERE s.ide = '' AND EXISTS (SELECT 1 FROM tool_calls WHERE session_id = s.id)
-            AND NOT EXISTS (SELECT 1 FROM tool_calls t WHERE t.session_id = s.id AND NOT EXISTS (
-                SELECT 1 FROM tool_calls o JOIN sessions so ON so.id = o.session_id
-                WHERE o.call_id = t.call_id AND so.ide = 'opencode' AND so.id IN (SELECT value FROM json_each(?))))""",
-                             (json.dumps(sorted(oc_ids)),)):
-        dups.append(sid)
+    native_calls = set().union(*(n["calls"] for n in native))
+    if native_calls:
+        for (sid,) in conn.execute(
+                "SELECT DISTINCT t.session_id FROM tool_calls t JOIN sessions s ON s.id = t.session_id "
+                "WHERE s.ide = ''"):
+            calls = {r[0] for r in conn.execute(
+                "SELECT call_id FROM tool_calls WHERE session_id = ?", (sid,))}
+            if calls <= native_calls:
+                dups.append(sid)
     return dups
 
 

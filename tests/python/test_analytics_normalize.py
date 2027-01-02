@@ -639,6 +639,50 @@ def test_opencode_hook_duplicates_do_not_use_part_row_id_as_call(monkeypatch, tm
     conn.close()
 
 
+def test_repair_keeps_legacy_session_with_call_matching_part_row_id(monkeypatch, tmp_path):
+    from ww.analytics import auto_import, repair as rep
+    from ww.analytics.db import init_db
+
+    base_ms = 1783027804208
+    _opencode_native_db(tmp_path / "opencode.db", base_ms)
+    oc = sqlite3.connect(tmp_path / "opencode.db")
+    oc.execute("UPDATE part SET data = '{\"type\":\"tool\"}' WHERE id = 'p1'")
+    oc.commit()
+    oc.close()
+    monkeypatch.setattr(auto_import, "OPCODE_DB", tmp_path / "opencode.db")
+    monkeypatch.setattr("ww.config.opencode_enabled", lambda: True)
+    monkeypatch.setattr(auto_import, "CLAUDE_PROJECTS", tmp_path / "none")
+    monkeypatch.setattr(auto_import, "SESSIONS", tmp_path / "none")
+
+    db = tmp_path / "analytics.db"
+    conn = init_db(db)
+    # The importer stores the part row id p1 as the native call id when the
+    # part has no callID; a legacy hook session in another folder and later on
+    # merely happens to have a call id p1 too.
+    conn.execute("INSERT INTO sessions (id, ide, project, cwd, created_at) VALUES "
+                 "('ses_native', 'opencode', 'repo', '/work/proj/repo', ?)", (utc_iso(base_ms),))
+    conn.execute("INSERT INTO tool_calls (session_id, call_id, tool, args, ts) VALUES "
+                 "('ses_native', 'p1', 'Bash', '{}', ?)", (utc_iso(base_ms),))
+    conn.execute("INSERT INTO sessions (id, ide, project, cwd, created_at) VALUES "
+                 "('2026-07-03-T090000-hooked', '', 'other', '/work/proj/other', '2026-07-03T09:00:00.000Z')")
+    conn.execute("INSERT INTO tool_calls (session_id, call_id, tool, args, ts) VALUES "
+                 "('2026-07-03-T090000-hooked', 'p1', 'Bash', '{}', '2026-07-03T09:00:01.000Z')")
+    conn.execute("INSERT INTO messages (session_id, seq, type, content, ts) VALUES "
+                 "('2026-07-03-T090000-hooked', 0, 'user', 'its own prompt', '2026-07-03T09:00:00.000Z')")
+    conn.commit()
+    conn.close()
+
+    rep.repair(db, verbose=False)
+
+    c = sqlite3.connect(db)
+    assert c.execute("SELECT 1 FROM sessions WHERE id = '2026-07-03-T090000-hooked'").fetchone() == (1,)
+    assert c.execute("SELECT content FROM messages WHERE session_id = '2026-07-03-T090000-hooked'").fetchall() == [
+        ("its own prompt",)]
+    assert c.execute("SELECT call_id FROM tool_calls WHERE session_id = '2026-07-03-T090000-hooked'").fetchall() == [
+        ("p1",)]
+    c.close()
+
+
 @pytest.mark.parametrize("call_id", ['["call-native"]', '{"id":"call-native"}', "123", '""'])
 def test_opencode_hook_duplicates_ignore_invalid_call_id(monkeypatch, tmp_path, call_id):
     from ww.analytics import auto_import, repair as rep
